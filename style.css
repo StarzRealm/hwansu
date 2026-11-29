@@ -2858,3 +2858,7 @@ main.v-code>*,main.v-code .card{max-width:100%!important;box-sizing:border-box}
 .gmres .gmico.tall,.gmsb2 .gmico.tall,.gmbar .gmico.tall{--s:34px}
 .gmupr .gmico.tall{--s:40px}.gmdg .gmico.tall{--s:44px}.gmsi .gmico.tall{--s:40px}
 .gmdg .gmico.tall{--s:54px}.gmupr .gmico.tall{--s:46px}
+.gmpan.win{border-image:url(i/gm/ui/ui_win.png) 22% fill / 40px stretch;border-width:40px;padding:4px 2px}
+.gmpan.lose{border-image:url(i/gm/ui/ui_lose.png) 22% fill / 40px stretch;border-width:40px;padding:4px 2px}
+@media (max-width:360px){.gmpan.win,.gmpan.lose{border-width:30px;border-image-width:30px}}
+@media (max-height:420px){.gmpan.win,.gmpan.lose{border-width:22px;border-image-width:22px}.gmpan h3{font-size:17px;margin-bottom:4px}.gmpan .gmfacts span{padding:3px 6px}.gmpbs{margin-top:6px}}
