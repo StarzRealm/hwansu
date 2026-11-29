@@ -572,7 +572,10 @@ function seeded(seed){let x=seed>>>0;return()=>{x=(x+0x6D2B79F5)>>>0;let t=x;t=M
 function autoOn(p){return p.autoSleep===undefined?acc.autoSleep===true:p.autoSleep===true;}
 function fixOverlap(p,a,b){if(!p.fix)return 0;const s0=Math.max(a,p.fixS||0),e0=Math.min(b,p.fix);return Math.max(0,e0-s0);}
 function daily(p,t){const d=dayKey(t==null?now():t);if(!p.daily||p.daily.d!==d){if(p.daily&&t!=null&&p.daily.d>d)return{d,pat:0,play:0,sleep:0};p.daily={d,pat:0,play:0,sleep:0};}return p.daily;}
-function weekKey(t){const d=new Date(dayKey(t)+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);}
+// 주간 초기화: 2026-11-29(일)부터 매주 일요일 오전 6시 (그 전은 월요일 기준)
+const WK_SUN_FROM='2026-11-29';
+function weekKey(t){const dk=dayKey(t),d=new Date(dk+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-(dk>=WK_SUN_FROM?d.getUTCDay():(d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);}
+function wkPrev(wk){return weekKey(Date.parse(wk+'T06:00:00+09:00')-1);}
 function accWeekly(){const w=weekKey(now());if(!acc.weekly||acc.weekly.w!==w)acc.weekly={w,egg:0};return acc.weekly;}
 
 function accDaily(){const d=dayKey(now());if(!acc.daily||acc.daily.d!==d)acc.daily={d};return acc.daily;}
@@ -892,10 +895,10 @@ function claimMail(id){const list=acc.mail||[];const want=id==='*'?list.slice().
  commit();}
 
 /* ================= 화면: 상단 · 성장 슬롯 · 탐험 ================= */
-const NAV=[['village','마을','nav_village'],['home','성장','nav_grow'],['train','수련·심부름','nav_tower'],['gear','장비','nav_gear'],['bag','가방','nav_bag'],['shop','상점','nav_shop'],['dex','도감','nav_dex'],['pvp','대전','nav_pvp'],['boss','토벌','nav_boss'],['tower','구천탑','nav_tower'],['dgn','도깨비 야행','nav_dgn'],['kr','근두운 질주','nav_kr'],['lotto','복권','nav_lotto'],['sj','삼재여의주','nav_sj']];
+const NAV=[['village','마을','nav_village'],['home','성장','nav_grow'],['train','수련·심부름','nav_tower'],['gear','장비','nav_gear'],['bag','가방','nav_bag'],['shop','상점','nav_shop'],['dex','도감','nav_dex'],['pvp','대전','nav_pvp'],['team','단체전','nav_team'],['kb','깐부대전','../kb/nav_kb'],['boss','토벌','nav_boss'],['tower','구천탑','nav_tower'],['dgn','도깨비 야행','nav_dgn'],['kr','근두운 질주','nav_kr'],['lotto','복권','nav_lotto'],['sj','삼재여의주','nav_sj']];
 function header(){
- const tabs=NAV.filter(n=>!(n[0]==='dgn'&&!dgOpen())&&!(n[0]==='kr'&&!krOpen())&&!(n[0]==='lotto'&&!ltOpen())&&!(n[0]==='sj'&&!sjOpen())).concat(xmOn()?[['xmas','설화 던전','nav_event']]:[],hasGuest()?[['guest','전용 공간','nav_portal']]:[],[['code','코드','nav_settings'],['mail','우편','nav_mail'],['support','후원','nav_support']]);
- return '<header class="sky"><div class="bar"><span class="logo">환수키우기</span><nav class="main" aria-label="주 메뉴">'+tabs.map(([k,n,ic])=>'<button data-view="'+k+'" class="'+(view===k?'on':'')+'"><img class="navic" src="i/ui/'+ic+'.png" alt=""'+(ic==='nav_support'||ic==='nav_dgn'||ic==='nav_kr'?' onerror="this.onerror=null;this.src=\'i/ui/'+(ic==='nav_dgn'?'nav_boss':ic==='nav_kr'?'nav_tower':'nav_shop')+'.png\'"':'')+'>'+n+(k==='mail'&&acc.mail&&acc.mail.length?'<span class="mbadge">'+acc.mail.length+'</span>':'')+'</button>').join('')+'</nav><div class="coinbox"><img class="px" src="i/ui/icon_coin.png" alt="" width="44" height="44"><b>'+fmt(acc.coins)+'</b><span class="muted" style="margin-left:4px">환수코인</span></div><button class="btn ghost sm" data-a2="att" title="출석부">출석'+(acc.att&&acc.att.last===dayKey(now())?' '+acc.att.streak+'일':'')+'</button><button class="btn ghost sm" data-a2="msave" title="수동 저장 (오늘 남은 횟수 '+msaveLeft()+'/5)">💾 '+msaveLeft()+'/5</button><button class="btn ghost sm" data-a2="sfx" title="효과음" aria-label="효과음 '+(SFX.st.sfx?'끄기':'켜기')+'">'+(SFX.st.sfx?'🔊':'🔇')+'</button><button class="btn ghost sm" data-a2="bgm" title="배경음" aria-label="배경음 '+(SFX.st.bgm?'끄기':'켜기')+'" style="'+(SFX.st.bgm?'':'opacity:.4')+'">♪</button><span style="color:#fff8e6;font-size:13px">'+esc(acc.nick||acc.id)+'</span><button class="btn ghost sm" data-a2="logout">로그아웃</button></div>'+
+ const tabs=NAV.filter(n=>!(n[0]==='dgn'&&!dgOpen())&&!(n[0]==='kr'&&!krOpen())&&!(n[0]==='lotto'&&!ltOpen())&&!(n[0]==='sj'&&!sjOpen())&&!(n[0]==='team'&&!tmOpen())&&!(n[0]==='kb'&&!kbOpen())).concat(xmOn()?[['xmas','설화 던전','nav_event']]:[],hasGuest()?[['guest','전용 공간','nav_portal']]:[],[['code','코드','nav_settings'],['mail','우편','nav_mail'],['support','후원','nav_support']]);
+ return '<header class="sky"><div class="bar"><span class="logo">환수키우기</span><nav class="main" aria-label="주 메뉴">'+tabs.map(([k,n,ic])=>'<button data-view="'+k+'" class="'+(view===k?'on':'')+'"><img class="navic" src="i/ui/'+ic+'.png" alt=""'+(ic==='nav_support'||ic==='nav_dgn'||ic==='nav_kr'||ic==='../kb/nav_kb'?' onerror="this.onerror=null;this.src=\'i/ui/'+(ic==='nav_dgn'?'nav_boss':ic==='nav_kr'?'nav_tower':ic==='../kb/nav_kb'?'nav_team':'nav_shop')+'.png\'"':'')+'>'+n+(k==='mail'&&acc.mail&&acc.mail.length?'<span class="mbadge">'+acc.mail.length+'</span>':'')+'</button>').join('')+'</nav><div class="coinbox"><img class="px" src="i/ui/icon_coin.png" alt="" width="44" height="44"><b>'+fmt(acc.coins)+'</b><span class="muted" style="margin-left:4px">환수코인</span></div><button class="btn ghost sm" data-a2="att" title="출석부">출석'+(acc.att&&acc.att.last===dayKey(now())?' '+acc.att.streak+'일':'')+'</button><button class="btn ghost sm" data-a2="msave" title="수동 저장 (오늘 남은 횟수 '+msaveLeft()+'/5)">💾 '+msaveLeft()+'/5</button><button class="btn ghost sm" data-a2="sfx" title="효과음" aria-label="효과음 '+(SFX.st.sfx?'끄기':'켜기')+'">'+(SFX.st.sfx?'🔊':'🔇')+'</button><button class="btn ghost sm" data-a2="bgm" title="배경음" aria-label="배경음 '+(SFX.st.bgm?'끄기':'켜기')+'" style="'+(SFX.st.bgm?'':'opacity:.4')+'">♪</button><span style="color:#fff8e6;font-size:13px">'+esc(acc.nick||acc.id)+'</span><button class="btn ghost sm" data-a2="logout">로그아웃</button></div>'+
  ((evBanner().length||cfg.notice)?'<div class="banner">'+(evBanner().length?'<span class="tag">이벤트</span><span>'+evBanner().map(esc).join(' · ')+'</span>':'')+(cfg.notice?'<span>[공지] '+esc(cfg.notice)+'</span>':'')+'</div>':'')+
  (acc.offset?'<div class="banner" style="background:#7a4512">테스트 시간 +'+(acc.offset/H).toFixed(1)+'시간 앞당겨진 상태예요</div>':'')+'</header>';}
 function slotsBar(){return '<div class="slots" role="tablist" aria-label="성장 슬롯">'+acc.slots.map((_,i)=>{const p=acc.slots[i];if(!p)return '<button role="tab" class="slot'+(sel===i?' on':'')+'" data-sel="'+i+'"><img class="px" src="i/q.png" alt="" style="padding:10px"><span><b>빈 슬롯</b><small>알을 부화하거나 마을에서 데려와요</small></span></button>';
@@ -977,7 +980,7 @@ function vShop(){const ad=accDaily(),tab=S.shop||'item';
  if(tab==='item'){const eggOn=SHOPX.egg>0&&SHOPX.eggWeek>0,cats=SHOP_CATS.map(([c,cn])=>[c,cn,Object.entries(ITEMS).filter(([k,v])=>v.cat===c&&v.p>0)]).filter(([c,cn,l])=>l.length||(c==='알'&&eggOn));if(!cats.some(x=>x[0]===S.shopCat))S.shopCat=cats.length?cats[0][0]:null;
   h+='<div class="catwrap">'+catBar(cats.map(([c,cn,l])=>[c,cn,l.length+(c==='알'&&eggOn?1:0),l[0]?l[0][1].img:'h/00.gif']),S.shopCat,'shopcat')+'<div class="catbody">';
   h+=cats.filter(([c])=>c===S.shopCat).map(([c,cn,its])=>{return '<div class="card catcard"><h2>'+cn+'</h2><div class="items">'+its.map(([k,v])=>{const lim=v.daily?(ad[k]||0)+'/'+v.daily:'',wl=v.weekly?(accWeekly()[k]||0)+'/'+v.weekly:'';return '<div class="item"><img class="px" src="'+v.img+'" alt=""><div class="t"><b>'+v.n+'</b><small>'+v.d+'</small><small>'+v.p+'환수코인 · 보유 '+(acc.inv[k]||0)+(lim?' · 오늘 '+lim:'')+(wl?' · 이번 주 '+wl:'')+'</small></div><div style="display:flex;flex-direction:column;gap:4px"><button class="btn sm" data-buy="'+k+'" data-n="1">1개</button>'+(v.daily||v.weekly?'':'<button class="btn soft sm" data-buy="'+k+'" data-n="10">10개</button>')+'</div></div>';}).join('')+'</div></div>';}).join('');
-  const wk=accWeekly(),left=SHOPX.eggWeek-wk.egg;if(eggOn&&S.shopCat==='알')h+='<div class="card catcard"><h2>환수 알</h2><div class="items"><div class="item"><img class="px" src="h/00.gif" alt=""><div class="t"><b>환수 알</b><small>가방에 들어가요. 매주 월요일 오전 6시에 초기화</small><small>'+SHOPX.egg+'환수코인 · 이번 주 '+wk.egg+'/'+SHOPX.eggWeek+'</small></div><button class="btn sm" data-buyegg="1" '+(left<=0?'disabled':'')+'>'+(left<=0?'이번 주 완료':'구매')+'</button></div></div></div>';h+='</div></div>';}
+  const wk=accWeekly(),left=SHOPX.eggWeek-wk.egg;if(eggOn&&S.shopCat==='알')h+='<div class="card catcard"><h2>환수 알</h2><div class="items"><div class="item"><img class="px" src="h/00.gif" alt=""><div class="t"><b>환수 알</b><small>가방에 들어가요. 매주 일요일 오전 6시에 초기화</small><small>'+SHOPX.egg+'환수코인 · 이번 주 '+wk.egg+'/'+SHOPX.eggWeek+'</small></div><button class="btn sm" data-buyegg="1" '+(left<=0?'disabled':'')+'>'+(left<=0?'이번 주 완료':'구매')+'</button></div></div></div>';h+='</div></div>';}
  if(tab==='expand'){const n=acc.slots.length,full=n>=MAX_SLOTS,pr=slotPrice(),vc=vilCap(),vk=Math.round((vc-VIL_CAP0)/5),vfull=vc>=VIL_CAPMAX;
   const xc=(im,nm,d,info,cur,btn)=>'<div class="xcard"><img class="px xim" src="'+im+'" alt=""><div class="xt"><b class="serif">'+nm+'</b><small>'+d+'</small><span class="xinfo">'+info+'</span><span class="xcur">'+cur+'</span></div><div class="xbtn">'+btn+'</div></div>';
   h+='<div class="xgrid">'+xc('i/ui3/shop_expand_slot.png','성장 슬롯 추가','수련·심부름을 보낼 수 있는 성장 슬롯이 1칸 늘어요.',full?'최대 '+MAX_SLOTS+'칸':(n+1)+'번째 슬롯 · <b>'+fmt(pr)+'</b>환수코인','현재 '+n+' / '+MAX_SLOTS,'<button class="btn" data-buyslot="1" '+(full?'disabled':'')+'>'+(full?'최대':'구매')+'</button>')+
@@ -1553,29 +1556,42 @@ const PVP_DEF={range:70,minN:3,cap:3,tiers:[[50,2,1],[80,6,3],[120,10,5],[99999,
 function pvpCfg(){const c=(cfg&&cfg.pvp)||{};return{range:c.range!=null?+c.range:PVP_DEF.range,minN:c.minN!=null?+c.minN:PVP_DEF.minN,cap:c.cap!=null?+c.cap:PVP_DEF.cap,tiers:(c.tiers&&c.tiers.length?c.tiers.map(t=>Array.isArray(t)?t:[t.u,t.w,t.l]):PVP_DEF.tiers).map(t=>t.map(Number)).sort((a,b)=>a[0]-b[0])};}
 const pvpRatio=(myCp,dCp)=>myCp>0?dCp/myCp*100:100;
 function pvpTier(r){const T=pvpCfg().tiers;return T.find(t=>r<t[0])||T[T.length-1];}
-function pvpAllowed(myCp,list){const C=pvpCfg(),L=(list||[]).filter(a=>a&&a.pet&&a.uid!==acc.uid),ok=new Set(L.filter(a=>pvpRatio(myCp,a.pet.cp||0)>=C.range).map(a=>a.uid));
- if(ok.size<C.minN)L.filter(a=>!ok.has(a.uid)).sort((x,y)=>(y.pet.cp||0)-(x.pet.cp||0)).slice(0,C.minN-ok.size).forEach(a=>ok.add(a.uid));return ok;}
+function pvpAllowed(myCp,list){const C=pvpCfg(),L=(list||[]).filter(a=>a&&a.pet&&a.uid!==acc.uid),ok=new Set(L.filter(a=>pvpRatio(myCp,a.tcp||a.pet.cp||0)>=C.range).map(a=>a.uid));
+ if(ok.size<C.minN)L.filter(a=>!ok.has(a.uid)).sort((x,y)=>(y.tcp||y.pet.cp||0)-(x.tcp||x.pet.cp||0)).slice(0,C.minN-ok.size).forEach(a=>ok.add(a.uid));return ok;}
 let arenaKey=null;
 function sunKey(t){const d=new Date(dayKey(t)+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-d.getUTCDay());return d.toISOString().slice(0,10);}
-function aEff(a){return a&&a.week===sunKey(now())?{m:a.medals,w:a.w||0,l:a.l||0,dw:a.dw||0,dl:a.dl||0}:{m:100,w:0,l:0,dw:0,dl:0};}
+// 대전 주 키: 일요일 기준 + 운영자가 주 중간에 초기화하면 r1, r2… 붙음
+function arenaWk(t){const s=sunKey(t),R=cfg&&cfg.pvpRst;return R&&R.wk===s&&R.n?s+'r'+R.n:s;}
+function aEff(a){return a&&a.week===arenaWk(now())?{m:a.medals,w:a.w||0,l:a.l||0,dw:a.dw||0,dl:a.dl||0}:{m:100,w:0,l:0,dw:0,dl:0};}
 function atkPetGet(){const i=atkIdx();if(i==='rep'){const r=repPet();return r?r.p:null;}return i>=0?acc.slots[i]:null;}
 function repPet(){const id=acc.arenaRep;if(id==null)return null;const i=acc.slots.findIndex(q=>q&&q.born===id);if(i>=0)return{i,p:acc.slots[i]};const p=(acc.vil&&acc.vil.pets||[]).find(q=>q.born===id);return p?{i:-1,p}:null;}
-function repModal(){const L=document.getElementById('layer'),all=acc.slots.map((p,i)=>p?{p,w:'성장 슬롯 '+(i+1)}:null).filter(Boolean).concat(vilPets().map(p=>({p,w:p.vb?(BLD[(bOf(p.vb)||{}).k]||{n:'건물'}).n+'에서 일하는 중':'마을'})));
- const cur=acc.arenaRep;L.innerHTML='<div class="overlay" data-close="1"><div class="modal" role="dialog" aria-label="대표 환수 고르기"><b class="serif" style="font-size:20px">대표 환수 고르기</b><p class="muted" style="margin:0">대표 환수는 다른 유저의 도전을 막아요. 어디에 있든(성장 중·마을) 그대로 키우면서 대표로 둘 수 있어요. 스타즈렐름·게스트 등급은 고를 수 없어요.</p><div class="bmlist">'+
-  all.map(({p,w})=>{if(!p.born)p.born=Date.now()+Math.floor(Math.random()*1e6);const no=noArena(p.no),on=p.born===cur;return '<button class="btn '+(on?'teal':'soft')+' bmrow" data-setrep="'+p.born+'" '+(no?'disabled':'')+'><img class="px" src="'+img(p.no)+'" alt=""><span>'+esc(NAMES[p.no])+' · '+stN(p)+' · 전투력 '+fmt(cp(p))+'<small>'+(on?'★ 지금 대표 · ':'')+w+(no?' · 대전 불가 등급':'')+'</small></span></button>';}).join('')+'</div><button class="btn ghost" data-close="1">닫기</button></div></div>';}
-async function setRep(born){const all=acc.slots.filter(Boolean).concat(vilPets()),q=all.find(p=>String(p.born)===String(born));if(!q||noArena(q.no))return;acc.arenaRep=q.born;closeLayer();SFX.play('equip');toast(NAMES[q.no]+'을(를) 대표 환수로 정했어요.');await commit();await syncArena(true);loadArena();}
+function repModal(keep){const L=document.getElementById('layer'),all=acc.slots.map((p,i)=>p?{p,w:'성장 슬롯 '+(i+1)}:null).filter(Boolean).concat(vilPets().map(p=>({p,w:p.vb?(BLD[(bOf(p.vb)||{}).k]||{n:'건물'}).n+'에서 일하는 중':'마을'})));
+ if(!keep)PV.pick=pvLine().map(p=>p.born);const pk=PV.pick||[];
+ const top='<div class="pvpk">'+[0,1,2].map(k=>{const q=all.find(x=>x.p.born===pk[k]);return '<div class="pvpks'+(q?' on':'')+'"><span class="pvn">'+(k+1)+'</span>'+(q?'<img class="px" src="'+img(q.p.no)+'" alt=""><small>'+esc(NAMES[q.p.no])+'</small>':'<small>'+(k===0?'대표':'숨김')+'</small>')+'</div>';}).join('')+'</div>';
+ L.innerHTML='<div class="overlay" data-close="1"><div class="modal" role="dialog" aria-label="출전 순서 정하기"><b class="serif" style="font-size:20px">개인전 출전 순서</b><p class="muted" style="margin:0">누른 순서대로 1·2·3번이 돼요. 다시 누르면 빠져요. 1번(대표)만 다른 유저에게 보이고, 2·3번은 전투에서 나올 때 공개돼요. 스타즈렐름·게스트 등급은 고를 수 없어요.</p>'+top+'<div class="bmlist">'+
+  all.map(({p,w})=>{if(!p.born)p.born=Date.now()+Math.floor(Math.random()*1e6);const no=noArena(p.no),k=pk.indexOf(p.born);return '<button class="btn '+(k>=0?'teal':'soft')+' bmrow" data-pvpick="'+p.born+'" '+(no?'disabled':'')+'><img class="px" src="'+img(p.no)+'" alt=""><span>'+(k>=0?'<b class="pvbadge">'+(k+1)+'번</b> ':'')+esc(NAMES[p.no])+' · '+stN(p)+' · 전투력 '+fmt(cp(p))+'<small>'+w+(p.sick!=null?' · 아픔':'')+(no?' · 대전 불가 등급':'')+'</small></span></button>';}).join('')+'</div><div style="display:flex;gap:8px;justify-content:center"><button class="btn teal" data-pvsave="1" '+(pk.length?'':'disabled')+'>저장</button><button class="btn ghost" data-close="1">닫기</button></div></div></div>';}
+function pvPick(b){const all=pvAll(),q=all.find(p=>String(p.born)===String(b));if(!q||noArena(q.no))return;PV.pick=PV.pick||[];const k=PV.pick.indexOf(q.born);if(k>=0)PV.pick.splice(k,1);else if(PV.pick.length<PV_N)PV.pick.push(q.born);else return toast('최대 '+PV_N+'마리까지 고를 수 있어요. 먼저 하나를 빼 주세요.');SFX.play('tap');repModal(1);}
+async function pvSave(){const pk=(PV.pick||[]).slice(0,PV_N);if(!pk.length)return;acc.pvLine=pk;acc.arenaRep=pk[0];closeLayer();SFX.play('equip');toast('출전 순서를 저장했어요.');await commit();await syncArena(true);loadArena();render();}
+async function setRep(born){PV.pick=[Number(born)].concat((pvLine().map(p=>p.born)).filter(b=>String(b)!==String(born))).slice(0,PV_N);return pvSave();}
 // 스타즈렐름·게스트 등급은 대전에 나갈 수 없어요 (방어·공격 모두)
 const noArena=no=>isGuest(no)||GRADE_N[no]===-2;
+/* 개인전 출전 순서 (최대 3마리): acc.pvLine=[born…] · 1번이 대표(상대에게 보임), 2·3번은 숨김 */
+const PV_N=3;
+function pvAll(){return acc.slots.filter(Boolean).concat(vilPets());}
+function pvLine(){let L=Array.isArray(acc.pvLine)?acc.pvLine.slice(0,PV_N):[];if(!L.length&&acc.arenaRep!=null)L=[acc.arenaRep];const all=pvAll(),out=[];
+ L.forEach(b=>{const p=all.find(q=>q.born===b);if(p&&!noArena(p.no)&&!out.includes(p))out.push(p);});return out;}
+function pvLineFix(){const L=pvLine(),b=L.map(p=>p.born);if(JSON.stringify(b)!==JSON.stringify(acc.pvLine||[])){acc.pvLine=b;}if(L[0]&&acc.arenaRep!==L[0].born)acc.arenaRep=L[0].born;}
+function pvTcp(L){return L.reduce((a,p)=>a+(p.cp!=null&&p.bs?p.cp:cp(p)),0);}
 function atkIdx(){if(PV.atk==='rep'){const r=repPet();if(r&&!noArena(r.p.no)&&r.p.sick==null)return r.i>=0?r.i:'rep';}if(PV.atk!=null&&PV.atk!=='rep'&&acc.slots[PV.atk]&&!noArena(acc.slots[PV.atk].no))return PV.atk;return acc.slots.findIndex(q=>q&&q.sick==null&&!noArena(q.no));}
 function petSnap(p){const s=statsOf(p);return{no:p.no,st:p.st,lv:p.lv,star:p.star||0,cp:powerOf(s),el:ELOF[p.no]||'fire',bs:{hp:s.hp,atk:s.atk,def:s.def,eva:s.eva,pen:s.pen,crit:s.crit}};}
 /* 대표 환수가 비었거나(미등록·해방·삭제) 대전에 못 나가는 환수면 → 가진 환수 중 전투력이 가장 높은 환수로 자동 등록 */
-function autoRep(){const r=repPet();if(r&&!noArena(r.p.no))return false;
+function autoRep(){const L=pvLine();if(L.length){const ch=acc.arenaRep!==L[0].born||JSON.stringify(acc.pvLine||[])!==JSON.stringify(L.map(p=>p.born));pvLineFix();return ch;}const r=repPet();if(r&&!noArena(r.p.no)){acc.pvLine=[r.p.born];return true;}
  const all=acc.slots.filter(Boolean).concat(vilPets()).filter(p=>!noArena(p.no));if(!all.length)return false;
  let best=all[0],bc=cp(best);all.slice(1).forEach(p=>{const c=cp(p);if(c>bc){best=p;bc=c;}});
- if(!best.born)best.born=Date.now()+Math.floor(Math.random()*1e6);if(acc.arenaRep===best.born)return false;acc.arenaRep=best.born;return true;}
-async function syncArena(force){if(MODE!=='player'||!acc||!db)return;if(autoRep()){force=true;save();}if(acc.arenaRep==null&&!force)return;const r0=repPet(),r=r0&&!noArena(r0.p.no)?r0:null,pet=r?petSnap(r.p):null;
- const key=pet?[pet.no,pet.st,pet.lv,pet.cp,JSON.stringify(pet.bs||{}),acc.title||''].join('|'):'none';if(!force&&key===arenaKey)return;arenaKey=key;
- const ref=db.doc('arena/'+acc.uid);try{const s=await ref.get();if(!s.exists){if(!pet)return;await ref.set({uid:acc.uid,id:acc.id,nick:acc.nick||acc.id,week:sunKey(now()),medals:100,w:0,l:0,dw:0,dl:0,pet,title:acc.title||null,t:Date.now()});}else await ref.update({pet,nick:acc.nick||acc.id,title:acc.title||null,t:Date.now()});}catch(e){arenaKey=null;}}
+ if(!best.born)best.born=Date.now()+Math.floor(Math.random()*1e6);acc.arenaRep=best.born;acc.pvLine=[best.born];return true;}
+async function syncArena(force){if(MODE!=='player'||!acc||!db)return;if(autoRep()){force=true;save();}if(acc.arenaRep==null&&!force)return;const L=pvLine(),line=L.map(petSnap),pet=line[0]||null,tcp=line.reduce((a,x)=>a+x.cp,0);
+ const key=pet?JSON.stringify([line.map(x=>[x.no,x.st,x.lv,x.cp,x.bs]),acc.title||'']):'none';if(!force&&key===arenaKey)return;arenaKey=key;
+ const ref=db.doc('arena/'+acc.uid);try{const s=await ref.get();if(!s.exists){if(!pet)return;await ref.set({uid:acc.uid,id:acc.id,nick:acc.nick||acc.id,week:arenaWk(now()),medals:100,w:0,l:0,dw:0,dl:0,pet,line,tcp,title:acc.title||null,t:Date.now()});}else await ref.update({pet,line,tcp,nick:acc.nick||acc.id,title:acc.title||null,t:Date.now()});}catch(e){arenaKey=null;}}
 function bStat(s){const b=snapStats(s);return{hp:b.hp,atk:b.atk};}
 function simBattle(A,D,seed){const R=seeded(seed),sa=snapStats(A),sd=snapStats(D);let ha=sa.hp,hd=sd.hp;const log=[];let turn=0;
  while(ha>0&&hd>0&&turn<40){const aT=turn%2===0,r=hitCalc(aT?sa:sd,aT?sd:sa,R);
@@ -1583,7 +1599,23 @@ function simBattle(A,D,seed){const R=seeded(seed),sa=snapStats(A),sd=snapStats(D
   log.push([aT?0:1,r.dmg,r.crit,r.miss,r.adv,ha,hd]);turn++;}
  const win=hd<=0?true:ha<=0?false:(ha/sa.hp)>(hd/sd.hp);
  return{log,win,hpA:sa.hp,hpD:sd.hp};}
-async function loadArena(){if(!acc)return;PV.loaded=true;try{const wk=sunKey(now());const q=await db.collection('arena').get();PV.list=q.docs.map(d=>d.data()).filter(a=>a&&a.pet);
+/* 개인전 연전: 1번끼리 싸우고, 이긴 환수가 남은 체력 그대로 상대 다음 환수와 싸워요 (회복 없음) */
+function simChain(AL,DL,seed){const R=seeded(seed),SA=AL.map(snapStats),SD=DL.map(snapStats),ha=SA.map(x=>x.hp),hd=SD.map(x=>x.hp),seg=[];let ia=0,id=0;
+ while(ia<SA.length&&id<SD.length&&seg.length<6){const a0=ha[ia],d0=hd[id],log=[];let x=a0,y=d0,turn=0;
+  while(x>0&&y>0&&turn<40){const aT=turn%2===0,r=hitCalc(aT?SA[ia]:SD[id],aT?SD[id]:SA[ia],R);if(aT)y=Math.max(0,y-r.dmg);else x=Math.max(0,x-r.dmg);log.push([aT?0:1,r.dmg,r.crit,r.miss,r.adv,x,y]);turn++;}
+  let ko;if(y<=0)ko='d';else if(x<=0)ko='a';else ko=(x/SA[ia].hp)>(y/SD[id].hp)?'d':'a';
+  ha[ia]=ko==='a'?0:x;hd[id]=ko==='d'?0:y;seg.push({ia,id,a0,d0,log,ko});if(ko==='a')ia++;else id++;}
+ return{seg,win:id>=SD.length,hpA:SA.map(x=>x.hp),hpD:SD.map(x=>x.hp)};}
+function pvAnim(b,role){if(!b.segS)return battleAnim(b,role);const seg=JSON.parse(b.segS),AL=b.a.line||[b.a.pet],DL=b.d.line||[b.d.pet];
+ const hid='<img src="i/pv/pv_hidden.png?'+IMG_V+'" alt="숨은 환수">';
+ const bar=i=>{const sg=seg[i],side=(L,cur,hide)=>L.map((p,j)=>'<span class="pvb'+(j===cur?' cur':'')+(j<cur?' dead':'')+'">'+(hide&&j>cur?hid:'<img class="px" src="'+pim(p)+'" alt="">')+'</span>').join('');
+  return '<div class="pvbar"><div class="pvside a">'+side(AL,sg.ia,role==='def')+'</div><b>'+(i+1)+'전</b><div class="pvside d">'+side(DL,sg.id,role==='atk')+'</div></div>';};
+ const play=(i,inst)=>{const sg=seg[i],pv=seg[i-1],last=i===seg.length-1;
+  const o=Object.assign({},b,{a:{nick:b.a.nick,pet:AL[sg.ia]},d:{nick:b.d.nick,pet:DL[sg.id]},hpA:(b.hpAL||[])[sg.ia]||b.hpA,hpD:(b.hpDL||[])[sg.id]||b.hpD,hpA0:sg.a0,hpD0:sg.d0,logS:JSON.stringify(sg.log),chainBar:bar(i),
+   chain:{i,last,ko:sg.ko,instant:!!inst,who:pv?(pv.ko==='a'?b.a.nick:b.d.nick):'',next:()=>play(i+1),skip:()=>play(seg.length-1,true)}});battleAnim(o,role);};
+ play(0);}
+function pvDLine(dd){return Array.isArray(dd.line)&&dd.line.length?dd.line:dd.pet?[dd.pet]:[];}
+async function loadArena(){if(!acc)return;PV.loaded=true;try{const wk=arenaWk(now());const q=await db.collection('arena').get();PV.list=q.docs.map(d=>d.data()).filter(a=>a&&a.pet);
   const b1=await db.collection('battles').where('duid','==',acc.uid).where('week','==',wk).get();const b2=await db.collection('battles').where('auid','==',acc.uid).where('week','==',wk).get();
   PV.logs=b1.docs.map(d=>Object.assign({id:d.id,role:'def'},d.data())).concat(b2.docs.map(d=>Object.assign({id:d.id,role:'atk'},d.data()))).sort((x,y)=>y.t-x.t).slice(0,20);}
  catch(e){PV.list=PV.list||[];PV.logs=PV.logs||[];toast('대전 정보를 불러오지 못했어요.');}
@@ -1593,42 +1625,42 @@ async function fight(uid,re){if(PV.busy)return;const ad=accDaily();
  if(re){if(!(acc.inv.sec_pvp>0))return toast('대전재도전비서가 없어요. 상점에서 살 수 있어요.');}
  else{if((ad.pvp||0)>=PVP_DAILY)return toast('오늘 공격 횟수를 다 썼어요. 내일 오전 6시에 다시 할 수 있어요.');
  if((ad.pvpTo||[]).includes(uid))return toast('같은 상대는 하루에 한 번만 도전할 수 있어요. (대전재도전비서로 한 번 더 할 수 있어요)');}
- if(autoRep())save();const me=repPet();if(!me)return toast('대전에 나갈 수 있는 환수가 없어요.');
- const ai=atkIdx(),ap=atkPetGet();if(!ap)return toast('출전할 환수를 골라 주세요.');if(noArena(ap.no))return toast('스타즈렐름·게스트 등급은 대전에 나갈 수 없어요.');if(ap.sick!=null)return toast('아픈 환수는 대전에 나갈 수 없어요.');
+ if(autoRep())save();const ML=pvLine().filter(p=>p.sick==null);if(!pvLine().length)return toast('대전에 나갈 수 있는 환수가 없어요.');if(!ML.length)return toast('출전 순서의 환수가 모두 아파요. 치료하거나 순서를 바꿔 주세요.');
  PV.busy=true;try{
   const dRef=db.doc('arena/'+uid),ds=await dRef.get();if(!ds.exists||!ds.data().pet){toast('상대 정보를 찾지 못했어요.');return;}const dd=ds.data();
   const myRef=db.doc('arena/'+acc.uid);let ms=await myRef.get();if(!ms.exists){await syncArena(true);ms=await myRef.get();}const mine=ms.exists?ms.data():null;
-  const A=petSnap(ap),D=dd.pet;
-  if(!pvpAllowed(A.cp,(PV.list||[]).map(a=>a.uid===uid?dd:a).concat((PV.list||[]).some(a=>a.uid===uid)?[]:[dd])).has(uid)){toast('전투력 차이가 너무 커서 도전할 수 없어요. (내 전투력의 '+pvpCfg().range+'% 이상인 상대만)');return;}
-  const res=simBattle(A,D,Math.floor(rnd()*4294967296)),T=pvpTier(pvpRatio(A.cp,D.cp||0)),C=pvpCfg(),today=dayKey(now());
+  const AL=ML.map(petSnap),DL=pvDLine(dd),A=AL[0],D=DL[0],aT=AL.reduce((x,q)=>x+q.cp,0),dT=dd.tcp||DL.reduce((x,q)=>x+(q.cp||0),0);
+  if(!pvpAllowed(aT,(PV.list||[]).map(a=>a.uid===uid?dd:a).concat((PV.list||[]).some(a=>a.uid===uid)?[]:[dd])).has(uid)){toast('전투력 차이가 너무 커서 도전할 수 없어요. (내 전투력의 '+pvpCfg().range+'% 이상인 상대만)');return;}
+  const res=simChain(AL,DL,Math.floor(rnd()*4294967296)),T=pvpTier(pvpRatio(aT,dT)),C=pvpCfg(),today=dayKey(now());
   const dc=dd.dcap&&dd.dcap.d===today?dd.dcap.n:0,shield=res.win&&dc>=C.cap;/* 오늘 방어로 메달 잃은 횟수가 상한이면 보호막 */
-  const wk=sunKey(now()),ea=aEff(mine),ed=aEff(dd),na=Math.max(0,ea.m+(res.win?T[1]:-PVP_LOSE)),nd=Math.max(0,ed.m+(res.win?(shield?0:-T[2]):DEF_WIN));
+  const wk=arenaWk(now()),ea=aEff(mine),ed=aEff(dd),na=Math.max(0,ea.m+(res.win?T[1]:-PVP_LOSE)),nd=Math.max(0,ed.m+(res.win?(shield?0:-T[2]):DEF_WIN));
   if(re){acc.inv.sec_pvp--;ad.pvpRe=(ad.pvpRe||0)+1;if(!(ad.pvpTo||[]).includes(uid))ad.pvpTo=(ad.pvpTo||[]).concat([uid]);}else{ad.pvp=(ad.pvp||0)+1;ad.pvpTo=(ad.pvpTo||[]).concat([uid]);}await save();
   if(res.win)acc.pvpWins=(acc.pvpWins||0)+1;
   await myRef.update({week:wk,medals:na,w:ea.w+(res.win?1:0),l:ea.l+(res.win?0:1),dw:ea.dw,dl:ea.dl});
   await dRef.update({week:wk,medals:nd,w:ed.w,l:ed.l,dw:ed.dw+(res.win?0:1),dl:ed.dl+(res.win?1:0),dcap:{d:today,n:dc+(res.win&&!shield?1:0)}});
-  const b={t:Date.now(),week:wk,auid:acc.uid,duid:uid,a:{nick:acc.nick||acc.id,pet:A},d:{nick:dd.nick,pet:D},win:res.win,da:na-ea.m,dd:nd-ed.m,shield:shield?1:0,ma:na,md:nd,hpA:res.hpA,hpD:res.hpD,logS:JSON.stringify(res.log)};
+  const b={t:Date.now(),week:wk,kind:'chain',auid:acc.uid,duid:uid,a:{nick:acc.nick||acc.id,pet:A,line:AL},d:{nick:dd.nick,pet:D,line:DL},win:res.win,da:na-ea.m,dd:nd-ed.m,shield:shield?1:0,ma:na,md:nd,hpA:res.hpA[0],hpD:res.hpD[0],hpAL:res.hpA,hpDL:res.hpD,segS:JSON.stringify(res.seg)};
   try{await db.collection('battles').add(b);}catch(e){}
-  render();battleAnim(b,'atk');
+  render();pvAnim(b,'atk');
  }catch(e){toast('대전에 실패했어요: '+(e&&e.message||e));}finally{PV.busy=false;}}
 function vArena(){if(!PV.loaded)setTimeout(loadArena,0);if(SO.users==null)setTimeout(loadUsers,0);titleCheck();
- const r=repPet(),me=(PV.list||[]).find(a=>a.uid===acc.uid),e=aEff(me),ad=accDaily(),used=(ad.pvp||0)>=PVP_DAILY,left=Math.max(0,PVP_DAILY-(ad.pvp||0)),tab=SO.tab||'rec';
+ const r=pvLine()[0]||null,me=(PV.list||[]).find(a=>a.uid===acc.uid),e=aEff(me),ad=accDaily(),used=(ad.pvp||0)>=PVP_DAILY,left=Math.max(0,PVP_DAILY-(ad.pvp||0)),tab=SO.tab||'rec';
  const MP='<img class="px mp" src="i/ui2/muhon_pae.png" alt="무혼패">';
  let h='<div class="duel"><div class="dban"><b class="serif">무혼 대전장</b></div><div class="dtop"><span class="dmp">'+MP+'<b>'+e.m+'</b><small>이번 주 무혼패</small></span><span class="dleft"><img src="i/ui2/icon_duel.png" alt=""> 남은 도전 <b>'+left+'/'+PVP_DAILY+'</b></span><span class="dhs"><img src="i/ui2/icon_heart_on.png" alt=""> 오늘 남은 하트 <b>'+(5-heartsToday().length)+'/5</b></span><span class="muted">매주 일요일 오전 6시 무혼패 초기화 (기본 100)</span></div>';
- h+='<div class="dgrid"><div class="dleftcol"><div class="dcaph">나의 대표 환수 <small>· 방어에 나가요</small></div><div class="dcard">';
- if(r){const s=petSnap(r.p);h+='<div class="dc-name serif">'+esc(NAMES[s.no])+'</div><div class="dc-info"><span class="dc-tags">'+elTag(s.el)+'</span><small>'+stN(s)+' · Lv '+s.lv+'</small><small>전투력 <b>'+fmt(s.cp)+'</b></small>'+tPlate(acc.title,1)+'<small class="dc-rec">공격 '+e.w+'승 '+e.l+'패 · 방어 '+e.dw+'승 '+e.dl+'패</small></div><img class="px dc-pet" src="'+img(s.no)+'" alt="">';}
- else h+='<div class="dc-name serif">비어 있음</div><div class="dc-info"><small>[대표 고르기]에서 대표 환수를 정해 주세요.</small></div>';
- h+='</div><button class="btn soft dgo" data-repmodal="1"><img src="i/ui2/icon_go_village.png" alt=""> 대표 고르기</button>';
- if(atkIdx()!==-1){const ai=atkIdx(),rr=repPet();h+='<div class="card dpick"><b>출전 환수</b><div class="slots" style="margin:6px 0 0">'+(rr&&rr.i<0&&!noArena(rr.p.no)?'<button class="slot'+(ai==='rep'?' on':'')+'" data-atk="rep"><img class="px" src="'+img(rr.p.no)+'" alt=""><span><b>'+esc(NAMES[rr.p.no])+' ★대표</b><small>'+elName(ELOF[rr.p.no])+' · 전투력 '+fmt(cp(rr.p))+(rr.p.sick!=null?' · 아픔':'')+'</small></span></button>':'')+acc.slots.map((q,i)=>q?'<button class="slot'+(ai===i?' on':'')+'" data-atk="'+i+'" '+(noArena(q.no)?'disabled title="스타즈렐름·게스트 등급은 대전에 나갈 수 없어요"':'')+'><img class="px" src="'+img(q.no)+'" alt=""><span><b>'+esc(NAMES[q.no])+'</b><small>'+elName(ELOF[q.no])+' · 전투력 '+fmt(cp(q))+(q.sick!=null?' · 아픔':'')+'</small></span></button>':'').join('')+'</div></div>';}
- else h+='<div class="card dpick"><p class="muted" style="margin:0">대전에 나갈 수 있는 환수가 없어요. (스타즈렐름·게스트 등급은 나갈 수 없어요)</p></div>';
+ const LN=pvLine();
+ h+='<div class="dgrid"><div class="dleftcol"><div class="dcaph">개인전 출전 순서 <small>· 이 순서로 공격·방어에 나가요</small></div><div class="dcard pvline">';
+ if(LN.length){h+=[0,1,2].map(k=>{const q=LN[k];if(!q)return '<div class="pvl empty"><span class="pvn">'+(k+1)+'</span><small>비어 있음</small></div>';const sn=petSnap(q);return '<div class="pvl'+(k===0?' rep':'')+(q.sick!=null?' sick':'')+'"><span class="pvn">'+(k+1)+'</span><img class="px" src="'+img(sn.no)+'" alt=""><div><b>'+esc(NAMES[sn.no])+'</b><small>'+elTag(sn.el)+' '+stN(sn)+' · 전투력 '+fmt(sn.cp)+(q.sick!=null?' · 아픔':'')+'</small><small class="pvtag">'+(k===0?'대표 · 상대에게 보여요':'숨김 · 전투에서 공개')+'</small></div></div>';}).join('')+
+  '<div class="pvsum">팀 전투력 <b>'+fmt(pvTcp(LN))+'</b>'+tPlate(acc.title,1)+'<small class="dc-rec">공격 '+e.w+'승 '+e.l+'패 · 방어 '+e.dw+'승 '+e.dl+'패</small></div>';}
+ else h+='<div class="dc-name serif">비어 있음</div><div class="dc-info"><small>[순서 정하기]에서 출전할 환수를 골라 주세요.</small></div>';
+ h+='</div><button class="btn soft dgo" data-repmodal="1"><img src="i/ui2/icon_go_village.png" alt=""> 순서 정하기</button>';
+ h+='<p class="muted dnote pgdesc" style="margin:6px 2px 0">연전 방식: 1번끼리 먼저 싸우고, 이긴 환수는 <b>남은 체력 그대로</b> 상대 다음 환수와 싸워요. 한쪽 환수가 모두 쓰러지면 끝나요.</p>';
  h+='</div><div class="drightcol"><div class="dtabs">'+[['rec','추천 상대','icon_recommend'],['all','전체 유저','icon_users'],['rank','순위','icon_rank'],['log','대전 기록','icon_history']].map(([k,n,ic])=>'<button class="'+(tab===k?'on':'')+'" data-dtab="'+k+'"><img src="i/ui2/'+ic+'.png" alt="">'+n+'</button>').join('')+'<button class="btn soft sm" data-pvprefresh="1" style="margin-left:auto">새로고침</button></div>';
  const users={};(SO.users||[]).forEach(u=>{users[u.uid]=u;});
- const atkEl=atkIdx()!==-1?ELOF[atkPetGet().no]:null;
- const myCp=atkIdx()!==-1&&atkPetGet()?cp(atkPetGet()):0,allow=pvpAllowed(myCp,PV.list);
- const fightBtn=a=>{if(!r||atkIdx()<0||!a.pet)return '';if(!allow.has(a.uid))return '<button class="btn soft sm dbtn" disabled title="내 전투력의 '+pvpCfg().range+'% 미만인 상대예요">너무 약한 상대</button>';const gm=pvpTier(pvpRatio(myCp,a.pet.cp||0))[1];if((ad.pvpTo||[]).includes(a.uid))return (acc.inv.sec_pvp||0)>0?'<button class="btn sm dbtn" data-refight="'+esc(a.uid)+'" '+(PV.busy?'disabled':'')+'><img src="'+ITEMS.sec_pvp.img+'" alt=""> 재도전</button>':'<button class="btn soft sm dbtn" disabled>오늘 도전함</button>';
+ const atkEl=r?ELOF[r.no]:null;
+ const myCp=pvTcp(pvLine()),allow=pvpAllowed(myCp,PV.list);
+ const fightBtn=a=>{if(!r||!a.pet)return '';if(!allow.has(a.uid))return '<button class="btn soft sm dbtn" disabled title="내 전투력의 '+pvpCfg().range+'% 미만인 상대예요">너무 약한 상대</button>';const gm=pvpTier(pvpRatio(myCp,a.tcp||a.pet.cp||0))[1];if((ad.pvpTo||[]).includes(a.uid))return (acc.inv.sec_pvp||0)>0?'<button class="btn sm dbtn" data-refight="'+esc(a.uid)+'" '+(PV.busy?'disabled':'')+'><img src="'+ITEMS.sec_pvp.img+'" alt=""> 재도전</button>':'<button class="btn soft sm dbtn" disabled>오늘 도전함</button>';
   if(used)return (acc.inv.sec_pvp||0)>0?'<button class="btn sm dbtn" data-refight="'+esc(a.uid)+'" '+(PV.busy?'disabled':'')+'><img src="'+ITEMS.sec_pvp.img+'" alt=""> 추가 도전</button>':'';return '<button class="btn sm dbtn" data-fight="'+esc(a.uid)+'" '+(PV.busy?'disabled':'')+'><img src="i/ui2/icon_duel.png" alt=""> 도전 <small class="dgain">+'+gm+'</small></button>';};
  const rowH=(uid,a,extra,rk)=>{const u=users[uid]||{},pet=a&&a.pet,me2=uid===acc.uid,adv=pet&&atkEl?(isAdv(atkEl,pet.el)?'<span class="advg">상성 유리</span>':isAdv(pet.el,atkEl)?'<span class="advb">상성 불리</span>':''):'';
-  return '<div class="drow'+(me2?' me':'')+(rk&&rk<=3?' rk'+rk:'')+'"><div class="dframe">'+(extra||'')+'<div class="dmirror">'+(pet?'<img class="px" src="'+img(pet.no)+'" alt="">':'<img src="i/ui2/icon_users.png" alt="" style="opacity:.6">')+'</div><div class="dinfo"><div class="dname">'+nickT(u.nick||(a&&a.nick)||'?',u.title||(a&&a.title)||null)+'</div><small class="dsub">'+(pet?esc(NAMES[pet.no])+' '+elTag(pet.el)+' '+adv+' · 전투력 '+fmt(pet.cp):'대표 환수 없음')+'</small><small class="dsub">'+(a?MP.replace('class="px mp"','class="px mp sm"')+' '+aEff(a).m+' · ':'')+'<img class="hico" src="i/ui2/icon_heart_on.png" alt=""> '+(u.hearts||0)+'</small></div></div><div class="dbtns">'+(me2?'<span class="muted">나</span>':fightBtn(a||{uid})+(u.vil?'<button class="btn soft sm dbtn" data-visit="'+esc(uid)+'"><img src="i/ui2/icon_visit.png" alt=""> 마을 구경</button>':'')+(u.uid?heartBtn(uid):''))+'</div></div>';};
+  return '<div class="drow'+(me2?' me':'')+(rk&&rk<=3?' rk'+rk:'')+'"><div class="dframe">'+(extra||'')+'<div class="dmirror">'+(pet?'<img class="px" src="'+img(pet.no)+'" alt="">':'<img src="i/ui2/icon_users.png" alt="" style="opacity:.6">')+'</div><div class="dinfo"><div class="dname">'+nickT(u.nick||(a&&a.nick)||'?',u.title||(a&&a.title)||null)+'</div><small class="dsub">'+(pet?esc(NAMES[pet.no])+' '+elTag(pet.el)+' '+adv+' · '+(a&&pvDLine(a).length>1?'팀 전투력 '+fmt(a.tcp||pvDLine(a).reduce((x,q)=>x+(q.cp||0),0))+' ('+pvDLine(a).length+'마리)':'전투력 '+fmt(pet.cp))+(a&&pvDLine(a).length>1?' <span class="pvhid" title="전투에서 공개돼요">'+pvDLine(a).slice(1).map(()=>'<img src="i/pv/pv_hidden.png?'+IMG_V+'" alt="숨은 환수">').join('')+'</span>':''):'대표 환수 없음')+'</small><small class="dsub">'+(a?MP.replace('class="px mp"','class="px mp sm"')+' '+aEff(a).m+' · ':'')+'<img class="hico" src="i/ui2/icon_heart_on.png" alt=""> '+(u.hearts||0)+'</small></div></div><div class="dbtns">'+(me2?'<span class="muted">나</span>':fightBtn(a||{uid})+(u.vil?'<button class="btn soft sm dbtn" data-visit="'+esc(uid)+'"><img src="i/ui2/icon_visit.png" alt=""> 마을 구경</button>':'')+(u.uid?heartBtn(uid):''))+'</div></div>';};
  const arena={};(PV.list||[]).forEach(a=>{arena[a.uid]=a;});
  if(tab==='rec'){const opp=(PV.list||[]).filter(a=>a.uid!==acc.uid).map(a=>Object.assign({},a,{em:aEff(a).m,ok:allow.has(a.uid)?0:1})).sort((x,y)=>x.ok-y.ok||Math.abs(x.em-e.m)-Math.abs(y.em-e.m)||y.em-x.em).slice(0,10);
   h+=PV.list==null?'<p class="muted">불러오는 중…</p>':opp.length?'<div class="drows">'+opp.map(a=>rowH(a.uid,a)).join('')+'</div>':'<p class="muted">아직 도전할 상대가 없어요.</p>';
@@ -1663,12 +1695,14 @@ function abPlate(nick,P,id){return '<div class="abp-top"><b>'+esc(pnm(P))+'</b>'
 function battleAnim(b,role){const L=document.getElementById('layer'),log=JSON.parse(b.logS||'[]'),A=b.a.pet,D=b.d.pet,boss=b.kind==='boss',tw=b.kind==='tower'||b.kind==='xmas';fxPreload([A.boss?null:A.no,D.boss?null:D.no]);let sp=1,i=0,done=false,alive=true;
  L.innerHTML='<div class="overlay"><div class="abox'+(boss?' bossf':'')+'" role="dialog" aria-label="'+(boss?'월드보스 토벌':'환수 대전')+'"><div class="abf'+(tw?' twbf':'')+'" id="abf"'+(tw&&b.bgUrl?' style="background-image:url('+b.bgUrl+')"':'')+'><div class="abp abp-d">'+abPlate(b.d.nick,D,'hD')+'</div><img class="px abpet abpet-d'+(boss||(tw&&D.big)?' abboss':'')+(D.fb?' twfb':'')+'" id="pD" src="'+pim(D)+'" alt=""><img class="px abpet abpet-a" id="pA" src="'+pim(A)+'" alt=""><div class="abp abp-a">'+abPlate(b.a.nick,A,'hA')+'</div><div id="abfx"></div></div><div class="abmsg" id="abMsg"></div><div class="abbtn" id="abBtns"><button class="btn soft sm" id="abFast">빨리 보기</button><button class="btn soft sm" id="abSkip">결과 바로 보기</button></div></div></div>';
  const $=id=>document.getElementById(id),msg=t=>{const m=$('abMsg');if(m)m.innerHTML=t;},ok=()=>alive&&$('abf');
+ if(b.chainBar){const f=$('abf');if(f)f.insertAdjacentHTML('beforeend',b.chainBar);}
  const hp=(ha,hd)=>{[['hA',ha,b.hpA],['hD',hd,b.hpD]].forEach(([id,v,m])=>{const e=$(id);if(!e)return;const w=Math.max(0,v/m*100);e.style.width=w+'%';e.style.background=w>50?'#4caf50':w>20?'#f0b429':'#e5484d';$(id+'n').textContent=fmt(Math.ceil(v))+' / '+fmt(m);});};
  const num=(target,txt,cls)=>{const t=$(target),f=$('abfx');if(!t||!f)return;const box=$('abf').getBoundingClientRect(),r=t.getBoundingClientRect();const n=document.createElement('div');n.className='abdmg '+(cls||'');n.textContent=txt;n.style.left=(r.left-box.left+r.width/2)+'px';n.style.top=(r.top-box.top+6)+'px';f.appendChild(n);setTimeout(()=>n.remove(),1000);};
  hp(b.hpA0!=null?b.hpA0:b.hpA,b.hpD0!=null?b.hpD0:b.hpD);
- msg(tw?'<b>'+esc(b.lbl)+'</b> · '+esc(pnm(A))+'이(가) <b>'+esc(pnm(D))+'</b>에게 맞선다!':boss?'<b>'+esc(b.a.nick)+'</b>의 '+esc(pnm(A))+'이(가) 월드보스 <b>'+esc(pnm(D))+'</b>에게 맞선다!':'<b>'+esc(b.a.nick)+'</b>의 '+esc(pnm(A))+'이(가) <b>'+esc(b.d.nick)+'</b>의 '+esc(pnm(D))+'에게 도전했다!');
+ msg(b.chain&&b.chain.i>0?'<b>'+esc(b.chain.who)+'</b>의 '+esc(pnm(b.chain.who===b.a.nick?A:D))+' 등장! 남은 체력 그대로 이어서 싸운다!':tw?'<b>'+esc(b.lbl)+'</b> · '+esc(pnm(A))+'이(가) <b>'+esc(pnm(D))+'</b>에게 맞선다!':boss?'<b>'+esc(b.a.nick)+'</b>의 '+esc(pnm(A))+'이(가) 월드보스 <b>'+esc(pnm(D))+'</b>에게 맞선다!':'<b>'+esc(b.a.nick)+'</b>의 '+esc(pnm(A))+'이(가) <b>'+esc(b.d.nick)+'</b>의 '+esc(pnm(D))+'에게 도전했다!');
  function finish(quick){if(done||!ok())return;done=true;const last=log[log.length-1]||[0,0,0,0,0,b.hpA,b.hpD];hp(last[5],last[6]);
-  if(last[6]<=0)$('pD').classList.add('faint');if(last[5]<=0)$('pA').classList.add('faint');
+  if(last[6]<=0||(b.chain&&b.chain.ko==='d'))$('pD').classList.add('faint');if(last[5]<=0||(b.chain&&b.chain.ko==='a'))$('pA').classList.add('faint');
+  if(b.chain&&!b.chain.last){const fl=b.chain.ko==='d'?D:A,who=b.chain.ko==='d'?b.d.nick:b.a.nick;msg((last[5]>0&&last[6]>0?'시간 초과! ':'')+'<b>'+esc(who)+'</b>의 '+esc(pnm(fl))+'이(가) 쓰러졌다!');const bt0=$('abBtns');if(bt0)bt0.style.visibility='hidden';setTimeout(()=>{if(alive)b.chain.next();},quick?120:1200);return;}
   if(boss)msg(last[6]<=0?'<b style="color:#c8281e">'+esc(pnm(D))+'</b>이(가) 쓰러졌다! 토벌 성공!':last[5]<=0?esc(pnm(A))+'이(가) 쓰러졌다…':'공격 시간이 끝났다! '+esc(pnm(A))+'이(가) 물러난다.');
   else if(tw)msg(b.win?'<b style="color:#ffd36e">'+esc(pnm(D))+'</b>을(를) 쓰러뜨렸다!':esc(pnm(A))+'이(가) 쓰러졌다…');
   else msg((last[5]>0&&last[6]>0?'시간 초과! 남은 체력 비율이 높은 쪽이 이겼어요. ':'')+'<b>'+esc(b.win?b.a.nick:b.d.nick)+'</b>의 승리!');
@@ -1689,9 +1723,10 @@ function battleAnim(b,role){const L=document.getElementById('layer'),log=JSON.pa
     msg(base+(crit?' <b style="color:#ffd36e">치명타!</b>':'')+(adv?' <b style="color:#7cf0a0">효과가 굉장했다!</b>':''));}
    setTimeout(step,Math.round(850/sp));},Math.round(hitAt/sp));}
  $('abFast').onclick=()=>{sp=sp>1?1:3;$('abFast').textContent=sp>1?'보통 속도':'빨리 보기';};
- $('abSkip').onclick=()=>finish(true);
+ $('abSkip').onclick=()=>{if(b.chain&&!b.chain.last){alive=false;b.chain.skip();}else finish(true);};
+ if(b.chain&&b.chain.instant){finish(true);return;}
  SFX.play('whoosh');if(tw&&D.big){const f=$('abfx');if(f){const c=document.createElement('div');c.className='twcut';c.innerHTML='<small>'+esc(b.cut||'수문장')+'</small><b>'+esc(pnm(D))+'</b>';f.appendChild(c);setTimeout(()=>c.remove(),1900);}SFX.play('thud');setTimeout(step,2000);}else setTimeout(step,1300);}
-function replay(id){const b=(PV.logs||[]).find(x=>x.id===id);if(b)battleAnim(b,b.role);}
+function replay(id){const b=(PV.logs||[]).find(x=>x.id===id);if(b)pvAnim(b,b.role);}
 
 
 /* ================= 고유 스킬 · 도트 이펙트 ================= */
@@ -2111,7 +2146,7 @@ function render(){if(TEST)setTimeout(testBar,0);
  if(!acc){app.innerHTML=loginView(S.loginMsg||'');return;}
  if(MODE==='admin'){const ov=document.querySelector('.admvv'),osc=ov?[ov.scrollLeft,ov.scrollTop,AS.tgt&&AS.tgt.uid]:null;app.innerHTML=isAdmin()?adminHeader()+'<main>'+adminBody()+'</main>':'<main><div class="card">운영자 계정이 아니에요. <button class="btn sm" data-a2="logout">로그아웃</button></div></main>';if(isAdmin()){admIcons();admVvScroll(osc);}return;}
  const keep=document.activeElement&&document.activeElement.id;
- const body={village:vVillage,home:vHome,train:vTrainHub,gear:vGear,bag:vBag,shop:vShop,code:vCode,dex:vDex,pvp:vArena,boss:vBoss,tower:vTower,xmas:vXmas,visit:vVisit,guest:vGuest,mail:vMail,support:vSupport,dgn:vDgn,kr:vKr,lotto:vLotto,sj:vSj}[view]||vVillage;
+ const body={village:vVillage,home:vHome,train:vTrainHub,gear:vGear,bag:vBag,shop:vShop,code:vCode,dex:vDex,pvp:vArena,boss:vBoss,tower:vTower,xmas:vXmas,visit:vVisit,guest:vGuest,mail:vMail,support:vSupport,dgn:vDgn,kr:vKr,lotto:vLotto,sj:vSj,team:vTeam,kb:vKb}[view]||vVillage;
  let inner;try{inner=body();}catch(e){console.error(e);inner='<div class="card"><b>화면을 그리는 중 문제가 생겼어요.</b><p class="muted">'+esc(String(e&&e.message||e))+'</p><button class="btn sm" data-view="home">환수 화면으로</button></div>';}
  const sv0=document.getElementById('vview'),ks=sv0&&view==='village'?[sv0.scrollLeft,sv0.scrollTop]:null,wy=window.scrollY,same=S._lastView===view;if(!same&&view==='village')S._vEnter=1;S._lastView=view;
  patchHTML(app,header()+'<main class="v-'+view+'">'+inner+'</main>'+resultOverlay()+errandOverlay(),!same);
@@ -2156,28 +2191,40 @@ const TW_BOSS={10:['b10','외다리 도깨비 대장',75,'도깨비 방망이','
  40:['b40','장산범',63,'홀리는 울음','shock'],50:['b50','토왕 장군',151,'토왕의 언월도','slash'],60:['b60','불가사리',147,'쇠 삼키기','bite'],
  70:['b70','구미호',8,'아홉 꼬리 여우불','orbs'],80:['b80','삼목신장',94,'제3의 눈','beam'],100:['b100','천마',119,'천마군림','vortex']};
 const TW_B90=[['b90a','흑화 주작',24,'검은 불새','pillar','fire'],['b90b','흑화 청룡',40,'흑룡승천','beam','wood'],['b90c','흑화 백호',72,'흑풍 발톱','claw','metal'],['b90d','흑화 현무',56,'검은 해일','wave','water']];
+// 이중속성 시즌 (2026-12~): 구역마다 이중속성 몬스터 1종 추가 · 30·60·100층 수문장 교체 · 정상 배경 교체
+const TW_DUAL_FROM='2026-12';
+const TW_MON2={2:['m02d','쇳물 도깨비',49,'쇳물 끼얹기','ball','fire|metal'],3:['m03d','물풀 아귀',1,'물풀 옭아매기','vine','water|wood'],4:['m04d','들불 사슴',25,'들불 질주','burst','wood|fire'],
+ 5:['m05d','청동 토우',149,'청동 방패 찍기','rock','earth|metal'],6:['m06d','서리 칼귀',145,'서리 칼날','slash','metal|water'],7:['m07d','물그림자',106,'검은 물안개','vortex','yin|water'],
+ 8:['m08d','삼족 화조',83,'태양 깃','beam','yang|fire'],10:['m10c','쌍검 천장',72,'쌍검 천벌','slash','yang|metal']};
+const TW_BOSS2={30:['b30x','쌍두 이무기',35,'쌍두 물기둥','wave','water|wood'],60:['b60x','용광 불가사리',147,'쇳물 삼키기','bite','metal|fire'],100:['b100x','혼원 천마',119,'혼원귀일','vortex','yin|yang']};
+function twDual(sea){return (sea||twSeason())>=TW_DUAL_FROM;}
+// 시즌 난이도 배율 (운영자 사이트에서 수정 · 비워 두면 이중속성 시즌부터 1.5배)
+function twMul(sea){sea=sea||twSeason();const m=cfg&&cfg.twm&&cfg.twm[sea];return m>0?+m:twDual(sea)?1.5:1;}
+function twBg(f){const z=twZone(f);return z===10&&twDual()?'tw_bg10x':'tw_bg'+String(z).padStart(2,'0');}
+function twPal(el){if(!String(el).includes('|'))return el==='neutral'?'neutral':el;if(!PAL[el]){const [a,b]=el.split('|').map(x=>PAL[x]||PAL.fire);PAL[el]=[a[0],b[1],a[2],b[3]];}return el;}
 const TW_SHADOW=[7,13,21,27,33,36,46,51,58,61,66,70,75,87,92,96,107,112,115,123,129,136,143,150,153];
 const TW_RANDEL=['fire','water','wood','earth','metal','yang','yin'];
 // 받은 그림 파일 표시 (그림이 들어오면 키를 추가)
-const TW_ART={c_atk_m:1,b10:1,b100:1,b20:1,b30:1,b40:1,b50:1,b60:1,b70:1,b80:1,b90a:1,b90b:1,b90c:1,b90d:1,c_atk_s:1,c_bet:1,c_coin_m:1,c_coin_s:1,c_def_s:1,c_drain:1,c_elem:1,c_first:1,c_fox:1,c_heal_all:1,c_heal_l:1,c_heal_s:1,c_revive:1,c_toad:1,m01a:1,m01b:1,m01c:1,m02a:1,m02b:1,m02c:1,m03a:1,m03b:1,m03c:1,m04a:1,m04b:1,m04c:1,m05a:1,m05b:1,m05c:1,m06a:1,m06b:1,m06c:1,m07a:1,m07b:1,m07c:1,m08a:1,m08b:1,m08c:1,m10a:1,m10b:1,tw_bg01:1,tw_bg02:1,tw_bg03:1,tw_bg04:1,tw_bg05:1,tw_bg06:1,tw_bg07:1,tw_bg08:1,tw_bg09:1,tw_bg10:1,ui_boss_cut:1,ui_card_l:1,ui_card_n:1,ui_card_r:1,ui_fall:1,ui_floor:1,ui_hall:1,ui_hpbar:1,ui_medal1:1,ui_medal2:1,ui_medal3:1,ui_rank:1,ui_ticket:1,ui_tw_banner:1};
+const TW_ART={m02d:1,m03d:1,m04d:1,m05d:1,m06d:1,m07d:1,m08d:1,m10c:1,b30x:1,b60x:1,b100x:1,tw_bg10x:1,c_atk_m:1,b10:1,b100:1,b20:1,b30:1,b40:1,b50:1,b60:1,b70:1,b80:1,b90a:1,b90b:1,b90c:1,b90d:1,c_atk_s:1,c_bet:1,c_coin_m:1,c_coin_s:1,c_def_s:1,c_drain:1,c_elem:1,c_first:1,c_fox:1,c_heal_all:1,c_heal_l:1,c_heal_s:1,c_revive:1,c_toad:1,m01a:1,m01b:1,m01c:1,m02a:1,m02b:1,m02c:1,m03a:1,m03b:1,m03c:1,m04a:1,m04b:1,m04c:1,m05a:1,m05b:1,m05c:1,m06a:1,m06b:1,m06c:1,m07a:1,m07b:1,m07c:1,m08a:1,m08b:1,m08c:1,m10a:1,m10b:1,tw_bg01:1,tw_bg02:1,tw_bg03:1,tw_bg04:1,tw_bg05:1,tw_bg06:1,tw_bg07:1,tw_bg08:1,tw_bg09:1,tw_bg10:1,ui_boss_cut:1,ui_card_l:1,ui_card_n:1,ui_card_r:1,ui_fall:1,ui_floor:1,ui_hall:1,ui_hpbar:1,ui_medal1:1,ui_medal2:1,ui_medal3:1,ui_rank:1,ui_ticket:1,ui_tw_banner:1};
 function twImg(k,fb){return TW_ART[k]?'t/'+k+'.png?'+IMG_V:fb;}
 function twSeason(t){return dayKey(t||now()).slice(0,7);}
 function twPrevSeason(){const [y,m]=twSeason().split('-').map(Number);return m===1?(y-1)+'-12':y+'-'+String(m-1).padStart(2,'0');}
 function twState(){const s=twSeason();if(!acc.tower||acc.tower.season!==s)acc.tower={season:s,best:0,bestT:0,bestNo:null,run:null};return acc.tower;}
 // 구천탑 몬스터: 1층 체력 114·공격 34·방어 21·확률 12 → 100층 9412·2206·1323·72 (구역 n = 3+n단계 기준) · 수문장 체력 ×1.6 공격 ×1.2
 const TW_A={hp:[114,9412],atk:[34,2206],def:[21,1323]};
-function twMonStat(f,boss){const t=(f-1)/99,r={};for(const k in TW_A){const [a,b]=TW_A[k];r[k]=Math.round(a*Math.pow(b/a,t));}const rr=Math.round(12+60*t);r.eva=rr;r.pen=rr;r.crit=rr;if(boss){r.hp=Math.round(r.hp*1.6);r.atk=Math.round(r.atk*1.2);}return r;}
+function twMonStat(f,boss){const t=(f-1)/99,r={},mu=twMul();for(const k in TW_A){const [a,b]=TW_A[k];r[k]=Math.round(a*Math.pow(b/a,t)*mu);}const rr=Math.round(12+60*t);r.eva=rr;r.pen=rr;r.crit=rr;if(boss){r.hp=Math.round(r.hp*1.6);r.atk=Math.round(r.atk*1.2);}return r;}
 function twRec(f){return powerOf(twMonStat(f,f%10===0));}
 function twZone(f){return Math.min(10,Math.ceil(f/10));}
 function twHash(n){let x=(n*2654435761)>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;x^=x>>>13;return x>>>0;}
 function twMon(f){const z=twZone(f),Z=TW_ZONES[z],boss=f%10===0,sea=twSeason();let d,el=Z.el;
  if(boss&&f===90){const b=TW_B90[twHash(f+Number(sea.replace('-','')))%4];d=b;el=b[5];}
- else if(boss)d=TW_BOSS[f];
- else{const L=TW_MON[z];d=L[(f-1)%L.length];}
+ else if(boss)d=(twDual(sea)&&TW_BOSS2[f])||TW_BOSS[f];
+ else{const L=twDual(sea)&&TW_MON2[z]?TW_MON[z].concat([TW_MON2[z]]):TW_MON[z];d=L[(f-1)%L.length];}
+ if(d[5]&&!(boss&&f===90))el=d[5];
  if(el==='rand')el=f===100?'yin':TW_RANDEL[(z===10?f:twHash(f*7+3))%7];
  let fb=d[2];if(z===9&&!boss)fb=TW_SHADOW[twHash(f*13+Number(sea.replace('-','')))%TW_SHADOW.length];
  const name=z===9&&!boss?'그림자 '+NAMES[fb]:d[1];
- return{boss:true,tw:1,big:boss,key:d[0],name,img:twImg(d[0],img(fb)),fb:!TW_ART[d[0]],el,cp:twRec(f),lv:f,bs:twMonStat(f,boss),tag:boss?(f===100?'최종 보스':f+'층 수문장'):f+'층',sub:'구천탑 · '+Z.n,skill:{n:d[3],fx:d[4],pal:el==='neutral'?'neutral':el}};}
+ return{boss:true,tw:1,big:boss,key:d[0],name,img:twImg(d[0],img(fb)),fb:!TW_ART[d[0]],el,cp:twRec(f),lv:f,bs:twMonStat(f,boss),tag:boss?(f===100?'최종 보스':f+'층 수문장'):f+'층',sub:'구천탑 · '+Z.n,skill:{n:d[3],fx:d[4],pal:twPal(el)}};}
 function twStat(D){return snapStats(D);}
 const TW_MAX={atk:.4,taken:-.25,drain:.15};
 function twBuff(run){const b={atk:0,taken:0,drain:0,first:0,elem:0};(run.picks||[]).forEach(k=>{const e=TWC[k];if(e&&e.bf)Object.entries(e.bf).forEach(([x,v])=>{b[x]+=v;});});
@@ -2260,7 +2307,7 @@ async function twFight(i){if(TV.busy)return;const t=twState(),run=t.run,q=acc.sl
   else{run.hp[key]=0;run.down.push(key);}
   if(!twUsable(run).length||t.best>=TW_TOP){if(!(res.win&&run.choice)){t.run=null;ended=true;}}
   await save();if(res.win)twSync();
-  const bz='tw_bg'+String(twZone(f)).padStart(2,'0');battleAnim({kind:'tower',t:Date.now(),a:{nick:acc.nick||acc.id,pet:A},d:{nick:'',pet:D},hpA:res.hpA,hpA0:res.hpA0,hpD:res.hpD,hpD0:res.hpD0,logS:JSON.stringify(res.log),win:res.win,floor:f,lbl:'구천탑 '+f+'층',wtxt:f+'층 돌파!',rlbl:'첫 돌파 보상',cut:f===TW_TOP?'최종 보스':f+'층 수문장',bgUrl:TW_ART[bz]?'t/'+bz+'.png?'+IMG_V:'',reward:rw?twRewardTxt(rw):'',ended,endTxt:ended?(f>=TW_TOP&&res.win?'구천탑 정복!':'출전할 환수가 없어 등반이 끝났어요.'):'',left:twUsable(run).length},'atk');
+  const bz=twBg(f);battleAnim({kind:'tower',t:Date.now(),a:{nick:acc.nick||acc.id,pet:A},d:{nick:'',pet:D},hpA:res.hpA,hpA0:res.hpA0,hpD:res.hpD,hpD0:res.hpD0,logS:JSON.stringify(res.log),win:res.win,floor:f,lbl:'구천탑 '+f+'층',wtxt:f+'층 돌파!',rlbl:'첫 돌파 보상',cut:f===TW_TOP?'최종 보스':f+'층 수문장',bgUrl:TW_ART[bz]?'t/'+bz+'.png?'+IMG_V:'',reward:rw?twRewardTxt(rw):'',ended,endTxt:ended?(f>=TW_TOP&&res.win?'구천탑 정복!':'출전할 환수가 없어 등반이 끝났어요.'):'',left:twUsable(run).length},'atk');
  }catch(e){toast('전투에 실패했어요: '+(e&&e.message||e));}finally{TV.busy=false;}}
 async function loadTower(){TV.loaded=true;try{const s=twSeason(),p=twPrevSeason();
   const getT=async()=>{const a=await db.collection('tower').where('season','==',s).get();return a.docs.map(d=>gFixDoc(d.data())).filter(r=>r.best>0).sort((x,y)=>y.best-x.best||x.t-y.t);};let L=await getT();{const t=twState(),me=L.find(r=>r.uid===acc.uid);if(t.best>0&&(!me||me.best<t.best)){if(await twSync())L=await getT();}}TV.rank=L;
@@ -2276,13 +2323,13 @@ function vTower(){if(!TV.loaded)setTimeout(loadTower,0);const t=twState(),run=t.
  if(TV.tab==='rank')return h+vTowerRank();
  if(done)return h+'<div class="card" style="text-align:center"><b class="serif" style="font-size:26px;color:#b0302a">구천탑 정복!</b><p class="muted">이번 시즌 100층을 모두 올랐어요. 다음 시즌에 다시 도전해요.</p></div>';
  const D=twMon(f),rw=twReward(f);
- const fbz='tw_bg'+String(twZone(f)).padStart(2,'0');h+='<div class="row"><section class="grow"><div class="card twfloor'+(TW_ART[fbz]?' hasbg':'')+'"'+(TW_ART[fbz]?' style="background-image:linear-gradient(180deg,rgba(8,12,20,.15),rgba(8,12,20,0) 30%,rgba(8,12,20,0) 55%,rgba(8,12,20,.82)),url(t/'+fbz+'.png?'+IMG_V+')"':'')+'><div class="twplate serif">'+f+'층'+(D.big?' · 수문장':'')+'</div><div class="twzone">'+esc(TW_ZONES[twZone(f)].n)+'</div><div class="twmon'+(D.big?' big':'')+'"><img class="px'+(D.fb?' twfb':'')+'" src="'+D.img+'" alt=""></div><div class="twmn"><b class="serif">'+esc(D.name)+'</b> '+elTag(D.el)+'</div>'+twMonHp(run,f,D)+'<div class="kv" style="font-size:14px;justify-content:center"><span>추천 전투력 <b>'+fmt(D.cp)+'</b></span><span>첫 돌파 보상 <b>'+esc(twRewardTxt(rw))+'</b></span></div></div>';
+ const fbz=twBg(f);h+='<div class="row"><section class="grow"><div class="card twfloor'+(TW_ART[fbz]?' hasbg':'')+'"'+(TW_ART[fbz]?' style="background-image:linear-gradient(180deg,rgba(8,12,20,.15),rgba(8,12,20,0) 30%,rgba(8,12,20,0) 55%,rgba(8,12,20,.82)),url(t/'+fbz+'.png?'+IMG_V+')"':'')+'><div class="twplt'+(D.big?' b':'')+'"><span class="serif">'+f+'층'+(D.big?' · 수문장':'')+'</span></div><div class="twzn"><span>'+esc(TW_ZONES[twZone(f)].n)+'</span></div><div class="twmon'+(D.big?' big':'')+'"><img class="px'+(D.fb?' twfb':'')+'" src="'+D.img+'" alt=""></div><div class="twnm'+(D.big?' b':'')+'"><b class="serif">'+esc(D.name)+'</b>'+elTag(D.el)+'</div>'+twMonHp(run,f,D)+'<div class="twinfs"><div class="twinf"><img class="px" src="i/tw/ui_ic_cp.png?'+IMG_V+'" alt=""><span><small>추천 전투력</small><b>'+fmt(D.cp)+'</b></span></div><div class="twinf"><img class="px" src="i/tw/ui_ic_rw.png?'+IMG_V+'" alt=""><span><small>첫 돌파 보상</small><b>'+esc(twRewardTxt(rw))+'</b></span></div></div></div>';
  if(!run){h+='<div class="card" style="text-align:center"><p class="muted" style="margin-top:0">도전 기회는 매일 오전 6시에 1회씩 충전되고 최대 '+TW_CAP+'회까지 쌓여요. 기회 1회를 쓰면 등반이 시작돼요.'+(twBlessN(t.best)?'<br><b style="color:#9e6a10">✨ 출발 축복: 시작할 때 버프 '+twBlessN(t.best)+'개를 골라서 출발해요 (최고 층 20층마다 1개, 최대 3개)</b>':'<br><small>최고 층 20층마다 시작할 때 버프를 1개씩 골라서 출발해요 (최대 3개).</small>')+' 층마다 환수 한 마리를 골라 싸우고, 체력은 등반이 끝날 때까지 이어져요.<br>쓰러진 환수는 그 등반에서 다시 못 나가요.</p><button class="btn teal" data-twstart="1" style="min-height:52px;font-size:17px;min-width:240px" '+(k.left<=0?'disabled':'')+'>'+(k.left<=0?'남은 도전 기회가 없어요':'도전 시작 · '+f+'층부터')+'</button></div>';}
  else if(run.choice){const bn=twBlessN(t.best);h+='<div class="card"><h2 style="text-align:center">'+(run.bless>0?'✨ 출발 축복 ('+(bn-run.bless+1)+'/'+bn+') · 버프를 하나 고르세요':t.best+'층 돌파! 보상을 하나 고르세요')+'</h2><div class="twch">'+run.choice.map(c=>{const e=TWC[c];return '<button class="twcard r'+TWRC[e.r]+'" data-twpick="'+c+'"><small>'+TWR[e.r]+'</small><img class="px" src="'+twcImg(c)+'" alt=""><b>'+esc(e.n)+'</b><span>'+esc(e.d)+'</span></button>';}).join('')+'</div></div>';}
  else{const bf=twBuff(run),chips=[];if(bf.atk)chips.push('공격력 '+(bf.atk>0?'+':'')+Math.round(bf.atk*100)+'%');if(bf.taken)chips.push('받는 피해 '+(bf.taken>0?'+':'')+Math.round(bf.taken*100)+'%');if(bf.drain)chips.push('흡혈 '+Math.round(bf.drain*100)+'%');if(bf.first)chips.push('첫 공격 2배');if(bf.elem)chips.push('상성 피해 +25%');
   h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">출전할 환수</h2><button class="btn soft sm" data-twret="1">등반 끝내기</button></div>'+(chips.length?'<div class="twbuf">'+chips.map(c=>'<span class="chip">'+c+'</span>').join('')+'</div>':'')+'<div class="twpets">'+acc.slots.map((q,i)=>{if(!q)return '';const key=petKey(q,i),dn=run.down.includes(key),hp=dn?0:twHp(run,q,i),c=cp(q),ratio=c/D.cp;
    return '<div class="twpet'+(dn?' down':'')+'"><span class="twpi"><img class="px" src="'+img(q.no)+'" alt="">'+(dn&&TW_ART.ui_fall?'<img class="px twfall" src="t/ui_fall.png?'+IMG_V+'" alt="쓰러짐">':'')+'</span><div class="t"><b>'+NAMES[q.no]+'</b> '+elTag(ELOF[q.no])+'<small>전투력 '+fmt(c)+' · <span style="color:'+(ratio>=1?'#2e7d3a':'#b02a1f')+'">'+(ratio>=1?'여유 +':'부족 ')+Math.round((ratio-1)*100)+'%</span>'+(isAdv(ELOF[q.no],D.el)?' · <b style="color:#2e7d3a">상성 유리</b>':isAdv(D.el,ELOF[q.no])?' · <b style="color:#b02a1f">상성 불리</b>':'')+'</small>'+twHpBar(hp)+'<small>'+(dn?'쓰러짐':'체력 '+Math.round(hp*100)+'%')+'</small></div><button class="btn sm teal" data-twgo="'+i+'" '+(dn||q.sick!=null||TV.busy?'disabled':'')+'>'+(dn?'쓰러짐':q.sick!=null?'아픔':'출전')+'</button></div>';}).join('')+'</div></div>';}
- h+='</section><aside class="side"><div class="card"><h2>층 안내</h2><div class="twlist">'+[0,1,2,3,4].map(d=>{const g=f+d;if(g>TW_TOP)return '';const M=twMon(g);return '<div class="'+(d===0?'on':'')+'"><b>'+g+'층</b><span class="nm">'+esc(M.name)+'</span>'+elTag(M.el)+'<small>'+fmt(M.cp)+'</small></div>';}).join('')+'</div><p class="muted" style="margin-bottom:0">10층마다 수문장이 지켜요. 수문장을 깨면 희귀 이상 보상만 나와요.</p></div></aside></div>';
+ h+='</section><aside class="side"><div class="card twside"><h2 class="serif">층 안내</h2><div class="twlist twl2">'+[0,1,2,3,4].map(d=>{const g=f+d;if(g>TW_TOP)return '';const M=twMon(g);return '<div class="twrw'+(d===0?' on':'')+(M.big?' b':'')+'"><b>'+g+'층</b><span class="nm">'+esc(M.name)+'</span>'+elTag(M.el)+'<small>'+fmt(M.cp)+'</small></div>';}).join('')+'</div><p class="muted twsnote" style="margin-bottom:0">10층마다 수문장이 지켜요. 수문장을 깨면 희귀 이상 보상만 나와요.</p></div></aside></div>';
  return h;}
 function vTowerRank(){const L=TV.rank;if(!L)return '<div class="card"><p class="muted">순위를 불러오는 중…</p></div>';
  const me=L.findIndex(r=>r.uid===acc.uid);let h='';
@@ -2524,14 +2571,14 @@ async function igReissue(aid,code){const a=(AS.list||[]).find(x=>x.id===aid);if(
    toast('새 코드: '+nc+' (유저의 발급한 코드 목록에도 바뀌어 들어갔어요)');await AD.loadList();}catch(e){toast('재발급 실패: '+(e&&e.message||e));}});}
 /* ================= 운영자 사이트 ================= */
 const AS={tab:'users',tgt:null,list:null,eggs:null,logs:null,newPw:'',codeGen:'',slot:0};
-const ADM_GROUPS=[['user','유저','users',[['users','유저 관리'],['make','계정 만들기',1]]],['gift','보상·코드','gift',[['mail','우편'],['eggs','알 코드'],['lib','인게임 코드'],['tools','코드 테스트'],['att','출석 보상'],['pass','월정액'],['sup','후원 페이지']]],['cont','콘텐츠','cont',[['boss','월드보스'],['tower','구천탑'],['event','이벤트·공지'],['shop','상점 설정'],['rcp','제작소 레시피'],['cols','컬렉션'],['pvpcfg','대전 설정'],['dgcfg','도깨비 야행'],['krcfg','근두운 질주'],['ltcfg','복권'],['sjcfg','삼재여의주'],['spay','시즌 보상']]],['log','기록·관리','log',[['backup','수동 저장 복구'],['gb','방명록 기록'],['logs','변경 기록'],['reset','전체 초기화',1]]]];
+const ADM_GROUPS=[['user','유저','users',[['users','유저 관리'],['make','계정 만들기',1]]],['gift','보상·코드','gift',[['mail','우편'],['eggs','알 코드'],['lib','인게임 코드'],['tools','코드 테스트'],['att','출석 보상'],['pass','월정액'],['sup','후원 페이지']]],['cont','콘텐츠','cont',[['boss','월드보스'],['tower','구천탑'],['event','이벤트·공지'],['shop','상점 설정'],['rcp','제작소 레시피'],['cols','컬렉션'],['pvpcfg','대전 설정'],['dgcfg','도깨비 야행'],['krcfg','근두운 질주'],['ltcfg','복권'],['sjcfg','삼재여의주'],['tmcfg','단체전'],['kbcfg','깐부대전'],['spay','시즌 보상']]],['log','기록·관리','log',[['backup','수동 저장 복구'],['gb','방명록 기록'],['logs','변경 기록'],['reset','전체 초기화',1]]]];
 function admGroups(){return ADM_GROUPS.map(([g,n,ic,tabs])=>[g,n,ic,tabs.filter(t=>!t[2]||isMain())]);}
 function admGroupOf(tab){const G=admGroups().find(x=>x[3].some(t=>t[0]===tab));return G?G[0]:'user';}
 function adminHeader(){const G=admGroups(),cg=admGroupOf(AS.tab),cur=G.find(x=>x[0]===cg);
  return '<header class="sky"><div class="bar"><span class="logo">환수 운영자</span><nav class="main admgrp" aria-label="운영자 메뉴">'+G.map(([g,n,ic,tabs])=>'<button data-xtab="'+tabs[0][0]+'" class="'+(cg===g?'on':'')+'"><img class="px" src="i/adm/hd/ag_'+ic+'.png" alt="" onerror="this.style.display=\'none\'">'+n+'</button>').join('')+'</nav><a class="btn sm" href="index.html?test" target="_blank" rel="noopener" style="background:#f0c75e;color:#3a2414" title="실제 서버와 상관없는 가짜 계정으로 유저 화면을 시험해요">🧪 테스트 모드</a><span style="color:#fff8e6;font-size:13px">'+esc(acc.nick||acc.id)+' ('+(isMain()?'메인 운영자':'보조 운영자')+')</span><button class="btn ghost sm" data-a2="logout">로그아웃</button></div><nav class="admsub" aria-label="세부 메뉴">'+cur[3].map(([k,n])=>'<button data-xtab="'+k+'" class="'+(AS.tab===k?'on':'')+'">'+n+'</button>').join('')+'</nav></header>';}
-function adminBody(){return {users:aUsers,make:aMake,eggs:aEggs,mail:aMail,boss:aBoss,tower:aTower,lib:aLib,event:aEvent,tools:aTools,logs:aLogs,reset:aReset,shop:aShop,rcp:aRcp,cols:aCols,gb:aGb,backup:aBackup,att:aAtt,pass:aPass,sup:aSup,pvpcfg:aPvpCfg,dgcfg:aDgCfg,krcfg:aKrCfg,ltcfg:aLtCfg,sjcfg:aSjCfg,spay:aSpay}[AS.tab]();}
+function adminBody(){return {users:aUsers,make:aMake,eggs:aEggs,mail:aMail,boss:aBoss,tower:aTower,lib:aLib,event:aEvent,tools:aTools,logs:aLogs,reset:aReset,shop:aShop,rcp:aRcp,cols:aCols,gb:aGb,backup:aBackup,att:aAtt,pass:aPass,sup:aSup,pvpcfg:aPvpCfg,dgcfg:aDgCfg,krcfg:aKrCfg,ltcfg:aLtCfg,sjcfg:aSjCfg,tmcfg:aTmCfg,kbcfg:aKbCfg,spay:aSpay}[AS.tab]();}
 const roleN={main:'메인',sub:'보조',player:'플레이어'};
-const VIEWN={village:'마을',home:'성장',train:'수련·심부름',gear:'장비',bag:'가방',shop:'상점',dex:'도감',pvp:'대전',boss:'토벌',tower:'구천탑',xmas:'설화 던전',guest:'전용 공간',code:'코드',mail:'우편',support:'후원',visit:'마을 구경'};
+const VIEWN={village:'마을',home:'성장',train:'수련·심부름',gear:'장비',bag:'가방',shop:'상점',dex:'도감',pvp:'대전',team:'단체전',kb:'깐부대전',sj:'삼재여의주',boss:'토벌',tower:'구천탑',xmas:'설화 던전',guest:'전용 공간',code:'코드',mail:'우편',support:'후원',visit:'마을 구경'};
 function viewIc(v){const n=NAV.find(x=>x[0]===v);return n?n[2]:({xmas:'nav_event',guest:'nav_portal',code:'nav_settings',mail:'nav_mail',visit:'nav_village'})[v]||'nav_village';}
 function lampOf(t){if(!t)return 'off_lamp';const d=Date.now()-t;return d<180000?'on_lamp':d<900000?'away_lamp':'off_lamp';}
 function agoTxt(t){const m=Math.floor((Date.now()-t)/60000);return m<1?'방금':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전';}
@@ -2624,9 +2671,10 @@ async function saveTgt(msg){const t=AS.tgt,s0=await db.doc('accounts/'+t.uid).ge
  const out=mergeT(AS.base,t,fresh,AS.abs||{});AS.abs=null;await db.doc('accounts/'+t.uid).set(out);if(msg)log(t.id+': '+msg);
  AS.tgt=normT(Object.assign({uid:t.uid},out));AS.base=CL(AS.tgt);const i=(AS.list||[]).findIndex(a=>a.uid===t.uid);if(i>=0)AS.list[i]=CL(AS.tgt);toast('저장했어요.');render();}
 function aTower(){if(!AS.tw)setTimeout(()=>AD.twLoad(),0);const ss=AS.twSeason||twSeason(),L=AS.tw||[];
- return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">구천탑 순위</h2><div style="display:flex;gap:8px;align-items:flex-end"><label class="f">시즌<input type="month" id="xTwS" value="'+ss+'"></label><button class="btn soft sm" data-x="twLoad">불러오기</button></div></div><p class="muted">매달 1일 오전 6시에 새 시즌이 시작돼요. 시즌 보상은 [시즌 보상] 탭에서 정해 두면 시즌이 끝난 뒤 자동으로 우편 발송돼요.</p>'+
+ return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">구천탑 순위</h2><div style="display:flex;gap:8px;align-items:flex-end"><label class="f">시즌<input type="month" id="xTwS" value="'+ss+'"></label><button class="btn soft sm" data-x="twLoad">불러오기</button></div></div><p class="muted">매달 1일 오전 6시에 새 시즌이 시작돼요. 시즌 보상은 [시즌 보상] 탭에서 정해 두면 시즌이 끝난 뒤 자동으로 우편 발송돼요.</p>'+'<div class="admrow" style="align-items:flex-end;margin:6px 0 10px"><label class="f">'+ss+' 시즌 몬스터 강함 배율 (체력·공격·방어)<input type="number" id="xTwMul" step="0.05" min="0.5" max="5" value="'+twMul(ss)+'" style="width:90px"></label>'+(isMain()?'<button class="btn teal sm" data-x="twMulSave">배율 저장</button>':'')+'<span class="muted">'+(twDual(ss)?'이중속성 시즌 (기본 1.5배) · 이중속성 몬스터 8종 · 30·60·100층 새 수문장':'일반 시즌 (기본 1배)')+'</span></div>'+
  (AS.tw==null?'<p class="muted">불러오는 중…</p>':L.length?'<div style="overflow-x:auto"><table class="t"><tr><th>순위</th><th>아이디</th><th>닉네임</th><th>최고 층</th><th>환수</th><th>도달 시각</th><th></th></tr>'+L.map((r,i)=>'<tr><td><b>'+(i+1)+'</b></td><td>'+esc(r.id||'')+'</td><td>'+esc(r.nick||'')+'</td><td><b>'+r.best+'층</b></td><td>'+(r.no!=null?NAMES[r.no]:'')+'</td><td>'+new Date(r.t).toLocaleString('ko-KR')+'</td><td><button class="btn soft sm" data-x="twDel" data-uid="'+esc(r.uid)+'">기록 삭제</button></td></tr>').join('')+'</table></div>':'<p class="muted">이 시즌 기록이 없어요.</p>')+'</div>';}
 const AD={
+ async twMulSave(){const ss=document.getElementById('xTwS').value||twSeason(),v=Math.max(.5,Math.min(5,+document.getElementById('xTwMul').value||1));cfg.twm=Object.assign({},cfg.twm||{},{[ss]:v});await saveGlobal('구천탑 '+ss+' 몬스터 배율 '+v+'배');render();},
  async gbLoad(){try{const q=await db.collection('gblog').get();AS.gb=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>b.t-a.t).slice(0,300);}catch(e){AS.gb=[];}render();},
  mailAddItem(t){document.getElementById(t.dataset.px+'IR').insertAdjacentHTML('beforeend',mailItemRow(t.dataset.px));},
  mailAddGear(t){document.getElementById(t.dataset.px+'GR').insertAdjacentHTML('beforeend',mailGearRow(t.dataset.px));},
@@ -2662,7 +2710,7 @@ const AD={
 
  async loadArenaT(){const t=AS.tgt;if(!t)return;try{const s=await db.doc('arena/'+t.uid).get();if(AS.tgt&&AS.tgt.uid===t.uid){AS.tgtArena=s.exists?s.data():null;render();}}catch(e){AS.tgtArena=null;render();}},
  async medalSave(nv,what){const a=AS.tgtArena;if(!a)return toast('대전에 참여하지 않은 유저예요.');const e=aEff(a),m=document.getElementById('xMemo').value;nv=Math.max(0,Math.round(nv));
-  await db.doc('arena/'+AS.tgt.uid).update({week:sunKey(now()),medals:nv,w:e.w,l:e.l,dw:e.dw,dl:e.dl});log(AS.tgt.id+': 무혼패 '+what+' '+e.m+'→'+nv+(m?' ('+m+')':''));toast('무혼패를 '+nv+'(으)로 바꿨어요.');await AD.loadArenaT();},
+  await db.doc('arena/'+AS.tgt.uid).update({week:arenaWk(now()),medals:nv,w:e.w,l:e.l,dw:e.dw,dl:e.dl});log(AS.tgt.id+': 무혼패 '+what+' '+e.m+'→'+nv+(m?' ('+m+')':''));toast('무혼패를 '+nv+'(으)로 바꿨어요.');await AD.loadArenaT();},
  medalAdd(){const n=Math.abs(+document.getElementById('xMedal').value||0);return AD.medalSave(aEff(AS.tgtArena).m+n,'+'+n);},
  medalSub(){const n=Math.abs(+document.getElementById('xMedal').value||0);return AD.medalSave(aEff(AS.tgtArena).m-n,'-'+n);},
  medalSet(){return AD.medalSave(+document.getElementById('xMedal').value||0,'설정');},
@@ -2721,7 +2769,7 @@ const AD={
 function normT(a){const t=JSON.parse(JSON.stringify(a));t.inv=t.inv||{};t.gear=t.gear||[];t.dex=t.dex||{};t.slots=t.slots||[null,null,null];t.gsp=t.gsp||{s1:[],s2:[]};t.notice=t.notice||[null,null,null];t.mail=t.mail||[];return t;}
 function tDex(no){if(!AS.tgt.dex[no])AS.tgt.dex[no]={d:dayKey(Date.now()).slice(5).replace('-','.'),freed:false};}
 Object.assign(AD,ADMCFG);
-const MAIN_ONLY=new Set(['bossTune','shopSave','shopReset','rcpSave','rcpReset','igSave','igReset','colSave','colReset','resetAll','decoGive','vilCapSet','bossSpawn','bossSaveReward','bossHeal','bossEnd','saveWelcome','itemGive','invSave','eqGive','petApply','restore','dexAdd','dexDel','dexFree','ban','delAcc','mkAcc']);
+const MAIN_ONLY=new Set(['pvpReset','twMulSave','bossTune','shopSave','shopReset','rcpSave','rcpReset','igSave','igReset','colSave','colReset','resetAll','decoGive','vilCapSet','bossSpawn','bossSaveReward','bossHeal','bossEnd','saveWelcome','itemGive','invSave','eqGive','petApply','restore','dexAdd','dexDel','dexFree','ban','delAcc','mkAcc']);
 
 
 function aSelPet(){const t=AS.tgt;if(!t)return null;if(AS.pmode==='gsp')return (((t.gsp||{})[AS.gs])||[])[AS.gk]||null;if(AS.pmode==='vil')return ((t.vil&&t.vil.pets)||[])[AS.vpet]||null;return t.slots[AS.slot]||null;}
@@ -2948,6 +2996,7 @@ function supRead(){const S_=AS.sup,v=id=>document.getElementById(id);if(!v('sInt
 /* ----- 운영자 버튼 ----- */
 ['attSave','passSave','passOn','passOff','supSave'].forEach(k=>MAIN_ONLY.add(k));
 Object.assign(AD,{
+ async pvpReset(){const wk=sunKey(now()),R=cfg.pvpRst;if(!confirm('이번 주 개인전 무혼패·승패를 모두 초기화할까요? 되돌릴 수 없어요.'))return;cfg.pvpRst={wk,n:(R&&R.wk===wk?R.n:0)+1};await saveGlobal('개인전 주간 초기화 ('+wk+' '+cfg.pvpRst.n+'번째)');render();},
  attAdd(){attRead();if(AS.att.length<14)AS.att.push({c:10});render();},
  attDel(){attRead();if(AS.att.length>1)AS.att.pop();render();},
  attDef(){AS.att=ATT_DEF.map(rwNorm);render();},
@@ -2964,8 +3013,8 @@ Object.assign(AD,{
 });
 
 /* ----- 운영자: 대전 약자 보호 설정 ----- */
-function aPvpCfg(){const C=pvpCfg(),main=isMain(),T=C.tiers;
- return '<div class="card adm"><h2>대전 설정 (약자 보호)</h2><p class="muted">강한 대표 환수가 약한 유저만 골라 때리지 못하게 해요. 바꾸면 유저가 새로고침했을 때 적용돼요.</p>'+
+function aPvpCfg(){const C=pvpCfg(),main=isMain(),T=C.tiers,R=cfg.pvpRst,wk=sunKey(now());
+ return '<div class="card adm"><h2>개인전 주간 초기화</h2><p class="muted">지금 주('+wk+' 주)의 무혼패·승패를 모두 처음(100)으로 되돌리고 새로 시작해요. 이전 기록은 시즌 보상 정산에서 빠져요. 이번 주 키: <b>'+arenaWk(now())+'</b>'+(R&&R.wk===wk?' (이번 주 '+R.n+'번 초기화함)':'')+'</p>'+(main?'<button class="btn red" data-x="pvpReset">이번 주 개인전 지금 초기화</button>':'')+'</div><div class="card adm"><h2>대전 설정 (약자 보호)</h2><p class="muted">강한 대표 환수가 약한 유저만 골라 때리지 못하게 해요. 바꾸면 유저가 새로고침했을 때 적용돼요.</p>'+
   '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="f">도전 가능 범위 (내 전투력의 %)<input type="number" id="pvR" value="'+C.range+'" min="0" max="100" style="width:80px"></label><label class="f">최소 상대 수<input type="number" id="pvN" value="'+C.minN+'" min="0" style="width:70px"></label><label class="f">하루 방어 메달 손실 횟수<input type="number" id="pvC" value="'+C.cap+'" min="0" style="width:70px"></label></div>'+
   '<p class="muted" style="margin:6px 0">· 범위 안 상대가 [최소 상대 수]보다 적으면, 범위 밖에서 가장 강한 상대부터 그 수만큼 도전할 수 있어요.<br>· 하루 방어 손실 횟수를 넘으면 그날은 져도 메달이 줄지 않아요 (보호막).</p>'+
   '<h3 class="serif" style="margin:12px 0 6px">전투력 차이별 메달</h3><table class="t"><tr><th>상대 전투력 (내 기준 %) 미만</th><th>이기면 얻는 메달</th><th>상대가 잃는 메달</th></tr>'+
@@ -3017,10 +3066,10 @@ const DG_MT={m1:{h:1,s:62,d:1,r:15,x:1},m2:{h:.6,s:112,d:.8,r:13,x:1},m3:{h:4.5,
  h3:{h:340,s:58,d:3.6,r:62,x:25,boss:2,ch:'gold',n:'그슨대'},h4:{h:360,s:64,d:3.8,r:64,x:25,boss:2,ch:'gold',n:'강철이'},
  h5:{h:760,s:62,d:4.2,r:80,x:25,boss:3,ch:'myth',n:'흑월 대왕'}};
 /* ===== 난이도 · 돌연변이 ===== */
-const DG_DF=[{n:'도깨비 야행',hp:1,dmg:1,coin:1,mu:0,bt:0,box:0},
- {n:'그믐 야행',hp:1.4,dmg:1.2,coin:1.6,mu:1,bt:0,box:5},
- {n:'백귀야행',hp:1.9,dmg:1.3,coin:2.4,mu:2,bt:0,box:10},
- {n:'흑월 야행',hp:2.8,dmg:1.5,coin:3.5,mu:3,bt:-20,box:15}];
+const DG_DF=[{n:'도깨비 야행',hp:1,dmg:1,coin:1,mu:0,bt:0,box:0,egg:[30,20,10]},
+ {n:'그믐 야행',hp:1.4,dmg:1.2,coin:1.6,mu:1,bt:0,box:5,egg:[50,30,20]},
+ {n:'백귀야행',hp:1.9,dmg:1.3,coin:2.4,mu:2,bt:0,box:10,egg:[70,40,30]},
+ {n:'흑월 야행',hp:2.8,dmg:1.5,coin:3.5,mu:3,bt:-20,box:15,egg:[100,50,40]}];
 const DG_BOSS_DF=[null,[[300,'e1'],[600,'b1'],[900,'h1'],[1200,'b3'],[1500,'h2'],[1620,'bx']],
  [[300,'b1'],[600,'h1'],[900,'h2'],[1200,'h3'],[1500,'h4'],[1620,'bx']],
  [[300,'b2'],[600,'h1'],[900,'h3'],[1200,'h4'],[1500,'h2'],[1620,'h5']]];
@@ -3290,14 +3339,14 @@ function dgCardInfo(c){if(c.t==='e'){const E=DG_EVO[c.k];return{n:E.n,d:'무기 
 function dgChestRoll(G,ch){const r=G.rnd(),R=x=>Math.floor(x[0]+G.rnd()*(x[1]-x[0]+1)),out=[],eg=G.C.evEgg||1,lk=G.C.evBox||0,RG=x=>{const g=R(x);return lk&&g<3&&G.rnd()*100<lk?g+1:g;};
  if(ch==='wood'){if(r<.70){const c=R([3,5]);G.coinB+=c;out.push(['coins',c]);}else if(r<.95){G.kiB+=1;out.push(['ki',1]);}else{const g=RG([0,1]);G.gear.push(g);out.push(['gear',g]);}}
  else if(ch==='gold'){const pe=Math.min(.2,.03*eg);if(r<.45){const c=R([5,10]);G.coinB+=c;out.push(['coins',c]);}else if(r<.80){G.kiB+=2;out.push(['ki',2]);}else if(r<1-pe){const g=RG([1,2]);G.gear.push(g);out.push(['gear',g]);}else{G.eggs.push('egg_n');out.push(['egg','egg_n']);}}
- else{const g=RG([2,3]);G.gear.push(g);out.push(['gear',g]);if(G.rnd()<Math.min(.6,.2*eg)){G.eggs.push('egg_yy');out.push(['egg','egg_yy']);}if(G.rnd()<Math.min(.4,.1*eg)){G.eggs.push('egg_dk');out.push(['egg','egg_dk']);}}
- const up=[],n=ch==='wood'?1:ch==='gold'?2:3;for(let i=0;i<n;i++){const ev=ch!=='wood'?dgEvoReady(G):[];const c=ev.length?{t:'e',k:ev[0]}:dgCards(G,1).filter(x=>x.t!=='e')[0]||{t:'c'};dgApply(G,c);up.push(c);}
+ else{const g=RG([2,3]);G.gear.push(g);out.push(['gear',g]);if(G.rnd()<Math.min(.4,.1*eg)){G.eggs.push('egg_yy');out.push(['egg','egg_yy']);}if(G.rnd()<Math.min(.2,.03*eg)){G.eggs.push('egg_dk');out.push(['egg','egg_dk']);}}
+ const up=[],n=ch==='wood'?1:ch==='gold'?(G.rnd()<.4?2:1):2;for(let i=0;i<n;i++){const ev=ch!=='wood'?dgEvoReady(G):[];const c=ev.length?{t:'e',k:ev[0]}:dgCards(G,1).filter(x=>x.t!=='e')[0]||{t:'c'};dgApply(G,c);up.push(c);}
  return{out,up};}
 function dgReward(G){const t=Math.min(DG_DUR,G.t),m=Math.floor(t/60),rk=dgRank(G),R=x=>Math.floor(x[0]+G.rnd()*(x[1]-x[0]+1));
  const C=G.C||dgDef(),er=C.evRew||1,eg=C.evEgg||1,cm=(DG_DF[G.df|0]||DG_DF[0]).coin,coins=Math.round(Math.min(C.cMax*cm,(C.cMin*m+(G.clear?C.cClear:0)+G.coinB)*cm)*er),ki=Math.round(Math.min(C.kMax,C.k5*Math.floor(m/5)+C.kRank*rk+G.kiB)*er),gear=G.gear.slice(),eggs=G.eggs.slice();
  if(m>=15){gear.push(G.clear?(G.rnd()<.85?2:3):m>=25?(G.rnd()<.6?1:2):(G.rnd()<.7?0:1));}
- if(m>=15&&G.rnd()<Math.min(.5,.15*eg))eggs.push('egg_n');if(m>=20&&G.rnd()<Math.min(.4,.10*eg))eggs.push('egg_yy');
- if(G.clear){if(!eggs.includes('egg_dk'))eggs.push('egg_dk');}else if(m>=25&&G.rnd()<Math.min(.4,.10*eg))eggs.push('egg_dk');
+ const EP=(DG_DF[G.df|0]||DG_DF[0]).egg||[30,20,10],P=i=>G.rnd()*100<Math.min(100,EP[i]*eg);
+ if(m>=15&&P(0))eggs.push('egg_n');if(m>=25&&P(1))eggs.push('egg_yy');if(G.clear&&P(2))eggs.push('egg_dk');
  return{t:Math.round(t),m,rk,lv:G.lv,kills:G.kills,clear:G.clear,df:G.df|0,coins,ki,gear:gear.map(g=>Math.min(3,g)),eggs};}
 
 /* --- 자동 조종 (시뮬레이터용) --- */
@@ -3347,7 +3396,7 @@ function vDgn(){if(!dgOpen())return krClosed('도깨비 야행');dgSettle();cons
  row('<img class="px" src="i/ui/icon_coin.png" alt="">','환수코인','1분 버틸 때마다 '+C.cMin+'개 · 완주하면 +'+C.cClear+' · 상자·꾸러미 포함 최대 '+C.cMax)+
  row('<img class="px" src="i/ui/icon_ki_fire.png" alt="">','기운세트','6가지 기운 1개씩이 1세트 · 5분마다 '+C.k5+'세트 · 경지마다 '+C.kRank+'세트 · 최대 '+C.kMax)+
  row('<img class="px" src="eq/2_w.gif" alt="">','장비','5종 중 하나 무작위 · 15분 일반~고급 · 25분 고급~희귀 · 완주 희귀~영웅(영웅 15%)')+
- row('<img class="px" src="'+ITEMS.egg_dk.img+'" alt="">','알','15분 환수알 15% · 20분 음양알 10% · 25분 도깨비알 10% · 완주하면 도깨비알 확정')+
+ row('<img class="px" src="'+ITEMS.egg_dk.img+'" alt="">','알',(()=>{const E=(DG_DF[(acc.dg&&acc.dg.dfSel)|0]||DG_DF[0]).egg;return '15분 버티면 환수알 '+E[0]+'% · 25분 버티면 음양알 '+E[1]+'% · 클리어하면 도깨비알 '+E[2]+'% <small>(선택한 난이도 기준)</small>';})())+
  row('<img class="px" src="i/dg/dg_chest_gold.png" alt="">','보스 상자','5분 정예(일반 상자) · 10·15·20·25분 중간보스(황금 상자) · 27분 도깨비 대왕(신비 상자)')+'</ul>'+
  '<h3 class="dgh3 serif">규칙</h3><ul class="dglist sm">'+
  row('🎮','조작','PC는 WASD·방향키, 모바일은 화면을 누른 채 끌기 · 공격은 자동, 환수 옆 화살표 방향으로 나가요')+
@@ -3837,7 +3886,7 @@ function vKr(){if(!krOpen())return krClosed('근두운 질주');const R=dgRep('k
  (tab==='tree'?krTreeView(K,C):tab==='charm'?krCharmView(K):krRankView(wk))+'</div></section>';}
 function krRankView(wk){krRankLoad(wk);const RK=KRV.rank[wk],me=RK&&RK.list.findIndex(r=>r.uid===acc.uid);
  const rows=RK?(RK.list.length?RK.list.slice(0,10).map((r,i)=>krRow(r,i,r.uid===acc.uid)).join('')+(me>=10?krRow(RK.list[me],me,1):''):'<p class="krmuted">이번 주 기록이 아직 없어요. 첫 기록의 주인공이 되어 보세요!</p>'):'<p class="krmuted">순위를 불러오는 중…</p>';
- return '<h3 class="krh3 serif">주간 랭킹 <small>'+wk+' 주 · 월요일 오전 6시 정산</small></h3><div class="krrank">'+rows+'</div>'+
+ return '<h3 class="krh3 serif">주간 랭킹 <small>'+wk+' 주 · 일요일 오전 6시 정산</small></h3><div class="krrank">'+rows+'</div>'+
  '<details class="krrules"><summary>주간 랭킹 보상</summary><ul>'+krTiers().map(t=>'<li><b>'+t[0]+'</b> '+krTierTxt(t)+'</li>').join('')+'</ul></details>';}
 function krRow(r,i,me){return '<div class="krrow'+(me?' me':'')+'"><span class="krno">'+(i<3?'<img class="px" src="i/kr/kr_crown'+(i+1)+'.png" alt="'+(i+1)+'위">':'<b>'+(i+1)+'</b>')+'</span><span class="krnm">'+esc(r.nick||'?')+'</span><span class="krsc">'+fmt(r.score)+'<small>'+r.stage+'스테이지</small></span></div>';}
 const KR_TN=[['1위',1,1],['2~3위',2,3],['4~10위',4,10],['11~30위',11,30],['참여',31,99999]];
@@ -3856,7 +3905,7 @@ function krTreeView(K,C){const T=K.tree,sp=krTreeSpent(T);
   return '<div class="krbr" style="--bc:'+col+'"><div class="krbrh">'+krImg('b_'+b)+'<b>'+bn+'</b><small>'+used+'</small></div><div class="krbrg"><svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">'+lines+'</svg>'+nodes+'</div></div>';}).join('');
  return '<h3 class="krh3 serif">갈래 트리 <small>엽전으로 배워요 · 아래 칸은 위 칸을 배워야 열려요</small></h3>'+
   '<div class="krtree"><img class="px krcrest" src="i/kr/kr_tree_crest.png?'+IMG_V+'" alt="" onerror="this.remove()"><div class="krbrs">'+br+'</div></div>'+
-  '<p class="krnote">이번 주 트리에 쓴 엽전 <b>'+sp+'</b>'+(C.wreset?' · 매주 월요일 오전 6시에 트리가 초기화돼요. 남은 엽전은 그대로 두고, 트리에 쓴 엽전은 최대 <b>'+C.carry+'개</b>까지 돌려받아요.':'')+'</p>';}
+  '<p class="krnote">이번 주 트리에 쓴 엽전 <b>'+sp+'</b>'+(C.wreset?' · 매주 일요일 오전 6시에 트리가 초기화돼요. 남은 엽전은 그대로 두고, 트리에 쓴 엽전은 최대 <b>'+C.carry+'개</b>까지 돌려받아요.':'')+'</p>';}
 function krNodePop(id){const n=KR_TREE[id],K=krAcc(),T=K.tree,lv=T[id]||0,s=krNodeSt(T,id),cost=n.cost[lv],br=KR_BR.find(b=>b[0]===n.b);
  const req=n.req?(Array.isArray(n.req)?n.req:[n.req]).map(q=>KR_TREE[q].n).join(' 또는 '):'';
  krPop('<div class="krpopn" style="--bc:'+br[2]+'"><div class="krpopi krnode '+s+'">'+krImg('n_'+id,'kricon')+'</div><div><small>'+br[1]+' 갈래</small><b class="serif">'+n.n+'</b><span>Lv '+lv+' / '+n.mx+'</span></div></div>'+
@@ -4036,10 +4085,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-kr],[data-
 /* --- 운영자 --- */
 function aKrCfg(){const C=krCfg(),main=isMain(),wk=AS.krwk||weekKey(now()),RK=KRV.rank[wk];if(!RK)krRankLoad(wk,1).then(()=>{if(MODE==='admin'&&AS.tab==='krcfg')render();});
  const n=(id,l,v,w)=>'<label class="f">'+l+'<input type="number" id="'+id+'" value="'+v+'" min="0" style="width:'+(w||72)+'px"></label>';
- const cw=weekKey(now()),last=weekKey(now()-7*86400000),fut=[0,1,2,3,4].map(i=>weekKey(now()+i*7*86400000)),fv=C.mForceWk===cw?C.mForce:'';
+ const cw=weekKey(now()),last=wkPrev(weekKey(now())),fut=[0,1,2,3,4].map(i=>weekKey(now()+i*7*86400000)),fv=C.mForceWk===cw?C.mForce:'';
  const mrow=KR_MUTS.map(k=>'<label class="krmrow"><input type="checkbox" class="krMOn" value="'+k+'"'+(C.mOff.includes(k)?'':' checked')+'>'+krImg('m_'+k)+'<span><b>'+KR_MUT[k][0]+'</b><small>'+KR_MUT[k][1]+'</small></span></label>').join('');
  return '<div class="card adm"><h2>근두운 질주</h2>'+admOpenRow('kr',C.open)+
- '<h3 class="serif adh3">설정</h3><label class="f gmchk" style="color:inherit;margin:4px 0"><input type="checkbox" id="krWr"'+(C.wreset?' checked':'')+'>매주 월요일 오전 6시에 갈래 트리 초기화 (남은 엽전은 그대로, 트리에 쓴 엽전은 아래 한도까지 돌려줌)</label><div class="admrow">'+n('krCa','돌려줄 엽전 한도',C.carry)+n('krD','하루 입장',C.daily)+n('krP','스테이지당 코인',C.perStage)+n('krM','하루 코인 상한',C.dailyCap)+n('krR','고속질주 간격(초)',C.rushT)+n('krDr','체력 감소 %',C.drain)+n('krO','장애물 양 %',C.obst)+'</div>'+
+ '<h3 class="serif adh3">설정</h3><label class="f gmchk" style="color:inherit;margin:4px 0"><input type="checkbox" id="krWr"'+(C.wreset?' checked':'')+'>매주 일요일 오전 6시에 갈래 트리 초기화 (남은 엽전은 그대로, 트리에 쓴 엽전은 아래 한도까지 돌려줌)</label><div class="admrow">'+n('krCa','돌려줄 엽전 한도',C.carry)+n('krD','하루 입장',C.daily)+n('krP','스테이지당 코인',C.perStage)+n('krM','하루 코인 상한',C.dailyCap)+n('krR','고속질주 간격(초)',C.rushT)+n('krDr','체력 감소 %',C.drain)+n('krO','장애물 양 %',C.obst)+'</div>'+
  '<h3 class="serif adh3">주간 변이</h3><p class="muted">체크한 변이 중에서 매주 하나가 정해져요 (같은 주에는 모두 같은 변이). 아래에서 이번 주만 직접 고를 수도 있어요.</p><div class="krmgrid">'+mrow+'</div>'+
  '<div class="admrow"><label class="f">이번 주('+cw+') 변이<select id="krMF"><option value="">자동 (무작위)</option><option value="none"'+(fv==='none'?' selected':'')+'>변이 없음</option>'+KR_MUTS.map(k=>'<option value="'+k+'"'+(fv===k?' selected':'')+'>'+KR_MUT[k][0]+'</option>').join('')+'</select></label></div>'+
  '<p class="muted">미리 보기: '+fut.map((w,i)=>{const m=krMutOf(w,C);return (i?w:'이번 주')+' <b>'+(m?KR_MUT[m][0]:'없음')+'</b>';}).join(' · ')+'</p>'+
@@ -4049,10 +4098,10 @@ function aKrCfg(){const C=krCfg(),main=isMain(),wk=AS.krwk||weekKey(now()),RK=KR
  '<p class="muted">빨간 줄은 플레이 시간에 비해 점수가 너무 높은 의심 기록이에요.</p>'+
  '<h3 class="serif adh3">주간 랭킹 보상</h3><div style="overflow-x:auto"><table class="t"><tr><th>순위</th><th>환수코인</th><th>기운세트</th><th>음양알</th><th>엽전</th><th>무작위 부적 수</th><th>부적 단계</th></tr>'+krTiers().map((t,i)=>{const r=t[3],c=(id,v,mx)=>'<td><input type="number" id="'+id+i+'" value="'+v+'" min="0"'+(mx!=null?' max="'+mx+'"':'')+' style="width:64px"></td>';return '<tr><td>'+t[0]+'</td>'+c('krTc',r.c)+c('krTk',r.ki)+c('krTy',r.yy,3)+c('krTt',r.tok)+c('krTh',r.ch,5)+c('krTl',r.cl,5)+'</tr>';}).join('')+'</table></div><p class="muted">보상 칸도 위 [저장]을 눌러야 적용돼요. 엽전·부적은 우편·출석·월정액 보상에서도 아이템(엽전, 부적 ○○ n강)으로 줄 수 있어요.</p>'+
  (main?'<button class="btn teal sm" data-x="krSettle"'+(wk===cw||!RK||RK.settled?' disabled':'')+'>'+wk+' 주 보상 우편 보내기</button> <span class="muted">지난주만 보낼 수 있고, 한 번만 보내져요.</span>':'')+'</div>';}
-function admOpenRow(k,on){const nm=({kr:'근두운 질주',lt:'복권',dg:'도깨비 야행',sj:'삼재여의주'})[k];return '<div class="admopen '+(on?'on':'')+'"><div><b>'+(on?'열려 있어요':'닫혀 있어요')+'</b><small>'+(on?'유저 메뉴에 '+nm+'이(가) 보여요.':'유저 메뉴에서 숨겨져 있어요. (테스트 모드에서는 항상 보여요)')+'</small></div>'+(isMain()?'<button class="btn '+(on?'red':'teal')+'" data-x="openTgl" data-k="'+k+'">'+(on?'닫기':'열기')+'</button>':'')+'</div>';}
+function admOpenRow(k,on){const nm=({kr:'근두운 질주',lt:'복권',dg:'도깨비 야행',sj:'삼재여의주',tm:'단체전',kb:'깐부대전'})[k];return '<div class="admopen '+(on?'on':'')+'"><div><b>'+(on?'열려 있어요':'닫혀 있어요')+'</b><small>'+(on?'유저 메뉴에 '+nm+'이(가) 보여요.':'유저 메뉴에서 숨겨져 있어요. (테스트 모드에서는 항상 보여요)')+'</small></div>'+(isMain()?'<button class="btn '+(on?'red':'teal')+'" data-x="openTgl" data-k="'+k+'">'+(on?'닫기':'열기')+'</button>':'')+'</div>';}
 MAIN_ONLY.add('krSave');MAIN_ONLY.add('krDel');MAIN_ONLY.add('krSettle');MAIN_ONLY.add('openTgl');
 Object.assign(AD,{
- async openTgl(b){const k=b.dataset.k,C=k==='kr'?krCfg():k==='lt'?ltCfg():k==='sj'?sjCfg():dgCfg(),on=!C.open;cfg[k]=Object.assign({},cfg[k]||{},{open:on?1:0});await saveGlobal(({kr:'근두운 질주',lt:'복권',dg:'도깨비 야행',sj:'삼재여의주'})[k]+(on?' 열기':' 닫기'));render();},
+ async openTgl(b){const k=b.dataset.k,C=k==='kr'?krCfg():k==='lt'?ltCfg():k==='sj'?sjCfg():k==='tm'?tmCfg():k==='kb'?kbCfg():dgCfg(),on=!C.open;cfg[k]=Object.assign({},cfg[k]||{},{open:on?1:0});await saveGlobal(({kr:'근두운 질주',lt:'복권',dg:'도깨비 야행',sj:'삼재여의주',tm:'단체전',kb:'깐부대전'})[k]+(on?' 열기':' 닫기'));render();},
  krDef(){const o=(cfg.kr&&cfg.kr.open)||0;cfg.kr={open:o};render();toast('기본값을 불러왔어요. [저장]을 눌러야 적용돼요.');},
  async krSave(){const g=id=>Math.max(0,+document.getElementById(id).value||0),T=[0,1,2,3,4],mf=document.getElementById('krMF').value;
   const off=KR_MUTS.filter(k=>!Array.from(document.querySelectorAll('.krMOn')).some(x=>x.value===k&&x.checked));
@@ -4312,24 +4361,25 @@ if(/[?&](test|mock)/.test(location.search))window.__LT={LTV,ltBuy,ltCell,ltDecid
 // ===== 시즌 보상 자동 지급 (대전 주간 · 구천탑 월간) =====
 // 시즌이 끝난 뒤 운영자가 운영자 사이트에 들어오면 지난 시즌 순위를 계산해 우편으로 자동 발송해요.
 // 1위 · 2위 · 3위 · 나머지 참여자 4단계. spay/{종류}_{시즌} 문서로 한 번만 보내지게 막아요.
-const SP_KIND={a:{n:'대전',per:'주간',from:'2026-11-22'},t:{n:'구천탑',per:'월간',from:'2026-11'},s:{n:'삼재여의주',per:'주간',from:'2026-11-23'}};
-const SP_KS=['a','t','s'];
+const SP_KIND={a:{n:'대전',per:'주간',from:'2026-11-22'},t:{n:'구천탑',per:'월간',from:'2026-11'},s:{n:'삼재여의주',per:'주간',from:'2026-11-29'},m:{n:'단체전',per:'주간',from:'2026-11-29'}};
+const SP_KS=['a','m','t','s'];
 const SP_TIER=['1위','2위','3위','나머지 참여자'];
 // 기본 보상값 (운영자 사이트에서 수치 수정 가능)
 function spDefR(k){const e=(t,o)=>Object.assign({title:t,msg:'',coins:0,evc:0,eggs:0,yyEggs:0,items:{},gear:[],pets:[]},o);
  if(k==='s')return[e('삼재여의주 주간 1위 보상',{coins:100,items:{sec_t480:2,sus_l:1}}),e('삼재여의주 주간 2위 보상',{coins:70,items:{sec_t300:2,sus_m:2}}),e('삼재여의주 주간 3위 보상',{coins:50,items:{sec_t180:2,sus_m:1}}),e('삼재여의주 주간 참여 보상',{coins:10,items:{sec_t60:1,sus_s:2}})];
+ if(k==='m')return[e('단체전 주간 1위 보상',{coins:100,eggs:1,items:{sec_pvp:3}}),e('단체전 주간 2위 보상',{coins:70,items:{sec_pvp:2}}),e('단체전 주간 3위 보상',{coins:50,items:{sec_pvp:2}}),e('단체전 주간 참여 보상',{coins:10,items:{sec_pvp:1}})];
  if(k==='t')return[e('구천탑 시즌 1위 보상',{coins:200,yyEggs:1,items:{sec_t480:2}}),e('구천탑 시즌 2위 보상',{coins:120,eggs:1,items:{sec_t480:2}}),e('구천탑 시즌 3위 보상',{coins:80,eggs:1,items:{sec_t480:1}}),e('구천탑 시즌 참여 보상',{coins:20,items:{sec_t300:1}})];
  return[e('대전 주간 1위 보상',{coins:100,eggs:1,items:{sec_pvp:3}}),e('대전 주간 2위 보상',{coins:70,items:{sec_pvp:2}}),e('대전 주간 3위 보상',{coins:50,items:{sec_pvp:2}}),e('대전 주간 참여 보상',{coins:10,items:{sec_pvp:1}})];}
 function spCfg(k){const c=(cfg&&cfg.spay&&cfg.spay[k])||{};const d=spDefR(k);return{on:c.on==null?true:!!c.on,r:[0,1,2,3].map(i=>(c.r&&c.r[i])||d[i])};}
 function spHas(r){return !!(r&&(r.coins||r.evc||r.eggs||r.yyEggs||Object.keys(r.items||{}).length||(r.gear||[]).length||(r.pets||[]).length));}
 // 지난 시즌 키
-function spPrev(k){return k==='a'?sunKey(now()-7*24*H):k==='s'?weekKey(now()-7*24*H):twPrevSeason();}
-function spCur(k){return k==='a'?sunKey(now()):k==='s'?weekKey(now()):twSeason();}
+function spPrev(k){return k==='a'?arenaWk(now()-7*24*H):k==='m'?sunKey(now()-7*24*H):k==='s'?wkPrev(weekKey(now())):twPrevSeason();}
+function spCur(k){return k==='a'?arenaWk(now()):k==='m'?sunKey(now()):k==='s'?weekKey(now()):twSeason();}
 function spLabel(k,key){if(k==='t')return key.replace('-','년 ')+'월';const d=key.split('-');return (+d[1])+'월 '+(+d[2])+'일 주';}
 // 순위 계산: [{uid,nick,val,part}]
 async function spRank(k,key){
  if(k==='s'){const q=await db.collection('sjweek/'+key+'/s').get();return q.docs.map(d=>d.data()).filter(r=>r.uid&&r.score>0).sort((x,y)=>y.score-x.score||(x.at||0)-(y.at||0)).map(r=>({uid:r.uid,nick:r.nick||'',val:r.score,part:true}));}
- if(k==='a'){const q=await db.collection('battles').where('week','==',key).get();const M={};
+ if(k==='a'||k==='m'){const q=await db.collection(k==='m'?'tbattles':'battles').where('week','==',key).get();const M={};
   q.docs.map(d=>d.data()).sort((x,y)=>x.t-y.t).forEach(b=>{
    const put=(uid,nick,m)=>{if(!uid||m==null)return;const o=M[uid]||(M[uid]={uid,nick:nick||'',val:0,atk:0,t:0});o.val=m;o.t=b.t;if(nick)o.nick=nick;return o;};
    const a=put(b.auid,b.a&&b.a.nick,b.ma);if(a)a.atk++;put(b.duid,b.d&&b.d.nick,b.md);});
@@ -4338,7 +4388,7 @@ async function spRank(k,key){
  const a=await db.collection('tower').where('season','==',key).get();a.docs.forEach(d=>add(d.data()));
  try{const b=await db.collection('towerhist').where('season','==',key).get();b.docs.forEach(d=>add(d.data()));}catch(e){}
  return Object.values(M).sort((x,y)=>y.best-x.best||x.t-y.t).map(r=>({uid:r.uid,nick:r.nick||r.id||'',val:r.best,part:true}));}
-function spVal(k,v){return k==='a'?'메달 '+fmt(v):k==='s'?fmt(v)+'점':v+'층';}
+function spVal(k,v){return k==='a'||k==='m'?'메달 '+fmt(v):k==='s'?fmt(v)+'점':v+'층';}
 // 정산 (한 시즌)
 async function spSettle(k,key,why){const C=spCfg(k),K=SP_KIND[k],ref=db.doc('spay/'+k+'_'+key);
  const s=await ref.get(),old=s.exists?s.data():null;if(old&&old.state==='done')return{skip:1};
@@ -4360,13 +4410,13 @@ async function spAuto(){if(!acc||!isAdmin()||spAuto.run)return;spAuto.run=1;
  catch(e){console.warn('spAuto',e);}finally{spAuto.run=0;AS.spm=null;if(MODE==='admin'&&AS.tab==='spay')render();}}
 // 유저 화면 안내 한 줄
 function spNote(k){const C=spCfg(k);if(!C.on||!C.r.some(spHas))return '';const K=SP_KIND[k];
- return '<div class="card spnote"><b>'+K.n+' 시즌 보상</b> <span class="muted">'+(k==='a'?'매주 일요일 오전 6시':k==='s'?'매주 월요일 오전 6시':'매달 1일 오전 6시')+' 시즌이 끝나면 우편으로 자동 지급돼요.</span><div class="spnl">'+
+ return '<div class="card spnote"><b>'+K.n+' 시즌 보상</b> <span class="muted">'+(k==='t'?'매달 1일 오전 6시':'매주 일요일 오전 6시')+' 시즌이 끝나면 우편으로 자동 지급돼요.</span><div class="spnl">'+
   C.r.map((m,i)=>spHas(m)?'<span><b>'+SP_TIER[i]+'</b> '+esc(mailParts(m).join(', '))+'</span>':'').join('')+'</div></div>';}
 // 운영자 화면
 function aSpay(){const main=isMain();
  if(!AS.spm){AS.spm={};Promise.all(SP_KS.map(async k=>{const key=spPrev(k);try{const s=await db.doc('spay/'+k+'_'+key).get();AS.spm[k]=s.exists?s.data():0;}catch(e){AS.spm[k]=0;}
   try{AS.spm[k+'L']=await spRank(k,key);}catch(e){AS.spm[k+'L']=[];}})).then(()=>{if(MODE==='admin'&&AS.tab==='spay')render();});}
- let h='<div class="card adm"><h2>시즌 보상 자동 지급</h2><p class="muted">시즌이 끝난 뒤 운영자가 운영자 사이트에 들어오면 지난 시즌 순위를 계산해서 우편으로 자동으로 보내요. 같은 시즌은 한 번만 보내져요.<br>대전은 매주(일요일 오전 6시 초기화), 삼재여의주는 매주(월요일 오전 6시 초기화), 구천탑은 매달(1일 오전 6시 초기화) 정산해요. 보상을 비워 둔 단계는 보내지 않아요.<br>대전 나머지 참여자 = 그 주에 한 번 이상 공격한 유저 · 구천탑 나머지 참여자 = 1층 이상 오른 유저 · 삼재여의주 나머지 참여자 = 그 주에 점수를 기록한 유저</p></div>';
+ let h='<div class="card adm"><h2>시즌 보상 자동 지급</h2><p class="muted">시즌이 끝난 뒤 운영자가 운영자 사이트에 들어오면 지난 시즌 순위를 계산해서 우편으로 자동으로 보내요. 같은 시즌은 한 번만 보내져요.<br>개인전·단체전은 매주(일요일 오전 6시 초기화), 삼재여의주는 매주(일요일 오전 6시 초기화), 구천탑은 매달(1일 오전 6시 초기화) 정산해요. 보상을 비워 둔 단계는 보내지 않아요.<br>개인전·단체전 나머지 참여자 = 그 주에 한 번 이상 공격한 유저 · 구천탑 나머지 참여자 = 1층 이상 오른 유저 · 삼재여의주 나머지 참여자 = 그 주에 점수를 기록한 유저</p></div>';
  for(const k of SP_KS){const K=SP_KIND[k],C=spCfg(k),key=spPrev(k),M=AS.spm[k],L=AS.spm[k+'L'];
   const st=M===undefined?'불러오는 중…':M&&M.state==='done'?'보냄 · '+fmt(M.n||0)+'명 ('+new Date(M.at).toLocaleString('ko-KR')+')':M&&M.state==='paying'?'보내는 중 멈춤 · '+fmt((M.paid||[]).length)+'명 보냄 (다시 누르면 나머지만 보내요)':key<K.from?'자동 지급 시작 전 시즌':'아직 안 보냄';
   h+='<div class="card adm"><h2>'+K.n+' '+K.per+' 보상</h2>'+
@@ -4417,15 +4467,15 @@ function sjLib(){if(window.Matter)return Promise.resolve();if(SJV.lib)return SJV
 
 /* --- 대기 화면 --- */
 function vSj(){if(!sjOpen())return krClosed('삼재여의주');const K=sjAcc(),C=sjCfg();
- const wk=SJR.tab==='prev'?weekKey(now()-7*24*H):weekKey(now());sjRankLoad(wk);const RK=SJR.rank[wk];
+ const wk=SJR.tab==='prev'?wkPrev(weekKey(now())):weekKey(now());sjRankLoad(wk);const RK=SJR.rank[wk];
  const rows=!RK?'<p class="muted sjrk0">불러오는 중…</p>':RK.err?'<p class="muted sjrk0">순위를 불러오지 못했어요.</p>':!RK.list.length?'<p class="muted sjrk0">아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</p>':RK.list.map((r,i)=>'<div class="sjrow'+(r.uid===acc.uid?' me':'')+(i<3?' top':'')+'"><span class="sjno">'+(i+1)+'</span><span class="sjnm">'+esc(r.nick||'?')+'</span>'+(r.mt!=null?sjImg(sjOrb(Math.min(10,Math.max(0,r.mt))),'sjrko'):'')+'<b>'+fmt(r.score)+'</b></div>').join('');
  const ladder=SJ_N.map((n,t)=>'<span class="'+(K.maxT>=t?'on':'')+'">'+sjImg(sjOrb(t))+'</span>').join('<i>›</i>');
- return '<section class="card sjcard"><div class="sjhero">'+sjImg('emblem','sjemb')+'<h2 class="serif">삼재여의주</h2></div><div class="sjbody">'+
+ return '<section class="card sjcard"><div class="sjhero"><div class="sjembw">'+sjImg('emblem','sjemb')+'<h2 class="serif">삼재여의주</h2></div></div><div class="sjbody">'+
   '<p class="sjlead">구름 위에서 구슬을 떨어뜨려 <b>같은 구슬끼리 붙이면</b> 한 단계 위 구슬이 돼요.<br>땅의 이슬에서 시작해 하늘의 <b>삼재여의주</b>까지 키워 보세요.</p>'+
   '<div class="sjlad">'+ladder+'</div>'+
   '<div class="sjstat"><span>이번 주 최고<b>'+fmt(K.wbest)+'</b></span><span>가장 높은 구슬<b>'+(K.maxT?SJ_N[K.maxT]:'—')+'</b></span></div>'+
   (sjCfg().dKi?'<p class="sjday'+(sjDailyLeft()?'':' done')+'"><img class="px" src="i/ui/icon_ki_fire.png" alt="">오늘의 보상 · 무작위 기운 '+sjCfg().dKi+'개 <b>'+(sjDailyLeft()?'한 판 하면 받아요':'오늘 받았어요')+'</b></p>':'')+'<button class="btn sjgo" data-sj="start">'+sjImg('btn','sjgob')+'<span>시작하기</span></button>'+
-  '<h3 class="krh3 serif">주간 순위</h3>'+(typeof spNote==='function'?spNote('s'):'')+'<div class="krtabs sjtabs">'+[['cur','이번 주'],['prev','지난 주']].map(([k,n])=>'<button class="krtab'+(SJR.tab===k?' on':'')+'" data-sj="tab" data-t="'+k+'">'+n+'</button>').join('')+'</div><p class="muted sjwk">'+(SJR.tab==='cur'?'내 이번 주 최고 <b>'+fmt(K.wbest||0)+'</b> · 매주 월요일 오전 6시에 새 주가 시작돼요.':'지난주 순위예요. 보상은 우편으로 보내져요.')+'</p><div class="sjrank">'+rows+'</div>'+
+  '<h3 class="krh3 serif">주간 순위</h3>'+(typeof spNote==='function'?spNote('s'):'')+'<div class="krtabs sjtabs">'+[['cur','이번 주'],['prev','지난 주']].map(([k,n])=>'<button class="krtab'+(SJR.tab===k?' on':'')+'" data-sj="tab" data-t="'+k+'">'+n+'</button>').join('')+'</div><p class="muted sjwk">'+(SJR.tab==='cur'?'내 이번 주 최고 <b>'+fmt(K.wbest||0)+'</b> · 매주 일요일 오전 6시에 새 주가 시작돼요.':'지난주 순위예요. 보상은 우편으로 보내져요.')+'</p><div class="sjrank">'+rows+'</div>'+
   '<details class="krrules"><summary>규칙</summary><p>· 하루 첫 판을 마치면 <b>무작위 기운</b>을 받아요. (한 번 이상 합쳐야 해요)<br>· 화면을 누른 채 좌우로 움직여 자리를 잡고, 손을 떼면 떨어져요. (PC: 마우스 이동 + 클릭, ←→ + 스페이스)<br>· 구슬마다 장식 모양이 달라서 구르고 쌓이는 모양도 달라요.<br>· 구슬이 <b>붉은 금줄</b> 위로 2초 넘게 쌓여 있으면 끝나요.<br>· 몇 번이든 할 수 있어요. 한 주 동안의 <b>최고 점수</b>로 순위가 정해지고, 순위 보상은 주가 끝나면 우편으로 와요.</p></details>'+
  '</div></section>';}
 
@@ -4540,14 +4590,308 @@ function sjFinish(){const G=SJV.G;if(!G||SJV.done)return;SJV.done=1;SJV.pause=1;
   '<div class="sjbig"><small>점수</small><b>'+fmt(G.score)+'</b></div><div class="sjres"><span>최고 점수<b>'+fmt(K.best)+'</b></span><span>합친 횟수<b>'+G.merges+'</b></span><span class="sjtopo">'+sjImg(sjOrb(G.maxT))+'<b>'+SJ_N[G.maxT]+'</b></span></div>'+
   (day?'<ul class="sjgot"><li>오늘의 보상 · 기운 '+sjCfg().dKi+'개</li><li class="sjkis">'+Object.entries(day).map(([k,v])=>'<span><img class="px" src="'+ITEMS[k].img+'" alt="'+ITEMS[k].n+'">×'+v+'</span>').join('')+'</li></ul>':'')+'<div class="sjbtns">'+sjBtn('again','다시 하기')+sjBtn('close','나가기',1)+'</div>'),'end');},G.over===2?0:700);}
 function aSjCfg(){const C=sjCfg(),wk=AS.sjwk||weekKey(now());if(!SJR.rank[wk])sjRankLoad(wk,1);const RK=SJR.rank[wk];
- return '<div class="card adm"><h2>삼재여의주</h2>'+admOpenRow('sj',C.open)+'<div class="admrow"><label class="f">하루 1회 보상 · 무작위 기운 개수 (0이면 없음)<input type="number" id="sjKi" min="0" value="'+C.dKi+'" style="width:80px"></label>'+(isMain()?'<button class="btn teal sm" data-x="sjSave">저장</button>':'')+'</div><p class="muted">도전 횟수 제한은 없어요. 하루 첫 판(한 번 이상 합쳤을 때)에 6가지 기운 중 무작위로 위 개수만큼 줘요. 주간 순위 보상(1·2·3위·나머지 참여자)은 <b>콘텐츠 › 시즌 보상</b>에서 정해요. 매주 월요일 오전 6시에 새 주가 시작돼요.</p>'+
- '<h3 class="serif adh3">주간 순위</h3><div class="admrow"><label class="f">주 (월요일 날짜)<input type="date" id="sjWk" value="'+wk+'"></label><button class="btn soft sm" data-x="sjWkGo">보기</button></div>'+
+ return '<div class="card adm"><h2>삼재여의주</h2>'+admOpenRow('sj',C.open)+'<div class="admrow"><label class="f">하루 1회 보상 · 무작위 기운 개수 (0이면 없음)<input type="number" id="sjKi" min="0" value="'+C.dKi+'" style="width:80px"></label>'+(isMain()?'<button class="btn teal sm" data-x="sjSave">저장</button>':'')+'</div><p class="muted">도전 횟수 제한은 없어요. 하루 첫 판(한 번 이상 합쳤을 때)에 6가지 기운 중 무작위로 위 개수만큼 줘요. 주간 순위 보상(1·2·3위·나머지 참여자)은 <b>콘텐츠 › 시즌 보상</b>에서 정해요. 매주 일요일 오전 6시에 새 주가 시작돼요.</p>'+
+ '<h3 class="serif adh3">주간 순위</h3><div class="admrow"><label class="f">주 (시작 날짜)<input type="date" id="sjWk" value="'+wk+'"></label><button class="btn soft sm" data-x="sjWkGo">보기</button></div>'+
  (!RK?'<p class="muted">불러오는 중…</p>':!RK.list.length?'<p class="muted">기록 없음</p>':'<table class="t"><tr><th>순위</th><th>닉네임</th><th>점수</th><th>가장 높은 구슬</th><th>플레이 시간</th><th></th></tr>'+RK.list.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.nick||'?')+'</td><td>'+fmt(r.score)+'</td><td>'+(SJ_N[r.mt]||'-')+'</td><td>'+dgClock(r.t||0)+'</td><td>'+(isMain()?'<button class="btn red sm" data-x="sjDel" data-u="'+r.uid+'">삭제</button>':'')+'</td></tr>').join('')+'</table>')+'</div>';}
 MAIN_ONLY.add('sjDel');MAIN_ONLY.add('sjSave');
 Object.assign(AD,{async sjSave(){cfg.sj=Object.assign({},cfg.sj||{},{dKi:Math.max(0,Math.floor(+document.getElementById('sjKi').value||0))});await saveGlobal('삼재여의주 하루 보상 변경');render();},sjWkGo(){AS.sjwk=document.getElementById('sjWk').value||weekKey(now());render();},
  async sjDel(b){const u=b.dataset.u,wk=AS.sjwk||weekKey(now());if(!confirm('이 기록을 지울까요?'))return;await db.doc('sjweek/'+wk+'/s/'+u).delete();log('삼재여의주 랭킹 기록 삭제 '+wk+' '+u);await sjRankLoad(wk,1);render();}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-sj]');if(!t||t.disabled)return;e.stopPropagation();if(t.dataset.sj==='start'){SFX.play('tap');sjStart();}if(t.dataset.sj==='tab'){SJR.tab=t.dataset.t;SFX.play('tap');render();}},true);
-if(/[?&](test|mock)/.test(location.search))window.__SJ={SJV,SJR,sjRankLoad,sjStart,sjDrop,sjStep,sjBody,sjFinish,sjCfg,sjAcc,SJ_H,SJ_E,go:v=>{view=v;render();}};
+if(/[?&](test|mock)/.test(location.search))window.__SJ={SJV,SJR,sjRankLoad,weekKey,wkPrev,sunKey,twMon,twMul,twSeason,twBg,sjStart,sjDrop,sjStep,sjBody,sjFinish,sjCfg,sjAcc,SJ_H,SJ_E,go:v=>{view=v;render();}};
+/* ===== 단체전 (3:3 한 화면 자동 전투) · 그림: i/tb/ ===== */
+const TM_DAILY=3,TM_MAXST=6,TM_POS=['위','가운데','아래'],TM_TAC=[null,['체력 낮은 적 먼저','남은 체력 비율이 가장 낮은 적부터 노려요'],['상성 유리한 적 먼저','내 속성이 이기는 적을 먼저 노려요'],['가장 센 적 먼저','전투력이 가장 높은 적부터 노려요']];
+const TM={list:null,logs:null,busy:false,loaded:false,tab:'rec',pickPos:null};
+function tmCfg(){return Object.assign({open:0},(cfg&&cfg.tm)||{});}
+function tmOpen(){return !!(tmCfg().open||(typeof TEST!=='undefined'&&TEST));}
+function tmWk(t){return sunKey(t);}
+function tmEff(a){return a&&a.week===tmWk(now())?{m:a.medals,w:a.w||0,l:a.l||0,dw:a.dw||0,dl:a.dl||0}:{m:100,w:0,l:0,dw:0,dl:0};}
+function tmOk(p){return p&&!noArena(p.no)&&(p.st||1)<=TM_MAXST;}
+function tmTeam(){const T=acc.tmTeam&&typeof acc.tmTeam==='object'?acc.tmTeam:{b:[null,null,null],tac:1};if(!Array.isArray(T.b))T.b=[null,null,null];T.tac=[1,2,3].includes(T.tac)?T.tac:1;acc.tmTeam=T;return T;}
+function tmPets(){const T=tmTeam(),all=pvAll();return T.b.map(b=>{const p=b==null?null:all.find(q=>q.born===b);return tmOk(p)?p:null;});}
+function tmSnaps(){return tmPets().map(p=>p?petSnap(p):null);}
+async function tmSync(force){if(MODE!=='player'||!acc||!db)return;const team=tmSnaps();if(!team.some(Boolean))return;const T=tmTeam(),tcp=team.reduce((a,x)=>a+(x?x.cp:0),0),key=JSON.stringify([team.map(x=>x&&[x.no,x.st,x.lv,x.cp]),T.tac,acc.title||'']);
+ if(!force&&key===TM.key)return;TM.key=key;const ref=db.doc('teamar/'+acc.uid),pet=team.find(Boolean);
+ try{const s=await ref.get();if(!s.exists)await ref.set({uid:acc.uid,id:acc.id,nick:acc.nick||acc.id,week:tmWk(now()),medals:100,w:0,l:0,dw:0,dl:0,team,pet,tac:T.tac,tcp,title:acc.title||null,t:Date.now()});
+  else await ref.update({team,pet,tac:T.tac,tcp,nick:acc.nick||acc.id,title:acc.title||null,t:Date.now()});}catch(e){TM.key=null;}}
+async function loadTeam(){if(!acc)return;TM.loaded=true;try{const wk=tmWk(now()),q=await db.collection('teamar').get();TM.list=q.docs.map(d=>d.data()).filter(a=>a&&Array.isArray(a.team)&&a.team.some(Boolean));
+  const b1=await db.collection('tbattles').where('duid','==',acc.uid).where('week','==',wk).get(),b2=await db.collection('tbattles').where('auid','==',acc.uid).where('week','==',wk).get();
+  TM.logs=b1.docs.map(d=>Object.assign({id:d.id,role:'def'},d.data())).concat(b2.docs.map(d=>Object.assign({id:d.id,role:'atk'},d.data()))).sort((x,y)=>y.t-x.t).slice(0,20);}
+ catch(e){TM.list=TM.list||[];TM.logs=TM.logs||[];}
+ if(view==='team'&&!document.getElementById('layer').innerHTML)render();}
+/* 전투 계산: 6마리가 매 라운드 무작위 순서로 한 번씩 공격 · 가운데(앞줄)는 30% 확률로 먼저 맞아요 · 30라운드 넘으면 남은 체력 비율로 판정 */
+function simTeam(A,D,tacA,tacD,seed){const R=seeded(seed),U=[];[[A,0],[D,1]].forEach(([L,sd])=>L.forEach((p,i)=>{if(!p)return;const s=snapStats(p);U.push({sd,pos:i,s,hp:s.hp,max:s.hp,el:p.el,cp:p.cp||0});}));
+ const log=[],alive=sd=>U.filter(u=>u.sd===sd&&u.hp>0);let rd=0;
+ while(alive(0).length&&alive(1).length&&rd<30){rd++;const ord=U.filter(u=>u.hp>0).map(u=>[R(),u]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+  for(const u of ord){if(u.hp<=0)continue;const E=alive(1-u.sd);if(!E.length)break;const tac=u.sd?tacD:tacA;let t=null;const mid=E.find(e=>e.pos===1);
+   if(mid&&E.length>1&&R()<.3)t=mid;else if(tac===2){const av=E.filter(e=>isAdv(u.el,e.el));t=(av.length?av:E).slice().sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];}
+   else if(tac===3)t=E.slice().sort((x,y)=>y.cp-x.cp)[0];else t=E.slice().sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];
+   const r=hitCalc(u.s,t.s,R);t.hp=Math.max(0,t.hp-r.dmg);log.push([u.sd,u.pos,t.pos,r.dmg,r.crit,r.miss,r.adv,t.hp,rd]);}}
+ const ra=sd=>U.filter(u=>u.sd===sd).reduce((a,u)=>a+u.hp/u.max,0)/Math.max(1,U.filter(u=>u.sd===sd).length);
+ const win=!alive(1).length?true:!alive(0).length?false:ra(0)>ra(1);
+ const mx=sd=>[0,1,2].map(i=>{const u=U.find(x=>x.sd===sd&&x.pos===i);return u?u.max:0;});
+ return{log,win,maxA:mx(0),maxD:mx(1),rounds:rd};}
+async function tmFight(uid,re){if(TM.busy)return;const ad=accDaily();
+ if(re){if(!(acc.inv.sec_pvp>0))return toast('대전재도전비서가 없어요.');}
+ else{if((ad.tm||0)>=TM_DAILY)return toast('오늘 단체전 공격 횟수를 다 썼어요. 대전재도전비서로 더 할 수 있어요.');if((ad.tmTo||[]).includes(uid))return toast('같은 상대는 하루에 한 번만 도전할 수 있어요. (대전재도전비서로 한 번 더)');}
+ const P=tmPets();if(!P.some(Boolean))return toast('먼저 단체전 팀을 짜 주세요.');if(P.some(p=>p&&p.sick!=null))return toast('아픈 환수가 팀에 있어요. 치료하거나 팀을 바꿔 주세요.');
+ TM.busy=true;try{await tmSync(true);const dRef=db.doc('teamar/'+uid),ds=await dRef.get();if(!ds.exists){toast('상대 정보를 찾지 못했어요.');return;}const dd=ds.data();
+  const myRef=db.doc('teamar/'+acc.uid),ms=await myRef.get(),mine=ms.exists?ms.data():null;const A=tmSnaps(),D=dd.team,T=tmTeam(),aT=A.reduce((x,q)=>x+(q?q.cp:0),0),dT=dd.tcp||0;
+  if(!pvpAllowed(aT,(TM.list||[]).map(a=>a.uid===uid?dd:a)).has(uid)){toast('전투력 차이가 너무 커서 도전할 수 없어요. (내 팀 전투력의 '+pvpCfg().range+'% 이상인 팀만)');return;}
+  const res=simTeam(A,D,T.tac,dd.tac||1,Math.floor(rnd()*4294967296)),TR=pvpTier(pvpRatio(aT,dT)),C=pvpCfg(),today=dayKey(now());
+  const dc=dd.dcap&&dd.dcap.d===today?dd.dcap.n:0,shield=res.win&&dc>=C.cap,wk=tmWk(now()),ea=tmEff(mine),ed=tmEff(dd),na=Math.max(0,ea.m+(res.win?TR[1]:-PVP_LOSE)),nd=Math.max(0,ed.m+(res.win?(shield?0:-TR[2]):DEF_WIN));
+  if(re){acc.inv.sec_pvp--;if(!(ad.tmTo||[]).includes(uid))ad.tmTo=(ad.tmTo||[]).concat([uid]);}else{ad.tm=(ad.tm||0)+1;ad.tmTo=(ad.tmTo||[]).concat([uid]);}await save();
+  await myRef.update({week:wk,medals:na,w:ea.w+(res.win?1:0),l:ea.l+(res.win?0:1),dw:ea.dw,dl:ea.dl});
+  await dRef.update({week:wk,medals:nd,w:ed.w,l:ed.l,dw:ed.dw+(res.win?0:1),dl:ed.dl+(res.win?1:0),dcap:{d:today,n:dc+(res.win&&!shield?1:0)}});
+  const b={t:Date.now(),week:wk,auid:acc.uid,duid:uid,a:{nick:acc.nick||acc.id,team:A,tac:T.tac},d:{nick:dd.nick,team:D,tac:dd.tac||1},win:res.win,da:na-ea.m,dd:nd-ed.m,shield:shield?1:0,ma:na,md:nd,maxA:res.maxA,maxD:res.maxD,bg:1+Math.floor(rnd()*3),logS:JSON.stringify(res.log)};
+  try{await db.collection('tbattles').add(b);}catch(e){}
+  render();tmAnim(b,'atk');
+ }catch(e){toast('단체전에 실패했어요: '+(e&&e.message||e));}finally{TM.busy=false;}}
+
+/* --- 전투 연출 --- */
+function tmAnim(b,role){const L=document.getElementById('layer'),log=JSON.parse(b.logS||'[]'),mine=role!=='def',my=mine?b.a:b.d,op=mine?b.d:b.a,mySd=mine?0:1;
+ fxPreload(b.a.team.concat(b.d.team).filter(Boolean).map(p=>p.no));let sp=1,i=0,done=false,alive=true;
+ const hp={0:b.maxA.slice(),1:b.maxD.slice()},mx={0:b.maxA,1:b.maxD},team={0:b.a.team,1:b.d.team};
+ const uid=(sd,pos)=>'tu'+(sd===mySd?'m':'o')+pos;
+ const unit=(sd,pos)=>{const p=team[sd][pos];if(!p)return '';const me=sd===mySd;return '<div class="tbu '+(me?'me':'op')+' p'+pos+'" id="'+uid(sd,pos)+'"><img class="tbspot" src="i/tb/spot.png?'+IMG_V+'" alt=""><img class="px tbpet" src="'+pim(p)+'" alt=""><i class="tbmini"><i></i></i></div>';};
+ const face=(sd,pos)=>{const p=team[sd][pos];if(!p)return '<div class="tbf empty"></div>';return '<div class="tbf" id="tf'+pos+'"><span class="tbfc"><img class="px" src="'+pim(p)+'" alt=""></span><div><b>'+esc(pnm(p))+'</b><span class="tbhp"><i id="th'+pos+'"></i></span><small id="tn'+pos+'">'+fmt(mx[sd][pos])+' / '+fmt(mx[sd][pos])+'</small></div></div>';};
+ const orow=(sd,pos)=>{const p=team[sd][pos];if(!p)return '';return '<div class="tbo"><span>'+esc(pnm(p))+'</span><span class="tbhp"><i id="to'+pos+'"></i></span></div>';};
+ L.innerHTML='<div class="overlay"><div class="tbox" role="dialog" aria-label="단체전"><div class="tbf0" id="tbfield" style="background-image:url(i/tb/bg'+(b.bg||1)+'.jpg?'+IMG_V+')"><div class="tbnames"><span>'+esc(my.nick)+' <small>'+TM_TAC[my.tac||1][0]+'</small></span><b>VS</b><span>'+esc(op.nick)+' <small>'+TM_TAC[op.tac||1][0]+'</small></span></div>'+
+  [0,1,2].map(p=>unit(mySd,p)).join('')+[0,1,2].map(p=>unit(1-mySd,p)).join('')+'<img class="tbturn" id="tbturn" src="i/tb/turn.png?'+IMG_V+'" alt="" hidden><div id="abfx"></div><div class="tbround" id="tbrd">1라운드</div></div>'+
+  '<div class="tbpanel"><div class="tbmine">'+[0,1,2].map(p=>face(mySd,p)).join('')+'</div><div class="tbops">'+[0,1,2].map(p=>orow(1-mySd,p)).join('')+'</div></div>'+
+  '<div class="abmsg" id="tbMsg">전투 시작!</div><div class="abbtns" id="tbBtns"><button class="btn soft sm" id="tbFast">빨리 보기</button><button class="btn soft sm" id="tbSkip">결과 바로 보기</button></div></div></div>';
+ const $=id=>document.getElementById(id),ok=()=>alive&&$('tbfield'),msg=t=>{const m=$('tbMsg');if(m)m.innerHTML=t;};
+ const draw=()=>{[0,1].forEach(sd=>[0,1,2].forEach(pos=>{if(!team[sd][pos])return;const w=Math.max(0,hp[sd][pos]/mx[sd][pos]*100),col=w>50?'#4caf50':w>20?'#f0b429':'#e5484d',u=$(uid(sd,pos));
+  if(u){const m=u.querySelector('.tbmini i');m.style.width=w+'%';m.style.background=col;if(hp[sd][pos]<=0)u.classList.add('dead');}
+  const bar=sd===mySd?$('th'+pos):$('to'+pos);if(bar){bar.style.width=w+'%';bar.style.background=col;}if(sd===mySd){const n=$('tn'+pos);if(n)n.textContent=fmt(Math.ceil(hp[sd][pos]))+' / '+fmt(mx[sd][pos]);const f=$('tf'+pos);if(f)f.classList.toggle('dead',hp[sd][pos]<=0);}}));};
+ const num=(el,txt,cls)=>{const f=$('abfx'),box=$('tbfield');if(!el||!f||!box)return;const B=box.getBoundingClientRect(),r=el.getBoundingClientRect(),n=document.createElement('div');n.className='abdmg '+(cls||'');n.textContent=txt;n.style.left=(r.left-B.left+r.width/2)+'px';n.style.top=(r.top-B.top)+'px';f.appendChild(n);setTimeout(()=>n.remove(),1000);};
+ draw();
+ function finish(quick){if(done||!ok())return;done=true;log.forEach(e=>{hp[1-e[0]][e[2]]=e[7];});draw();const tn=$('tbturn');if(tn)tn.hidden=true;const meWin=mine?b.win:!b.win;msg('<b>'+esc(b.win?b.a.nick:b.d.nick)+'</b> 팀의 승리!');const bt=$('tbBtns');if(bt)bt.innerHTML='';
+  setTimeout(()=>{if(!ok())return;const delta=mine?b.da:b.dd,total=mine?b.ma:b.md;SFX.play(meWin?'fanfare':'sad');const res=document.createElement('div');res.className='abres';
+   res.innerHTML='<span class="serif" style="font-size:40px;font-weight:700;color:'+(meWin?'#ffd36e':'#c9d8d5')+'">'+(meWin?'승리!':'패배…')+'</span><div style="display:flex;align-items:center;gap:10px;justify-content:center"><img class="px" src="i/ui/nav_team.png" alt="" width="48" height="48"><b style="font-size:28px;color:'+(delta>=0?'#ffd36e':'#ff8a7a')+'">'+(delta>=0?'+':'')+delta+'</b><span style="color:#e8fff8">→ 단체전 메달 '+total+'</span></div><small style="color:#c9d8d5">'+(mine?'공격':'방어')+' 기록 · '+new Date(b.t).toLocaleString('ko-KR')+'</small><button class="btn" id="tbOk" style="background:#f0c75e;margin-top:8px">확인</button>';
+   document.querySelector('.tbox').appendChild(res);$('tbOk').onclick=()=>{alive=false;closeLayer();if(role==='atk')loadTeam();else render();};},quick?150:700);}
+ function step(){if(done||!ok())return;if(i>=log.length)return finish();const [sd,pos,tpos,dmg,crit,miss,adv,thp,rd]=log[i++],P=team[sd][pos],T=team[1-sd][tpos],ae=$(uid(sd,pos)),te=$(uid(1-sd,tpos));
+  const r=$('tbrd');if(r)r.textContent=rd+'라운드';const sk=skillOf(P),pc=(PAL[sk.pal]||PAL.fire)[2],tn=$('tbturn');
+  if(tn&&ae){const B=$('tbfield').getBoundingClientRect(),q=ae.getBoundingClientRect();tn.hidden=false;tn.style.left=(q.left-B.left+q.width/2)+'px';tn.style.top=(q.top-B.top-6)+'px';}
+  msg('<b>'+esc((sd?b.d:b.a).nick)+'</b>의 '+esc(pnm(P))+'의 <b style="color:'+pc+'">'+esc(sk.n)+'</b>! → '+esc(pnm(T)));
+  if(ae){ae.classList.remove('lunge');void ae.offsetWidth;ae.classList.add('lunge');}
+  let hitAt=320;try{const pi=ae&&ae.querySelector('.tbpet'),ti=te&&te.querySelector('.tbpet'),hs=fxSprite(P,sk,$('tbfield'),pi,ti);hitAt=hs!=null?hs:skillFx(sk,$('tbfield'),pi,ti);}catch(e){}
+  setTimeout(()=>{if(done||!ok())return;const ti=te&&te.querySelector('.tbpet');
+   if(miss){num(ti,'빗나감','miss');SFX.play('nope');}else{if(te){te.classList.remove('hit');void te.offsetWidth;te.classList.add('hit');}hp[1-sd][tpos]=thp;num(ti,'-'+fmt(dmg),crit?'crit':adv?'adv':'');SFX.play(crit?'up':'clank');draw();
+    if(thp<=0)msg($('tbMsg').innerHTML+' <b style="color:#ff8a7a">'+esc(pnm(T))+' 쓰러짐!</b>');else if(crit)msg($('tbMsg').innerHTML+' <b style="color:#ffd36e">치명타!</b>');}
+   setTimeout(step,Math.round(720/sp));},Math.round(hitAt/sp));}
+ $('tbFast').onclick=()=>{sp=sp>1?1:3;$('tbFast').textContent=sp>1?'보통 속도':'빨리 보기';};$('tbSkip').onclick=()=>finish(true);
+ SFX.play('whoosh');setTimeout(step,1100);}
+
+/* --- 팀 짜기 --- */
+function tmPickModal(pos){TM.pickPos=pos;const L=document.getElementById('layer'),T=tmTeam(),all=pvAll().filter(p=>!noArena(p.no));
+ L.innerHTML='<div class="overlay" data-close="1"><div class="modal" role="dialog" aria-label="단체전 자리 고르기"><b class="serif" style="font-size:20px">'+TM_POS[pos]+' 자리 환수</b><p class="muted" style="margin:0">단체전은 <b>'+TM_MAXST+'단계 이하</b> 환수만 나갈 수 있어요. 가운데 자리는 앞으로 나와 있어서 더 자주 공격받아요.</p><div class="bmlist">'+
+  '<button class="btn ghost bmrow" data-tmset="none"><span>이 자리 비우기</span></button>'+
+  all.map(p=>{const ok=tmOk(p),at=T.b.indexOf(p.born);return '<button class="btn '+(at===pos?'teal':'soft')+' bmrow" data-tmset="'+p.born+'" '+(ok?'':'disabled')+'><img class="px" src="'+img(p.no)+'" alt=""><span>'+(at>=0?'<b class="pvbadge">'+TM_POS[at]+'</b> ':'')+esc(NAMES[p.no])+' · '+stN(p)+' · 전투력 '+fmt(cp(p))+'<small>'+elName(ELOF[p.no])+(ok?'':' · '+(noArena(p.no)?'대전 불가 등급':TM_MAXST+'단계 초과'))+(p.sick!=null?' · 아픔':'')+'</small></span></button>';}).join('')+'</div><button class="btn ghost" data-close="1">닫기</button></div></div>';}
+async function tmSet(v){const T=tmTeam(),pos=TM.pickPos;if(pos==null)return;const b=v==='none'?null:Number(v);if(b!=null){const k=T.b.indexOf(b);if(k>=0)T.b[k]=null;}T.b[pos]=b;closeLayer();SFX.play('equip');await commit();await tmSync(true);loadTeam();render();}
+async function tmTac(t){const T=tmTeam();T.tac=+t;SFX.play('tap');await commit();await tmSync(true);render();}
+
+/* --- 화면 --- */
+function vTeam(){if(!tmOpen())return krClosed('단체전');if(!TM.loaded)setTimeout(()=>{tmSync();loadTeam();},0);if(SO.users==null)setTimeout(loadUsers,0);
+ const T=tmTeam(),P=tmPets(),me=(TM.list||[]).find(a=>a.uid===acc.uid),e=tmEff(me),ad=accDaily(),left=Math.max(0,TM_DAILY-(ad.tm||0)),tab=TM.tab;
+ const myT=P.reduce((a,p)=>a+(p?cp(p):0),0),allow=pvpAllowed(myT,TM.list),users={};(SO.users||[]).forEach(u=>{users[u.uid]=u;});
+ let h='<div class="duel tbwrap"><div class="tbban" style="background-image:url(i/tb/banner.jpg?'+IMG_V+')"><b class="serif">단체전</b><small>3:3 한 화면 대결 · '+TM_MAXST+'단계 이하 환수만</small></div>';
+ h+='<div class="dtop"><span class="dmp"><img class="px mp" src="i/ui/nav_team.png" alt=""><b>'+e.m+'</b><small>이번 주 단체전 메달</small></span><span class="dleft"><img src="i/ui2/icon_duel.png" alt=""> 남은 도전 <b>'+left+'/'+TM_DAILY+'</b></span><span class="dleft"><img src="'+ITEMS.sec_pvp.img+'" alt=""> 대전재도전비서 <b>'+(acc.inv.sec_pvp||0)+'</b></span><span class="muted">매주 일요일 오전 6시 초기화 (기본 100) · 공격 '+e.w+'승 '+e.l+'패 · 방어 '+e.dw+'승 '+e.dl+'패</span></div>';
+ h+='<div class="dgrid"><div class="dleftcol"><div class="dcaph">나의 단체전 팀 <small>· 공격·방어 모두 이 팀으로</small></div><div class="tbset">'+[0,1,2].map(pos=>{const p=P[pos];return '<button class="tbslot p'+pos+'" data-tmpick="'+pos+'"><img class="tbspot" src="i/tb/spot'+(p?'_on':'')+'.png?'+IMG_V+'" alt="">'+(p?'<img class="px tbpet" src="'+img(p.no)+'" alt="">':'<span class="tbplus">+</span>')+'<span class="tbsl"><b>'+TM_POS[pos]+'</b>'+(p?'<small>'+esc(NAMES[p.no])+' · '+fmt(cp(p))+'</small>':'<small>비어 있음</small>')+'</span></button>';}).join('')+'</div>'+
+  '<div class="tbtacs">'+[1,2,3].map(t=>'<button class="tbtac'+(T.tac===t?' on':'')+'" data-tmtac="'+t+'" title="'+TM_TAC[t][1]+'"><img src="i/tb/tac'+t+'.png?'+IMG_V+'" alt=""><small>'+TM_TAC[t][0]+'</small></button>').join('')+'</div>'+
+  '<p class="muted dnote pgdesc" style="margin:4px 2px 0">팀 전투력 <b>'+fmt(myT)+'</b> · 작전: '+TM_TAC[T.tac][1]+'. 6마리가 라운드마다 무작위 순서로 한 번씩 공격해요. 가운데 자리는 앞줄이라 더 자주 맞아요.</p></div>';
+ h+='<div class="drightcol"><div class="dtabs">'+[['rec','추천 상대','icon_recommend'],['rank','순위','icon_rank'],['log','대전 기록','icon_history']].map(([k,n,ic])=>'<button class="'+(tab===k?'on':'')+'" data-tmtab="'+k+'"><img src="i/ui2/'+ic+'.png" alt="">'+n+'</button>').join('')+'<button class="btn soft sm" data-tmref="1" style="margin-left:auto">새로고침</button></div>';
+ const btn=a=>{if(!P.some(Boolean))return '';if(!allow.has(a.uid))return '<button class="btn soft sm dbtn" disabled>너무 약한 상대</button>';const gm=pvpTier(pvpRatio(myT,a.tcp||0))[1];
+  if((ad.tmTo||[]).includes(a.uid))return (acc.inv.sec_pvp||0)>0?'<button class="btn sm dbtn" data-tmre="'+esc(a.uid)+'"><img src="'+ITEMS.sec_pvp.img+'" alt=""> 재도전</button>':'<button class="btn soft sm dbtn" disabled>오늘 도전함</button>';
+  if(left<=0)return (acc.inv.sec_pvp||0)>0?'<button class="btn sm dbtn" data-tmre="'+esc(a.uid)+'"><img src="'+ITEMS.sec_pvp.img+'" alt=""> 추가 도전</button>':'';return '<button class="btn sm dbtn" data-tmfight="'+esc(a.uid)+'" '+(TM.busy?'disabled':'')+'><img src="i/ui2/icon_duel.png" alt=""> 도전 <small class="dgain">+'+gm+'</small></button>';};
+ const row=(a,rk)=>{const u=users[a.uid]||{},me2=a.uid===acc.uid;return '<div class="tbrow'+(me2?' me':'')+(rk&&rk<=3?' top':'')+'">'+(rk?'<span class="tbrk">'+rk+'</span>':'')+'<div class="tbri"><div class="dname">'+nickT(u.nick||a.nick||'?',u.title||a.title||null)+'</div><div class="tbrt">'+(a.team||[]).map(p=>p?'<img class="px" src="'+img(p.no)+'" alt="" title="'+esc(NAMES[p.no])+'">':'<span class="tbe"></span>').join('')+'<small>팀 '+fmt(a.tcp||0)+' · 메달 '+tmEff(a).m+'</small></div></div>'+(me2?'<span class="muted">나</span>':btn(a))+'</div>';};
+ if(tab==='rec'){const opp=(TM.list||[]).filter(a=>a.uid!==acc.uid).map(a=>Object.assign({},a,{ok:allow.has(a.uid)?0:1,em:tmEff(a).m})).sort((x,y)=>x.ok-y.ok||Math.abs(x.em-e.m)-Math.abs(y.em-e.m)).slice(0,10);
+  h+=TM.list==null?'<p class="muted">불러오는 중…</p>':!P.some(Boolean)?'<p class="muted">왼쪽에서 팀을 먼저 짜 주세요.</p>':opp.length?'<div class="tbrows">'+opp.map(a=>row(a)).join('')+'</div>':'<p class="muted">아직 도전할 팀이 없어요.</p>';}
+ if(tab==='rank'){h+=spNote('m');const rk=(TM.list||[]).map(a=>Object.assign({},a,{em:tmEff(a).m})).sort((x,y)=>y.em-x.em).slice(0,20);h+=rk.length?'<div class="tbrows">'+rk.map((a,i)=>row(a,i+1)).join('')+'</div>':'<p class="muted">아직 없어요.</p>';}
+ if(tab==='log'){h+=TM.logs&&TM.logs.length?'<div class="dlogs">'+TM.logs.map(b=>{const mw=b.role==='atk'?b.win:!b.win,op=b.role==='atk'?b.d:b.a,dm=b.role==='atk'?b.da:b.dd;return '<div class="blog"><img class="seal" src="i/ui2/icon_'+(mw?'win':'lose')+'.png" alt=""><b style="color:'+(mw?'#2e7d3a':'#b02a1f')+'">'+(b.role==='atk'?'공격 ':'방어 ')+(mw?'승리':'패배')+'</b><span style="flex:1">vs '+esc(op.nick)+'</span><span class="muted">'+(dm>0?'+':'')+dm+'</span><button class="btn soft sm" data-tmreplay="'+esc(b.id)+'">다시 보기</button></div>';}).join('')+'</div>':'<p class="muted">이번 주 기록이 없어요.</p>';}
+ return h+'</div></div></div>';}
+function aTmCfg(){const C=tmCfg();return '<div class="card adm"><h2>단체전</h2>'+admOpenRow('tm',C.open)+'<p class="muted">3:3 자동 전투 · '+TM_MAXST+'단계 이하 환수만 · 하루 공격 '+TM_DAILY+'번 (대전재도전비서는 개인전과 공용) · 매주 일요일 오전 6시 초기화. 주간 순위 보상은 <b>콘텐츠 › 시즌 보상</b>의 단체전 항목에서 정해요. 약자 보호 범위·메달 표는 개인전 설정을 같이 써요.</p></div>';}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tmpick],[data-tmset],[data-tmtac],[data-tmtab],[data-tmref],[data-tmfight],[data-tmre],[data-tmreplay]');if(!t||t.disabled)return;e.stopPropagation();const d=t.dataset;
+ if(d.tmpick!=null)return tmPickModal(+d.tmpick);if(d.tmset!=null)return tmSet(d.tmset);if(d.tmtac!=null)return tmTac(d.tmtac);if(d.tmtab){TM.tab=d.tmtab;SFX.play('tap');return render();}
+ if(d.tmref){TM.loaded=false;return loadTeam();}if(d.tmfight)return tmFight(d.tmfight);if(d.tmre)return tmFight(d.tmre,true);if(d.tmreplay){const b=(TM.logs||[]).find(x=>x.id===d.tmreplay);if(b)tmAnim(b,b.role);}},true);
+/* ===== 깐부대전 (2:2 협동 · 실시간 · AI 상대 최대 30라운드) · 그림: i/kb/ (없으면 단체전 그림·기본 모양으로 대신) =====
+   방: kbroom/{주_uidA_uidB} (진행 상태, 방장만 씀) · 각자: kbroom/{방}/m/{uid} (접속·라인업·준비·투표, 본인만 씀) */
+const KB_MAXR=30,KB_TRIES=3,KB_STALE=25000,KB_BEAT=8000;
+const KB_OPT={heal:['체력 회복','살아 있는 환수 모두 체력 40% 회복','kb_c_heal','💚'],rev:['되살리기','쓰러진 환수 1마리를 체력 50%로 되살려요','kb_c_heal','✨'],coin:['코인 보따리','등반이 끝나면 환수코인 +15','kb_c_coin','💰'],
+ atk:['공격 강화','이번 등반 동안 공격력 +12%','kb_c_atk','⚔️'],def:['방어 강화','이번 등반 동안 방어력·체력 +12%','kb_c_def','🛡️'],box:['보물 상자','등반이 끝나면 무작위 보물 1개','kb_c_box','🎁']};
+const KB_BOX=[['sus_m',1,40],['sec_t180',1,30],['sus_l',1,15],['egg_n',1,10],['egg_yy',1,5]];
+function kbDef(){return{open:0,pairs:{wk:'',list:[]},ms:[[10,{coins:30}],[20,{coins:60,items:{egg_yy:1}}],[30,{coins:100,items:{egg_dk:1}}]]};}
+function kbCfg(){const c=Object.assign(kbDef(),(cfg&&cfg.kb)||{});if(!c.pairs||!Array.isArray(c.pairs.list))c.pairs={wk:'',list:[]};if(!Array.isArray(c.ms))c.ms=kbDef().ms;return c;}
+function kbOpen(){return !!(kbCfg().open||(typeof TEST!=='undefined'&&TEST));}
+function kbWk(t){return sunKey(t);}
+function kbPair(uid){const C=kbCfg();if(C.pairs.wk!==kbWk(now()))return null;return C.pairs.list.find(p=>Array.isArray(p)&&p.includes(uid))||null;}
+function kbRid(P){return kbWk(now())+'_'+P.slice().sort().join('_');}
+// 라운드 보상: 5의 배수 라운드는 물건, 나머지는 코인
+function kbRoundRw(r){const ki=n=>({ki:n});if(r%5)return{coins:2+Math.floor(r/5)};
+ return({5:ki(1),10:{items:{egg_n:1}},15:{ki:2,items:{sus_m:1}},20:{items:{egg_yy:1}},25:{ki:3,items:{sec_t480:1}},30:{items:{egg_dk:1,egg_yy:1}}})[r]||{coins:5};}
+function kbRwAdd(T,R){T.coins=(T.coins||0)+(R.coins||0);T.ki=(T.ki||0)+(R.ki||0);if(R.items){T.items=T.items||{};for(const k in R.items)T.items[k]=(T.items[k]||0)+R.items[k];}return T;}
+function kbRwTxt(R){const a=[];if(R.coins)a.push('환수코인 '+R.coins);if(R.ki)a.push('기운세트 '+R.ki);for(const k in (R.items||{}))a.push((ITEMS[k]?ITEMS[k].n:k)+' '+R.items[k]);return a.join(' · ')||'없음';}
+function kbGrant(R){acc.coins=(acc.coins||0)+(R.coins||0);if(R.ki)for(const k in KI)acc.inv[KI[k]]=(acc.inv[KI[k]]||0)+R.ki;for(const k in (R.items||{}))acc.inv[k]=(acc.inv[k]||0)+R.items[k];}
+/* 적: 도깨비알 계통 환수. 1라운드 2단계 → 30라운드 12단계·최대 레벨·최대 각성·신화 장비 +9 */
+const KB_DK=(()=>{const L={};for(let no=282;no<=408;no++){const F=FORMS[no];if(!F||!F.dk)continue;(L[F.st]=L[F.st]||[]).push(no);}return L;})();
+function kbEnemy(r,R){const t=(r-1)/(KB_MAXR-1),stL=Object.keys(KB_DK).map(Number).sort((a,b)=>a-b),want=2+Math.round(10*t),st=stL.reduce((a,b)=>Math.abs(b-want)<Math.abs(a-want)?b:a,stL[0]);
+ const pool=KB_DK[st],no=pool[Math.floor(R()*pool.length)],lv=Math.max(1,Math.round(maxLv(st)*(.6+.4*t))),star=r>=KB_MAXR?STAR_MAX(no):Math.floor(STAR_MAX(no)*t*t),s=petStats(no,st,lv,star);
+ const g=Math.min(5,Math.floor(6*t*t)),p=Math.round(MAXP[g]*t),k=f=>1+f*p;
+ s.atk+=GS.w.atk[g]*k(.1);s.pen+=GS.w.pen[g]*k(.1);s.def+=GS.a.def[g]*k(.1)+NG_OPT.def.v[g]*k(.05);s.hp+=GS.a.hp[g]*k(.1)+NG_OPT.hp.v[g]*.4*k(.05);s.crit+=GS.s.crit[g]*k(.05)+NG_OPT.crit.v[g]*.4*k(.05);s.eva+=GS.s.eva[g]*k(.05)+NG_OPT.eva.v[g]*.4*k(.05);
+ for(const x in s)s[x]=Math.round(s[x]);return{no,st,lv,star,el:ELOF[no]||'neutral',cp:powerOf(s),bs:{hp:s.hp,atk:s.atk,def:s.def,eva:s.eva,pen:s.pen,crit:s.crit}};}
+/* 한 라운드 계산: 내 환수 1 + 깐부 환수 1 vs 적 2 · 쓰러지면 그 사람의 다음 환수가 바로 나와요 */
+function kbSim(S,E,seed){const R=seeded(seed),bf=S.buf||{},mul=(st,a,d)=>Object.assign({},st,{atk:st.atk*(1+a),def:st.def*(1+d),hp:st.hp*(1+d)});
+ const P=[0,1].map(i=>({line:S.line[i].map(x=>mul(snapStats(x),bf.atk||0,bf.def||0)),hp:S.hp[i].slice(),idx:S.idx[i],el:S.line[i].map(x=>x.el)}));
+ const EN=E.map(e=>({s:snapStats(e),hp:snapStats(e).hp,max:snapStats(e).hp,el:e.el,cp:e.cp}));const log=[];let turn=0;
+ const cur=i=>P[i].idx<P[i].line.length?P[i]:null,aliveE=()=>EN.filter(e=>e.hp>0);
+ while(aliveE().length&&(cur(0)||cur(1))&&turn<160){const acts=[['t',0],['t',1],['e',0],['e',1]].map(a=>[R(),a]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+  for(const [sd,i] of acts){if(!aliveE().length||!(cur(0)||cur(1)))break;turn++;
+   if(sd==='t'){const p=cur(i);if(!p)continue;const me=p.line[p.idx],el=p.el[p.idx],E2=aliveE(),av=E2.filter(e=>isAdv(el,e.el)),t=(av.length?av:E2).slice().sort((x,y)=>x.hp/x.max-y.hp/y.max)[0],ti=EN.indexOf(t),r=hitCalc(me,t.s,R);t.hp=Math.max(0,t.hp-r.dmg);log.push([0,i,ti,r.dmg,r.crit,r.miss,r.adv,t.hp]);}
+   else{const e=EN[i];if(e.hp<=0)continue;const C=[0,1].filter(k=>cur(k));if(!C.length)break;const lo=C.slice().sort((x,y)=>P[x].hp[P[x].idx]/P[x].line[P[x].idx].hp-P[y].hp[P[y].idx]/P[y].line[P[y].idx].hp)[0],k=R()<.6?lo:C[Math.floor(R()*C.length)],p=P[k],r=hitCalc(e.s,p.line[p.idx],R);
+    p.hp[p.idx]=Math.max(0,p.hp[p.idx]-r.dmg);log.push([1,i,k,r.dmg,r.crit,r.miss,r.adv,p.hp[p.idx]]);if(p.hp[p.idx]<=0){p.idx++;while(p.idx<p.line.length&&p.hp[p.idx]<=0)p.idx++;log.push(['s',k,p.idx]);}}}}
+ return{win:!aliveE().length,log,hp:P.map(p=>p.hp),idx:P.map(p=>p.idx),emax:EN.map(e=>e.max)};}
+
+/* --- 실시간 방 --- */
+const KB={rid:null,pair:null,room:null,mem:{},un:[],beat:0,play:null,busy:0,lastAct:''};
+function kbMe(){return acc&&acc.uid;}
+function kbHost(){const P=KB.pair;if(!P)return false;const on=u=>{const m=KB.mem[u];return m&&Date.now()-(m.online||0)<KB_STALE;},a=P.slice().sort();return (on(a[0])?a[0]:a[1])===kbMe();}
+function kbOn(u){const m=KB.mem[u];return !!(m&&Date.now()-(m.online||0)<KB_STALE);}
+function kbOther(){return KB.pair?KB.pair.find(u=>u!==kbMe()):null;}
+async function kbEnter(){const P=kbPair(kbMe());if(!P)return toast('이번 주 깐부가 아직 정해지지 않았어요.');KB.pair=P;KB.rid=kbRid(P);
+ const ref=db.doc('kbroom/'+KB.rid);try{const s=await ref.get();if(!s.exists)await ref.set({rid:KB.rid,wk:kbWk(now()),mem:P,state:'lobby',tries:0,best:0,ph:0,t:Date.now()});}catch(e){return toast('깐부방을 열지 못했어요.');}
+ await kbMeSet({online:Date.now()},true);
+ KB.un.forEach(f=>{try{f();}catch(e){}});KB.un=[ref.onSnapshot(s=>{KB.room=s.exists?kbNorm(s.data()):null;kbTick();})].concat(P.map(u=>db.doc('kbroom/'+KB.rid+'/m/'+u).onSnapshot(s=>{if(s.exists)KB.mem[u]=s.data();kbTick();})));
+ clearInterval(KB.beat);KB.beat=setInterval(()=>{if(!document.getElementById('kbw'))return kbLeave();kbMeSet({online:Date.now()});kbTick();},KB_BEAT);
+ const L=document.getElementById('layer');L.innerHTML='<div class="kbw" id="kbw"><div class="kbin" id="kbin"></div></div>';document.documentElement.classList.add('dgon');kbDraw();}
+function kbLeave(){KB.un.forEach(f=>{try{f();}catch(e){}});KB.un=[];clearInterval(KB.beat);if(KB.rid&&acc)db.doc('kbroom/'+KB.rid+'/m/'+kbMe()).update({online:0}).catch(()=>{});KB.rid=null;KB.play=null;document.documentElement.classList.remove('dgon');}
+async function kbMeSet(o,create){const ref=db.doc('kbroom/'+KB.rid+'/m/'+kbMe());const base={uid:kbMe(),nick:acc.nick||acc.id};try{if(create){const s=await ref.get();if(!s.exists){await ref.set(Object.assign(base,{line:[],ready:false,vote:null},o));return;}}await ref.update(Object.assign({nick:base.nick},o));}catch(e){}}
+// Firestore는 배열 안 배열을 못 담아서 진행 상태는 글자(JSON)로 저장해요
+function kbNorm(d){if(!d)return null;const r=Object.assign({},d);try{r.run=d.runS?JSON.parse(d.runS):null;if(d.bt){r.bt=Object.assign({},d.bt,{E:JSON.parse(d.bt.ES||'[]'),res:JSON.parse(d.bt.resS||'{}')});}}catch(e){}return r;}
+async function kbRoomSet(o){if(!KB.rid)return;const w=Object.assign({t:Date.now()},o);if('run' in w){w.runS=w.run?JSON.stringify(w.run):null;delete w.run;}
+ if(w.bt){const b=w.bt;w.bt={key:b.key,r:b.r,at:b.at,done:b.done||0,logS:b.logS,ES:b.ES||JSON.stringify(b.E||[]),resS:b.resS||JSON.stringify(b.res||{})};}
+ try{await db.doc('kbroom/'+KB.rid).update(w);}catch(e){console.warn('kbRoomSet',e);}}
+function kbTick(){if(!document.getElementById('kbw'))return;const R=KB.room;if(!R)return kbDraw();
+ if(kbHost()&&!KB.busy)kbHostStep();
+ if(R.state==='battle'&&R.bt&&(!KB.play||KB.play.key!==R.bt.key))kbPlay(R.bt);
+ kbDraw();}
+// 방장이 하는 일: 시작 · 라운드 계산 · 선택지 적용 · 끝내기
+async function kbHostStep(){const R=KB.room,P=KB.pair,me=kbMe(),o=kbOther();if(!R)return;KB.busy=1;try{
+ if(R.state==='lobby'){const ma=KB.mem[P[0]],mb=KB.mem[P[1]];if(ma&&mb&&ma.ready&&mb.ready&&kbOn(P[0])&&kbOn(P[1])&&(R.tries||0)<KB_TRIES&&(ma.line||[]).length&&(mb.line||[]).length){
+   const line=[ma.line,mb.line],run={id:Date.now()+'_'+Math.floor(Math.random()*1e6),seed:Math.floor(Math.random()*4294967296),line,hp:line.map(L=>L.map(x=>snapStats(x).hp)),idx:[0,0],buf:{},rw:{},r:0};
+   await kbRoomSet({state:'battle',tries:(R.tries||0)+1,run,bt:null,ph:(R.ph||0)+1});await Promise.all(P.map(u=>u===me?kbMeSet({ready:false,vote:null}):Promise.resolve()));}return;}
+ if(R.state==='battle'&&R.run&&!R.bt){await kbNextRound();return;}
+ if(R.state==='battle'&&R.bt&&R.bt.done){const run=Object.assign({},R.run),b=R.bt;run.hp=b.res.hp;run.idx=b.res.idx;run.r=b.r;
+   if(!b.res.win){await kbRoomSet({state:'end',run,best:Math.max(R.best||0,b.r-1),last:{id:run.id,r:b.r-1,rw:run.rw,at:Date.now()},bt:null});return;}
+   run.rw=kbRwAdd(Object.assign({},run.rw),kbRoundRw(b.r));
+   if(b.r>=KB_MAXR){await kbRoomSet({state:'end',run,best:KB_MAXR,last:{id:run.id,r:KB_MAXR,rw:run.rw,at:Date.now(),clear:1},bt:null});return;}
+   if(b.r%5===0){const ks=Object.keys(KB_OPT).filter(k=>k!=='rev'||run.idx.some((ix,i)=>ix>0)),rr=seeded(run.seed+b.r),opts=ks.map(k=>[rr(),k]).sort((x,y)=>x[0]-y[0]).slice(0,3).map(x=>x[1]);
+    await kbRoomSet({state:'choice',run,opts,bt:null,best:Math.max(R.best||0,b.r)});return;}
+   await kbRoomSet({run,bt:null,best:Math.max(R.best||0,b.r)});return;}
+ if(R.state==='choice'){const va=KB.mem[me]&&KB.mem[me].vote,vb=KB.mem[o]&&KB.mem[o].vote,r=R.run.r,ok=x=>x&&x.r===r&&R.opts.includes(x.k);
+   const pick=ok(va)&&(!kbOn(o)||(ok(vb)&&vb.k===va.k))?va.k:null;if(!pick)return;const run=JSON.parse(JSON.stringify(R.run)),mx=run.line.map(L=>L.map(x=>snapStats(x).hp));
+   if(pick==='heal')run.hp=run.hp.map((H,i)=>H.map((h,j)=>h>0?Math.min(mx[i][j],h+mx[i][j]*.4):0));
+   if(pick==='rev'){let best=null;run.hp.forEach((H,i)=>H.forEach((h,j)=>{if(h<=0&&(!best||mx[i][j]>best[2]))best=[i,j,mx[i][j]];}));if(best){run.hp[best[0]][best[1]]=best[2]*.5;run.idx=run.hp.map(H=>{const k=H.findIndex(h=>h>0);return k<0?H.length:k;});}}
+   if(pick==='coin')run.rw=kbRwAdd(run.rw||{},{coins:15});
+   if(pick==='atk')run.buf.atk=(run.buf.atk||0)+.12;if(pick==='def')run.buf.def=(run.buf.def||0)+.12;
+   if(pick==='box'){const rr=seeded(run.seed+r*7),tot=KB_BOX.reduce((a,x)=>a+x[2],0);let v=rr()*tot,it=KB_BOX[0];for(const x of KB_BOX){v-=x[2];if(v<0){it=x;break;}}run.rw=kbRwAdd(run.rw||{},{items:{[it[0]]:it[1]}});}
+   run.picks=(run.picks||[]).concat([pick]);await kbRoomSet({state:'battle',run,opts:null,bt:null});return;}
+ }finally{KB.busy=0;}}
+async function kbNextRound(){const R=KB.room,run=R.run,r=(run.r||0)+1,rr=seeded(run.seed+r*101),E=[kbEnemy(r,rr),kbEnemy(r,rr)],res=kbSim({line:run.line,hp:run.hp,idx:run.idx,buf:run.buf},E,run.seed+r);
+ await kbRoomSet({bt:{key:run.id+'_'+r,r,E,logS:JSON.stringify(res.log),res,at:Date.now()+1200,done:0}});}
+/* --- 화면 --- */
+function kbIm(k,ext){return 'i/kb/'+k+'.'+(ext||'png')+'?'+IMG_V;}
+function kbIc(k,emo,cls){return '<img class="px '+(cls||'')+'" src="'+kbIm(k)+'" alt="" onerror="this.outerHTML=\'<span class=&quot;kbemo '+(cls||'')+'&quot;>'+emo+'</span>\'">';}
+function kbDraw(){const el=document.getElementById('kbin');if(!el)return;const R=KB.room,P=KB.pair||[],me=kbMe(),o=kbOther();
+ if(KB.play&&R&&R.state==='battle'&&R.bt&&KB.play.key===R.bt.key&&!KB.play.done)return;
+ const mm=KB.mem[me]||{},mo=KB.mem[o]||{},tries=R?R.tries||0:0,left=Math.max(0,KB_TRIES-tries);
+ const head='<div class="kbhead"><span class="kbtt">'+kbIc('kb_seal','🤝','kbseal')+'<b class="serif">깐부대전</b></span><span>이번 주 최고 <b>'+(R?R.best||0:0)+'</b> / '+KB_MAXR+'라운드 · 남은 도전 <b>'+left+'/'+KB_TRIES+'</b></span><button class="btn soft sm" data-kb="exit">나가기</button></div>';
+ const slot=(u,m,mine)=>{const on=kbOn(u),L=(m.line||[]);return '<div class="kbslotw"><div class="kbslot'+(on?'':' off')+'"><span class="kbsp">'+(L[0]?'<img class="px" src="'+img(L[0].no)+'" alt="">':'<span class="kbemo">'+(mine?'🙂':'🤝')+'</span>')+'</span><div class="kbsn"><b>'+esc(m.nick||(mine?acc.nick||acc.id:'깐부'))+'</b><small>'+(on?'● 접속 중':'○ 접속 안 함')+'</small></div>'+[0,1,2].map(k=>'<span class="kbsq q'+k+'">'+(L[k]?'<img class="px" src="'+img(L[k].no)+'" alt=""><small>'+fmt(L[k].cp)+'</small>':'<em>'+(k+1)+'</em>')+'</span>').join('')+(m.ready?'<div class="kbready">'+kbIc('kb_ready','✅','kbrd')+'</div>':'')+'</div>'+(m.ready?'<b class="kbrdt">준비 완료</b>':'')+(mine&&R&&R.state==='lobby'?'<div class="kbbtns"><button class="btn soft sm" data-kb="line">라인업 정하기</button><button class="btn '+(m.ready?'ghost':'teal')+' sm" data-kb="ready" '+(L.length&&left?'':'disabled')+'>'+(m.ready?'준비 취소':'준비')+'</button></div>':'')+'</div>';};
+ let body='';
+ if(!R)body='<p class="muted">방을 불러오는 중…</p>';
+ else if(R.state==='lobby'){body='<p class="kbtip">둘 다 접속해서 <b>준비</b>를 누르면 시작해요. 시작하면 라인업은 바꿀 수 없어요. 한 주에 '+KB_TRIES+'번 도전할 수 있어요.</p><div class="kbslots">'+slot(me,mm,1)+slot(o,mo,0)+'</div>'+(left?'':'<p class="kbtip"><b>이번 주 도전을 다 썼어요.</b> 일요일 오전 6시에 새 깐부와 다시 시작해요.</p>')+(R.last?kbLastHtml(R.last):'');}
+ else if(R.state==='choice'){const v=mm.vote&&mm.vote.r===R.run.r?mm.vote.k:null,vo=mo.vote&&mo.vote.r===R.run.r?mo.vote.k:null;
+  body='<div class="kbround">'+kbIc('kb_round','','kbrdb')+'<b>'+R.run.r+'라운드 돌파!</b></div><p class="kbtip">둘이 상의해서 <b>같은 카드</b>를 골라 주세요. '+(kbOn(o)?'':'(깐부가 접속하지 않아 내가 고르면 바로 정해져요)')+'</p><div class="kbcards">'+R.opts.map(k=>{const O=KB_OPT[k];return '<button class="kbcard'+(v===k?' on':'')+'" data-kbv="'+k+'"><span class="kbci">'+kbIc(O[2],O[3])+'</span><span class="kbct"><b>'+O[0]+'</b><small>'+O[1]+'</small></span>'+(vo===k?'<em>깐부 선택</em>':'')+(v===k?'<i>내 선택</i>':'')+'</button>';}).join('')+'</div>'+(v&&vo&&v!==vo?'<p class="kbwarn">서로 다른 카드를 골랐어요. 같은 카드로 맞춰 주세요.</p>':'')+kbRunHtml(R);}
+ else if(R.state==='battle')body='<p class="kbtip">'+(R.run?(R.run.r||0)+1:1)+'라운드 준비 중…</p>'+kbRunHtml(R);
+ else if(R.state==='end'){body=kbLastHtml(R.last,1)+'<div class="kbbtns c"><button class="btn teal" data-kb="again" '+(kbHost()?'':'disabled')+'>대기실로</button></div>';kbClaim(R);}
+ el.innerHTML=head+body;}
+function kbRunHtml(R){const run=R.run;if(!run)return '';const mx=run.line.map(L=>L.map(x=>snapStats(x).hp));
+ return '<div class="kbrun">'+[0,1].map(i=>'<div><small>'+esc((KB.mem[KB.pair[i]]||{}).nick||'')+'</small>'+run.line[i].map((x,j)=>{const w=Math.max(0,run.hp[i][j]/mx[i][j]*100);return '<span class="kbrp'+(w<=0?' dead':'')+'"><img class="px" src="'+img(x.no)+'" alt=""><i><i style="width:'+w+'%"></i></i></span>';}).join('')+'</div>').join('')+
+  '<p class="muted">쌓인 보상: '+kbRwTxt(run.rw||{})+(run.buf&&(run.buf.atk||run.buf.def)?' · 강화 공격 +'+Math.round((run.buf.atk||0)*100)+'% 방어 +'+Math.round((run.buf.def||0)*100)+'%':'')+'</p></div>';}
+function kbLastHtml(L,big){if(!L)return '';return '<div class="kblast'+(big?' big':'')+'"><b class="serif">'+(L.clear?'30라운드 완주!':'등반 끝 · '+L.r+'라운드까지')+'</b><small>받은 보상: '+kbRwTxt(L.rw||{})+'</small></div>';}
+// 등반 끝 보상: 두 사람 각자 자기 계정에 받아요 (같은 등반은 한 번만)
+function kbClaim(R){const L=R.last;if(!L||!L.id)return;acc.kb=acc.kb||{};const K=acc.kb,wk=kbWk(now());if(K.wk!==wk){K.wk=wk;K.ms=[];}K.got=K.got||{};if(K.got[L.id])return;K.got[L.id]=1;
+ const keys=Object.keys(K.got);if(keys.length>30)keys.slice(0,keys.length-30).forEach(k=>delete K.got[k]);
+ const R0=JSON.parse(JSON.stringify(L.rw||{})),msg=[];kbGrant(R0);if(kbRwTxt(R0)!=='없음')msg.push(kbRwTxt(R0));
+ kbCfg().ms.forEach(([m,rw])=>{if((R.best||0)>=m&&!K.ms.includes(m)){K.ms.push(m);kbGrant(rw);msg.push(m+'라운드 달성 보상 '+kbRwTxt(rw));}});
+ save();SFX.play('fanfare');if(msg.length)toast('깐부대전 보상: '+msg.join(' / '));}
+/* --- 전투 재생 (두 사람 화면에서 같은 시각에 시작) --- */
+function kbPlay(bt){const R=KB.room,run=R.run,log=JSON.parse(bt.logS||'[]'),P=KB.pair,el=document.getElementById('kbin');if(!el)return;
+ KB.play={key:bt.key,done:false};const st={key:bt.key};const mx=run.line.map(L=>L.map(x=>snapStats(x).hp)),hp=run.hp.map(H=>H.slice()),idx=run.idx.slice(),eh=bt.res.emax.slice(),emx=bt.res.emax;
+ const nick=i=>esc((KB.mem[P[i]]||{}).nick||'');fxPreload(run.line.flat().map(x=>x.no).concat(bt.E.map(e=>e.no)));
+ const unit=(id,cls,src,mine)=>'<div class="tbu '+cls+'" id="'+id+'"><img class="tbspot" src="i/tb/spot.png?'+IMG_V+'" alt=""><img class="px tbpet" src="'+src+'" alt=""><i class="tbmini"><i></i></i>'+(mine&&!kbOn(P[mine-1])?'<span class="kbai">'+kbIc('kb_ai','🤖')+'</span>':'')+'</div>';
+ const bg=bt.r>15?2:1;
+ el.innerHTML='<div class="kbbox"><div class="tbf0 kbf" id="kbfield" style="background-image:url('+kbIm('kb_bg'+bg)+'),url(i/tb/bg'+(bg===1?2:3)+'.jpg?'+IMG_V+')"><div class="tbnames"><span>'+nick(0)+' · '+nick(1)+'</span></div><div class="kbrtag">'+kbIc('kb_round','','kbrdb')+'<b>'+bt.r+'라운드</b></div>'+
+  unit('kt0','me p0',img(run.line[0][Math.min(idx[0],run.line[0].length-1)].no),1)+unit('kt1','me p2',img(run.line[1][Math.min(idx[1],run.line[1].length-1)].no),2)+unit('ke0','op p0',pim(bt.E[0]))+unit('ke1','op p2',pim(bt.E[1]))+
+  '<img class="tbturn" id="kbturn" src="i/tb/turn.png?'+IMG_V+'" alt="" hidden><div id="abfx"></div></div>'+
+  '<div class="tbpanel kbpanel"><div class="tbmine kbmine">'+[0,1].map(i=>'<div class="kbrow"><small>'+nick(i)+'</small>'+run.line[i].map((x,j)=>'<span class="kbfa" id="kf'+i+'_'+j+'"><span class="tbfc"><img class="px" src="'+img(x.no)+'" alt=""></span><span class="tbhp"><i id="kh'+i+'_'+j+'"></i></span></span>').join('')+'</div>').join('')+'</div><div class="tbops">'+bt.E.map((e,i)=>'<div class="tbo"><span>'+esc(pnm(e))+'</span><span class="tbhp"><i id="keh'+i+'"></i></span></div>').join('')+'</div></div><div class="abmsg" id="kbMsg">'+bt.r+'라운드 시작!</div></div>';
+ const $=id=>document.getElementById(id),alive=()=>KB.play&&KB.play.key===st.key&&$('kbfield'),msg=t=>{const m=$('kbMsg');if(m)m.innerHTML=t;};
+ const draw=()=>{[0,1].forEach(i=>run.line[i].forEach((x,j)=>{const w=Math.max(0,hp[i][j]/mx[i][j]*100),b=$('kh'+i+'_'+j);if(b){b.style.width=w+'%';b.style.background=w>50?'#4caf50':w>20?'#f0b429':'#e5484d';}const f=$('kf'+i+'_'+j);if(f){f.classList.toggle('dead',w<=0);f.classList.toggle('cur',j===idx[i]);}}));
+  [0,1].forEach(i=>{const w=Math.max(0,eh[i]/emx[i]*100),b=$('keh'+i);if(b){b.style.width=w+'%';b.style.background=w>50?'#4caf50':w>20?'#f0b429':'#e5484d';}const u=$('ke'+i);if(u){u.querySelector('.tbmini i').style.width=w+'%';u.classList.toggle('dead',w<=0);}});
+  [0,1].forEach(i=>{const u=$('kt'+i);if(!u)return;const j=Math.min(idx[i],run.line[i].length-1),w=idx[i]>=run.line[i].length?0:Math.max(0,hp[i][j]/mx[i][j]*100);u.querySelector('.tbmini i').style.width=w+'%';u.classList.toggle('dead',w<=0);});};
+ const num=(el2,txt,cls)=>{const f=$('abfx'),box=$('kbfield');if(!el2||!f||!box)return;const B=box.getBoundingClientRect(),r=el2.getBoundingClientRect(),n=document.createElement('div');n.className='abdmg '+(cls||'');n.textContent=txt;n.style.left=(r.left-B.left+r.width/2)+'px';n.style.top=(r.top-B.top)+'px';f.appendChild(n);setTimeout(()=>n.remove(),1000);};
+ draw();let i=0;const sp=1.6;
+ function end(){if(!alive())return;KB.play.done=true;const t=$('kbturn');if(t)t.hidden=true;msg(bt.res.win?'<b style="color:#ffd36e">'+bt.r+'라운드 승리!</b> '+kbRwTxt(kbRoundRw(bt.r)):'<b style="color:#ff8a7a">모든 환수가 쓰러졌어요…</b>');SFX.play(bt.res.win?'fanfare':'sad');
+  setTimeout(()=>{if(KB.play&&KB.play.key===st.key){if(kbHost()&&KB.room&&KB.room.bt&&KB.room.bt.key===st.key)kbRoomSet({'bt':Object.assign({},KB.room.bt,{done:1})});kbDraw();}},1800);}
+ function step(){if(!alive())return;if(i>=log.length)return end();const e=log[i++];
+  if(e[0]==='s'){const [_,k,ni]=e;idx[k]=ni;const u=$('kt'+k);if(u&&ni<run.line[k].length){u.querySelector('.tbpet').src=img(run.line[k][ni].no);u.classList.remove('dead');msg(nick(k)+'의 '+esc(NAMES[run.line[k][ni].no])+' 등장!');SFX.play('whoosh');}else if(u){u.classList.add('dead');msg(nick(k)+'의 환수가 모두 쓰러졌어요!');}draw();return setTimeout(step,Math.round(700/sp));}
+  const [sd,a,t,dmg,crit,miss,adv,thp]=e,ae=$(sd?'ke'+a:'kt'+a),te=$(sd?'kt'+t:'ke'+t),Pa=sd?bt.E[a]:run.line[a][Math.min(idx[a],run.line[a].length-1)],sk=skillOf(Pa),tn=$('kbturn');
+  if(tn&&ae){const B=$('kbfield').getBoundingClientRect(),q=ae.getBoundingClientRect();tn.hidden=false;tn.style.left=(q.left-B.left+q.width/2)+'px';tn.style.top=(q.top-B.top-6)+'px';}
+  msg(esc(pnm(Pa))+'의 <b>'+esc(sk.n)+'</b>!');if(ae){ae.classList.remove('lunge');void ae.offsetWidth;ae.classList.add('lunge');}
+  let hitAt=300;try{const hs=fxSprite(Pa,sk,$('kbfield'),ae.querySelector('.tbpet'),te.querySelector('.tbpet'));hitAt=hs!=null?hs:skillFx(sk,$('kbfield'),ae.querySelector('.tbpet'),te.querySelector('.tbpet'));}catch(x){}
+  setTimeout(()=>{if(!alive())return;const ti=te&&te.querySelector('.tbpet');if(miss){num(ti,'빗나감','miss');}else{if(sd)hp[t][idx[t]]=thp;else eh[t]=thp;if(te){te.classList.remove('hit');void te.offsetWidth;te.classList.add('hit');}num(ti,'-'+fmt(dmg),crit?'crit':adv?'adv':'');SFX.play(crit?'up':'clank');draw();}
+   setTimeout(step,Math.round(650/sp));},Math.round(hitAt/sp));}
+ const wait=Math.max(0,(bt.at||0)-Date.now());if(Date.now()-(bt.at||0)>log.length*900){i=log.length;log.forEach(e=>{if(e[0]==='s')idx[e[1]]=e[2];else if(e[0])hp[e[2]][idx[e[2]]]=e[7];else eh[e[2]]=e[7];});draw();end();}else setTimeout(step,wait);}
+/* --- 라인업 --- */
+function kbLineModal(){const L=document.getElementById('kbin');const mm=KB.mem[kbMe()]||{},pk=(KB.pick=KB.pick||(mm.line||[]).map(x=>x.born)),all=pvAll().filter(p=>!noArena(p.no));
+ const box=document.createElement('div');box.className='overlay kbov';box.innerHTML='<div class="modal"><b class="serif" style="font-size:20px">깐부대전 라인업</b><p class="muted" style="margin:0">누른 순서대로 1·2·3번으로 나가요. 시작한 뒤에는 바꿀 수 없어요.</p><div class="bmlist">'+all.map(p=>{const k=pk.indexOf(p.born);return '<button class="btn '+(k>=0?'teal':'soft')+' bmrow" data-kbp="'+p.born+'" '+(p.sick!=null?'disabled':'')+'><img class="px" src="'+img(p.no)+'" alt=""><span>'+(k>=0?'<b class="pvbadge">'+(k+1)+'번</b> ':'')+esc(NAMES[p.no])+' · '+stN(p)+' · 전투력 '+fmt(cp(p))+'<small>'+elName(ELOF[p.no])+(p.sick!=null?' · 아픔':'')+'</small></span></button>';}).join('')+'</div><div style="display:flex;gap:8px;justify-content:center"><button class="btn teal" data-kb="linesave" '+(pk.length?'':'disabled')+'>저장</button><button class="btn ghost" data-kb="lineclose">닫기</button></div></div>';
+ document.querySelectorAll('.kbov').forEach(x=>x.remove());document.getElementById('kbw').appendChild(box);}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-kb],[data-kbv],[data-kbp]');if(!t||t.disabled)return;e.stopPropagation();const d=t.dataset,R=KB.room;
+ if(d.kb==='enter'){SFX.play('tap');return kbEnter();}
+ if(d.kb==='exit'){kbLeave();closeLayer();return render();}
+ if(d.kb==='line'){KB.pick=null;return kbLineModal();}
+ if(d.kb==='lineclose'){document.querySelectorAll('.kbov').forEach(x=>x.remove());return;}
+ if(d.kbp){const b=Number(d.kbp),k=KB.pick.indexOf(b);if(k>=0)KB.pick.splice(k,1);else if(KB.pick.length<3)KB.pick.push(b);SFX.play('tap');return kbLineModal();}
+ if(d.kb==='linesave'){const all=pvAll(),line=KB.pick.map(b=>all.find(p=>p.born===b)).filter(Boolean).map(p=>Object.assign(petSnap(p),{born:p.born}));document.querySelectorAll('.kbov').forEach(x=>x.remove());await kbMeSet({line,ready:false});SFX.play('equip');return;}
+ if(d.kb==='ready'){const m=KB.mem[kbMe()]||{};await kbMeSet({ready:!m.ready});SFX.play('tap');return;}
+ if(d.kbv){if(!R||R.state!=='choice')return;await kbMeSet({vote:{r:R.run.r,k:d.kbv}});SFX.play('tap');return;}
+ if(d.kb==='again'){if(kbHost())await kbRoomSet({state:'lobby',run:null,bt:null,opts:null});return;}},true);
+function vKb(){if(!kbOpen())return krClosed('깐부대전');const P=kbPair(acc.uid),C=kbCfg(),users={};(SO.users||[]).forEach(u=>{users[u.uid]=u;});if(SO.users==null)setTimeout(loadUsers,0);
+ const o=P?P.find(u=>u!==acc.uid):null,on=o&&users[o]?users[o].nick||users[o].id:'깐부';
+ return '<div class="kbwrap"><div class="kbban" style="background-image:url('+kbIm('kb_banner')+'),url(i/tb/banner.jpg?'+IMG_V+')"><b class="serif">깐부대전</b><small>깐부와 함께 AI 상대로 최대 '+KB_MAXR+'라운드 · 2:2 실시간 협동</small></div>'+
+  '<div class="card kbinfo">'+(P?'<div class="kbpair">'+kbIc('kb_seal','🤝','kbseal')+'<div><small>이번 주 나의 깐부</small><b class="serif">'+esc(on)+'</b></div></div><button class="btn teal kbgo" data-kb="enter">깐부방 입장</button>':'<p class="muted" style="margin:0">이번 주 깐부가 아직 정해지지 않았어요. 매주 일요일 운영자가 깐부를 정해 줘요.</p>')+
+  '<h3 class="krh3 serif">규칙</h3><ul class="kbrules"><li>둘 다 접속해서 각자 환수 3마리 라인업을 정하고 준비하면 시작해요. 시작하면 라인업은 바꿀 수 없어요.</li><li>한 라운드는 <b>내 환수 1 + 깐부 환수 1 vs AI 2마리</b>. 체력은 이어지고, 쓰러지면 다음 환수가 바로 나와요.</li><li>갈수록 적이 강해져요. '+KB_MAXR+'라운드 적은 최대 각성·신화 장비를 갖춘 12단계 도깨비 환수예요. 상성을 노려 보세요.</li><li>5라운드마다 둘이 상의해서 강화 카드 하나를 골라요.</li><li>라운드마다 환수코인, 5라운드마다 기운세트·알 같은 보상이 쌓이고, 등반이 끝나면 <b>두 사람 모두</b> 받아요.</li><li>깐부가 중간에 나가면 깐부 환수는 AI가 대신 싸우고, 다시 들어오면 이어서 봐요.</li><li>한 주에 '+KB_TRIES+'번 도전할 수 있어요. 이번 주 최고 라운드에 따라 '+C.ms.map(([m,rw])=>m+'라운드: '+kbRwTxt(rw)).join(' · ')+' 를 한 번씩 더 받아요.</li></ul></div></div>';}
+/* --- 운영자: 깐부 정하기 (직접 · 룰렛) --- */
+const KBA={users:null,sel:{},spin:0};
+async function kbAdmUsers(){try{const q=await db.collection('accounts').get();KBA.users=q.docs.map(d=>d.data()).filter(a=>a&&a.uid&&!a.deleted).map(a=>({uid:a.uid,id:a.id,nick:a.nick||a.id}));}catch(e){KBA.users=[];}if(MODE==='admin'&&AS.tab==='kbcfg')render();}
+function aKbCfg(){const C=kbCfg(),wk=kbWk(now()),cur=C.pairs.wk===wk?C.pairs.list:[];if(!KBA.users)kbAdmUsers();const U=KBA.users||[],nm=u=>{const x=U.find(y=>y.uid===u);return x?esc(x.nick)+' <small class="muted">('+esc(x.id)+')</small>':esc(u);},used=new Set(cur.flat());
+ return '<div class="card adm"><h2>깐부대전</h2>'+admOpenRow('kb',C.open)+'<p class="muted">매주 일요일 오전 6시에 깐부가 풀려요. 새 주가 되면 아래에서 깐부를 다시 정해 주세요. (이번 주: '+wk+')</p>'+
+ '<h3 class="serif adh3">이번 주 깐부 ('+cur.length+'팀)</h3>'+(cur.length?'<table class="t"><tr><th>팀</th><th>깐부</th><th></th></tr>'+cur.map((p,i)=>'<tr><td>'+(i+1)+'</td><td>'+nm(p[0])+' 🤝 '+nm(p[1])+'</td><td>'+(isMain()?'<button class="btn red sm" data-x="kbDel" data-i="'+i+'">풀기</button>':'')+'</td></tr>').join('')+'</table>':'<p class="muted">아직 없어요.</p>')+
+ (isMain()?'<h3 class="serif adh3">직접 정하기</h3><div class="admrow"><select id="kbA"><option value="">유저 1</option>'+U.filter(u=>!used.has(u.uid)).map(u=>'<option value="'+u.uid+'">'+esc(u.nick)+' ('+esc(u.id)+')</option>').join('')+'</select><select id="kbB"><option value="">유저 2</option>'+U.filter(u=>!used.has(u.uid)).map(u=>'<option value="'+u.uid+'">'+esc(u.nick)+' ('+esc(u.id)+')</option>').join('')+'</select><button class="btn teal sm" data-x="kbAdd">깐부 맺기</button></div>'+
+ '<h3 class="serif adh3">룰렛으로 정하기</h3><p class="muted">참가할 유저를 고르고 룰렛을 돌리면 무작위로 둘씩 짝지어요. (홀수면 한 명은 남아요 · 이미 깐부가 있는 유저는 빠져요)</p><div class="kbsel">'+U.filter(u=>!used.has(u.uid)).map(u=>'<label class="gmchk"><input type="checkbox" class="kbck" value="'+u.uid+'"'+(KBA.sel[u.uid]?' checked':'')+'>'+esc(u.nick)+'</label>').join('')+'</div>'+
+ '<div class="kbwheel"><img class="px" id="kbWheel" src="'+kbIm('kb_wheel')+'" alt="" onerror="this.style.display=\'none\'"><img class="px kbpin" src="'+kbIm('kb_pin')+'" alt="" onerror="this.style.display=\'none\'"></div><div class="admrow"><button class="btn teal" data-x="kbSpin">룰렛 돌리기</button><button class="btn soft sm" data-x="kbAll">모두 고르기</button></div><div id="kbSpinRes"></div>':'')+
+ '<h3 class="serif adh3">달성 보상 (이번 주 최고 라운드 · 한 번씩)</h3><p class="muted">'+C.ms.map(([m,rw])=>m+'라운드: '+kbRwTxt(rw)).join('<br>')+'</p><p class="muted">라운드 보상: 1~4라운드 코인 2 · 6~9라운드 코인 3 … · 5라운드 기운세트 1 · 10라운드 환수알 · 15라운드 기운세트 2+수상한 기운(중) · 20라운드 음양알 · 25라운드 기운세트 3+시간단축비서(8시간) · 30라운드 도깨비알+음양알</p></div>';}
+async function kbSaveList(list,why){const C=kbCfg(),wk=kbWk(now());cfg.kb=Object.assign({},cfg.kb||{},{pairs:{wk,list}});await saveGlobal(why);render();}
+MAIN_ONLY.add('kbAdd');MAIN_ONLY.add('kbDel');MAIN_ONLY.add('kbSpin');
+Object.assign(AD,{
+ async kbAdd(){const a=document.getElementById('kbA').value,b=document.getElementById('kbB').value;if(!a||!b||a===b)return toast('서로 다른 유저 두 명을 골라 주세요.');const C=kbCfg(),cur=C.pairs.wk===kbWk(now())?C.pairs.list.slice():[];cur.push([a,b]);await kbSaveList(cur,'깐부 맺기');},
+ async kbDel(t){const C=kbCfg(),cur=C.pairs.wk===kbWk(now())?C.pairs.list.slice():[];cur.splice(+t.dataset.i,1);await kbSaveList(cur,'깐부 풀기');},
+ kbAll(){document.querySelectorAll('.kbck').forEach(c=>{c.checked=true;KBA.sel[c.value]=1;});},
+ async kbSpin(){const ids=[...document.querySelectorAll('.kbck:checked')].map(c=>c.value);if(ids.length<2)return toast('두 명 이상 골라 주세요.');
+  const w=document.getElementById('kbWheel');if(w){KBA.spin+=1440+Math.floor(Math.random()*360);w.style.transition='transform 2.6s cubic-bezier(.15,.8,.2,1)';w.style.transform='rotate('+KBA.spin+'deg)';}
+  await new Promise(r=>setTimeout(r,2700));const s=ids.slice();for(let i=s.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[s[i],s[j]]=[s[j],s[i]];}
+  const add=[];for(let i=0;i+1<s.length;i+=2)add.push([s[i],s[i+1]]);const C=kbCfg(),cur=C.pairs.wk===kbWk(now())?C.pairs.list.slice():[];KBA.sel={};
+  await kbSaveList(cur.concat(add),'깐부 룰렛 ('+add.length+'팀)'+(s.length%2?' · 1명 남음':''));toast('깐부 '+add.length+'팀을 맺었어요.'+(s.length%2?' 한 명은 짝이 없어 남았어요.':''));}});
+if(/[?&](test|mock)/.test(location.search))window.__KB={balMax:(T)=>{const out=[];for(let tr=0;tr<(T||6);tr++){const rr0=seeded(5000+tr),L=[0,1,2].map(()=>kbEnemy(30,rr0)),line=[L,[0,1,2].map(()=>kbEnemy(30,rr0))],st={line,hp:line.map(x=>x.map(y=>snapStats(y).hp)),idx:[0,0],buf:{}};let r;for(r=1;r<=KB_MAXR;r++){const rr=seeded(tr*999+r),E=[kbEnemy(r,rr),kbEnemy(r,rr)],res=kbSim(st,E,tr*77+r);if(!res.win)break;st.hp=res.hp;st.idx=res.idx;if(r%5===0)st.hp=st.hp.map((H,i)=>H.map((h,j)=>h>0?Math.min(snapStats(line[i][j]).hp,h+snapStats(line[i][j]).hp*.4):0));}out.push(r-1);}return out.join(',');},bal:(T,lineCp)=>{const all=acc.slots.filter(Boolean).sort((a,b)=>cp(b)-cp(a)),L=all.slice(0,3).map(p=>petSnap(p)),line=[L,L],out=[];for(let tr=0;tr<(T||4);tr++){const st={line,hp:line.map(x=>x.map(y=>snapStats(y).hp)),idx:[0,0],buf:{}};let r;for(r=1;r<=KB_MAXR;r++){const rr=seeded(tr*999+r),E=[kbEnemy(r,rr),kbEnemy(r,rr)],res=kbSim(st,E,tr*77+r);if(!res.win)break;st.hp=res.hp;st.idx=res.idx;if(r%5===0)st.hp=st.hp.map((H,i)=>H.map((h,j)=>h>0?Math.min(snapStats(line[i][j]).hp,h+snapStats(line[i][j]).hp*.4):0));}out.push(r-1);}
+ const e=r=>kbEnemy(r,seeded(1));return 'team '+L.map(x=>NAMES[x.no]+x.cp).join(',')+' reached '+out.join(',')+' | enemy cp r1 '+e(1).cp+' r10 '+e(10).cp+' r20 '+e(20).cp+' r30 '+e(30).cp+' '+NAMES[e(30).no];},KB,kbSim,kbEnemy,kbRoundRw,kbPair,kbRid,kbHost,kbEnter,kbLeave,kbCfg};
 /* ================= 이벤트 ================= */
 document.addEventListener('submit',async ev=>{const f=ev.target;ev.preventDefault();const fd=new FormData(f),k=f.dataset.form;if(busy)return;busy=true;try{
  if(k==='login'){const id=String(fd.get('id')).trim();if(!/^[A-Za-z0-9_-]{1,40}$/.test(id)){S.loginMsg='아이디 또는 비밀번호가 틀렸어요.';return render();}
@@ -4630,7 +4974,7 @@ document.addEventListener('click',async ev=>{const t=ev.target.closest('button,[
 if(ds.repmodal)return repModal();
 if(ds.mgpet)return mgPetModal(ds.mgpet);
 if(ds.setmg)return setMgPet(ds.k,ds.setmg);
-if(ds.setrep)return setRep(ds.setrep);
+if(ds.setrep)return setRep(ds.setrep);if(ds.pvpick)return pvPick(ds.pvpick);if(ds.pvsave)return pvSave();
 if(ds.dtab){SO.tab=ds.dtab;return render();}
 if(ds.visit)return visitOpen(ds.visit);
 if(ds.visitisl){SO.visitIsl=ds.visitisl;render();setTimeout(vCenter,0);return;}
@@ -4738,8 +5082,9 @@ function makeMock(){
  let cur=null,listeners=[];const subs={};
  const snap=(path,d)=>({id:path.split('/').pop(),exists:d!==undefined,data:()=>d===undefined?undefined:clean(d),metadata:{hasPendingWrites:false,fromCache:false}});
  const fire=path=>(subs[path]||[]).forEach(f=>f(snap(path,st.docs[path])));
+ addEventListener('storage',e=>{if(e.key!==K)return;sync();Object.keys(subs).forEach(fire);});
  const hasNest=(v,inA)=>Array.isArray(v)?(inA||v.some(x=>hasNest(x,true))):(v&&typeof v==='object'?Object.values(v).some(x=>hasNest(x,false)):false);
- function dref(path){return{path,id:path.split('/').pop(),get:async()=>{sync();return snap(path,st.docs[path]);},set:async d=>{if(hasNest(d,false))throw new Error('Nested arrays are not supported (mock: '+path+')');sync();st.docs[path]=clean(d);persist();setTimeout(()=>fire(path),0);},incr:async(k,n)=>{sync();const o=st.docs[path];if(!o)throw new Error('not-found');o[k]=(o[k]||0)+n;persist();setTimeout(()=>fire(path),0);},update:async d=>{sync();const o=st.docs[path];if(!o)throw new Error('not-found');Object.assign(o,clean(d));persist();setTimeout(()=>fire(path),0);},pushMail:async m=>{sync();const d=st.docs[path];if(!d)throw new Error('not-found');d.mail=(d.mail||[]).concat([clean(m)]);d.rev=(d.rev||0)+1;persist();setTimeout(()=>fire(path),0);},delete:async()=>{sync();delete st.docs[path];persist();},onSnapshot:(n)=>{(subs[path]=subs[path]||[]).push(n);return()=>{subs[path]=subs[path].filter(x=>x!==n);};}};}
+ function dref(path){return{path,id:path.split('/').pop(),get:async()=>{sync();return snap(path,st.docs[path]);},set:async d=>{if(hasNest(d,false))throw new Error('Nested arrays are not supported (mock: '+path+')');sync();st.docs[path]=clean(d);persist();setTimeout(()=>fire(path),0);},incr:async(k,n)=>{sync();const o=st.docs[path];if(!o)throw new Error('not-found');o[k]=(o[k]||0)+n;persist();setTimeout(()=>fire(path),0);},update:async d=>{sync();const o=st.docs[path];if(!o)throw new Error('not-found');Object.assign(o,clean(d));persist();setTimeout(()=>fire(path),0);},pushMail:async m=>{sync();const d=st.docs[path];if(!d)throw new Error('not-found');d.mail=(d.mail||[]).concat([clean(m)]);d.rev=(d.rev||0)+1;persist();setTimeout(()=>fire(path),0);},delete:async()=>{sync();delete st.docs[path];persist();},onSnapshot:(n)=>{(subs[path]=subs[path]||[]).push(n);setTimeout(()=>{sync();n(snap(path,st.docs[path]));},0);return()=>{subs[path]=subs[path].filter(x=>x!==n);};}};}
  function q(col,f,ord,lim){return{where:(a,o,v)=>q(col,(f||[]).concat([[a,v]]),ord,lim),orderBy:(a,d)=>q(col,f,[a,d],lim),limit:n=>q(col,f,ord,n),get:async()=>{sync();let ks=Object.keys(st.docs).filter(k=>k.startsWith(col+'/')&&k.split('/').length===col.split('/').length+1);let ds=ks.map(k=>snap(k,st.docs[k]));if(f)ds=ds.filter(s=>f.every(([a,v])=>s.data()[a]===v));if(ord)ds.sort((a,b)=>(a.data()[ord[0]]-b.data()[ord[0]])*(ord[1]==='desc'?-1:1));if(lim)ds=ds.slice(0,lim);return{docs:ds,size:ds.length,empty:!ds.length};},doc:id=>dref(col+'/'+id),add:async d=>{const r=dref(col+'/'+Math.random().toString(36).slice(2));await r.set(d);return r;}};}
  const err=c=>{const e=new Error(c);e.code=c;return e;};
  return{db:{doc:dref,collection:c=>q(c)},
@@ -4760,7 +5105,7 @@ async function testSeed(){
   GT.forEach(t=>[0,1,2,3,4].forEach(g=>a.gear.push(gearNew(t,g))));
   await db.doc('accounts/'+uid).set(a);
   const bots=[['bot1','연습상대 해치',[4,30]],['bot2','연습상대 백호',[72,60]],['bot3','연습상대 봉황',[23,45]],['bot4','연습상대 현무',[56,55]]];
-  for(const [u,n,[no,lv]] of bots){await db.doc('arena/'+u).set({uid:u,id:u,nick:n,week:sunKey(now()),medals:100,w:0,l:0,dw:0,dl:0,pet:petSnap(mk(no,lv)),t:Date.now()});}
+  for(const [u,n,[no,lv]] of bots){await db.doc('arena/'+u).set({uid:u,id:u,nick:n,week:arenaWk(now()),medals:100,w:0,l:0,dw:0,dl:0,pet:petSnap(mk(no,lv)),t:Date.now()});}
   const s0=twSeason();
   for(const [u,n,b,no] of [['tb1','청룡왕',35,40],['tb2','백호짱',28,72],['tb3','주작님',21,24]]){await db.doc('tower/'+u).set({uid:u,id:u,nick:n,season:s0,best:b,t:Date.now()-b*6e5,no,title:null});await db.doc('tower/'+u+'_p').set({uid:u+'_p',id:u,nick:n,season:twPrevSeason(),best:b+40,t:1,no,title:null});}
   await testBoss();
