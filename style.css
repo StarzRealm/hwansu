@@ -2862,3 +2862,6 @@ main.v-code>*,main.v-code .card{max-width:100%!important;box-sizing:border-box}
 .gmpan.lose{border-image:url(i/gm/ui/ui_lose.png) 22% fill / 40px stretch;border-width:40px;padding:4px 2px}
 @media (max-width:360px){.gmpan.win,.gmpan.lose{border-width:30px;border-image-width:30px}}
 @media (max-height:420px){.gmpan.win,.gmpan.lose{border-width:22px;border-image-width:22px}.gmpan h3{font-size:17px;margin-bottom:4px}.gmpan .gmfacts span{padding:3px 6px}.gmpbs{margin-top:6px}}
+.gspno{display:inline-block;min-width:24px;margin-right:5px;padding:0 5px;border-radius:7px;background:rgba(0,0,0,.12);font-size:.85em}
+.tmode .on .gspno{background:rgba(255,255,255,.22)}
+.gspno2{display:inline-block;margin-right:6px;padding:0 6px;border-radius:7px;background:rgba(255,255,255,.18);font-size:.8em;vertical-align:middle}
