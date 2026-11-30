@@ -3025,3 +3025,11 @@ main.v-code .row>.card.giftc h2{margin:0 0 4px!important}
 
 @media (max-width:440px){.giftarrt small{display:none}.giftarrt p{font-size:11px}}
 .giftmodal .btn.ghost{color:#5a3a1a;border-color:#9a7a5a}
+/* 배너: 짧고 작게, 위쪽에, 금방 흐려져서 길을 가리지 않게 */
+.gmban{top:3%;animation:gmban2 1.7s ease-out forwards}
+.gmban.boss{width:min(300px,66%);animation:gmban2 1.9s ease-out forwards}
+.gmban.boss small{font-size:10px}
+@keyframes gmban2{0%{opacity:0;transform:translate(-50%,-8px)}12%{opacity:1;transform:translate(-50%,0)}45%{opacity:1}100%{opacity:0}}
+@media (max-width:480px){.gmban.boss{width:min(250px,70%)}.gmban{width:min(320px,86%)}}
+.gmhint.gmtip{color:#ffb3a0;font-weight:700}
+@media (max-height:500px){.gmban.boss{width:min(200px,50%)}.gmban{width:min(260px,60%)}}
