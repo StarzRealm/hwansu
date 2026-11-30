@@ -735,7 +735,7 @@ function vGuest(){const sr=S.gsr||'s1',G=GSP[sr],L=gspOf(sr);
 function xmShowcase(){const L=[];for(let i=221;i<282;i++)if(FORMS[i])L.push(i);const got=L.filter(i=>acc.dex[i]).length;
  const rows={};L.forEach(i=>{const st=FORMS[i].st||1;(rows[st]=rows[st]||[]).push(i);});
  return '<div class="card xshow"><h2>🎄 성탄 진열장 <small>'+got+' / '+L.length+'</small></h2><div class="xbar"><i style="width:'+Math.round(got/L.length*100)+'%"></i></div><p class="muted">성탄알 환수는 이벤트 환수라 해방할 수 없어요. 대신 한 번 만나기만 해도 진열장과 도감에 불이 들어와요.</p>'+
-  Object.keys(rows).sort((a,b)=>a-b).map(st=>'<div class="xrow"><b class="xst">'+st+'단계</b><div class="xgrid">'+rows[st].map(i=>{const on=!!acc.dex[i];return '<div class="xc'+(on?' on':'')+'" data-tip="'+i+'"><img class="px'+(on?'':' sil')+'" src="'+img(i)+'" alt="" loading="lazy"><span>'+(on?esc(NAMES[i]):'???')+'</span></div>';}).join('')+'</div></div>').join('')+'</div>';}
+  Object.keys(rows).sort((a,b)=>a-b).map(st=>'<div class="xsrow"><b class="xsst">'+st+'단계</b><div class="xsgrid">'+rows[st].map(i=>{const on=!!acc.dex[i];return '<div class="xsc'+(on?' on':'')+'" data-tip="'+i+'">'+(on?'<img class="px" src="'+img(i)+'" alt="" loading="lazy">':silTag(i))+'<span>'+(on?esc(NAMES[i]):'???')+'</span></div>';}).join('')+'</div></div>').join('')+'</div>';}
 /* ================= 행동 ================= */
 const P=()=>acc.slots[sel];
 function take(id,n=1){if((acc.inv[id]||0)<n){toast(ITEMS[id].n+'이(가) 부족해요.');return false;}acc.inv[id]-=n;return true;}
@@ -1537,7 +1537,7 @@ const colLit=i=>isEvt(i)?!!acc.dex[i]:canFree(i)&&!!(acc.dex[i]&&acc.dex[i].free
 function colCard(c){const m=c.m||[],fr=m.filter(colLit).length,full=m.length>0&&fr===m.length,got=acc.colDone&&acc.colDone[c.id];const rw=mailParts(Object.assign({title:''},c.rw||{}));
  return {full,h:'<div class="col'+(full?' full':'')+'">'+(full?'<img class="coldone px" src="i/dex/col_done.png" alt="완성">':'')+'<div class="colh"><b class="serif">'+esc(c.n)+'</b><span class="colp">'+(full?'<b class="colok">完成</b>':'해방 '+fr+'/'+m.length)+'</span></div><div class="colm">'+
   m.map(i=>{if(!NAMES[i])return '';const d=acc.dex[i],no=dexNo(i),lit=colLit(i);if(!d)return '<div class="cm no" data-tip="?'+i+'"><span>'+no+'</span><b>?</b></div>';
-   return '<div class="cm'+(lit?' lit':' dim')+'" data-tip="'+i+'"><img class="px'+(lit?'':' sil')+'" src="'+img(i)+'" alt=""><span>'+no+'</span></div>';}).join('')+'</div>'+
+   return '<div class="cm'+(lit?' lit':' dim')+'" data-tip="'+i+'">'+(lit?'<img class="px" src="'+img(i)+'" alt="">':silTag(i))+'<span>'+no+'</span></div>';}).join('')+'</div>'+
   (rw.length?'<div class="colrw"><span class="muted">완성 보상: '+esc(rw.join(', '))+'</span>'+(got?'<b class="colok" style="font-size:13px">받음</b>':'<button class="btn sm" data-colclaim="'+c.id+'" '+(full?'':'disabled')+'>보상 받기</button>')+'</div>':'')+'</div>'};}
 function colClaim(id){const c=colsNow().find(x=>x.id===id);if(!c)return;acc.colDone=acc.colDone||{};if(acc.colDone[id])return toast('이미 받은 보상이에요.');if(!(c.m||[]).every(colLit))return toast('아직 컬렉션을 완성하지 않았어요.');
  acc.colDone[id]=1;acc.mail=acc.mail||[];acc.mail.push(stampMail(Object.assign({title:'컬렉션 「'+c.n+'」 완성 보상',from:'선계 도감관',msg:'컬렉션을 완성했어요! 축하해요.'},c.rw||{})));SFX.play('fanfare');toast('완성 보상이 우편함에 도착했어요!');commit();}
@@ -1547,7 +1547,7 @@ function vDex(){const tab=S.dex||'all',own=Object.keys(acc.dex).length,freed=Obj
  if(tab==='col'){const cs=colsNow().map(colCard),done=cs.filter(c=>c.full).length;return h+'<div class="colhead"><span class="muted">완성 '+done+' / '+cs.length+' · 해방한 환수에만 불이 들어와요 (이벤트 성탄알 환수는 획득만 해도 켜져요 · 해방할 수 없는 1~3단계·스타즈렐름은 컬렉션에 넣지 않아요)</span></div><div class="colgrid">'+cs.map(c=>c.h).join('')+'</div>';}
  return h+'<p class="muted pgdesc" style="margin:4px 0 8px">획득하면 실루엣이 보이고, 해방하면 불이 들어와요. 해방할 수 없는 1~3단계와 스타즈렐름 환수, 이벤트 성탄알 환수는 획득만 해도 불이 들어와요.</p><div class="dex dexnum">'+NAMES.map((n,i)=>{const d=acc.dex[i],no=dexNo(i);
   if(!d)return '<div class="dc no" data-tip="?'+i+'"><span class="dno">'+no+'</span><b class="q">?</b><span class="n">???</span></div>';
-  const lit=dexLit(i);return '<div class="dc g-'+tipKey(i)+(lit?' lit':' got')+'" data-tip="'+i+'"><span class="dno">'+no+'</span><img class="px'+(lit?'':' sil')+'" src="'+img(i)+'" alt=""><span class="n">'+esc(n)+'</span>'+(lit?gradeTag(i,'sm'):'')+(d.freed?'<span class="seal" aria-label="해방함">解</span>':'')+'</div>';}).join('')+'</div>';}
+  const lit=dexLit(i);return '<div class="dc g-'+tipKey(i)+(lit?' lit':' got')+'" data-tip="'+i+'"><span class="dno">'+no+'</span>'+(lit?'<img class="px" src="'+img(i)+'" alt="">':silTag(i))+'<span class="n">'+esc(n)+'</span>'+(lit?gradeTag(i,'sm'):'')+(d.freed?'<span class="seal" aria-label="해방함">解</span>':'')+'</div>';}).join('')+'</div>';}
 /* ----- 코드화 (인게임 아이템 → 코드) ----- */
 // 코드: 플레이어-회차-(번호-개수)×최대6-확인숫자 · 확인숫자=(P×41+N×43+Σ(번호×97+개수×61)×순서+2468) mod 9973
 function igChk(P0,N,pairs){let s=P0*41+N*43+2468;pairs.forEach(([a,b],j)=>{s+=(a*97+b*61)*(j+1);});return s%9973;}
@@ -1577,6 +1577,7 @@ function igMake(){if(!acc.playerNo)return toast('플레이어 번호가 연결�
   const L=document.getElementById('layer');L.innerHTML='<div class="overlay" data-close="1"><div class="modal" role="dialog" aria-label="인게임 코드"><b class="serif" style="font-size:22px;color:#ffd36e">인게임 코드</b><code class="igbig">'+esc(code)+'</code><p class="muted" style="color:#c9d8d5;margin:0">'+esc(txt)+'<br>게임에서 책과 깃펜 첫 장에 이 코드를 적고 손에 든 채로 /trigger hwansu_get 을 입력하면 받아요. 가방 → 코드화에서 다시 볼 수 있어요.</p><button class="btn" data-copy="'+esc(code)+'">복사</button><button class="btn ghost" data-close="1">닫기</button></div></div>';});}
 applyCfg();
 if(/[?&](test|mock)/.test(location.search))window.__DX={dexLit,colLit,colsNow,isEvt};
+if(/[?&](test|mock)/.test(location.search))window.__GR={gradeOf,lineN,GRADE_N,ELOF,TRAIT,isGuest};
 /* ================= 환수 대전 (비동기) ================= */
 const SKILL={yang:'양기 폭발',yin:'음기 파동',neutral:'음양 구르기',fire:'화염구',water:'물대포',wood:'덩굴채찍',earth:'바위 떨구기',metal:'쇠발톱'};
 const PVP_WIN=10, PVP_LOSE=5, DEF_WIN=3, DEF_LOSE=5, PVP_DAILY=3;
@@ -2940,7 +2941,7 @@ function tipHtml(t){const unk=t[0]==='?',no=+(unk?t.slice(1):t);
  if(unk||!acc.dex[no])return{k:'hwansu',h:'<div class="gt-h"><b>???</b><small>no.'+dexNo(no)+'</small></div><div class="gt-b"><div class="gt-img q">?</div><div class="gt-i"><span>아직 만나지 못한 환수예요.</span><span class="muted">획득하면 실루엣이 보여요.</span></div></div>'};
  const d=acc.dex[no],k=tipKey(no),g=GRADE_N[no]===-2?'게스트':gradeOf(no),lit=dexLit(no),st=FORMS[no]&&FORMS[no].st;
  const stat=(typeof isEvt==='function'&&isEvt(no)&&!d.freed)?'<b style="color:#9fe3b0">불 켜짐 · 이벤트 환수</b>':d.freed?'<b style="color:#ffd36e">해방함 解</b>':lit?'<b style="color:#9fe3b0">불 켜짐</b>':'획득 · 해방 전';
- return{k,h:'<div class="gt-h"><b style="color:'+TIP_ACC[k]+'">'+esc(NAMES[no])+'</b><small>no.'+dexNo(no)+'</small></div><div class="gt-b"><div class="gt-img"><img class="px'+(lit?'':' sil')+'" src="'+img(no)+'" alt=""></div><div class="gt-i">'+
+ return{k,h:'<div class="gt-h"><b style="color:'+TIP_ACC[k]+'">'+esc(NAMES[no])+'</b><small>no.'+dexNo(no)+'</small></div><div class="gt-b"><div class="gt-img">'+(lit?'<img class="px" src="'+img(no)+'" alt="">':silTag(no))+'</div><div class="gt-i">'+
   '<span>등급 <b style="color:'+TIP_ACC[k]+'">'+g+'</b></span><span>속성 <b>'+elName(ELOF[no])+'</b></span>'+(st?'<span>단계 <b>'+st+(FORMS[no].st2&&FORMS[no].st2!==st?'~'+FORMS[no].st2:'')+'단계</b></span>':'')+'<span>'+stat+'</span>'+(d.d?'<span class="muted">첫 만남 '+esc(d.d)+'</span>':'')+'</div></div>'};}
 let TIPEL=null;
 function tipShow(el,x,y){const t=el.dataset.tip;if(t==null)return;let b=document.getElementById('gtip');if(!b){b=document.createElement('div');b.id='gtip';b.setAttribute('role','tooltip');document.body.appendChild(b);}
@@ -5898,6 +5899,19 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-giftq],[da
  if(t.dataset.giftok){const p=GF.pend;GF.pend=null;closeLayer();if(p)giftSend(p.u,p.c,p.msg);return;}
  if(t.dataset.giftmail){closeLayer();view='mail';render();return;}
  if(t.dataset.giftno&&(e.target===t||t.tagName==='BUTTON')){GF.pend=null;closeLayer();}});
+/* ================= 그림 보호: 실루엣 · 드래그 · 우클릭 저장 막기 ================= */
+const SIL_BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+const SILC={},SILW={};
+// 실루엣 칸: 진짜 그림 주소는 HTML에 넣지 않아요. 그림을 몰래 읽어 검은 실루엣으로만 바꿔서 보여 줘요.
+function silTag(no){const u=SILC[no];return '<img class="px sil silg" src="'+(u||SIL_BLANK)+'" data-sil="'+no+'" alt="" draggable="false">';}
+function silMake(no,cb){if(SILC[no])return cb(SILC[no]);(SILW[no]=SILW[no]||[]).push(cb);if(SILW[no].length>1)return;
+ const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas'),w=im.naturalWidth||64,h=im.naturalHeight||64;c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#000';x.fillRect(0,0,w,h);SILC[no]=c.toDataURL('image/png');}catch(e){SILC[no]=SIL_BLANK;}const L=SILW[no];delete SILW[no];L.forEach(f=>f(SILC[no]));};
+ im.onerror=()=>{SILC[no]=SIL_BLANK;const L=SILW[no];delete SILW[no];L.forEach(f=>f(SIL_BLANK));};im.src=img(no);}
+function silFill(root){(root||document).querySelectorAll('img[data-sil]').forEach(el=>{if(el.dataset.done)return;el.dataset.done=1;silMake(+el.dataset.sil,u=>{el.src=u;});});}
+try{new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('img[data-sil]'))silFill(n.parentNode);else if(n.querySelector&&n.querySelector('img[data-sil]'))silFill(n);}}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
+// 플레이어 화면: 그림 끌기 · 우클릭 저장 막기 (운영자 사이트는 그대로)
+document.addEventListener('dragstart',e=>{if(e.target&&e.target.tagName==='IMG'&&typeof MODE!=='undefined'&&MODE==='player')e.preventDefault();},true);
+document.addEventListener('contextmenu',e=>{const t=e.target;if(typeof MODE==='undefined'||MODE!=='player')return;if(t&&(t.tagName==='IMG'||t.tagName==='CANVAS'||t.closest&&t.closest('.dc,.cm,.xsc,.gt-img,.grp,.stagebox,.groom,#uew,#ocw')))e.preventDefault();},true);
 /* ================= 원카드 — 규칙 엔진 (화면 없이 돌아감) ================= */
 // 카드: 'cr-A' 'jj-10' … · 조커 'jb'(흑백·혼돈) 'jc'(컬러·도철)
 // 무늬: cr 청룡(♠·흑) · hm 현무(♣·흑) · jj 주작(♥·적) · bh 백호(♦·적)
