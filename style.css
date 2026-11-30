@@ -1687,10 +1687,10 @@ main.v-home>*{max-width:1240px;margin-left:auto;margin-right:auto;width:100%;box
 .geslot.on img{width:56px!important;height:56px!important}
 main.v-code .row>.card::after{width:56px!important;height:56px!important;left:152px!important;top:6px!important;background-size:46px 46px!important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
 /* ===== 성장 화면 고화질 정보 칸 ===== */
-.stagebox .plate.gname{background:url(i/hd/grow_name.png) 0 0/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:12px 44px 12px 30px!important;color:#fff4dc;min-height:48px;box-sizing:border-box;align-items:center!important}
+.stagebox .plate.gname{background:none!important;border-style:solid!important;border-width:13px 30px 13px 28px!important;border-image:url(i/hd/grow_name9.png) 44 100 44 92 fill/13px 30px 13px 28px stretch!important;border-radius:0!important;box-shadow:none!important;padding:0 14px 0 4px!important;color:#fff4dc;min-height:48px;box-sizing:border-box;align-items:center!important}
 .stagebox .plate.gname .serif{color:#ffe3a0;text-shadow:0 1px 2px #000}
 .stagebox .plate.gname .muted{color:#d8e4f0!important}
-.stagebox .plate.cpp{background:url(i/hd/grow_cp.png) 0 0/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:16px 22px!important;min-width:200px!important;color:#fff4dc;box-sizing:border-box}
+.stagebox .plate.cpp{background:none!important;border-style:solid!important;border-width:14px 18px!important;border-image:url(i/hd/grow_cp9.png) 56 66 fill/14px 18px stretch!important;border-radius:0!important;box-shadow:none!important;padding:2px 6px!important;min-width:200px!important;color:#fff4dc;box-sizing:border-box}
 .stagebox .plate.cpp .muted{color:#e8dcc4!important}
 .stagebox .plate.cpp b{color:#ffe08a!important;text-shadow:0 1px 2px #000}
 .stagebox.deco-aurora .plate.gname,.stagebox.deco-aurora .plate.cpp{background-color:transparent}
@@ -1705,9 +1705,9 @@ main.v-code .row>.card::after{width:56px!important;height:56px!important;left:15
 .coinbox b{color:#ffe08a!important;text-shadow:0 1px 2px #000;font-size:17px}
 .coinbox .muted{color:#e8dcc4!important}
 @media (max-width:640px){
- .stagebox .plate.gname{padding:8px 30px 8px 20px!important;min-height:40px}
+ .stagebox .plate.gname{border-width:10px 22px 10px 20px!important;border-image-width:10px 22px 10px 20px!important;padding:0 8px 0 4px!important;min-height:40px}
  .stagebox .plate.gname .serif{font-size:20px!important}
- .stagebox .plate.cpp{min-width:0!important;padding:10px 16px!important}
+ .stagebox .plate.cpp{min-width:0!important;border-width:10px 12px!important;border-image-width:10px 12px!important;padding:0 4px!important}
  .expbar{padding:0 18px 0 14px!important;margin:0 6px 6px;height:44px;background-size:88px 44px,88px 44px,calc(100% - 174px) 44px!important}
  .expbar>b{min-width:52px;font-size:12px}.expbar>span{min-width:70px;font-size:10px!important}
  .coinbox{height:38px;min-width:130px;padding:0 10px 0 42px!important}.coinbox b{font-size:14px}
