@@ -3153,3 +3153,23 @@ body.ueon{overflow:hidden}
 @media (min-aspect-ratio:4/3){.uebot{min-height:0;overflow-y:auto;overflow-x:hidden}}
 @media (max-height:520px) and (min-aspect-ratio:4/3){.uesell{padding:4px 8px;font-size:11px}.uex{width:24px;height:24px}.uesel .uesd small:nth-of-type(1){display:none}}
 @media (max-height:520px) and (min-aspect-ratio:4/3){.uesel{display:grid;grid-template-columns:36px 1fr auto;align-items:center}.uesel .uesd{grid-column:1/-1;grid-row:2}.uesel .uesell{grid-column:2;justify-self:start}}
+/* 선계 성탄 마을 */
+.groom.gr-sx{background-color:#123326;background-image:radial-gradient(circle at 50% 18%,#fff6d0 0,#e8c060 3%,transparent 9%),radial-gradient(ellipse at 50% 100%,#e8f4ff 0,#bcd8f0 18%,transparent 40%),linear-gradient(#0e1f3a,#1e5a3a 70%,#dcecf8);background-size:cover;background-position:center}
+.xtag{display:inline-block;padding:2px 10px;border-radius:8px;background:linear-gradient(90deg,#c0283a,#2a8a4a);color:#fff;font-weight:800;font-size:12px;letter-spacing:1px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.xshow h2 small{font-size:15px;color:#2a7a4a;margin-left:6px}
+.xbar{height:10px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden;margin:4px 0 8px}.xbar i{display:block;height:100%;background:linear-gradient(90deg,#c0283a,#e8c060,#2a8a4a)}
+.xrow{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px dashed rgba(0,0,0,.12)}.xst{flex:none;width:52px;font-size:13px;color:#7a1f12;padding-top:18px}
+.xgrid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+.xc{display:flex;flex-direction:column;align-items:center;padding:4px;border-radius:12px;background:rgba(0,0,0,.04);border:1px solid transparent}
+.xc img{width:56px;height:56px;object-fit:contain}.xc img.sil{filter:brightness(0) opacity(.25)}.xc span{font-size:11px;text-align:center;line-height:1.2;color:#8a7a68}
+.xc.on{background:linear-gradient(#fffaf0,#f0f8f0);border-color:#e8c060;box-shadow:0 0 0 1px rgba(232,192,96,.3)}.xc.on span{color:#3a2414;font-weight:700}
+@media (max-width:480px){.xrow{flex-direction:column;gap:2px}.xst{padding-top:0}.xgrid{grid-template-columns:repeat(4,1fr);width:100%}.xc img{width:46px;height:46px}}
+/* 전용 공간에서도 꾸미기 (리스 테두리 · 눈 효과) */
+.groom>.grh,.groom>.grpets{position:relative;z-index:4}
+.groom.has-wreath>.grh{margin:46px 54px 0}.groom.has-wreath>.grpets{margin:0 52px 52px}
+@media (max-width:640px){.groom.has-wreath>.grh{margin:34px 38px 0}.groom.has-wreath>.grpets{margin:0 36px 36px}}
+.grdeco{margin-left:auto;pointer-events:auto}
+@media (max-width:480px){.xgrid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}.xrow{display:block}.xst{display:block;padding:0 0 4px}}
+.groom.gr-sx{background-image:url(i/gsp_sx.jpg?v=1)!important;background-size:cover!important;background-position:center top!important;background-color:#1a2a5a}
+.groom.gr-sx .grpets{padding-top:22%}
+.groom.gr-sx .grh{background:rgba(14,22,50,.55);border-radius:12px;padding:6px 10px}
