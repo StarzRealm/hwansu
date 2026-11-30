@@ -4446,7 +4446,7 @@ function spCur(k){return k==='a'?arenaWk(now()):k==='m'?sunKey(now()):k==='s'||k
 function spLabel(k,key){if(k==='t')return key.replace('-','년 ')+'월';const d=key.split('-');return (+d[1])+'월 '+(+d[2])+'일 주';}
 // 순위 계산: [{uid,nick,val,part}]
 async function spRank(k,key){
- if(k==='g'){const q=await db.collection('gmweek/U'+key+'/s').get();return q.docs.map(d=>d.data()).filter(r=>r.uid&&r.w>0).sort((x,y)=>y.w-x.w||(y.k||0)-(x.k||0)||(x.at||0)-(y.at||0)).map(r=>({uid:r.uid,nick:r.nick||'',val:r.w,part:true}));}
+ if(k==='g'){const q=await db.collection('gmweek/V'+key+'/s').get();return q.docs.map(d=>d.data()).filter(r=>r.uid&&r.w>0).sort((x,y)=>y.w-x.w||(y.k||0)-(x.k||0)||(x.at||0)-(y.at||0)).map(r=>({uid:r.uid,nick:r.nick||'',val:r.w,part:true}));}
  if(k==='s'){const q=await db.collection('sjweek/'+key+'/s').get();return q.docs.map(d=>d.data()).filter(r=>r.uid&&r.score>0).sort((x,y)=>y.score-x.score||(x.at||0)-(y.at||0)).map(r=>({uid:r.uid,nick:r.nick||'',val:r.score,part:true}));}
  if(k==='a'||k==='m'){const q=await db.collection(k==='m'?'tbattles':'battles').where('week','==',key).get();const M={};
   q.docs.map(d=>d.data()).sort((x,y)=>x.t-y.t).forEach(b=>{
@@ -5252,10 +5252,10 @@ const UE_GC=['','#e8e8e8','#6fd07a','#5aa8f0','#f05a50','#b070f0','#ffa030','#ff
 const UE_TY=['v','x','n'],UE_TN={v:'진동형',x:'폭발형',n:'일반형'},UE_TD={v:'소형 100% · 중형 50% · 대형 25%',x:'소형 50% · 중형 75% · 대형 100%',n:'모든 크기 100%'};
 const UE_UN={v:['','쥐','토끼','원숭이','용','아기 청룡','청룡','청룡 신장','현무','황룡'],x:['','소','양','말','닭','아기 주작','주작','주작 신장','불가살이','삼족오'],n:['','돼지','개','뱀','호랑이','아기 백호','백호','백호 신장','해치','백택']};
 const UE_SZM={v:{s:1,m:.5,l:.25},x:{s:.5,m:.75,l:1},n:{s:1,m:1,l:1}};
-const UE_K={prep:10,n0:36,nw:.34,start:25,sum:10,gam:20,cap:80,rt:20,bt:60,bt2:75,hp0:10,hg:1.055,hg2:1.03,w2:80,elg:9,bossM:[0,2,2.4,2.8,3.2,3.6,4,4.4,4.8,5.2,5.6,7],
+const UE_K={prep:10,n0:36,nw:.34,start:25,sum:10,gam:20,cap:80,rt:20,bt:60,bt2:75,hp0:10,hg:1.055,hg2:1.075,w2:80,elg:9,bossM:[0,2,2.4,2.8,3.2,3.6,4,4.4,4.8,5.2,5.6,7],
  dmg:[0,9,20,44,96,210,470,1050,4500,14000],rate:[0,1,1.05,1.1,1.15,1.2,1.3,1.4,1.5,1.7],rng:[0,2.6,3.4,3.4,4.4,4.4,5.4,6.6,8,99],
  upA:.12,upC0:6,upC1:2,sell:[0,4,8,16,32,64,128,256,0,0],
- sumP:[0,.70,.22,.064,.0145,.0013,.0002,0,0,0],gamP:[.55,0,0,0,.25,.14,.05,.009,.004,.0007]};
+ sumP:[0,.70,.22,.064,.0145,.0013,.0002,0,0,0],gamP:[.55,0,0,0,.234,.14,.05,.01,.004,.012]};
 const UE_TYM={v:{d:.72,r:1.45},x:{d:1.5,r:.72},n:{d:.86,r:1}};
 // 보스 라운드 · 보상 (영기 + 선택권 등급)
 const UE_BR={24:{b:1,ki:50,t:[4]},37:{b:2,ki:50,t:[5]},58:{b:3,ki:50,t:[5]},79:{b:4,ki:70,t:[6]},90:{b:5,ki:100,t:[6]},95:{b:6,ki:150,t:[6]},100:{b:7,ki:100,t:[5,5]},103:{b:8,ki:100,t:[6]},105:{b:9,ki:100,t:[5,5]},107:{b:10,ki:150,t:[7]},108:{b:11,ki:0,t:[]}};
@@ -5264,15 +5264,28 @@ const UE_MAXW=108;
 function ueRnd(G){return G.rnd?G.rnd():Math.random();}
 function ueNew(o){o=o||{};const G={mode:'ue',t:0,w:0,rt:0,q:[],mobs:[],u:new Array(UE_SLOTS.length).fill(null),ki:UE_K.start,hb:0,up:{v:0,x:0,n:0},tix:[],kills:0,over:0,ev:[],fx:[],pj:[],id:0,uid:0,boss:null,gap:0,sumN:0,best:0,rnd:o.rnd||null,stat:{sum:0,gam:0,mrg:0}};ueNextRound(G);return G;}
 function ueMobHp(w){return UE_K.hp0*Math.pow(UE_K.hg,w-1)*Math.pow(UE_K.hg2,Math.max(0,w-UE_K.w2));}
-function ueNextRound(G){G.w++;const w=G.w,B=UE_BR[w];G.q=[];
+function ueSzOf(k){const D=GM_MOB[k];return (typeof GM_SZ!=='undefined'&&GM_SZ[k])||(D.sz>=1.3?'l':D.sz<=.7?'s':'m');}
+// 라운드 구성 미리 짜기 (다음 라운드 정보를 보여 주려고) · 라운드마다 주력 귀신 2종
+function ueGenRound(G,w){const B=UE_BR[w];if(B)return {w,boss:B.b,sz:UE_BSZ[B.b]||'m',L:[]};
+ const sv=Math.min(30,1+Math.floor((w-1)/3.6)),un=gmUnl(sv),norm=un.filter(k=>!GM_MOB[k].el),els=un.filter(k=>GM_MOB[k].el);
+ const a=norm[Math.floor(ueRnd(G)*norm.length)];let b=norm[Math.floor(ueRnd(G)*norm.length)];
+ const n=UE_K.n0+Math.floor(w*UE_K.nw),L=[];for(let i=0;i<n;i++){const r=ueRnd(G);L.push({k:r<.6?a:r<.9?b:norm[Math.floor(ueRnd(G)*norm.length)]});}
+ if(w>=8&&w%4===0&&els.length){const ne=1+Math.floor(w/40);for(let i=0;i<ne;i++)L.push({k:els[Math.floor(ueRnd(G)*els.length)],el:1});}
+ return {w,L,main:[a,b]};}
+function ueRoundInfo(R){if(!R)return null;if(R.boss)return {w:R.w,boss:R.boss,n:GM_BOSS[R.boss-1],sz:R.sz,cnt:{s:0,m:0,l:0},hp:{[R.sz]:1}};
+ const cnt={s:0,m:0,l:0},hp={s:0,m:0,l:0},kinds={};for(const o of R.L){const z=ueSzOf(o.k),D=GM_MOB[o.k];cnt[z]++;hp[z]+=D.hp*(o.el?UE_K.elg:1);kinds[o.k]=(kinds[o.k]||0)+1;}
+ const T=hp.s+hp.m+hp.l||1;return {w:R.w,cnt,hp:{s:hp.s/T,m:hp.m/T,l:hp.l/T},kinds,el:R.L.filter(o=>o.el).length};}
+// 유형별 효율 (이번 라운드 체력 비중 기준)
+function ueTypeEff(I){const o={};for(const t of UE_TY){let e=0;for(const z of ['s','m','l'])e+=(I.hp[z]||0)*UE_SZM[t][z];o[t]=e;}return o;}
+function ueNextRound(G){G.w++;const w=G.w,B=UE_BR[w];G.q=[];const R=G.pre&&G.pre.w===w?G.pre:ueGenRound(G,w);G.cur=R;
  if(B){G.q.push({k:'boss',b:B.b,at:G.t+.8});G.rt=1e9;G.bossW=1;}
- else{G.bossW=0;G.rt=UE_K.rt;const sv=Math.min(30,1+Math.floor((w-1)/3.6)),un=gmUnl(sv),norm=un.filter(k=>!GM_MOB[k].el),els=un.filter(k=>GM_MOB[k].el);
-  const n=UE_K.n0+Math.floor(w*UE_K.nw),gap=14/n,pre=w===1?UE_K.prep:1;if(w===1)G.rt+=UE_K.prep;for(let i=0;i<n;i++){const k=norm[Math.floor(ueRnd(G)*norm.length)];G.q.push({k,at:G.t+pre+i*gap});}
-  if(w>=8&&w%4===0&&els.length){const ne=1+Math.floor(w/40);for(let i=0;i<ne;i++)G.q.push({k:els[Math.floor(ueRnd(G)*els.length)],el:1,at:G.t+4+i*2});}}
- G.ev.push(['round',w,!!B]);}
+ else{G.bossW=0;G.rt=UE_K.rt;const nn=R.L.filter(o=>!o.el),ee=R.L.filter(o=>o.el),gap=14/Math.max(1,nn.length),pre=w===1?UE_K.prep:1;if(w===1)G.rt+=UE_K.prep;
+  nn.forEach((o,i)=>G.q.push({k:o.k,at:G.t+pre+i*gap}));ee.forEach((o,i)=>G.q.push({k:o.k,el:1,at:G.t+pre+3+i*2}));}
+ G.pre=w<UE_MAXW?ueGenRound(G,w+1):null;G.ev.push(['round',w,!!B]);}
+
 function ueSpawn(G,s){const id=++G.id,w=G.w;let m;
  if(s.k==='boss'){const hp=ueMobHp(w)*(UE_K.n0+w*UE_K.nw)*UE_K.bossM[s.b]*.75;m={id,k:'boss',boss:s.b,n:GM_BOSS[s.b-1],hp,mx:hp,sp:.55,sz:UE_BSZ[s.b]||'m',d:0,pd:0,sl:[],dl:G.t+(w>=95?UE_K.bt2:UE_K.bt)};G.boss=m;G.ev.push(['boss',m]);}
- else{const D=GM_MOB[s.k],hp=ueMobHp(w)*(D.hp/100)*(s.el?UE_K.elg:1);m={id,k:s.k,n:D.n,hp,mx:hp,sp:D.sp,fl:D.fl?1:0,el:s.el?1:0,sz:(typeof GM_SZ!=='undefined'&&GM_SZ[s.k])||(D.sz>=1.3?'l':D.sz<=.7?'s':'m'),d:-ueRnd(G)*30,pd:0,sl:[]};}
+ else{const D=GM_MOB[s.k],hp=ueMobHp(w)*(D.hp/100)*(s.el?UE_K.elg:1);m={id,k:s.k,n:D.n,hp,mx:hp,sp:D.sp,fl:D.fl?1:0,el:s.el?1:0,sz:ueSzOf(s.k),d:-ueRnd(G)*30,pd:0,sl:[]};}
  const p=uePos(m.d);m.px=p[0];m.py=p[1];m.dx=p[2];m.dy=p[3];m.x=m.px/UE_B.C;m.y=m.py/UE_B.C;G.mobs.push(m);return m;}
 /* 유닛 */
 function ueU(g,ty){return {g,ty,cd:0,at:0,born:0};}
@@ -5626,7 +5639,7 @@ function gmWB(w,c,big){const i=c?4:w>=80?3:w>=50?2:w>=25?1:0;return '<i class="g
 if(/[?&](test|mock)/.test(location.search))window.__GMX={gmExDo,gmExSk};
 /* ================= 귀문방어전 무한 모드 — 「사신·십이지 수호전」 화면 ================= */
 const UEV={G:null,raf:0,last:0,spd:1,pause:0,sel:-1,drag:null,pan:null,pts:{},V:{s:1,ox:0,oy:0,fit:1},ims:{},fx:[],cv:null,x:null,dpr:1,hov:-1,ov:'',tipT:0,auto:0,done:0,lastHud:''};
-const GMEK=wk=>'U'+wk;
+const GMEK=wk=>'V'+wk;
 function ueSrc(n){return 'i/ue/'+n+(n.startsWith('u_')&&/^u_[vxn]_\d/.test(n)||n.startsWith('ue_board')||n.startsWith('ue_bg')?'.webp':'.png')+'?'+IMG_V;}
 function ueI(n){let o=UEV.ims[n];if(!o){o=UEV.ims[n]={im:new Image(),ok:0};o.im.onload=()=>{o.ok=1;};o.im.onerror=()=>{o.ok=-1;};o.im.src=ueSrc(n);}return o.ok===1?o.im:null;}
 function uePre(){['ue_board','u_base','u_type','u_fx','u_fx2','u_pj','ue_slot','ue_pair'].forEach(ueI);for(const t of UE_TY)for(let g=1;g<=9;g++)ueI('u_'+t+'_'+g);for(let b=1;b<=11;b++)gmI('mob/boss_'+String(b).padStart(2,'0'));Object.keys(GM_MOB).forEach(k=>gmI(gmMobKey({k,sl:[]})));}
@@ -5638,16 +5651,16 @@ function ueStart(){if(gmELeft()<=0)return toast('오늘 무한 모드 입장을 
  const G=ueNew({});UEV.G=G;UEV.spd=1;UEV.pause=0;UEV.sel=-1;UEV.drag=null;UEV.fx=[];UEV.ov='';UEV.done=0;UEV.lastHud='';
  let w=document.getElementById('uew');if(w)w.remove();w=document.createElement('div');w.id='uew';document.body.appendChild(w);document.body.classList.add('ueon');
  w.innerHTML='<div class="uetop"><div class="uernd"><small>라운드</small><b id="ueW">1</b><em id="ueT"></em></div>'+
-  '<div class="uecnt" id="ueCntW"><i class="uecnt-f" id="ueCntF"></i><b id="ueCnt">0/'+UE_K.cap+'</b></div>'+
+  '<button class="uenext" data-ue="enemy" id="ueNext" title="적 정보 (Z)"></button><div class="uecnt" id="ueCntW"><i class="uecnt-f" id="ueCntF"></i><b id="ueCnt">0/'+UE_K.cap+'</b></div>'+
   '<div class="uecur"><span title="영기 · 소환과 강화에 써요"><i class="uec0"></i><b id="ueKi">0</b></span><span title="혼백 · 10개 모이면 영기 5"><i class="uec1"></i><b id="ueHb">0</b><small>/10</small></span></div>'+
   '<div class="uetb"><button data-ue="spd" id="ueSpd">×1</button><button data-ue="pause" aria-label="일시정지">Ⅱ</button><button data-ue="rules" aria-label="규칙">?</button><button data-ue="quit">나가기</button></div></div>'+
   '<div class="ueboss" id="ueBoss" hidden><b id="ueBn"></b><i><s id="ueBh"></s></i><em id="ueBt"></em></div>'+
   '<div class="uestage" id="ueStage"><canvas id="ueCv"></canvas><div class="uezoom"><button data-ue="zin" aria-label="확대">＋</button><button data-ue="zout" aria-label="축소">－</button><button data-ue="zfit" aria-label="전체 보기">⤢</button></div><div class="ueban" id="ueBan" hidden></div></div>'+
   '<div class="uebot"><div class="ueinfo" id="ueInfo"></div><div class="uebtns">'+
-  '<button class="uebtn" data-ue="sum" style="--i:0"><i></i><b>소환</b><small>영기 '+UE_K.sum+'</small></button>'+
-  '<button class="uebtn" data-ue="auto" style="--i:1"><i></i><b>자동 합성</b><small id="ueAutoN">서사까지</small></button>'+
-  '<button class="uebtn" data-ue="gam" style="--i:2"><i></i><b>도박</b><small>영기 '+UE_K.gam+'</small></button>'+
-  '<button class="uebtn" data-ue="up" style="--i:3"><i></i><b>강화</b><small id="ueUpS">유형별</small></button>'+
+  '<button class="uebtn" data-ue="sum" data-key="A" style="--i:0"><i></i><b>소환</b><small>영기 '+UE_K.sum+'</small></button>'+
+  '<button class="uebtn" data-ue="auto" data-key="S" style="--i:1"><i></i><b>자동 합성</b><small id="ueAutoN">서사까지</small></button>'+
+  '<button class="uebtn" data-ue="gam" data-key="D" style="--i:2"><i></i><b>도박</b><small>영기 '+UE_K.gam+'</small></button>'+
+  '<button class="uebtn" data-ue="up" data-key="F" style="--i:3"><i></i><b>강화</b><small id="ueUpS">유형별</small></button>'+
   '<button class="uetix" data-ue="tix" id="ueTix" hidden><b>🎫</b><i id="ueTixN">0</i></button></div></div><div class="ueov" id="ueOv" hidden></div>';
  UEV.cv=document.getElementById('ueCv');UEV.x=UEV.cv.getContext('2d');ueResize(1);ueBind();UEV.last=performance.now();cancelAnimationFrame(UEV.raf);UEV.raf=requestAnimationFrame(ueLoop);ueInfo();UEV.pause=1;ueOv('<h3 class="serif">사신·십이지 수호전</h3><div class="uerules"><p>· 영기 <b>'+UE_K.start+'</b>으로 시작해요. 먼저 <b>소환</b>(영기 '+UE_K.sum+')으로 유닛을 놓아 주세요.</p><p>· 같은 유닛 두 마리를 겹치면 한 등급 위! (서사까지)</p><p>· 시작을 누르면 <b>10초 준비 시간</b> 뒤에 귀신이 몰려와요.</p></div><div class="ueob"><button class="btn teal" data-ue="go">시작하기</button><button class="btn ghost" data-ue="rules">규칙 자세히</button></div>');}
 function ueExit(){cancelAnimationFrame(UEV.raf);UEV.G=null;ueUnbind();const w=document.getElementById('uew');if(w)w.remove();document.body.classList.remove('ueon');if(view==='gm')render();}
@@ -5677,7 +5690,7 @@ function ueBind(){ueUnbind();const cv=UEV.cv;
  const wheel=e=>{e.preventDefault();const r=cv.getBoundingClientRect();ueZoom(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top);};
  const dbl=e=>{ueResize(1);};
  const rs=()=>ueResize(0);try{UEV.ro=new ResizeObserver(()=>ueResize(0));UEV.ro.observe(document.getElementById('ueStage'));}catch(e){}
- const key=e=>{if(!UEV.G||e.target.tagName==='INPUT')return;if(e.key===' '){e.preventDefault();ueAct('pause');}if(e.key==='q'||e.key==='Q')ueAct('sum');if(e.key==='w'||e.key==='W')ueAct('auto');if(e.key==='e'||e.key==='E')ueAct('gam');if(e.key==='Escape'){UEV.sel=-1;ueInfo();}};
+ const key=e=>{if(!UEV.G||e.target.tagName==='INPUT')return;if(e.key===' '){e.preventDefault();ueAct('pause');}const kk=(e.key||'').toLowerCase(),KM={a:'sum',s:'auto',d:'gam',f:'up',g:'arr',ㅁ:'sum',ㄴ:'auto',ㅇ:'gam',ㄹ:'up',ㅎ:'arr'};if(KM[kk]&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(UEV.ov&&KM[kk]!=='up')return;if(KM[kk]==='up'&&UEV.ov){return ueAct('resume');}ueAct(KM[kk]);}if(kk==='tab'||kk==='z'||kk==='ㅋ'){e.preventDefault();ueAct('enemy');}if(e.key==='Escape'){UEV.sel=-1;ueInfo();}};
  cv.addEventListener('pointerdown',down);window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);cv.addEventListener('wheel',wheel,{passive:false});cv.addEventListener('dblclick',dbl);window.addEventListener('resize',rs);window.addEventListener('keydown',key);
  ueH={down,move,up,wheel,dbl,rs,key};}
 function ueUnbind(){try{UEV.ro&&UEV.ro.disconnect();}catch(e){}if(!ueH)return;const cv=UEV.cv;try{cv.removeEventListener('pointerdown',ueH.down);cv.removeEventListener('wheel',ueH.wheel);cv.removeEventListener('dblclick',ueH.dbl);}catch(e){}window.removeEventListener('pointermove',ueH.move);window.removeEventListener('pointerup',ueH.up);window.removeEventListener('pointercancel',ueH.up);window.removeEventListener('resize',ueH.rs);window.removeEventListener('keydown',ueH.key);ueH=null;}
@@ -5703,8 +5716,9 @@ function ueAct(a,t){const G=UEV.G;if(!G&&a!=='close')return;
  if(a==='tix'){if(!G.tix.length)return;return ueTixPanel();}
  if(a==='tixg'){const r=ueUseTix(G,t.dataset.t);if(r==='full'){ueTip('빈 칸이 없어요');return;}ueFlush();if(G.tix.length)return ueTixPanel();UEV.pause=0;return ueOv('');}
  if(a==='tixl'){UEV.pause=0;return ueOv('');}
- if(a==='desel'){UEV.sel=-1;return ueInfo();}}
-function ueOv(h){const o=document.getElementById('ueOv');if(!o)return;UEV.ov=h?1:'';o.hidden=!h;o.innerHTML=h?'<div class="uepan">'+h+'</div>':'';}
+ if(a==='desel'){UEV.sel=-1;return ueInfo();}
+ if(a==='enemy'){if(UEV.ov&&UEV.ovk==='enemy'){UEV.pause=0;UEV.ovk='';return ueOv('');}UEV.pause=1;ueOv(ueEnemyH());UEV.ovk='enemy';return;}}
+function ueOv(h){const o=document.getElementById('ueOv');if(!o)return;UEV.ov=h?1:'';if(!h)UEV.ovk='';o.hidden=!h;o.innerHTML=h?'<div class="uepan">'+h+'</div>':'';}
 function ueTip(s){const b=document.getElementById('ueBan');if(!b)return;b.hidden=false;b.className='ueban tip';b.innerHTML='<b>'+s+'</b>';clearTimeout(UEV.tipT);UEV.tipT=setTimeout(()=>{b.hidden=true;},1600);}
 function ueBanner(t,s,cls){const b=document.getElementById('ueBan');if(!b)return;b.hidden=false;b.className='ueban '+(cls||'');b.innerHTML='<b>'+t+'</b>'+(s?'<small>'+s+'</small>':'');b.style.animation='none';void b.offsetWidth;b.style.animation='';clearTimeout(UEV.tipT);UEV.tipT=setTimeout(()=>{b.hidden=true;},cls==='boss'?2000:1700);}
 function ueRulesH(){return '<h3 class="serif">사신·십이지 수호전</h3><div class="uerules">'+
@@ -5716,8 +5730,8 @@ function ueRulesH(){return '<h3 class="serif">사신·십이지 수호전</h3><d
  '<p>· 강화는 유형별로 해요. 단계 제한은 없고 갈수록 비싸져요.</p>'+
  '<p>· 보스를 잡으면 영기와 <b>선택권</b>을 받아요. 원하는 유형을 고르거나, 도박(20% 한 등급 위)을 할 수 있어요.</p>'+
  '<p>· 필드의 귀신이 <b>'+UE_K.cap+'마리</b>를 넘거나(보스는 10마리), 보스를 제한시간 안에 못 잡으면 끝나요. 최대 <b>108라운드</b>!</p>'+
- '<p>· 조작: 마우스 휠 · 두 손가락으로 확대, 빈 곳을 끌어서 이동, 더블클릭으로 전체 보기 · 단축키 Q 소환 · W 자동 합성 · E 도박 · 스페이스 일시정지</p></div>';}
-function ueUpPanel(){const G=UEV.G;UEV.pause=1;ueOv('<h3 class="serif">유형별 강화 <small>한 번에 공격력 +'+Math.round(UE_K.upA*100)+'%</small></h3><div class="ueups">'+UE_TY.map(t=>{const l=G.up[t],c=ueUpCost(G,t);return '<div class="ueupc" data-ty="'+t+'"><span class="ueupt"><b>'+UE_TN[t]+' <em>Lv.'+l+'</em></b><small>공격력 +'+Math.round(UE_K.upA*100*l)+'% · '+UE_TD[t]+'</small></span><button class="ueupb" data-ue="upg" data-t="'+t+'"'+(G.ki<c?' disabled':'')+'>영기 '+fmt(c)+'</button></div>';}).join('')+'</div><p class="muted">보유 영기 <b>'+fmt(G.ki)+'</b></p><div class="ueob"><button class="btn teal" data-ue="resume">닫기</button></div>');}
+ '<p>· 조작: 마우스 휠 · 두 손가락으로 확대, 빈 곳을 끌어서 이동, 더블클릭으로 전체 보기 · 단축키 A 소환 · S 자동 합성 · D 도박 · F 강화 · G 자동 배치 · Z 적 정보 · 스페이스 일시정지</p></div>';}
+function ueUpPanel(){const G=UEV.G;UEV.pause=1;ueOv('<h3 class="serif">유형별 강화 <small>한 번에 공격력 +'+Math.round(UE_K.upA*100)+'%</small></h3><div class="ueups">'+UE_TY.map(t=>{const l=G.up[t],c=ueUpCost(G,t);return '<div class="ueupc" data-ty="'+t+'"><span class="ueupt"><b>'+UE_TN[t]+' <em>Lv.'+l+'</em></b><small>'+UE_TD[t]+'</small></span><span class="uelvl">공격력 +'+Math.round(UE_K.upA*100*l)+'%</span><button class="ueupb" data-ue="upg" data-t="'+t+'"'+(G.ki<c?' disabled':'')+'>영기 '+fmt(c)+'</button></div>';}).join('')+'</div><p class="muted">보유 영기 <b>'+fmt(G.ki)+'</b></p><div class="ueob"><button class="btn teal" data-ue="resume">닫기</button></div>');}
 function ueTixPanel(){const G=UEV.G,g=G.tix[0];UEV.pause=1;const ci=Math.max(0,Math.min(3,g-4));
  ueOv('<h3 class="serif">🎫 '+UE_GN[g]+' 선택권 <small>('+G.tix.length+'장)</small></h3><p class="muted">원하는 유형의 '+UE_GN[g]+' 유닛을 받아요. 도박은 유형이 무작위지만 20% 확률로 한 등급 위!</p><div class="uetixs">'+
   UE_TY.map(t=>'<button class="uetc" data-ue="tixg" data-t="'+t+'" style="--c:'+ci+'"><img src="'+ueSrc('u_'+t+'_'+g)+'" alt="" style="--n:4"><b>'+UE_UN[t][g]+'</b><small>'+UE_TN[t]+'</small></button>').join('')+
@@ -5744,10 +5758,11 @@ function ueEvents(){const G=UEV.G;if(!G||!G.ev.length)return;let inf=0;
   if(k==='gfail')SFX.play('nope');if(k==='sell'){SFX.play('coin');inf=1;}if(k==='bossK'||k==='round')inf=1;if(k==='mv'||k==='arr')inf=1;if(k==='up')SFX.play('equip');}
  G.ev.length=0;if(inf)ueInfo();}
 function ueHud(force){const G=UEV.G;if(!G)return;const cnt=ueCount(G),B=G.boss&&!G.boss.dead?G.boss:null;
- const key=[G.w,Math.ceil(G.bossW?0:G.rt),cnt,G.ki,G.hb,UEV.spd,G.tix.length,B?Math.round(B.hp/B.mx*200)+':'+Math.ceil(B.dl-G.t):''].join('|');if(!force&&key===UEV.lastHud)return;UEV.lastHud=key;
+ const key=[G.pre&&G.pre.w,G.w,Math.ceil(G.bossW?0:G.rt),cnt,G.ki,G.hb,UEV.spd,G.tix.length,B?Math.round(B.hp/B.mx*200)+':'+Math.ceil(B.dl-G.t):''].join('|');if(!force&&key===UEV.lastHud)return;UEV.lastHud=key;
  const $=id=>document.getElementById(id),set=(id,v)=>{const e=$(id);if(e&&e.textContent!==String(v))e.textContent=v;};
  set('ueW',G.w);set('ueT',G.bossW?'보스':(G.gap>0?'':Math.max(0,Math.ceil(G.rt))+'초'));set('ueCnt',cnt+'/'+UE_K.cap);set('ueKi',fmt(G.ki));set('ueHb',G.hb);set('ueSpd','×'+UEV.spd);
  const f=$('ueCntF');if(f)f.style.width=Math.min(100,cnt/UE_K.cap*100)+'%';const cw=$('ueCntW');if(cw)cw.classList.toggle('warn',cnt>=UE_K.cap*.75);
+ const nx=$('ueNext');if(nx){const h=ueNextChip();if(nx.dataset.h!==h){nx.dataset.h=h;nx.innerHTML=h;}}
  const tb=$('ueTix');if(tb){tb.hidden=!G.tix.length;set('ueTixN',G.tix.length);}
  const bb=$('ueBoss');if(bb){bb.hidden=!B;if(B){set('ueBn',B.n);const h=$('ueBh');if(h)h.style.width=Math.max(0,B.hp/B.mx*100)+'%';set('ueBt',Math.max(0,Math.ceil(B.dl-G.t))+'초');}}
  document.querySelectorAll('#uew .uebtn').forEach(b=>{const a=b.dataset.ue;b.classList.toggle('dim',a==='sum'&&G.ki<UE_K.sum||a==='gam'&&G.ki<UE_K.gam);});}
@@ -5805,6 +5820,23 @@ function vGmEnd(){const C=gmCfg(),wk=GMEK(weekKey(now())),o=GMR[wk];if(!o&&db)gm
   '<div class="gmrank"><h3 class="krh3 serif">이번 주 순위 <small>단상에는 각 유저의 대표 환수가 올라가요 · 대표 환수는 마을에서 정해요</small></h3>'+pod+
   (!o?'<p class="muted">불러오는 중…</p>':L.length?'<ol class="gmrl">'+L.map((r,i)=>'<li class="'+(r.uid===acc.uid?'me':'')+'"><b>'+(i+1)+'</b>'+(r.show?'<img class="px" src="'+img(r.show.no)+'" alt="">':'<span></span>')+'<span class="nm">'+esc(r.nick||'?')+'</span><em>'+gmWB(r.w,r.c)+(r.c?'클리어':r.w+'라운드')+'</em><small>처치 '+fmt(r.k||0)+'</small></li>').join('')+'</ol>':'<p class="muted">아직 이번 주 기록이 없어요. 첫 기록을 세워 보세요!</p>')+'</div>';}
 if(/[?&](test|mock)/.test(location.search))window.__UE={UEV,ueStart,ueExit,ueStep,ueSummon,ueMerge,ueAutoMerge,ueArrange,ueU,UE_SLOTS,UE_K,ueBestSlot,ueFinish,ueAct};
+
+/* ---------- 적 정보 ---------- */
+const UE_SZN={s:'소형',m:'중형',l:'대형'};
+function ueMyPow(G){const o={v:0,x:0,n:0};G.u.forEach(u=>{if(u){const S=ueStat(G,u);o[u.ty]+=S.dmg*S.rate;}});return o;}
+function ueBest(I){const E=ueTypeEff(I);return UE_TY.slice().sort((a,b)=>E[b]-E[a])[0];}
+function ueNextChip(){const G=UEV.G;if(!G)return '';const R=G.pre,I=ueRoundInfo(R);if(!I)return '<b>최종</b>';
+ if(I.boss)return '<small>다음</small><b class="b">보스 · '+UE_SZN[I.sz]+'</b><i class="uety" style="--t:'+ueTI(ueBest(I))+'"></i>';
+ const top=['s','m','l'].sort((a,b)=>I.hp[b]-I.hp[a])[0];return '<small>다음</small><b>'+UE_SZN[top]+' 위주</b><i class="uety" style="--t:'+ueTI(ueBest(I))+'"></i>';}
+function ueRoundCard(I,title){if(!I)return '';const E=ueTypeEff(I),best=ueBest(I),G=UEV.G,P=ueMyPow(G),tot=P.v+P.x+P.n||1;
+ const bar=['s','m','l'].map(z=>'<span class="uez z'+z+'" style="flex:'+Math.max(.02,I.hp[z]||0)+'">'+(I.hp[z]>.08?UE_SZN[z]+' '+Math.round(I.hp[z]*100)+'%':'')+'</span>').join('');
+ const kinds=I.boss?'<span class="uek boss">👹 '+esc(I.n)+' · '+UE_SZN[I.sz]+'</span>':Object.entries(I.kinds).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,n])=>'<span class="uek z'+ueSzOf(k)+'">'+esc(GM_MOB[k].n)+' <small>'+UE_SZN[ueSzOf(k)]+' ×'+n+'</small></span>').join('')+(I.el?'<span class="uek el">정예 ×'+I.el+'</span>':'');
+ const tys=UE_TY.map(t=>'<div class="uetyr'+(t===best?' best':'')+'"><i class="uety" style="--t:'+ueTI(t)+'"></i><b>'+UE_TN[t]+'</b><em>효율 '+Math.round(E[t]*100)+'%</em><small>내 전력 '+Math.round(P[t]/tot*100)+'%</small>'+(t===best?'<i class="uebest">유리</i>':'')+'</div>').join('');
+ const mine=UE_TY.map(t=>[t,P[t]*E[t]]),eff=mine.reduce((a,x)=>a+x[1],0)/tot;
+ const tip=I.boss?(I.sz==='s'?'소형 보스예요. 진동형·일반형이 잘 통하고 폭발형은 절반만 들어가요.':I.sz==='l'?'대형 보스예요. 폭발형·일반형이 잘 통하고 진동형은 25%만 들어가요.':'중형 보스예요. 일반형이 가장 안정적이에요.'):(()=>{const dz=['s','m','l'].sort((p,q)=>I.hp[q]-I.hp[p])[0],pc=Math.round(I.hp[dz]*100);return dz==='s'?'소형이 '+pc+'%예요. 진동형이 가장 잘 통해요.':dz==='l'?'대형이 '+pc+'%예요. 폭발형이 가장 잘 통해요.':pc>=70?'중형이 '+pc+'%예요. 일반형이 가장 잘 통하고, 진동형은 절반만 들어가요.':'크기가 섞여 있어요. 일반형이 안정적이에요.';})();
+ return '<div class="uernc"><h4>'+title+' · '+I.w+'라운드'+(I.boss?' <em class="b">보스</em>':'')+'</h4><div class="uezb">'+bar+'</div><div class="ueks">'+kinds+'</div><div class="uetys">'+tys+'</div><p class="uetip">💡 '+tip+' <small>지금 내 유닛은 이 라운드에 평균 <b>'+Math.round(eff*100)+'%</b> 효율이에요.</small></p></div>';}
+function ueEnemyH(){const G=UEV.G;return '<h3 class="serif">적 정보 <small>Z 키로 열고 닫아요</small></h3>'+ueRoundCard(ueRoundInfo(G.cur),'이번')+ueRoundCard(ueRoundInfo(G.pre),'다음')+
+ '<p class="muted" style="font-size:12px">효율 = 그 라운드 귀신 체력 비중으로 계산한 유형별 데미지 비율 · 내 전력 = 공격력×공격 속도 합계</p><div class="ueob"><button class="btn teal" data-ue="resume">닫기</button></div>';}
 /* ================= 코인 선물 (유저 ↔ 유저) ================= */
 const GIFT={day:5,max:1000,min:10,msg:30};
 const GF={hist:null,loading:0,last:0};

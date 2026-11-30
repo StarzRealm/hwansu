@@ -3173,3 +3173,32 @@ body.ueon{overflow:hidden}
 .groom.gr-sx{background-image:url(i/gsp_sx.jpg?v=1)!important;background-size:cover!important;background-position:center top!important;background-color:#1a2a5a}
 .groom.gr-sx .grpets{padding-top:22%}
 .groom.gr-sx .grh{background:rgba(14,22,50,.55);border-radius:12px;padding:6px 10px}
+/* 적 정보 */
+.uenext{display:flex;align-items:center;gap:4px;height:34px;padding:0 10px;border-radius:12px;border:1px solid #c9a24a;background:rgba(40,20,60,.85);color:#ffe9b0;white-space:nowrap}
+.uenext small{font-size:11px;color:#cbb8e0}.uenext b{font-size:13px}.uenext b.b{color:#ff9a8a}.uenext .uety{width:20px;height:20px;margin:0}
+.uernc{text-align:left;margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(201,162,74,.35)}
+.uernc h4{margin:0 0 6px;font-size:16px;color:#ffd98a}.uernc h4 .b{font-style:normal;font-size:12px;padding:1px 8px;border-radius:8px;background:#7a1020;color:#ffd0c0;margin-left:4px}
+.uezb{display:flex;height:22px;border-radius:8px;overflow:hidden;margin-bottom:6px}.uez{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 1px #000;white-space:nowrap;overflow:hidden}
+.uez.zs{background:#3aa0c8}.uez.zm{background:#8a70c0}.uez.zl{background:#d0603a}
+.ueks{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}.uek{font-size:12px;padding:2px 8px;border-radius:10px;background:rgba(0,0,0,.3);border-left:4px solid #888}.uek small{color:#cbb8e0}.uek.zs{border-color:#3aa0c8}.uek.zm{border-color:#8a70c0}.uek.zl{border-color:#d0603a}.uek.el{border-color:#e0a030;color:#ffd98a}.uek.boss{border-color:#ff5050;color:#ffb0a0}
+.uetys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.uetyr{position:relative;display:flex;flex-direction:column;align-items:center;padding:6px 4px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid transparent}
+.uetyr .uety{width:28px;height:28px;margin:0}.uetyr b{font-size:13px}.uetyr em{font-style:normal;font-size:15px;font-weight:800;color:#fff}.uetyr small{font-size:11px;color:#cbb8e0}
+.uetyr.best{border-color:#7fe89a;background:rgba(60,160,90,.18)}.uebest{position:absolute;top:-8px;right:-4px;font-style:normal;font-size:11px;font-weight:800;padding:1px 7px;border-radius:8px;background:#2a8a4a;color:#fff}
+.uetip{margin:8px 0 0;font-size:13px;color:#e8dcf0;line-height:1.5}.uetip small{display:block;color:#cbb8e0}.uetip b{color:#ffd98a}
+.uebtn[data-key]::after{content:attr(data-key);position:absolute;top:2px;left:4px;font-size:11px;font-weight:800;width:18px;height:18px;line-height:18px;border-radius:5px;background:rgba(0,0,0,.6);color:#ffe9b0;text-align:center}
+@media (hover:none){.uebtn[data-key]::after{display:none}}
+@media (max-width:700px){.uenext{height:30px;padding:0 6px}.uenext small{display:none}.uenext b{font-size:11px}}
+/* 강화 카드: 그림 칸에 맞춤 (양피지 30~96% · 버튼 71~92% × 59~77%) */
+.ueupc{width:min(400px,100%);aspect-ratio:360/140;background-size:300% 100%!important;container-type:inline-size}
+.ueupt{left:30.5%;right:5%;top:14%;height:42%;justify-content:center;gap:1px;overflow:hidden}
+.ueupt b{font-size:clamp(12px,4.6cqw,18px);line-height:1.15;white-space:nowrap}.ueupt small{font-size:clamp(9px,3.1cqw,12px);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ueupb{left:71.4%;right:auto;width:20.6%;top:59.5%;bottom:auto;height:17%;padding:0;font-size:clamp(9px,3.2cqw,13px);border-radius:999px;line-height:1}
+.ueupb:not(:disabled):hover{filter:brightness(1.2)}
+.ueupc .uelvl{position:absolute;left:31%;bottom:21%;font-size:clamp(9px,3cqw,12px);color:#6a4a30;font-weight:700}
+@media (max-height:560px){.ueupc{width:min(260px,32%)}}
+.ueupc{background:url(i/ue/ue_up_v.png) center/100% 100% no-repeat!important}.ueupc[data-ty=x]{background-image:url(i/ue/ue_up_x.png)!important}.ueupc[data-ty=n]{background-image:url(i/ue/ue_up_n.png)!important}
+.ueupt{left:33%;right:5%;top:15%;height:auto;bottom:auto}
+.ueupc .uelvl{left:33%;top:50%;bottom:auto;color:#9a3a22}
+.ueupb{white-space:nowrap}
+@container (max-width:230px){.ueupt small{display:none}.ueupc .uelvl{top:42%}.ueupb{font-size:9px}}
+.ueupb{display:flex;align-items:center;justify-content:center}
