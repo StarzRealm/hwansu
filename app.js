@@ -929,10 +929,10 @@ function claimMail(id){const list=acc.mail||[];const want=id==='*'?list.slice().
 
 /* ================= 화면: 상단 · 성장 슬롯 · 탐험 ================= */
 // 메뉴 묶음: 성장(성장·수련·심부름) · 대전(개인전·단체전·깐부대전) · 미니게임(도깨비 야행·근두운 질주·삼재여의주)
-const NAV_G={grow:{n:'성장',ic:'nav_grow',m:[['home','성장'],['train','수련','train'],['train','심부름','errand']]},pvp:{n:'대전',ic:'nav_pvp',m:[['pvp','개인전'],['team','단체전'],['kb','깐부대전']]},mg:{n:'미니게임',ic:'../mg/nav_mg',m:[['dgn','도깨비 야행'],['kr','근두운 질주'],['sj','삼재여의주'],['gm','귀문방어전'],['oc','원카드']]}};
+const NAV_G={grow:{n:'성장',ic:'nav_grow',m:[['home','성장'],['train','수련','train'],['train','심부름','errand']]},pvp:{n:'대전',ic:'nav_pvp',m:[['pvp','개인전'],['team','단체전'],['kb','깐부대전']]},mg:{n:'미니게임',ic:'../mg/nav_mg',m:[['dgn','도깨비 야행'],['kr','근두운 질주'],['sj','삼재여의주'],['gm','귀문방어전'],['oc','원카드'],['rj','환수장단']]}};
 const NAV=[['village','마을','nav_village'],['g_grow'],['gear','장비','nav_gear'],['bag','가방','nav_bag'],['shop','상점','nav_shop'],['dex','도감','nav_dex'],['g_pvp'],['boss','토벌','nav_boss'],['tower','구천탑','nav_tower'],['g_mg'],['lotto','복권','nav_lotto']];
 const NAV_FB={nav_support:'nav_shop',nav_dgn:'nav_boss',nav_kr:'nav_tower','../kb/nav_kb':'nav_team','../mg/nav_mg':'nav_dgn'};
-function navOk(k){return !(k==='dgn'&&!dgOpen())&&!(k==='kr'&&!krOpen())&&!(k==='lotto'&&!ltOpen())&&!(k==='sj'&&!sjOpen())&&!(k==='team'&&!tmOpen())&&!(k==='kb'&&!kbOpen())&&!(k==='gm'&&!gmOpen())&&!(k==='oc'&&!ocOpen());}
+function navOk(k){return !(k==='dgn'&&!dgOpen())&&!(k==='kr'&&!krOpen())&&!(k==='lotto'&&!ltOpen())&&!(k==='sj'&&!sjOpen())&&!(k==='team'&&!tmOpen())&&!(k==='kb'&&!kbOpen())&&!(k==='gm'&&!gmOpen())&&!(k==='oc'&&!ocOpen())&&!(k==='rj'&&!rjOpen());}
 function navGrp(v){for(const g in NAV_G)if(NAV_G[g].m.some(x=>x[0]===v))return g;return null;}
 function navGo(g){const M=NAV_G[g].m.filter(x=>navOk(x[0])),L=S.lastG&&S.lastG[g],pick=M.find(x=>x[0]===L)||M[0];if(!pick)return 'village';if(pick[2])S.tmode=pick[2];return pick[0];}
 function subNav(){const g=navGrp(view);if(!g)return '';const M=NAV_G[g].m.filter(x=>navOk(x[0]));if(M.length<2)return '';S.lastG=S.lastG||{};S.lastG[g]=view;const tm=S.tmode==='errand'?'errand':'train';
@@ -2257,7 +2257,7 @@ function render(){if(TEST)setTimeout(testBar,0);
  if(!acc){app.innerHTML=loginView(S.loginMsg||'');return;}
  if(MODE==='admin'){const ov=document.querySelector('.admvv'),osc=ov?[ov.scrollLeft,ov.scrollTop,AS.tgt&&AS.tgt.uid]:null;app.innerHTML=isAdmin()?adminHeader()+'<main>'+adminBody()+'</main>':'<main><div class="card">운영자 계정이 아니에요. <button class="btn sm" data-a2="logout">로그아웃</button></div></main>';if(isAdmin()){admIcons();admVvScroll(osc);}return;}
  const keep=document.activeElement&&document.activeElement.id;
- const body={village:vVillage,home:vHome,train:vTrainHub,gear:vGear,bag:vBag,shop:vShop,code:vCode,dex:vDex,pvp:vArena,boss:vBoss,tower:vTower,xmas:vXmas,visit:vVisit,guest:vGuest,mail:vMail,support:vSupport,dgn:vDgn,kr:vKr,lotto:vLotto,sj:vSj,team:vTeam,kb:vKb,gm:vGm,oc:vOc}[view]||vVillage;
+ const body={village:vVillage,home:vHome,train:vTrainHub,gear:vGear,bag:vBag,shop:vShop,code:vCode,dex:vDex,pvp:vArena,boss:vBoss,tower:vTower,xmas:vXmas,visit:vVisit,guest:vGuest,mail:vMail,support:vSupport,dgn:vDgn,kr:vKr,lotto:vLotto,sj:vSj,team:vTeam,kb:vKb,gm:vGm,oc:vOc,rj:vRj}[view]||vVillage;
  let inner;try{inner=subNav()+body();}catch(e){console.error(e);inner='<div class="card"><b>화면을 그리는 중 문제가 생겼어요.</b><p class="muted">'+esc(String(e&&e.message||e))+'</p><button class="btn sm" data-view="home">환수 화면으로</button></div>';}
  const sv0=document.getElementById('vview'),ks=sv0&&view==='village'?[sv0.scrollLeft,sv0.scrollTop]:null,wy=window.scrollY,same=S._lastView===view;if(!same&&view==='village')S._vEnter=1;S._lastView=view;
  patchHTML(app,header()+'<main class="v-'+view+'">'+inner+'</main>'+resultOverlay()+errandOverlay(),!same);
@@ -2278,7 +2278,7 @@ async function loadAccount(uid){
   arenaKey=null;PV.list=null;PV.logs=null;PV.loaded=false;syncArena();
   {const st=attCheck();if(st){save();render();attModal(true);}passLoad();}
   try{if(typeof giftStart==='function'&&MODE==='player')giftStart();}catch(e){}try{if(typeof gmFeedListen==='function')setTimeout(gmFeedListen,3000);}catch(e){}if(unsubMe)unsubMe();unsubMe=db.doc('accounts/'+uid).onSnapshot(s=>{if(!s.exists||!acc||s.metadata&&s.metadata.hasPendingWrites)return;const r=s.data();if(MODE==='player'&&r.sess&&r.sess!==SESS){if(!S.kicked){S.kicked=true;acc=normAcc(r);acc.uid=uid;vilInit();render();kickModal();}return;}if((r.rev||0)>(acc.rev||0)){if(r.banned){toast('정지된 계정이에요.');return logout();}const before=(acc.mail||[]).length;acc=normAcc(r);acc.uid=uid;vilInit();tickAll();render();if(acc.mail.length>before){SFX.play('egg');toast('우편이 도착했어요! 우편함을 확인해 주세요.');}else toast('계정 정보가 새로 바뀌었어요.');}},()=>{});}
- else{render();if(isAdmin()){AD.loadList();setTimeout(spAuto,2000);}}
+ else{render();if(isAdmin()){AD.loadList();setTimeout(spAuto,2000);setTimeout(()=>{try{rjSettle();}catch(e){}},4000);}}
 }
 async function logout(){if(unsubMe){unsubMe();unsubMe=null;}acc=null;AS.tgt=null;AS.list=null;try{await HS.signOut();}catch(e){}render();}
 
@@ -2324,14 +2324,14 @@ function twPrevSeason(){const [y,m]=twSeason().split('-').map(Number);return m==
 // r1: 순위·진행도 초기화(v254) · r2: 초기화 전에 받은 첫 돌파 보상까지 회수(v255)
 const TW_RV='2026-12r2',TW_RV_SEA='2026-12',TW_RV_OK=['2026-12r1','2026-12r2'];
 const twRvOk=r=>!r||r.season!==TW_RV_SEA||TW_RV_OK.includes(r.rv);
-function twClawSum(best){const S={c:0,it:{},g:[],title:null};for(let f=1;f<=best;f++){const r=twReward(f);S.c+=r.c;Object.entries(r.it).forEach(([k,n])=>S.it[k]=(S.it[k]||0)+n);if(r.g!=null)S.g.push(r.g);if(r.title)S.title=r.title;}return S;}
+function twClawSum(best,from){const S={c:0,it:{},g:[],title:null};for(let f=Math.max(1,from||1);f<=best;f++){const r=twReward(f);S.c+=r.c;Object.entries(r.it).forEach(([k,n])=>S.it[k]=(S.it[k]||0)+n);if(r.g!=null)S.g.push(r.g);if(r.title)S.title=r.title;}return S;}
 function twClaw(t,best){if(!(best>0)||t.claw)return;const S=twClawSum(best),got={best,c:S.c,it:{},g:0,seen:0};acc.coins=(acc.coins||0)-S.c;
  // 이미 쓴 것도 모두 회수: 모자라면 마이너스로 남고, 다음에 얻는 만큼 갚아져요
  Object.entries(S.it).forEach(([k,n])=>{acc.inv[k]=(acc.inv[k]||0)-n;got.it[k]=n;});
  const t0=Date.parse(TW_RV_SEA+'-01T06:00:00+09:00');S.g.forEach(g=>{const i=(acc.gear||[]).findIndex(e=>e.g===g&&!(e.p>0)&&+String(e.u).slice(1,14)>=t0&&equippedBy(e.u)==null);if(i>=0){acc.gear.splice(i,1);got.g++;}});
- t.claw=got;}
+ t.claw=got;setTimeout(()=>{try{commit();}catch(e){}},0);}
 function twState(){const s=twSeason();if(!acc.tower||acc.tower.season!==s)acc.tower={season:s,best:0,bestT:0,bestNo:null,run:null,rv:TW_RV};
- else if(s===TW_RV_SEA&&acc.tower.rv!==TW_RV){const o=acc.tower;if(o.rv==='2026-12r1'){o.rv=TW_RV;o.clawDoc=1;}else{acc.tower={season:s,best:0,bestT:0,bestNo:null,run:null,rv:TW_RV};twClaw(acc.tower,o.best||0);}}
+ else if(s===TW_RV_SEA&&acc.tower.rv!==TW_RV){const o=acc.tower;if(o.rv==='2026-12r1'){o.rv=TW_RV;o.clawDoc=1;setTimeout(()=>{try{commit();}catch(e){}},0);}else{acc.tower={season:s,best:0,bestT:0,bestNo:null,run:null,rv:TW_RV};twClaw(acc.tower,o.best||0);}}
  return acc.tower;}
 // v254에서 이미 초기화된 유저: 서버에 남은 옛 기록(rv 없음)의 최고층으로 회수
 async function twClawRemote(){const t=twState();if(!t.clawDoc||!db||MODE!=='player')return;try{const o=await db.doc('tower/'+acc.uid).get(),d=o.exists?o.data():null;delete t.clawDoc;if(d&&d.season===TW_RV_SEA&&!d.rv&&d.best>0)twClaw(t,d.best);commit();}catch(e){}}
@@ -2446,6 +2446,8 @@ function vTower(){if(!TV.loaded)setTimeout(loadTower,0);const t=twState(),run=t.
  let h='<div class="twtop" style="'+banner+'"><div><div class="serif twttl">구천탑</div><div class="twsub">'+t.season.replace('-','년 ')+'월 시즌 · 매달 1일 오전 6시 초기화</div></div><div class="twstat"><span>최고 층<b>'+t.best+'</b></span><span>남은 도전<b>'+(TW_ART.ui_ticket?'<img class="px twtk" src="t/ui_ticket.png?'+IMG_V+'" alt="">':'')+k.left+' / '+TW_CAP+'</b></span>'+((acc.inv.sec_tower||0)>0?'<button class="btn sm" data-twticket="1"><img class="px" src="'+ITEMS.sec_tower.img+'" alt="" style="width:22px;height:22px;vertical-align:-6px"> 탑재도전비서 ('+acc.inv.sec_tower+')</button>':'')+'</div></div>';
  if(t.claw&&!t.claw.seen){const C=t.claw,L=[];if(C.c)L.push('환수코인 '+fmt(C.c));Object.entries(C.it).forEach(([k2,n])=>L.push(ITEMS[k2].n+' ×'+n));if(C.g)L.push('장비 '+C.g+'개');
   h+='<div class="card twclaw"><b>⚠️ 12월 구천탑 기록 초기화 안내</b><p>오늘 출전 인원 제한이 풀려 있던 문제로 12월 구천탑 기록을 처음부터 다시 시작해요. 공정한 진행을 위해 초기화 전에 받은 첫 돌파 보상('+C.best+'층까지)을 회수했어요.</p><p class="twclawl">회수: '+(L.length?L.join(' · '):'회수할 보상 없음 (이미 사용함)')+'</p><p class="muted">이미 사용한 보상은 마이너스(-)로 표시되고, 다음에 얻는 만큼 자동으로 채워져요. 다시 올라가면 첫 돌파 보상을 그대로 받을 수 있어요.</p><button class="btn sm" data-twclawok="1">확인</button></div>';}
+ if(t.claw2&&!t.claw2.seen){const C=t.claw2,L=[];if(C.c)L.push('환수코인 '+fmt(C.c));Object.entries(C.it).forEach(([k2,n])=>L.push(ITEMS[k2].n+' ×'+n));
+  h+='<div class="card twclaw"><b>⚠️ 구천탑 보상 추가 회수 안내</b><p>초기화 전에 받은 첫 돌파 보상 중 '+(C.rs||(C.from+'~'+C.to+'층'))+' 보상을 회수했어요.</p><p class="twclawl">회수: '+(L.length?L.join(' · '):'없음')+'</p><p class="muted">이미 사용한 보상은 마이너스(-)로 표시되고, 다음에 얻는 만큼 자동으로 채워져요.</p><button class="btn sm" data-twclaw2ok="1">확인</button></div>';}
  h+='<div class="tmode"><button class="'+(TV.tab==='climb'?'on':'')+'" data-twtab="climb">등반</button><button class="'+(TV.tab==='rank'?'on':'')+'" data-twtab="rank">구천탑 순위</button></div>';
  if(TV.tab==='rank')return h+vTowerRank();
  if(done)return h+'<div class="card" style="text-align:center"><b class="serif" style="font-size:26px;color:#b0302a">구천탑 정복!</b><p class="muted">이번 시즌 100층을 모두 올랐어요. 다음 시즌에 다시 도전해요.</p></div>';
@@ -2702,12 +2704,12 @@ async function igReissue(aid,code){const a=(AS.list||[]).find(x=>x.id===aid);if(
    toast('새 코드: '+nc+' (유저의 발급한 코드 목록에도 바뀌어 들어갔어요)');await AD.loadList();}catch(e){toast('재발급 실패: '+(e&&e.message||e));}});}
 /* ================= 운영자 사이트 ================= */
 const AS={tab:'users',tgt:null,list:null,eggs:null,logs:null,newPw:'',codeGen:'',slot:0};
-const ADM_GROUPS=[['user','유저','users',[['users','유저 관리'],['make','계정 만들기',1]]],['gift','보상·코드','gift',[['mail','우편'],['eggs','알 코드'],['lib','인게임 코드'],['tools','코드 테스트'],['att','출석 보상'],['pass','월정액'],['sup','후원 페이지']]],['cont','콘텐츠','cont',[['boss','월드보스'],['tower','구천탑'],['event','이벤트·공지'],['shop','상점 설정'],['rcp','제작소 레시피'],['cols','컬렉션'],['pvpcfg','대전 설정'],['dgcfg','도깨비 야행'],['krcfg','근두운 질주'],['ltcfg','복권'],['sjcfg','삼재여의주'],['tmcfg','단체전'],['kbcfg','깐부대전'],['gmcfg','귀문방어전'],['occfg','원카드'],['spay','시즌 보상']]],['log','기록·관리','log',[['backup','수동 저장 복구'],['gb','방명록 기록'],['giftlog','선물 기록'],['logs','변경 기록'],['reset','전체 초기화',1]]]];
+const ADM_GROUPS=[['user','유저','users',[['users','유저 관리'],['make','계정 만들기',1]]],['gift','보상·코드','gift',[['mail','우편'],['eggs','알 코드'],['lib','인게임 코드'],['tools','코드 테스트'],['att','출석 보상'],['pass','월정액'],['sup','후원 페이지']]],['cont','콘텐츠','cont',[['boss','월드보스'],['tower','구천탑'],['event','이벤트·공지'],['shop','상점 설정'],['rcp','제작소 레시피'],['cols','컬렉션'],['pvpcfg','대전 설정'],['dgcfg','도깨비 야행'],['krcfg','근두운 질주'],['ltcfg','복권'],['sjcfg','삼재여의주'],['rjcfg','환수장단'],['tmcfg','단체전'],['kbcfg','깐부대전'],['gmcfg','귀문방어전'],['occfg','원카드'],['spay','시즌 보상']]],['log','기록·관리','log',[['backup','수동 저장 복구'],['gb','방명록 기록'],['giftlog','선물 기록'],['logs','변경 기록'],['reset','전체 초기화',1]]]];
 function admGroups(){return ADM_GROUPS.map(([g,n,ic,tabs])=>[g,n,ic,tabs.filter(t=>!t[2]||isMain())]);}
 function admGroupOf(tab){const G=admGroups().find(x=>x[3].some(t=>t[0]===tab));return G?G[0]:'user';}
 function adminHeader(){const G=admGroups(),cg=admGroupOf(AS.tab),cur=G.find(x=>x[0]===cg);
  return '<header class="sky"><div class="bar"><span class="logo">환수 운영자</span><nav class="main admgrp" aria-label="운영자 메뉴">'+G.map(([g,n,ic,tabs])=>'<button data-xtab="'+tabs[0][0]+'" class="'+(cg===g?'on':'')+'"><img class="px" src="i/adm/hd/ag_'+ic+'.png" alt="" onerror="this.style.display=\'none\'">'+n+'</button>').join('')+'</nav><a class="btn sm" href="index.html?test" target="_blank" rel="noopener" style="background:#f0c75e;color:#3a2414" title="실제 서버와 상관없는 가짜 계정으로 유저 화면을 시험해요">🧪 테스트 모드</a><span style="color:#fff8e6;font-size:13px">'+esc(acc.nick||acc.id)+' ('+(isMain()?'메인 운영자':'보조 운영자')+')</span><button class="btn ghost sm" data-a2="logout">로그아웃</button></div><nav class="admsub" aria-label="세부 메뉴">'+cur[3].map(([k,n])=>'<button data-xtab="'+k+'" class="'+(AS.tab===k?'on':'')+'">'+n+'</button>').join('')+'</nav></header>';}
-function adminBody(){return {users:aUsers,make:aMake,eggs:aEggs,mail:aMail,boss:aBoss,tower:aTower,lib:aLib,event:aEvent,tools:aTools,logs:aLogs,reset:aReset,shop:aShop,rcp:aRcp,cols:aCols,gb:aGb,giftlog:aGiftLog,backup:aBackup,att:aAtt,pass:aPass,sup:aSup,pvpcfg:aPvpCfg,dgcfg:aDgCfg,krcfg:aKrCfg,ltcfg:aLtCfg,sjcfg:aSjCfg,tmcfg:aTmCfg,kbcfg:aKbCfg,gmcfg:aGmCfg,occfg:aOcCfg,spay:aSpay}[AS.tab]();}
+function adminBody(){return {users:aUsers,make:aMake,eggs:aEggs,mail:aMail,boss:aBoss,tower:aTower,lib:aLib,event:aEvent,tools:aTools,logs:aLogs,reset:aReset,shop:aShop,rcp:aRcp,cols:aCols,gb:aGb,giftlog:aGiftLog,backup:aBackup,att:aAtt,pass:aPass,sup:aSup,pvpcfg:aPvpCfg,dgcfg:aDgCfg,krcfg:aKrCfg,ltcfg:aLtCfg,sjcfg:aSjCfg,tmcfg:aTmCfg,kbcfg:aKbCfg,gmcfg:aGmCfg,occfg:aOcCfg,rjcfg:aRjCfg,spay:aSpay}[AS.tab]();}
 const roleN={main:'메인',sub:'보조',player:'플레이어'};
 const VIEWN={village:'마을',home:'성장',train:'수련·심부름',gear:'장비',bag:'가방',shop:'상점',dex:'도감',pvp:'대전',team:'단체전',kb:'깐부대전',sj:'삼재여의주',boss:'토벌',tower:'구천탑',xmas:'설화 던전',guest:'전용 공간',code:'코드',mail:'우편',support:'후원',visit:'마을 구경'};
 function viewIc(v){const n=NAV.find(x=>x[0]===v);return n?n[2]:({home:'nav_grow',train:'nav_tower',pvp:'nav_pvp',team:'nav_team',kb:'nav_team',dgn:'nav_dgn',kr:'nav_kr',sj:'nav_sj',gm:'nav_tower',support:'nav_support',xmas:'nav_event',guest:'nav_portal',code:'nav_settings',mail:'nav_mail',visit:'nav_village'})[v]||'nav_village';}
@@ -2803,7 +2805,7 @@ async function saveTgt(msg){const t=AS.tgt,s0=await db.doc('accounts/'+t.uid).ge
  AS.tgt=normT(Object.assign({uid:t.uid},out));AS.base=CL(AS.tgt);const i=(AS.list||[]).findIndex(a=>a.uid===t.uid);if(i>=0)AS.list[i]=CL(AS.tgt);toast('저장했어요.');render();}
 function aTower(){if(!AS.tw)setTimeout(()=>AD.twLoad(),0);const ss=AS.twSeason||twSeason(),L=AS.tw||[];
  return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">구천탑 순위</h2><div style="display:flex;gap:8px;align-items:flex-end"><label class="f">시즌<input type="month" id="xTwS" value="'+ss+'"></label><button class="btn soft sm" data-x="twLoad">불러오기</button></div></div><p class="muted">매달 1일 오전 6시에 새 시즌이 시작돼요. 시즌 보상은 [시즌 보상] 탭에서 정해 두면 시즌이 끝난 뒤 자동으로 우편 발송돼요.</p>'+'<div class="admrow" style="align-items:flex-end;margin:6px 0 10px"><label class="f">'+ss+' 시즌 몬스터 강함 배율 (체력·공격·방어)<input type="number" id="xTwMul" step="0.05" min="0.5" max="5" value="'+twMul(ss)+'" style="width:90px"></label>'+(isMain()?'<button class="btn teal sm" data-x="twMulSave">배율 저장</button>':'')+'<span class="muted">'+(twDual(ss)?'이중속성 시즌 (기본 1.5배) · 이중속성 몬스터 8종 · 30·60·100층 새 수문장':'일반 시즌 (기본 1배)')+'</span></div>'+
- (AS.tw==null?'<p class="muted">불러오는 중…</p>':L.length?'<div style="overflow-x:auto"><table class="t"><tr><th>순위</th><th>아이디</th><th>닉네임</th><th>최고 층</th><th>환수</th><th>도달 시각</th><th></th></tr>'+L.map((r,i)=>'<tr><td><b>'+(i+1)+'</b></td><td>'+esc(r.id||'')+'</td><td>'+esc(r.nick||'')+'</td><td><b>'+r.best+'층</b></td><td>'+(r.no!=null?NAMES[r.no]:'')+'</td><td>'+new Date(r.t).toLocaleString('ko-KR')+'</td><td><button class="btn soft sm" data-x="twDel" data-uid="'+esc(r.uid)+'">기록 삭제</button></td></tr>').join('')+'</table></div>':'<p class="muted">이 시즌 기록이 없어요.</p>')+'</div>';}
+ (AS.tw==null?'<p class="muted">불러오는 중…</p>':L.length?'<div style="overflow-x:auto"><table class="t"><tr><th>순위</th><th>아이디</th><th>닉네임</th><th>최고 층</th><th>환수</th><th>도달 시각</th><th>버전</th><th></th></tr>'+L.map((r,i)=>'<tr><td><b>'+(i+1)+'</b></td><td>'+esc(r.id||'')+'</td><td>'+esc(r.nick||'')+'</td><td><b>'+r.best+'층</b></td><td>'+(r.no!=null?NAMES[r.no]:'')+'</td><td>'+new Date(r.t).toLocaleString('ko-KR')+'</td><td>'+(twRvOk(r)?'<span style="color:#2e7d3a">정상</span>':'<b style="color:#b02a1f">초기화 대상</b>')+'</td><td style="white-space:nowrap"><button class="btn soft sm" data-x="twDel" data-uid="'+esc(r.uid)+'">기록 삭제</button> '+(isMain()?'<button class="btn sm" data-x="twClawA" data-uid="'+esc(r.uid)+'">초기화+보상 회수</button> <button class="btn soft sm" data-x="twClawR" data-uid="'+esc(r.uid)+'">층 범위 회수</button>':'')+'</td></tr>').join('')+'</table></div>':'<p class="muted">이 시즌 기록이 없어요.</p>')+'</div>';}
 const AD={
  async twMulSave(){const ss=document.getElementById('xTwS').value||twSeason(),v=Math.max(.5,Math.min(5,+document.getElementById('xTwMul').value||1));cfg.twm=Object.assign({},cfg.twm||{},{[ss]:v});await saveGlobal('구천탑 '+ss+' 몬스터 배율 '+v+'배');render();},
  async giftLoad(){try{const q=await db.collection('gifts').orderBy('t','desc').limit(1000).get();AS.gfl=q.docs.map(d=>Object.assign({id:d.id},d.data()));}catch(e){try{const q=await db.collection('gifts').get();AS.gfl=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>b.t-a.t).slice(0,1000);}catch(e2){AS.gfl=[];}}render();},
@@ -2817,7 +2819,20 @@ const AD={
  igCheck(){AS.igChk=(document.getElementById('igChkIn').value||'').trim();render();},
  async libDone(){const uid=AS.twUid,lid=AS.libId;if(!uid||!lid)return;const ref=db.doc('accounts/'+uid),s0=await ref.get();if(!s0.exists)return toast('계정을 찾지 못했어요.');const a=s0.data(),libs=(a.libs||[]).map(l=>l.id===lid?Object.assign({},l,{done:true,by:acc.id,at:Date.now()}):l);
   await ref.update({libs,rev:(a.rev||0)+1});const l=libs.find(x=>x.id===lid);log('해방 인게임 보상 지급: '+a.id+' · '+(l?NAMES[l.no]+' '+stN(l)+' · '+l.game:''));toast('지급 완료로 표시했어요.');await AD.loadList();},
- async twLoad(){const el=document.getElementById('xTwS');AS.twSeason=el&&el.value?el.value:(AS.twSeason||twSeason());AS.tw=(await spRank('t',AS.twSeason)).map(r=>r.uid);{const q=await db.collection('tower').where('season','==',AS.twSeason).get(),M={};q.docs.forEach(d=>{const x=gFixDoc(d.data());M[x.uid]=x;});try{const q2=await db.collection('towerhist').where('season','==',AS.twSeason).get();q2.docs.forEach(d=>{const x=gFixDoc(d.data());if(!M[x.uid]||x.best>M[x.uid].best)M[x.uid]=x;});}catch(e){}AS.tw=AS.tw.map(u=>M[u]).filter(Boolean);}render();},
+ async twLoad(){const el=document.getElementById('xTwS');AS.twSeason=el&&el.value?el.value:(AS.twSeason||twSeason());{const q=await db.collection('tower').where('season','==',AS.twSeason).get(),M={};q.docs.forEach(d=>{const x=gFixDoc(d.data());if(x.best>0)M[x.uid]=x;});try{const q2=await db.collection('towerhist').where('season','==',AS.twSeason).get();q2.docs.forEach(d=>{const x=gFixDoc(d.data());if(x.best>0&&(!M[x.uid]||x.best>M[x.uid].best))M[x.uid]=x;});}catch(e){}AS.tw=Object.values(M).sort((x,y)=>(twRvOk(y)-twRvOk(x))||y.best-x.best||x.t-y.t);}render();},
+ async twClawA(){const uid=AS.twUid;if(!uid)return;const r=(AS.tw||[]).find(x=>x.uid===uid);const ref=db.doc('accounts/'+uid),s0=await ref.get();if(!s0.exists)return toast('계정을 찾을 수 없어요.');const a=s0.data(),t0=a.tower&&a.tower.season===TW_RV_SEA?a.tower:null;if(t0&&t0.claw)return toast((r?r.nick+'은(는) ':'')+'이미 회수된 유저예요 ('+t0.claw.best+'층 기준, 환수코인 '+t0.claw.c+'). 다시 회수하지 않아요.');
+  const bestDef=Math.max(r&&r.best||0,t0&&t0.best||0);const v=prompt((r?r.nick+' · ':'')+'회수할 층수 (이 층까지의 첫 돌파 보상을 회수하고 12월 구천탑을 1층부터 다시 시작해요)',String(bestDef));if(v==null)return;const best=Math.max(0,Math.min(TW_TOP,parseInt(v,10)||0));
+  const S=twClawSum(best),inv=Object.assign({},a.inv||{});Object.entries(S.it).forEach(([k,n])=>{inv[k]=(inv[k]||0)-n;});let gear=(a.gear||[]).slice(),gn=0;const tg=Date.parse(TW_RV_SEA+'-01T06:00:00+09:00');const eqU=new Set();(a.slots||[]).concat((a.vil&&a.vil.pets)||[]).forEach(p=>{if(p&&p.eq)Object.values(p.eq).forEach(u=>eqU.add(u));});S.g.forEach(g=>{const i=gear.findIndex(e=>e.g===g&&!(e.p>0)&&+String(e.u).slice(1,14)>=tg&&!eqU.has(e.u));if(i>=0){gear.splice(i,1);gn++;}});
+  const claw={best,c:S.c,it:S.it,g:gn,seen:0};
+  confirmBox('구천탑 초기화 + 보상 회수',(r?r.nick:uid)+' · '+best+'층까지 보상 회수: 환수코인 '+S.c+', 아이템 '+Object.keys(S.it).length+'종, 장비 '+gn+'개. 모자라면 마이너스로 남아요. 진행할까요?',async()=>{await ref.update({coins:(a.coins||0)-S.c,inv,gear,tower:{season:TW_RV_SEA,best:0,bestT:0,bestNo:null,run:null,rv:TW_RV,claw},rev:(a.rev||0)+1});try{await db.doc('tower/'+uid).delete();}catch(e){}log('구천탑 초기화+회수 '+(a.id||uid)+' '+best+'층');toast('처리했어요.');AS.tw=null;await AD.twLoad();});},
+ async twClawR(){const uid=AS.twUid;if(!uid)return;const r=(AS.tw||[]).find(x=>x.uid===uid);const ref=db.doc('accounts/'+uid),s0=await ref.get();if(!s0.exists)return toast('계정을 찾을 수 없어요.');const a=s0.data();
+  const v=prompt((r?r.nick+' · ':'')+'회수할 층 범위 (여러 번 등반했으면 쉼표로)\n예) 1-100,48  → 1~100층 + 48층\n그 층들의 첫 돌파 보상(환수코인·아이템)을 회수해요. 장비는 따로 회수해 주세요.','');if(!v)return;
+  const R=[];for(const part of v.split(/[,\s]+/).filter(Boolean)){const m=part.match(/^(\d+)(?:\s*[-~]\s*(\d+))?$/);if(!m)return toast('1-100,48 처럼 입력해 주세요.');const f1=Math.max(1,Math.min(TW_TOP,+m[1])),t1=Math.max(f1,Math.min(TW_TOP,+(m[2]||m[1])));R.push([f1,t1]);}
+  const tw=Object.assign({},a.tower||{}),X=(tw.clawX||[]).slice();let c=0,g=0;const it={};R.forEach(([f1,t1])=>{const S=twClawSum(t1,f1);c+=S.c;g+=S.g.length;Object.entries(S.it).forEach(([k,n])=>it[k]=(it[k]||0)+n);});
+  const inv=Object.assign({},a.inv||{});Object.entries(it).forEach(([k,n])=>{inv[k]=(inv[k]||0)-n;});const rs=R.map(([f1,t1])=>f1===t1?f1+'층':f1+'~'+t1+'층').join(' + ');
+  const reset=confirm('구천탑 진행도도 1층으로 초기화할까요?\n[확인] 초기화해서 처음부터 다시 등반 / [취소] 진행도는 그대로');
+  confirmBox('구천탑 보상 회수',(r?r.nick:uid)+' · '+rs+' 회수: 환수코인 '+c+', 아이템 '+Object.keys(it).length+'종 (장비 '+g+'개는 따로)'+(reset?' · 진행도 1층으로 초기화':'')+(X.length?' · 전에 회수한 기록: '+X.map(([f2,t2])=>f2+'~'+t2).join(', '):'')+'. 모자라면 마이너스로 남아요. 진행할까요?',async()=>{R.forEach(x=>X.push(x));tw.clawX=X;tw.claw2={from:R[0][0],to:R[R.length-1][1],rs,c,it,seen:0};if(reset){Object.assign(tw,{season:TW_RV_SEA,best:0,bestT:0,bestNo:null,run:null,rv:TW_RV});}
+   await ref.update({coins:(a.coins||0)-c,inv,tower:tw,rev:(a.rev||0)+1});if(reset){try{await db.doc('tower/'+uid).delete();}catch(e){}}log('구천탑 보상 회수 '+(a.id||uid)+' '+rs+(reset?' · 초기화':''));toast('처리했어요. 장비 '+g+'개는 유저 관리에서 따로 회수해 주세요.');AS.tw=null;await AD.twLoad();});},
  async twDel(){const uid=AS.twUid;if(!uid)return;const r=(AS.tw||[]).find(x=>x.uid===uid);
   confirmBox('구천탑 기록 삭제',(r?r.nick+'의 ':'')+'이번 시즌 구천탑 기록을 지울까요? 진행도도 1층으로 돌아가요.',async()=>{await db.doc('tower/'+uid).delete();const ref=db.doc('accounts/'+uid),s0=await ref.get();if(s0.exists){const a=s0.data();if(a.tower&&a.tower.season===(AS.twSeason||twSeason()))await ref.update({tower:null,rev:(a.rev||0)+1});}log('구천탑 기록 삭제 '+(r?r.id:uid));toast('기록을 지웠어요.');AS.tw=null;await AD.twLoad();});},
  async loadList(){const q=await db.collection('accounts').get();AS.list=q.docs.map(d=>Object.assign({uid:d.id},d.data())).sort((a,b)=>(a.id>b.id?1:-1));if(AS.tgt){const n=AS.list.find(a=>a.uid===AS.tgt.uid);AS.tgt=n?normT(n):null;AS.base=CL(AS.tgt);}render();},
@@ -4250,10 +4265,10 @@ function aKrCfg(){const C=krCfg(),main=isMain(),wk=AS.krwk||weekKey(now()),RK=KR
  '<p class="muted">빨간 줄은 플레이 시간에 비해 점수가 너무 높은 의심 기록이에요.</p>'+
  '<h3 class="serif adh3">주간 랭킹 보상</h3><div style="overflow-x:auto"><table class="t"><tr><th>순위</th><th>환수코인</th><th>기운세트</th><th>음양알</th><th>엽전</th><th>무작위 부적 수</th><th>부적 단계</th></tr>'+krTiers().map((t,i)=>{const r=t[3],c=(id,v,mx)=>'<td><input type="number" id="'+id+i+'" value="'+v+'" min="0"'+(mx!=null?' max="'+mx+'"':'')+' style="width:64px"></td>';return '<tr><td>'+t[0]+'</td>'+c('krTc',r.c)+c('krTk',r.ki)+c('krTy',r.yy,3)+c('krTt',r.tok)+c('krTh',r.ch,5)+c('krTl',r.cl,5)+'</tr>';}).join('')+'</table></div><p class="muted">보상 칸도 위 [저장]을 눌러야 적용돼요. 엽전·부적은 우편·출석·월정액 보상에서도 아이템(엽전, 부적 ○○ n강)으로 줄 수 있어요.</p>'+
  (main?'<button class="btn teal sm" data-x="krSettle"'+(wk===cw||!RK||RK.settled?' disabled':'')+'>'+wk+' 주 보상 우편 보내기</button> <span class="muted">지난주만 보낼 수 있고, 한 번만 보내져요.</span>':'')+'</div>';}
-function admOpenRow(k,on){const nm=({kr:'근두운 질주',lt:'복권',dg:'도깨비 야행',sj:'삼재여의주',tm:'단체전',kb:'깐부대전',gm:'귀문방어전',oc:'원카드'})[k];return '<div class="admopen '+(on?'on':'')+'"><div><b>'+(on?'열려 있어요':'닫혀 있어요')+'</b><small>'+(on?'유저 메뉴에 '+nm+'이(가) 보여요.':'유저 메뉴에서 숨겨져 있어요. (테스트 모드에서는 항상 보여요)')+'</small></div>'+(isMain()?'<button class="btn '+(on?'red':'teal')+'" data-x="openTgl" data-k="'+k+'">'+(on?'닫기':'열기')+'</button>':'')+'</div>';}
+function admOpenRow(k,on){const nm=({kr:'근두운 질주',lt:'복권',dg:'도깨비 야행',sj:'삼재여의주',tm:'단체전',kb:'깐부대전',gm:'귀문방어전',oc:'원카드',rj:'환수장단'})[k];return '<div class="admopen '+(on?'on':'')+'"><div><b>'+(on?'열려 있어요':'닫혀 있어요')+'</b><small>'+(on?'유저 메뉴에 '+nm+'이(가) 보여요.':'유저 메뉴에서 숨겨져 있어요. (테스트 모드에서는 항상 보여요)')+'</small></div>'+(isMain()?'<button class="btn '+(on?'red':'teal')+'" data-x="openTgl" data-k="'+k+'">'+(on?'닫기':'열기')+'</button>':'')+'</div>';}
 MAIN_ONLY.add('krSave');MAIN_ONLY.add('krDel');MAIN_ONLY.add('krSettle');MAIN_ONLY.add('openTgl');
 Object.assign(AD,{
- async openTgl(b){const k=b.dataset.k,C=k==='kr'?krCfg():k==='lt'?ltCfg():k==='sj'?sjCfg():k==='tm'?tmCfg():k==='kb'?kbCfg():k==='gm'?gmCfg():k==='oc'?ocCfg():dgCfg(),on=!C.open;cfg[k]=Object.assign({},cfg[k]||{},{open:on?1:0});await saveGlobal(({kr:'근두운 질주',lt:'복권',dg:'도깨비 야행',sj:'삼재여의주',tm:'단체전',kb:'깐부대전',gm:'귀문방어전',oc:'원카드'})[k]+(on?' 열기':' 닫기'));render();},
+ async openTgl(b){const k=b.dataset.k,C=k==='kr'?krCfg():k==='lt'?ltCfg():k==='sj'?sjCfg():k==='tm'?tmCfg():k==='kb'?kbCfg():k==='gm'?gmCfg():k==='oc'?ocCfg():k==='rj'?rjCfg():dgCfg(),on=!C.open;cfg[k]=Object.assign({},cfg[k]||{},{open:on?1:0});await saveGlobal(({kr:'근두운 질주',lt:'복권',dg:'도깨비 야행',sj:'삼재여의주',tm:'단체전',kb:'깐부대전',gm:'귀문방어전',oc:'원카드',rj:'환수장단'})[k]+(on?' 열기':' 닫기'));render();},
  krDef(){const o=(cfg.kr&&cfg.kr.open)||0;cfg.kr={open:o};render();toast('기본값을 불러왔어요. [저장]을 눌러야 적용돼요.');},
  async krSave(){const g=id=>Math.max(0,+document.getElementById(id).value||0),T=[0,1,2,3,4],mf=document.getElementById('krMF').value;
   const off=KR_MUTS.filter(k=>!Array.from(document.querySelectorAll('.krMOn')).some(x=>x.value===k&&x.checked));
@@ -5975,7 +5990,7 @@ async function giftCheck(){if(!db||!acc||MODE!=='player'||S.kicked)return;const 
 function giftArrive(ms){const L=document.getElementById('layer');if(!L||L.innerHTML.trim()||document.getElementById('ocw')){toast('🎁 선물이 '+ms.length+'개 도착했어요! 우편함을 확인해 주세요.');return;}
  const tot=ms.reduce((a,m)=>a+(m.coins||0),0),fr=[...new Set(ms.map(m=>m.from))];
  L.innerHTML='<div class="overlay" data-giftno="1"><div class="giftarr"><div class="giftarrt"><b class="serif">선물이 도착했어요!</b><p>'+esc(fr.slice(0,2).join(', '))+(fr.length>2?' 외 '+(fr.length-2)+'명':'')+'님이 환수코인 <em>'+fmt(tot)+'</em>개를 보냈어요'+(ms.length===1&&ms[0].msg?'<br><small>「'+esc(ms[0].msg)+'」</small>':'')+'</p><div class="giftmb"><button class="giftsend" data-giftmail="1"><b>우편함 가기</b></button><button class="btn ghost" data-giftno="1">닫기</button></div></div></div></div>';}
-let giftTimer=0;function giftStart(){if(giftTimer)return;giftTimer=setInterval(()=>{if(document.visibilityState==='visible')giftCheck();},180000);setTimeout(giftCheck,2500);}
+let giftTimer=0;function giftStart(){if(giftTimer)return;giftTimer=setInterval(()=>{if(document.visibilityState==='visible')giftCheck();},180000);setTimeout(giftCheck,2500);setTimeout(()=>{try{if(MODE==='player'&&acc){twState();twClawRemote();}}catch(e){}},3000);}
 if(/[?&](test|mock)/.test(location.search))window.__GF={db:()=>db,GF,giftCheck,giftLoad,render:()=>render()};
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-giftq],[data-giftok],[data-giftno],[data-giftmail]');if(!t)return;
@@ -6239,6 +6254,186 @@ function aOcCfg(){const C=ocCfg();return '<div class="card adm"><h2>원카드</h
 MAIN_ONLY.add('ocSave');
 Object.assign(AD,{async ocSave(){cfg.oc=Object.assign({},cfg.oc||{},{betMax:Math.max(10,Math.floor(+document.getElementById('ocBetMax').value||1000))});await saveGlobal('원카드 설정 변경');render();}});
 if(/[?&](test|mock)/.test(location.search))window.__OC={OCV,ocNew,ocAct,ocCan,ocBot,ocHostStep,ocJoin,ocEnter,ocExit,ocCreate,db:()=>db};
+// ===== 환수장단 (6키 리듬게임) · 곡: rj/songs.json · 채보: rj/<id>.json · 음원: rj/<id>.mp3 · 그림(선택): i/rj/ =====
+const RJ_KEYS=['KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL'],RJ_KL=['S','D','F','J','K','L'];
+const RJ_DIF={n:'NORMAL',h:'HARD',m:'MAXIMUM'},RJ_DK=['n','h','m'];
+// 판정 창(ms) · 점수 비율
+const RJ_J=[['PERFECT',42,1],['GREAT',85,.7],['GOOD',125,.3]],RJ_MISS=160;
+const RJ_KI=['ki_fire','ki_water','ki_wood','ki_earth','ki_metal'];
+const RJ_LC=['#f4f1e6','#6fb7ff','#ffd36e','#ffd36e','#6fb7ff','#f4f1e6']; // 줄 색 (흰·파랑·금·금·파랑·흰)
+function rjDef(){return{open:0,ki:10,day:3,acc:50,wk:[30,20,10,3]};}
+function rjCfg(){const c=Object.assign(rjDef(),(cfg&&cfg.rj)||{});c.ki=Math.max(0,Math.floor(+c.ki||0));c.day=Math.max(0,Math.floor(+c.day||0));c.acc=Math.max(0,Math.min(100,+c.acc||0));c.wk=[0,1,2,3].map(i=>Math.max(0,Math.floor(+((c.wk||[])[i])||0)));return c;}
+function rjOpen(){return !!(rjCfg().open||(typeof TEST!=='undefined'&&TEST));}
+function rjAcc(){if(!acc.rj)acc.rj={x:0,off:0,spd:3,best:{},wk:{}};const R=acc.rj;R.best=R.best||{};R.wk=R.wk||{};if(R.spd==null)R.spd=3;if(R.off==null)R.off=0;R.x=Math.max(0,R.x||0);return R;}
+// 오늘 남은 보상 횟수 = (하루 횟수 - 오늘 받은 횟수) + 운영자가 준 추가 횟수
+function rjDayLeft(){return Math.max(0,rjCfg().day-(accDaily().rj||0));}
+function rjLeft(){return rjDayLeft()+rjAcc().x;}
+function rjUse(){if(rjDayLeft()>0){const d=accDaily();d.rj=(d.rj||0)+1;return 'day';}const R=rjAcc();if(R.x>0){R.x--;return 'x';}return null;}
+function rjGiveKi(n){const got={};for(let i=0;i<n;i++){const k=RJ_KI[Math.floor(Math.random()*RJ_KI.length)];got[k]=(got[k]||0)+1;}for(const k in got)acc.inv[k]=(acc.inv[k]||0)+got[k];return got;}
+function rjKiTxt(got){return Object.entries(got).map(([k,n])=>ITEMS[k].n.replace('의 기운','')+' '+n).join(' · ');}
+function rjRank(a){return a>=98?'S+':a>=95?'S':a>=90?'A':a>=80?'B':a>=70?'C':'D';}
+// 점수 단위: 노트 1개 + 홀드 끝 1개씩
+function rjUnits(notes){return notes.reduce((s,n)=>s+(n[2]?2:1),0);}
+// ---- 게임 상태 ----
+function rjNew(song,d,chart){const notes=chart.map(([t,l,len],i)=>({i,t,l,len,hit:0,j:-1,hold:0,tail:0,tj:-1,gone:0}));
+ const lanes=[[],[],[],[],[],[]];notes.forEach(n=>lanes[n.l].push(n));
+ return{song,d,notes,lanes,ptr:[0,0,0,0,0,0],units:rjUnits(chart),sum:0,score:0,combo:0,maxc:0,cnt:[0,0,0,0],judged:0,last:null,fx:[],down:[0,0,0,0,0,0],end:Math.max(song.dur*1000,notes.length?notes[notes.length-1].t+notes[notes.length-1].len+800:0)};}
+function rjAccPct(G){return G.judged?G.sum/G.judged*100:100;}
+function rjAdd(G,j,lane,tm){const w=j<3?RJ_J[j][2]:0;G.sum+=w;G.judged++;G.cnt[j]++;if(j<3){G.combo++;G.maxc=Math.max(G.maxc,G.combo);}else G.combo=0;
+ G.score=Math.round(G.sum/G.units*1000000);G.last={j,t:tm,lane};if(j<3)G.fx.push({l:lane,t:tm,j});}
+function rjJudge(dt){const a=Math.abs(dt);for(let k=0;k<3;k++)if(a<=RJ_J[k][1])return k;return a<=RJ_MISS?3:-1;}
+// 키 누름
+function rjPress(G,l,tm){G.down[l]=1;const L=G.lanes[l];let p=G.ptr[l];while(p<L.length&&L[p].gone)p++;G.ptr[l]=p;const n=L[p];if(!n)return;
+ const j=rjJudge(tm-n.t);if(j<0)return;n.hit=1;n.j=j;rjAdd(G,j,l,tm);
+ if(n.len&&j<3){n.hold=1;}else{n.gone=1;if(n.len){n.tail=1;n.tj=3;rjAdd(G,3,l,tm);}}}
+// 키 뗌
+function rjRelease(G,l,tm){G.down[l]=0;const L=G.lanes[l];for(let p=G.ptr[l];p<L.length;p++){const n=L[p];if(n.hold&&!n.tail){const left=n.t+n.len-tm;n.tail=1;n.gone=1;n.hold=0;const j=left<=RJ_J[2][1]?(left<=RJ_J[0][1]?0:left<=RJ_J[1][1]?1:2):3;n.tj=j;rjAdd(G,j,l,tm);}if(n.t>tm)break;}}
+// 시간 진행: 놓친 노트 · 홀드 끝
+function rjTick(G,tm){for(let l=0;l<6;l++){const L=G.lanes[l];for(let p=G.ptr[l];p<L.length;p++){const n=L[p];if(n.t>tm+RJ_MISS)break;if(n.gone)continue;
+  if(!n.hit&&tm-n.t>RJ_MISS){n.hit=1;n.j=3;rjAdd(G,3,l,n.t+RJ_MISS);if(n.len){n.tail=1;n.tj=3;rjAdd(G,3,l,n.t+RJ_MISS);}n.gone=1;continue;}
+  if(n.hold&&!n.tail&&tm>=n.t+n.len){n.tail=1;n.tj=0;n.hold=0;n.gone=1;rjAdd(G,0,l,n.t+n.len);}}
+  while(G.ptr[l]<L.length&&L[G.ptr[l]].gone)G.ptr[l]++;}}
+function rjDone(G,tm){return tm>=G.end&&G.notes.every(n=>n.gone);}
+if(/[?&](test|mock)/.test(location.search))window.__RJ={rjNew,rjPress,rjRelease,rjTick,rjDone,rjAccPct,rjRank,rjJudge,rjCfg,rjLeft,rjUse,rjAcc};
+// ===== 환수장단 화면 · 플레이 · 순위 · 운영자 =====
+const RJV={songs:null,sel:null,d:'m',tab:'now',rank:{},ld:0,G:null,raf:0,ac:null,src:null,t0:0,bufs:{},charts:{},ims:{},res:null,keyH:null,keyU:null};
+function rjI(n){if(RJV.ims[n]!==undefined)return RJV.ims[n];const im=new Image();RJV.ims[n]=null;im.onload=()=>{RJV.ims[n]=im;};im.onerror=()=>{RJV.ims[n]=0;};im.src='i/rj/'+n+'.webp?'+IMG_V;return null;}
+function rjPc(){const coarse=matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches;return !coarse&&innerWidth>=720;}
+async function rjLoadSongs(){if(RJV.songs||RJV.ld)return;RJV.ld=1;try{const r=await fetch('rj/songs.json?'+IMG_V);RJV.songs=await r.json();}catch(e){RJV.songs=[];}RJV.ld=0;if(!RJV.sel&&RJV.songs.length)RJV.sel=RJV.songs[0].id;if(view==='rj')render();}
+const rjSong=id=>(RJV.songs||[]).find(s=>s.id===id);
+const rjWk=()=>weekKey(now());
+async function rjRankLoad(wk,id,force){const k=wk+'_'+id;if(RJV.rank[k]&&!force)return;RJV.rank[k]={loading:1,list:[]};
+ try{const q=await db.collection('rjweek/'+k+'/s').get();RJV.rank[k]={list:q.docs.map(d=>d.data()).filter(r=>r.uid&&r.score>0).sort((a,b)=>b.score-a.score||b.acc-a.acc||(a.at||0)-(b.at||0)).slice(0,50)};}catch(e){RJV.rank[k]={list:[],err:1};}
+ if(view==='rj'||(MODE==='admin'&&AS.tab==='rjcfg'))render();}
+function rjThumb(s,cls){return s&&s.thumb?'<img class="'+(cls||'rjth')+'" src="rj/'+s.id+'.webp?'+IMG_V+'" alt="">':'<span class="'+(cls||'rjth')+' rjth0">♪</span>';}
+function vRj(){if(!rjOpen())return krClosed('환수장단');rjLoadSongs();const C=rjCfg(),R=rjAcc(),L=RJV.songs;
+ let h='<section class="card rjcard"><div class="rjhero"><h2 class="serif">환수장단</h2><p>선계의 장단에 맞춰 <b>S D F · J K L</b> 여섯 줄을 두드려요.</p></div>';
+ if(!rjPc())h+='<div class="rjpc">⌨️ 환수장단은 <b>PC 키보드 전용</b>이에요. 컴퓨터에서 접속해 주세요. (곡 목록과 순위는 볼 수 있어요)</div>';
+ h+='<div class="rjinfo"><span class="rjday'+(rjLeft()?'':' done')+'">오늘의 보상 · 어떤 난이도든 곡을 끝까지 치면 <b>무작위 기운 '+C.ki+'개</b> <em>'+(rjLeft()?'남은 '+rjDayLeft()+'회'+(R.x?' + 추가 '+R.x+'회':''):'오늘 다 받았어요')+'</em></span><span class="muted">정확도 '+C.acc+'% 이상일 때 받아요 · 매일 오전 6시 초기화</span></div>';
+ h+='<div class="rjset"><span>노트 속도 <button class="rjpm" data-rj="spd" data-v="-1">−</button><b>'+R.spd.toFixed(1)+'</b><button class="rjpm" data-rj="spd" data-v="1">+</button></span><span>싱크 <button class="rjpm" data-rj="off" data-v="-10">−</button><b>'+(R.off>0?'+':'')+R.off+'ms</b><button class="rjpm" data-rj="off" data-v="10">+</button><small class="muted">노트가 소리보다 늦게 맞는 느낌이면 +</small></span></div></section>';
+ if(!L)return h+'<div class="card"><p class="muted">곡을 불러오는 중…</p></div>';
+ if(!L.length)return h+'<div class="card"><p class="muted">아직 곡이 없어요.</p></div>';
+ const s=rjSong(RJV.sel)||L[0];
+ h+='<div class="row rjrow"><section class="card grow rjlist"><h3 class="serif">곡 선택</h3>'+L.map(x=>{const on=x.id===s.id;return '<button class="rjsong'+(on?' on':'')+'" data-rj="sel" data-id="'+esc(x.id)+'">'+rjThumb(x)+'<span class="rjst"><b>'+esc(x.title)+'</b><small>'+esc(x.artist||'')+' · BPM '+x.bpm+' · '+dgClock(Math.round(x.dur))+'</small><span class="rjlv">'+RJ_DK.map(d=>'<i class="rjd rjd-'+d+'">'+RJ_DIF[d][0]+' '+x.lv[d]+'</i>').join('')+'</span></span></button>';}).join('')+'</section>';
+ // 선택한 곡
+ h+='<section class="card rjsel"><div class="rjselh">'+rjThumb(s,'rjthb')+'<div><h3 class="serif">'+esc(s.title)+'</h3><p class="muted">'+esc(s.artist||'')+' · BPM '+s.bpm+'</p></div></div><div class="rjdiffs">'+RJ_DK.map(d=>{const b=R.best[s.id+'_'+d];return '<button class="rjdb rjd-'+d+(RJV.d===d?' on':'')+'" data-rj="dif" data-d="'+d+'"><b>'+RJ_DIF[d]+'</b><small>Lv.'+s.lv[d]+' · 노트 '+(s.nn&&s.nn[d]||'')+'</small><em>'+(b?rjRank(b.a/100)+' · '+fmt(b.s):'기록 없음')+'</em></button>';}).join('')+'</div>'+
+  '<button class="btn rjgo" data-rj="go" '+(rjPc()?'':'disabled')+'>▶ '+RJ_DIF[RJV.d]+' 시작</button><p class="muted rjkey">S D F J K L · 길게 이어진 노트는 끝까지 누르고 있기 · Esc 그만두기</p></section></div>';
+ // 주간 순위 (MAXIMUM)
+ const wk=RJV.tab==='prev'?wkPrev(rjWk()):rjWk();rjRankLoad(wk,s.id);const RK=RJV.rank[wk+'_'+s.id];
+ h+='<section class="card rjrk"><div class="rjrkh"><h3 class="serif">「'+esc(s.title)+'」 MAXIMUM 주간 순위</h3><div class="tmode"><button class="'+(RJV.tab!=='prev'?'on':'')+'" data-rj="tab" data-t="now">이번 주</button><button class="'+(RJV.tab==='prev'?'on':'')+'" data-rj="tab" data-t="prev">지난 주</button></div></div>'+
+  (C.wk.some(n=>n>0)?'<p class="muted">매주 일요일 오전 6시 정산 · 곡별 1위 무작위 기운 '+C.wk[0]+'개 · 2위 '+C.wk[1]+'개 · 3위 '+C.wk[2]+'개'+(C.wk[3]?' · 나머지 참여자 '+C.wk[3]+'개':'')+' (우편)</p>':'')+
+  (!RK||RK.loading?'<p class="muted">불러오는 중…</p>':RK.err?'<p class="muted">순위를 불러오지 못했어요.</p>':!RK.list.length?'<p class="muted">아직 기록이 없어요. 첫 기록을 남겨 보세요!</p>':
+   '<div class="rjrkl">'+RK.list.map((r,i)=>'<div class="rjrkr'+(r.uid===acc.uid?' me':'')+(i<3?' top t'+i:'')+'"><span class="no">'+(i+1)+'</span><span class="nm">'+esc(r.nick||'?')+'</span><span class="rk">'+rjRank(r.acc/100)+'</span><span class="ac">'+(r.acc/100).toFixed(2)+'%</span><b>'+fmt(r.score)+'</b></div>').join('')+'</div>')+'</section>';
+ return h;}
+// ---- 플레이 ----
+async function rjAudio(){if(!RJV.ac){const AC=window.AudioContext||window.webkitAudioContext;RJV.ac=new AC();}if(RJV.ac.state==='suspended')await RJV.ac.resume();return RJV.ac;}
+async function rjStart(){const s=rjSong(RJV.sel),d=RJV.d;if(!s||!rjPc())return;
+ const L=document.getElementById('layer');L.innerHTML='<div class="dgw rjw" id="rjw"><div class="rjload">「'+esc(s.title)+'」 불러오는 중…</div></div>';
+ try{const ac=await rjAudio();if(!RJV.charts[s.id]){const r=await fetch('rj/'+s.id+'.json?'+IMG_V);RJV.charts[s.id]=await r.json();}
+  if(!RJV.bufs[s.id]){const r=await fetch('rj/'+s.id+'.mp3?'+IMG_V);RJV.bufs[s.id]=await ac.decodeAudioData(await r.arrayBuffer());}
+  ['gear','note_w','note_b','note_g','hold_h','hold_b','hold_t','hit','beam','bg'].forEach(rjI);
+  RJV.tim=null;if(s.thumb){const ti=new Image();ti.onload=()=>{RJV.tim=ti;};ti.src='rj/'+s.id+'.webp?'+IMG_V;}
+  const G=rjNew(s,d,RJV.charts[s.id].charts[d]);RJV.G=G;RJV.res=null;
+  L.innerHTML='<div class="dgw rjw" id="rjw"><canvas id="rjc"></canvas><div class="rjhud"><div class="rjtt">'+rjThumb(s,'rjths')+'<div><b>'+esc(s.title)+'</b><small class="rjd-'+d+'">'+RJ_DIF[d]+' Lv.'+s.lv[d]+'</small></div></div><div class="rjsc"><small>SCORE</small><b id="rjS">0</b><small id="rjA">100.00%</small></div><button class="rjq" data-rjb="quit">Esc 그만두기</button></div><div class="rjov" id="rjov"></div></div>';
+  const src=ac.createBufferSource();src.buffer=RJV.bufs[s.id];src.connect(ac.destination);const lead=2.2;RJV.t0=ac.currentTime+lead;src.start(RJV.t0);RJV.src=src;
+  rjKeysOn();cancelAnimationFrame(RJV.raf);RJV.raf=requestAnimationFrame(rjLoop);
+ }catch(e){console.warn(e);L.innerHTML='';toast('곡을 불러오지 못했어요. 잠시 뒤 다시 해 주세요.');}}
+function rjNow(){return (RJV.ac.currentTime-RJV.t0)*1000-rjAcc().off;}
+function rjKeysOn(){rjKeysOff();RJV.keyH=e=>{if(!RJV.G||RJV.res)return;if(e.code==='Escape'){e.preventDefault();return rjQuit();}const l=RJ_KEYS.indexOf(e.code);if(l<0)return;e.preventDefault();if(e.repeat||RJV.G.down[l])return;rjPress(RJV.G,l,rjNow());};
+ RJV.keyU=e=>{if(!RJV.G||RJV.res)return;const l=RJ_KEYS.indexOf(e.code);if(l<0)return;e.preventDefault();rjRelease(RJV.G,l,rjNow());};
+ addEventListener('keydown',RJV.keyH,true);addEventListener('keyup',RJV.keyU,true);RJV.blur=()=>{if(RJV.G)for(let l=0;l<6;l++)if(RJV.G.down[l])rjRelease(RJV.G,l,rjNow());};addEventListener('blur',RJV.blur);}
+function rjKeysOff(){if(RJV.keyH)removeEventListener('keydown',RJV.keyH,true);if(RJV.keyU)removeEventListener('keyup',RJV.keyU,true);if(RJV.blur)removeEventListener('blur',RJV.blur);RJV.keyH=RJV.keyU=RJV.blur=null;}
+function rjStop(){cancelAnimationFrame(RJV.raf);try{RJV.src&&RJV.src.stop();}catch(e){}RJV.src=null;rjKeysOff();}
+function rjQuit(){if(!RJV.G)return;rjStop();RJV.G=null;document.getElementById('layer').innerHTML='';toast('연주를 그만뒀어요. (보상 없음)');render();}
+function rjLoop(){const G=RJV.G;if(!G)return;const tm=rjNow();rjTick(G,tm);rjDraw(G,tm);
+ const S=document.getElementById('rjS'),A=document.getElementById('rjA');if(S)S.textContent=fmt(G.score);if(A)A.textContent=rjAccPct(G).toFixed(2)+'%';
+ if(rjDone(G,tm))return rjFinish(G);RJV.raf=requestAnimationFrame(rjLoop);}
+function rjDraw(G,tm){const c=document.getElementById('rjc');if(!c)return;const dpr=Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);}
+ const x=c.getContext('2d'),I=RJV.ims;x.setTransform(dpr,0,0,dpr,0,0);x.imageSmoothingEnabled=true;x.clearRect(0,0,W,H);
+ const bg=I.bg||RJV.tim;if(bg){const k=Math.max(W/bg.width,H/bg.height);x.drawImage(bg,(W-bg.width*k)/2,(H-bg.height*k)/2,bg.width*k,bg.height*k);x.fillStyle='rgba(6,8,20,.38)';x.fillRect(0,0,W,H);}else{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1030');g.addColorStop(1,'#1d1236');x.fillStyle=g;x.fillRect(0,0,W,H);}
+ const GW=Math.min(500,Math.max(300,W*.36)),gx=(W-GW)/2,LW=GW/6,JY=H*.84,sp=rjAcc().spd*.42*(H/900);
+ // 판 (원본 비율 유지: 레인 영역 56~968/1024, 판정선 84.96%, 키 패드 92.3%)
+ const gear=I.gear;let padY=JY+(H-JY)/2;
+ if(gear){const iw=GW*1024/912,ih=iw*2,ix=gx-iw*56/1024,iy=JY-ih*.8496,sw=gear.width,sh=gear.height;
+  if(iy>0)x.drawImage(gear,0,sh*.1,sw,sh*.3,ix,0,iw,iy+1);
+  x.drawImage(gear,ix,iy,iw,ih);if(iy+ih<H){x.fillStyle='#0d1020';x.fillRect(ix,iy+ih,iw,H-iy-ih);}padY=iy+ih*.923;}
+ else{x.fillStyle='rgba(8,10,24,.82)';x.fillRect(gx,0,GW,H);x.strokeStyle='rgba(201,163,74,.5)';x.lineWidth=1;for(let l=0;l<=6;l++){x.beginPath();x.moveTo(gx+l*LW+.5,0);x.lineTo(gx+l*LW+.5,H);x.stroke();}x.fillStyle='#ffd36e';x.fillRect(gx,JY-2,GW,4);}
+ // 누름 빛
+ for(let l=0;l<6;l++)if(G.down[l]){if(I.beam){const bw=LW*1.05,bh=bw*4;x.globalAlpha=.85;x.drawImage(I.beam,gx+l*LW+(LW-bw)/2,JY-bh+bw*.25,bw,bh);x.globalAlpha=1;}else{const g=x.createLinearGradient(0,JY,0,JY-H*.45);g.addColorStop(0,'rgba(255,240,190,.38)');g.addColorStop(1,'rgba(255,240,190,0)');x.fillStyle=g;x.fillRect(gx+l*LW+2,JY-H*.45,LW-4,H*.45);}}
+ // 노트
+ const NI=[I.note_w,I.note_b,I.note_g,I.note_g,I.note_b,I.note_w],nh=LW*86/464,ahead=(JY+60)/sp;
+ for(let l=0;l<6;l++){const L=G.lanes[l];for(let p=G.ptr[l];p<L.length;p++){const n=L[p];if(n.t-tm>ahead)break;if(n.gone)continue;
+  const y=JY-(n.t-tm)*sp,lx=gx+l*LW,col=RJ_LC[l];
+  if(n.len){const y2=JY-(n.t+n.len-tm)*sp,yh=n.hold?JY:y;
+   if(I.hold_b){x.globalAlpha=n.hold?1:.8;const bw=LW*.86,bx=lx+(LW-bw)/2;x.drawImage(I.hold_b,24,0,464,256,bx,y2,bw,Math.max(0,yh-y2));x.globalAlpha=1;}else{x.fillStyle=n.hold?'rgba(130,255,200,.55)':'rgba(130,230,200,.32)';x.fillRect(lx+LW*.2,y2,LW*.6,Math.max(0,yh-y2));}
+   if(I.hold_t)x.drawImage(I.hold_t,24,10,464,118,lx,y2-LW*118/464,LW,LW*118/464);
+   const hy=n.hold?JY:y;if(I.hold_h)x.drawImage(I.hold_h,24,0,464,118,lx,hy-LW*118/464/2,LW,LW*118/464);else rjNote(x,lx+3,hy,LW-6,Math.max(12,LW*.28),'#b8ffe0');}
+  else if(NI[l])x.drawImage(NI[l],24,21,464,86,lx,y-nh/2,LW,nh);else rjNote(x,lx+3,y,LW-6,Math.max(12,LW*.28),col);}}
+ // 키 글자 (패드 위)
+ x.font='800 '+Math.round(LW*.26)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';for(let l=0;l<6;l++){x.fillStyle=G.down[l]?'#ffd36e':'rgba(255,255,255,.7)';x.fillText(RJ_KL[l],gx+l*LW+LW/2,padY);}
+ // 타격 이펙트
+ G.fx=G.fx.filter(f=>tm-f.t<280);G.fx.forEach(f=>{const age=tm-f.t,cx=gx+f.l*LW+LW/2;if(I.hit){const fr=Math.min(7,Math.floor(age/280*8)),sz=LW*1.9;x.drawImage(I.hit,fr*256,0,256,256,cx-sz/2,JY-sz/2,sz,sz);}else{const a=1-age/280,r=LW*(.35+.5*(1-a));x.strokeStyle='rgba(255,226,140,'+a+')';x.lineWidth=3;x.beginPath();x.arc(cx,JY,r,0,Math.PI*2);x.stroke();}});
+ // 판정 글자 · 콤보
+ if(G.last&&tm-G.last.t<600){const j=G.last.j,a=1-(tm-G.last.t)/600,nm=j<3?RJ_J[j][0]:'MISS',cl=['#fff2a8','#8fe3ff','#b8f28f','#ff8a8a'][j];x.globalAlpha=Math.max(0,a);x.font='900 '+Math.round(GW*.085)+'px sans-serif';x.fillStyle=cl;x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=4;x.strokeText(nm,gx+GW/2,H*.42);x.fillText(nm,gx+GW/2,H*.42);x.globalAlpha=1;}
+ if(G.combo>=3){x.font='900 '+Math.round(GW*.12)+'px sans-serif';x.fillStyle='rgba(255,255,255,.92)';x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=4;x.strokeText(G.combo,gx+GW/2,H*.3);x.fillText(G.combo,gx+GW/2,H*.3);x.font='700 '+Math.round(GW*.035)+'px sans-serif';x.fillStyle='#ffd36e';x.fillText('COMBO',gx+GW/2,H*.3+GW*.08);}
+ // 진행 막대
+ const pr=Math.max(0,Math.min(1,tm/G.end));x.fillStyle='rgba(255,255,255,.15)';x.fillRect(gx,0,GW,4);x.fillStyle='#ffd36e';x.fillRect(gx,0,GW*pr,4);
+ if(tm<-200){x.font='900 '+Math.round(GW*.1)+'px sans-serif';x.fillStyle='#fff';x.fillText('준비',gx+GW/2,H*.5);}}
+function rjNote(x,lx,y,lw,nh,col){const g=x.createLinearGradient(0,y-nh/2,0,y+nh/2);g.addColorStop(0,'#fff');g.addColorStop(.45,col);g.addColorStop(1,col);x.fillStyle=g;x.beginPath();const r=nh/2.5;x.moveTo(lx+r,y-nh/2);x.arcTo(lx+lw,y-nh/2,lx+lw,y+nh/2,r);x.arcTo(lx+lw,y+nh/2,lx,y+nh/2,r);x.arcTo(lx,y+nh/2,lx,y-nh/2,r);x.arcTo(lx,y-nh/2,lx+lw,y-nh/2,r);x.closePath();x.fill();x.strokeStyle='rgba(120,80,20,.8)';x.lineWidth=1.5;x.stroke();}
+function rjFinish(G){rjStop();const C=rjCfg(),s=G.song,a=Math.round(rjAccPct(G)*100),R=rjAcc(),key=s.id+'_'+G.d,ok=a/100>=C.acc;let got=null,how=null;
+ if(ok&&C.ki>0){how=rjUse();if(how)got=rjGiveKi(C.ki);}
+ const b=R.best[key],nb=!b||G.score>b.s;if(nb)R.best[key]={s:G.score,a,c:G.maxc,t:Date.now()};
+ let wnew=false;if(G.d==='m'&&G.score>0){const wk=rjWk(),wkey=wk+'_'+s.id,ob=R.wk[wkey]||0;if(G.score>ob){R.wk[wkey]=G.score;wnew=true;
+  Object.keys(R.wk).forEach(k=>{if(k.slice(0,10)<wkPrev(wk))delete R.wk[k];});
+  try{db.doc('rjweek/'+wkey+'/s/'+acc.uid).set({uid:acc.uid,nick:acc.nick||acc.id,score:G.score,acc:a,mc:G.maxc,t:Math.round(G.end/1000),at:Date.now()}).then(()=>rjRankLoad(wk,s.id,1)).catch(e=>console.warn('rj rank',e));}catch(e){}}}
+ commit();RJV.res={G,a,got,how,nb,wnew,ok};SFX.play(a>=90?'fanfare':'clear');rjResult();}
+function rjResult(){const r=RJV.res;if(!r)return;const G=r.G,s=G.song,C=rjCfg(),rk=rjRank(r.a/100);
+ const o=document.getElementById('rjov');if(!o)return;
+ o.innerHTML='<div class="rjres"><div class="rjrank r'+rk.replace('+','p')+'">'+rk+'</div><h3 class="serif">'+esc(s.title)+' <small class="rjd-'+G.d+'">'+RJ_DIF[G.d]+'</small></h3>'+
+  '<div class="rjrs"><span>점수<b>'+fmt(G.score)+'</b></span><span>정확도<b>'+(r.a/100).toFixed(2)+'%</b></span><span>최대 콤보<b>'+G.maxc+'</b></span></div>'+
+  '<div class="rjjc">'+['PERFECT','GREAT','GOOD','MISS'].map((n,i)=>'<span class="j'+i+'">'+n+'<b>'+G.cnt[i]+'</b></span>').join('')+'</div>'+
+  (r.nb?'<p class="rjnew">🎉 이 난이도 최고 기록!</p>':'')+(r.wnew?'<p class="rjnew">📈 이번 주 MAXIMUM 순위 기록을 올렸어요</p>':'')+
+  '<p class="rjgot">'+(r.got?'보상 · 무작위 기운 '+C.ki+'개: <b>'+rjKiTxt(r.got)+'</b>'+(r.how==='x'?' (추가 횟수 사용)':''):!r.ok?'정확도 '+C.acc+'% 이상이면 보상을 받아요.':C.ki?'오늘 보상은 다 받았어요. 기록은 계속 올릴 수 있어요.':'')+'</p>'+
+  '<div class="rjbtns"><button class="btn" data-rjb="again">다시 하기</button><button class="btn soft" data-rjb="close">곡 선택으로</button></div></div>';}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-rjb]');if(!t)return;e.stopPropagation();const a=t.dataset.rjb;
+ if(a==='quit')return rjQuit();if(a==='again'){RJV.res=null;return rjStart();}if(a==='close'){RJV.res=null;RJV.G=null;document.getElementById('layer').innerHTML='';render();}},true);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-rj]');if(!t||t.disabled)return;e.stopPropagation();const a=t.dataset.rj,R=rjAcc();
+ if(a==='sel'){RJV.sel=t.dataset.id;SFX.play('tap');return render();}
+ if(a==='dif'){RJV.d=t.dataset.d;SFX.play('tap');return render();}
+ if(a==='tab'){RJV.tab=t.dataset.t;return render();}
+ if(a==='spd'){R.spd=Math.max(1,Math.min(8,Math.round((R.spd+(+t.dataset.v)*.5)*10)/10));commit();return render();}
+ if(a==='off'){R.off=Math.max(-300,Math.min(300,R.off+(+t.dataset.v)));commit();return render();}
+ if(a==='go'){SFX.play('tap');return rjStart();}},true);
+// ---- 운영자 ----
+function aRjCfg(){const C=rjCfg();if(!RJV.songs)rjLoadSongs().then(()=>{if(MODE==='admin'&&AS.tab==='rjcfg')render();});const L=RJV.songs||[],sid=AS.rjS||(L[0]&&L[0].id),wk=AS.rjwk||rjWk();if(sid)rjRankLoad(wk,sid);const RK=sid?RJV.rank[wk+'_'+sid]:null;
+ return '<div class="card adm"><h2>환수장단</h2>'+admOpenRow('rj',C.open)+
+  '<div class="admrow"><label class="f">곡 완주 보상 · 무작위 기운<input type="number" id="rjKi" min="0" value="'+C.ki+'" style="width:70px"></label><label class="f">하루 보상 횟수<input type="number" id="rjDay" min="0" value="'+C.day+'" style="width:70px"></label><label class="f">보상 최소 정확도 %<input type="number" id="rjAc" min="0" max="100" value="'+C.acc+'" style="width:70px"></label></div>'+
+  '<div class="admrow"><label class="f">곡별 MAXIMUM 주간 1위 기운<input type="number" id="rjW0" min="0" value="'+C.wk[0]+'" style="width:70px"></label><label class="f">2위<input type="number" id="rjW1" min="0" value="'+C.wk[1]+'" style="width:70px"></label><label class="f">3위<input type="number" id="rjW2" min="0" value="'+C.wk[2]+'" style="width:70px"></label><label class="f">나머지 참여자<input type="number" id="rjW3" min="0" value="'+C.wk[3]+'" style="width:70px"></label>'+(isMain()?'<button class="btn teal sm" data-x="rjSave">저장</button>':'')+'</div>'+
+  '<p class="muted">완주 보상(하루 횟수)은 난이도와 상관없이 같아요. 주간 순위 보상은 곡별 MAXIMUM 순위 기준이고, 매주 일요일 오전 6시가 지나고 운영자가 이 사이트에 들어오면 곡마다 1·2·3위·나머지 참여자에게 우편으로 자동 발송돼요.</p>'+
+  '<h3 class="serif adh3">추가 보상 횟수 지급</h3><div class="admrow"><label class="f">아이디<input id="rjXid" placeholder="유저 아이디" style="width:140px"></label><label class="f">추가 횟수<input type="number" id="rjXn" min="1" value="1" style="width:70px"></label>'+(isMain()?'<button class="btn sm" data-x="rjGrant">지급</button>':'')+'</div><p class="muted">하루 '+C.day+'회를 다 쓴 다음에 쓰이고, 날이 바뀌어도 남아요.</p>'+
+  '<h3 class="serif adh3">곡 목록 · MAXIMUM 주간 순위</h3>'+(L.length?'<div class="admrow"><label class="f">곡<select id="rjSel">'+L.map(s=>'<option value="'+esc(s.id)+'" '+(s.id===sid?'selected':'')+'>'+esc(s.title)+' (N'+s.lv.n+'/H'+s.lv.h+'/M'+s.lv.m+')</option>').join('')+'</select></label><label class="f">주 (시작 날짜)<input type="date" id="rjWk" value="'+wk+'"></label><button class="btn soft sm" data-x="rjGo">보기</button></div>':'<p class="muted">곡이 없어요.</p>')+
+  (!RK?'':RK.loading?'<p class="muted">불러오는 중…</p>':!RK.list.length?'<p class="muted">기록 없음</p>':'<table class="t"><tr><th>순위</th><th>닉네임</th><th>점수</th><th>정확도</th><th>최대 콤보</th><th></th></tr>'+RK.list.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.nick||'?')+'</td><td>'+fmt(r.score)+'</td><td>'+(r.acc/100).toFixed(2)+'%</td><td>'+(r.mc||0)+'</td><td>'+(isMain()?'<button class="btn red sm" data-x="rjDel" data-u="'+r.uid+'">삭제</button>':'')+'</td></tr>').join('')+'</table>')+'</div>';}
+MAIN_ONLY.add('rjSave');MAIN_ONLY.add('rjGrant');MAIN_ONLY.add('rjDel');
+Object.assign(AD,{
+ async rjSave(){const v=id=>Math.max(0,Math.floor(+document.getElementById(id).value||0));cfg.rj=Object.assign({},cfg.rj||{},{ki:v('rjKi'),day:v('rjDay'),acc:Math.min(100,v('rjAc')),wk:[v('rjW0'),v('rjW1'),v('rjW2'),v('rjW3')]});await saveGlobal('환수장단 보상 변경');render();},
+ rjGo(){AS.rjS=document.getElementById('rjSel').value;AS.rjwk=document.getElementById('rjWk').value||rjWk();render();},
+ async rjGrant(){const id=(document.getElementById('rjXid').value||'').trim(),n=Math.max(1,Math.floor(+document.getElementById('rjXn').value||1));if(!id)return toast('아이디를 넣어 주세요.');
+  const q=await db.collection('accounts').where('id','==',id).get();if(!q.docs.length)return toast('그 아이디를 찾을 수 없어요.');const d=q.docs[0],a=d.data(),rj=Object.assign({x:0},a.rj||{});rj.x=(rj.x||0)+n;
+  await db.doc('accounts/'+d.id).update({rj,rev:(a.rev||0)+1});log('환수장단 추가 횟수 '+id+' +'+n);toast(id+'에게 추가 보상 '+n+'회를 줬어요. (지금 '+rj.x+'회)');},
+ async rjDel(b){const u=b.dataset.u,wk=AS.rjwk||rjWk(),sid=AS.rjS||(RJV.songs[0]&&RJV.songs[0].id);if(!confirm('이 기록을 지울까요?'))return;await db.doc('rjweek/'+wk+'_'+sid+'/s/'+u).delete();log('환수장단 랭킹 기록 삭제 '+wk+' '+sid+' '+u);await rjRankLoad(wk,sid,1);render();}});
+// 주간 순위 보상 정산 (운영자 접속 시) · spay/rj_<주>_<곡>
+async function rjSettle(){if(!acc||!isAdmin()||rjSettle.run)return;rjSettle.run=1;
+ try{const C=rjCfg();if(!C.wk.some(n=>n>0))return;await rjLoadSongs();const wk=wkPrev(rjWk());
+  for(const s of RJV.songs||[]){const ref=db.doc('spay/rj_'+wk+'_'+s.id),o=await ref.get();if(o.exists&&o.data().state==='done')continue;
+   const q=await db.collection('rjweek/'+wk+'_'+s.id+'/s').get();const L=q.docs.map(d=>d.data()).filter(r=>r.uid&&r.score>0).sort((a,b)=>b.score-a.score||b.acc-a.acc||(a.at||0)-(b.at||0));
+   const paid=(o.exists&&o.data().paid)||[];
+   for(let i=0;i<L.length;i++){const r=L[i],n=C.wk[Math.min(i,3)];if(!n||paid.includes(r.uid))continue;const it={};for(let k=0;k<n;k++){const e=RJ_KI[Math.floor(Math.random()*RJ_KI.length)];it[e]=(it[e]||0)+1;}
+    try{await db.doc('accounts/'+r.uid).pushMail(stampMail({from:'환수장단 주간 보상',title:'환수장단 「'+s.title+'」 주간 '+(i<3?(i+1)+'위':'참여')+' 보상',msg:spLabel('s',wk)+' MAXIMUM '+(i+1)+'위 ('+fmt(r.score)+'점) '+(i<3?'':'참여 ')+'보상이에요.',coins:0,evc:0,eggs:0,yyEggs:0,items:it,gear:[],pets:[]}));paid.push(r.uid);}catch(e){}}
+   await ref.set({kind:'rj',key:wk,song:s.id,state:'done',at:Date.now(),by:acc.id,paid,top:L.slice(0,3).map(r=>({uid:r.uid,nick:r.nick,val:r.score}))});
+   if(paid.length)log('환수장단 '+s.title+' '+wk+' 주간 보상 '+paid.length+'명');}}
+ catch(e){console.warn('rjSettle',e);}finally{rjSettle.run=0;}}
+if(/[?&](test|mock)/.test(location.search))window.__RJV=RJV;
+if(/[?&](test|mock)/.test(location.search))window.__RJA={rjSettle,rjLoadSongs};
 /* ================= 이벤트 ================= */
 document.addEventListener('submit',async ev=>{const f=ev.target;ev.preventDefault();const fd=new FormData(f),k=f.dataset.form;if(busy)return;busy=true;try{
  if(k==='login'){const id=String(fd.get('id')).trim();if(!/^[A-Za-z0-9_-]{1,40}$/.test(id)){S.loginMsg='아이디 또는 비밀번호가 틀렸어요.';return render();}
@@ -6296,6 +6491,7 @@ document.addEventListener('click',async ev=>{const t=ev.target.closest('button,[
  if(ds.decoopen)return decoModal();
  if(ds.fpsel){const [p2,i2]=ds.fpsel.split(':');return fpToggle(p2,+i2);}
  if(ds.fpok)return fpConfirm(ds.fpok);
+ if(ds.twclaw2ok){const t=twState();if(t.claw2)t.claw2.seen=1;return commit();}
  if(ds.twclawok){const t=twState();if(t.claw)t.claw.seen=1;return commit();}
  if(ds.twstart)return twStart();
  if(ds.twgo!=null)return twFight(+ds.twgo);
