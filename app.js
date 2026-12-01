@@ -4550,7 +4550,7 @@ function spCur(k){return k==='a'?arenaWk(now()):k==='m'?sunKey(now()):k==='s'||k
 function spLabel(k,key){if(k==='t')return key.replace('-','년 ')+'월';const d=key.split('-');return (+d[1])+'월 '+(+d[2])+'일 주';}
 // 순위 계산: [{uid,nick,val,part}]
 async function spRank(k,key){
- if(k==='g'){const q=await db.collection('gmweek/V'+key+'/s').get();return q.docs.map(d=>d.data()).filter(r=>r.uid&&r.w>0).sort((x,y)=>y.w-x.w||(y.k||0)-(x.k||0)||(x.at||0)-(y.at||0)).map(r=>({uid:r.uid,nick:r.nick||'',val:r.w,part:true}));}
+ if(k==='g'){const q=await db.collection('gmweek/V'+key+'/s').get();return q.docs.map(d=>d.data()).filter(r=>r.uid&&r.w>0).sort(gmRkCmp).map(r=>({uid:r.uid,nick:r.nick||'',val:r.w,part:true}));}
  if(k==='s'){const q=await db.collection('sjweek/'+key+'/s').get();return q.docs.map(d=>d.data()).filter(r=>r.uid&&r.score>0).sort((x,y)=>y.score-x.score||(x.at||0)-(y.at||0)).map(r=>({uid:r.uid,nick:r.nick||'',val:r.score,part:true}));}
  if(k==='a'||k==='m'){const q=await db.collection(k==='m'?'tbattles':'battles').where('week','==',key).get();const M={};
   q.docs.map(d=>d.data()).sort((x,y)=>x.t-y.t).forEach(b=>{
@@ -5709,9 +5709,13 @@ document.addEventListener('click',e=>{const f=e.target.closest('[data-gmfill]');
 if(/[?&](test|mock)/.test(location.search))window.__GM={GMV,gmELeft,gmRankLoad,gmNewEndless,showPet,showRepModal,accDaily,gmLeft,gmSpawn,gmStart,gmStep,gmNew,gmSummon,gmMerge,gmCanMerge,gmNextWave,gmFinish,gmAcc,gmCfg,GM_K,go:v=>{view=v;render();}};
 /* ---------- 무한 모드: 주간 랭킹 ---------- */
 const GMR={};
+// 무한 모드 순위: 라운드 → 클리어 여부 → (클리어면 빠른 시간 / 아니면 처치 수) → 먼저 세운 기록
+const gmRkCmp=(a,b)=>b.w-a.w||(b.c||0)-(a.c||0)||(a.c&&b.c?(a.t||0)-(b.t||0):(b.k||0)-(a.k||0))||(a.at||0)-(b.at||0);
 async function gmRankLoad(wk,force){const o=GMR[wk];if(o&&!force&&Date.now()-o.t<60000)return o;try{const q=await db.collection('gmweek/'+wk+'/s').orderBy('w','desc').limit(100).get();
- const L=q.docs.map(d=>d.data()).sort((a,b)=>b.w-a.w||(b.w>=108?(a.t||0)-(b.t||0):(b.k||0)-(a.k||0))||(a.at||0)-(b.at||0)).slice(0,50);GMR[wk]={list:L,t:Date.now()};}catch(e){GMR[wk]={list:[],err:1,t:Date.now()};}return GMR[wk];}
+ const L=q.docs.map(d=>d.data()).sort(gmRkCmp).slice(0,50);GMR[wk]={list:L,t:Date.now()};}catch(e){GMR[wk]={list:[],err:1,t:Date.now()};}return GMR[wk];}
 function gmMyBest(wk){const o=GMR[wk],m=o&&o.list.find(r=>r.uid===acc.uid),K=gmAcc();return Math.max(m?m.w:0,(K.eb&&K.eb.wk===wk)?K.eb.w:0);}
+// 기록 비교용 점수: 라운드 + 클리어(0.5) — 108라운드 보스 실패 기록을 클리어가 덮어쓰게
+function gmMyScore(wk){const o=GMR[wk],m=o&&o.list.find(r=>r.uid===acc.uid),K=gmAcc(),a=m?m.w+(m.c?.5:0):0,b=(K.eb&&K.eb.wk===wk)?K.eb.w+(K.eb.c?.5:0):0;return Math.max(a,b);}
 function gmFinishEnd(G){const clr=G.over===1,wk=weekKey(now()),w=G.w,sec=Math.max(1,Math.round(G.t)),prev=gmMyBest(wk),best=w>prev;SFX.play(best?'fanfare':'ok');
  if(clr){const K=gmAcc();if(!K.e108){K.e108=1;save();titleCheck();}}
  if(best){const K=gmAcc();K.eb={wk,w};save();if(db&&MODE==='player'&&w<=sec/12+3)db.doc('gmweek/'+wk+'/s/'+acc.uid).set({uid:acc.uid,nick:acc.nick||acc.id,title:acc.title||null,w,c:clr?1:0,k:G.kills,t:sec,at:Date.now(),show:showSnap()}).then(()=>{delete GMR[wk];}).catch(()=>{});}
@@ -5903,9 +5907,9 @@ function ueDrawUnit(x,U,cx,cy,i,T,selOn,al){const C=UE_B.C;if(al)x.globalAlpha=a
  if(selOn){x.strokeStyle='#ffe58a';x.lineWidth=6;x.strokeRect(cx-C*.46,cy-C*.46,C*.92,C*.92);}
  if(al)x.globalAlpha=1;}
 /* ---------- 끝 ---------- */
-function ueFinish(){const G=UEV.G;if(!G)return;const clr=G.over===1,wk=GMEK(weekKey(now())),w=clr?UE_MAXW:G.w,sec=Math.max(1,Math.round(G.t)),prev=gmMyBest(wk),best=w>prev;SFX.play(clr||best?'fanfare':'ok');UEV.pause=1;
+function ueFinish(){const G=UEV.G;if(!G)return;const clr=G.over===1,wk=GMEK(weekKey(now())),w=clr?UE_MAXW:G.w,sec=Math.max(1,Math.round(G.t)),prev=gmMyBest(wk),best=w+(clr?.5:0)>gmMyScore(wk);SFX.play(clr||best?'fanfare':'ok');UEV.pause=1;
  if(clr){const K=gmAcc();if(!K.e108){K.e108=1;save();titleCheck();}}
- if(best){const K=gmAcc();K.eb={wk,w};save();if(db&&MODE==='player'&&w<=sec/12+3)db.doc('gmweek/'+wk+'/s/'+acc.uid).set({uid:acc.uid,nick:acc.nick||acc.id,title:acc.title||null,w,c:clr?1:0,k:G.kills,t:sec,at:Date.now(),show:showSnap()}).then(()=>{delete GMR[wk];}).catch(()=>{});}
+ if(best){const K=gmAcc();K.eb={wk,w,c:clr?1:0};save();if(db&&MODE==='player'&&w<=sec/12+3)db.doc('gmweek/'+wk+'/s/'+acc.uid).set({uid:acc.uid,nick:acc.nick||acc.id,title:acc.title||null,w,c:clr?1:0,k:G.kills,t:sec,at:Date.now(),show:showSnap()}).then(()=>{delete GMR[wk];}).catch(()=>{});}
  const top=G.u.filter(u=>u&&u.g>=6).sort((a,b)=>b.g-a.g).slice(0,6);
  ueOv('<h3 class="serif">'+(clr?'백팔번뇌를 모두 끊었어요!':G.why==='quit'?'무한 모드를 마쳤어요':G.why==='cap'?'귀신이 넘쳐 났어요':'보스를 시간 안에 못 잡았어요')+'</h3>'+(clr?'<p class="gmgot">108라운드 클리어 · 칭호 <b>「백팔번뇌를 끊은 자」</b></p>':'')+
   '<div class="gmendw">'+gmWB(w,clr,1)+'<small>도달 라운드</small><b>'+w+'</b><em>'+(best?'이번 주 최고 기록!':'이번 주 최고 '+prev+'라운드')+'</em></div><div class="gmfacts"><span>처치<b>'+fmt(G.kills)+'</b></span><span>시간<b>'+dgClock(sec)+'</b></span><span>소환<b>'+G.stat.sum+'</b></span></div>'+
@@ -5914,7 +5918,7 @@ function ueFinish(){const G=UEV.G;if(!G)return;const clr=G.over===1,wk=GMEK(week
 /* ---------- 무한 모드 탭 ---------- */
 function vGmEnd(){const C=gmCfg(),wk=GMEK(weekKey(now())),o=GMR[wk];if(!o&&db)gmRankLoad(wk).then(()=>{if(view==='gm'&&GMV.tab==='end')render();});
  const L=(o&&o.list)||[],mb=gmMyBest(wk),left=gmELeft();
- const pod=L.length&&typeof podium==='function'?podium(L.slice(0,3).map(r=>({no:r.show?r.show.no:null,nick:r.nick,val:(r.c?'클리어':r.w+'라운드'),sub:r.c?dgClock(r.t||0):'처치 '+fmt(r.k||0),me:r.uid===acc.uid})),'pb-tower pb-gm'):'';
+ const pod=L.length&&typeof podium==='function'?podium(L.slice(0,3).map(r=>({no:r.show?r.show.no:null,nick:r.nick,val:(r.c?'클리어':r.w+'라운드'),sub:r.c?dgClock(r.t||0):(r.w>=108?'보스 실패 · ':'')+'처치 '+fmt(r.k||0),me:r.uid===acc.uid})),'pb-tower pb-gm'):'';
  return '<div class="gminfo"><div class="gmehd"><img class="gmeemb" src="i/gm/ui/ui_endless.png" alt="" onerror="this.remove()"><h3 class="serif">사신·십이지 수호전 <span class="gmbt">무한 모드 · 주간 랭킹</span></h3></div>'+
   '<p class="gmnew">팔각 마당을 둘러싼 길을 귀신들이 끝없이 돌아요. 십이지 동물과 사신수를 소환하고 합성해서 108라운드까지 버텨 보세요! 필드의 귀신이 '+UE_K.cap+'마리를 넘거나 보스를 제한시간 안에 못 잡으면 끝나요.</p>'+
   '<div class="gmfacts"><span>내 최고<b>'+(mb?gmWB(mb,mb>=UE_MAXW)+mb:'-')+'</b></span><span>최대<b>108라운드</b></span><span>칸<b>120</b></span></div>'+
@@ -5922,7 +5926,7 @@ function vGmEnd(){const C=gmCfg(),wk=GMEK(weekKey(now())),o=GMR[wk];if(!o&&db)gm
   '<p class="gmday">오늘 남은 입장 <b>'+left+'</b> / '+((C.edaily==null?2:+C.edaily)+(accDaily().gmeBonus||0))+' <small>순위는 매주 일요일 오전 6시에 초기화돼요</small></p>'+((!left&&(acc.inv.sec_gm||0)>0)?'<button class="btn soft gmfill" data-gmfill="e"><img class="px" src="'+ITEMS.sec_gm.img+'?'+IMG_V+'" alt="">귀문충전비서 사용 · 무한 모드 입장 +1 (보유 '+acc.inv.sec_gm+')</button>':'')+
   '<button class="btn gmgo" data-gm="estart"'+(left>0?'':' disabled')+'>'+(left>0?'수호전 시작':'오늘 입장을 다 썼어요')+'</button></div>'+
   '<div class="gmrank"><h3 class="krh3 serif">이번 주 순위 <small>단상에는 각 유저의 대표 환수가 올라가요 · 대표 환수는 마을에서 정해요</small></h3>'+pod+
-  (!o?'<p class="muted">불러오는 중…</p>':L.length?'<ol class="gmrl">'+L.map((r,i)=>'<li class="'+(r.uid===acc.uid?'me':'')+'"><b>'+(i+1)+'</b>'+(r.show?'<img class="px" src="'+img(r.show.no)+'" alt="">':'<span></span>')+'<span class="nm">'+esc(r.nick||'?')+'</span><em>'+gmWB(r.w,r.c)+(r.c?'클리어':r.w+'라운드')+'</em><small>처치 '+fmt(r.k||0)+'</small></li>').join('')+'</ol>':'<p class="muted">아직 이번 주 기록이 없어요. 첫 기록을 세워 보세요!</p>')+'</div>';}
+  (!o?'<p class="muted">불러오는 중…</p>':L.length?'<ol class="gmrl">'+L.map((r,i)=>'<li class="'+(r.uid===acc.uid?'me':'')+'"><b>'+(i+1)+'</b>'+(r.show?'<img class="px" src="'+img(r.show.no)+'" alt="">':'<span></span>')+'<span class="nm">'+esc(r.nick||'?')+'</span><em>'+gmWB(r.w,r.c)+(r.c?'클리어':r.w+'라운드')+'</em><small>'+(!r.c&&r.w>=108?'보스 실패 · ':'')+'처치 '+fmt(r.k||0)+'</small></li>').join('')+'</ol>':'<p class="muted">아직 이번 주 기록이 없어요. 첫 기록을 세워 보세요!</p>')+'</div>';}
 if(/[?&](test|mock)/.test(location.search))window.__UE={UEV,ueStart,ueExit,ueStep,ueSummon,ueMerge,ueAutoMerge,ueArrange,ueU,UE_SLOTS,UE_K,ueBestSlot,ueFinish,ueAct};
 
 /* ---------- 적 정보 ---------- */
