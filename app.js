@@ -1037,13 +1037,13 @@ function expBreak(p,G){const e=cfg.ev&&cfg.ev.exp,evm=Math.round((cfg.expMult||1
  return L.length?'<div class="xpb">'+L.map(([k,t])=>'<span class="xpc xp-'+k+'">'+t+'</span>').join('')+'</div>':'';}
 /* ================= 가방 · 코드화 ================= */
 const BAG_CATS=['알','기운','먹이','생활','약','성장','강화','보상','인게임','기타','운영자'];
-function vBag(){const tab=S.bag||'all',has=Object.entries(acc.inv).filter(([k,n])=>n>0&&ITEMS[k]&&ITEMS[k].cat!=='근두운');
+function vBag(){const tab=S.bag||'all',has=Object.entries(acc.inv).filter(([k,n])=>n!==0&&n!=null&&ITEMS[k]&&ITEMS[k].cat!=='근두운');
  let h='<div class="pgtitle t-bag serif">가방</div><div class="tmode"><button class="'+(tab==='all'?'on':'')+'" data-bagtab="all">아이템</button><button class="'+(tab==='ig'?'on':'')+'" data-bagtab="ig">코드화 (인게임 아이템)</button></div>';
  if(tab==='ig')return h+vCodify();
  const by0=BAG_CATS.map(c=>[c,has.filter(([k])=>ITEMS[k].cat===c)]).filter(([c,l])=>l.length);if(S.bagCat!=='전체'&&!by0.some(x=>x[0]===S.bagCat))S.bagCat=by0.length?by0[0][0]:'전체';
  const by=S.bagCat==='전체'?by0:by0.filter(x=>x[0]===S.bagCat);
  if(by0.length)h+='<div class="catwrap">'+catBar(by0.map(([c,l])=>[c,c,l.reduce((a,x)=>a+x[1],0),ITEMS[l[0][0]].img]).concat([['전체','전체 보기',has.reduce((a,x)=>a+x[1],0),'i/ui/nav_bag.png']]),S.bagCat,'bagcat')+'<div class="catbody">';
- h+=by.length?by.map(([c,l])=>'<div class="card"><h2>'+c+'</h2><div class="items">'+l.map(([k,n])=>{const bb=bagBtn(k);return '<div class="item'+(bb?'':' nobtn')+'"><img class="px" src="'+ITEMS[k].img+'" alt=""><div class="t"><b class="inq"><span class="inm" title="'+esc(ITEMS[k].n)+'">'+ITEMS[k].n+'</span><span class="iq">×'+fmt(n)+'</span></b><small>'+ITEMS[k].d+'</small></div>'+bb+'</div>';}).join('')+'</div></div>').join(''):'<div class="card"><p class="muted">가방이 비어 있어요.</p></div>';
+ h+=by.length?by.map(([c,l])=>'<div class="card"><h2>'+c+'</h2><div class="items">'+l.map(([k,n])=>{const bb=n>0?bagBtn(k):'';return '<div class="item'+(bb?'':' nobtn')+'"><img class="px" src="'+ITEMS[k].img+'" alt=""><div class="t"><b class="inq"><span class="inm" title="'+esc(ITEMS[k].n)+'">'+ITEMS[k].n+'</span><span class="iq'+(n<0?' neg':'')+'" '+(n<0?'title="구천탑 보상 회수로 생긴 빚이에요. 다음에 얻는 만큼 채워져요."':'')+'>×'+fmt(n)+'</span></b><small>'+ITEMS[k].d+'</small></div>'+bb+'</div>';}).join('')+'</div></div>').join(''):'<div class="card"><p class="muted">가방이 비어 있어요.</p></div>';
 
  if(by0.length)h+='</div></div>';return h+'<p class="muted pgdesc">먹이·기운·비서 같은 아이템은 성장 화면의 돌보기 버튼에서 사용해요.</p>';}
 const CAT_IC={'먹이':'food','생활':'life','약':'med','성장':'grow','강화':'enh','기운':'ki','알':'egg','보상':'special','인게임':'ig','기타':'etc','운영자':'admin','전체':'all'};
@@ -2321,9 +2321,20 @@ function twImg(k,fb){return TW_ART[k]?'t/'+k+'.png?'+IMG_V:fb;}
 function twSeason(t){return dayKey(t||now()).slice(0,7);}
 function twPrevSeason(){const [y,m]=twSeason().split('-').map(Number);return m===1?(y-1)+'-12':y+'-'+String(m-1).padStart(2,'0');}
 // 2026-12 시즌: 출전 인원 제한이 풀렸던 기록을 지우고 다시 시작 (rv 표시가 있는 기록만 순위에 반영)
-const TW_RV='2026-12r1',TW_RV_SEA='2026-12';
-const twRvOk=r=>!r||r.season!==TW_RV_SEA||r.rv===TW_RV;
-function twState(){const s=twSeason();if(!acc.tower||acc.tower.season!==s)acc.tower={season:s,best:0,bestT:0,bestNo:null,run:null,rv:TW_RV};else if(s===TW_RV_SEA&&acc.tower.rv!==TW_RV)acc.tower={season:s,best:0,bestT:0,bestNo:null,run:null,rv:TW_RV};return acc.tower;}
+// r1: 순위·진행도 초기화(v254) · r2: 초기화 전에 받은 첫 돌파 보상까지 회수(v255)
+const TW_RV='2026-12r2',TW_RV_SEA='2026-12',TW_RV_OK=['2026-12r1','2026-12r2'];
+const twRvOk=r=>!r||r.season!==TW_RV_SEA||TW_RV_OK.includes(r.rv);
+function twClawSum(best){const S={c:0,it:{},g:[],title:null};for(let f=1;f<=best;f++){const r=twReward(f);S.c+=r.c;Object.entries(r.it).forEach(([k,n])=>S.it[k]=(S.it[k]||0)+n);if(r.g!=null)S.g.push(r.g);if(r.title)S.title=r.title;}return S;}
+function twClaw(t,best){if(!(best>0)||t.claw)return;const S=twClawSum(best),got={best,c:S.c,it:{},g:0,seen:0};acc.coins=(acc.coins||0)-S.c;
+ // 이미 쓴 것도 모두 회수: 모자라면 마이너스로 남고, 다음에 얻는 만큼 갚아져요
+ Object.entries(S.it).forEach(([k,n])=>{acc.inv[k]=(acc.inv[k]||0)-n;got.it[k]=n;});
+ const t0=Date.parse(TW_RV_SEA+'-01T06:00:00+09:00');S.g.forEach(g=>{const i=(acc.gear||[]).findIndex(e=>e.g===g&&!(e.p>0)&&+String(e.u).slice(1,14)>=t0&&equippedBy(e.u)==null);if(i>=0){acc.gear.splice(i,1);got.g++;}});
+ t.claw=got;}
+function twState(){const s=twSeason();if(!acc.tower||acc.tower.season!==s)acc.tower={season:s,best:0,bestT:0,bestNo:null,run:null,rv:TW_RV};
+ else if(s===TW_RV_SEA&&acc.tower.rv!==TW_RV){const o=acc.tower;if(o.rv==='2026-12r1'){o.rv=TW_RV;o.clawDoc=1;}else{acc.tower={season:s,best:0,bestT:0,bestNo:null,run:null,rv:TW_RV};twClaw(acc.tower,o.best||0);}}
+ return acc.tower;}
+// v254에서 이미 초기화된 유저: 서버에 남은 옛 기록(rv 없음)의 최고층으로 회수
+async function twClawRemote(){const t=twState();if(!t.clawDoc||!db||MODE!=='player')return;try{const o=await db.doc('tower/'+acc.uid).get(),d=o.exists?o.data():null;delete t.clawDoc;if(d&&d.season===TW_RV_SEA&&!d.rv&&d.best>0)twClaw(t,d.best);commit();}catch(e){}}
 // 구천탑 몬스터: 1층 체력 114·공격 34·방어 21·확률 12 → 100층 9412·2206·1323·72 (구역 n = 3+n단계 기준) · 수문장 체력 ×1.6 공격 ×1.2
 const TW_A={hp:[114,9412],atk:[34,2206],def:[21,1323]};
 function twMonStat(f,boss){const t=(f-1)/99,r={},mu=twMul();for(const k in TW_A){const [a,b]=TW_A[k];r[k]=Math.round(a*Math.pow(b/a,t)*mu);}const rr=Math.round(12+60*t);r.eva=rr;r.pen=rr;r.crit=rr;if(boss){r.hp=Math.round(r.hp*1.6);r.atk=Math.round(r.atk*1.2);}return r;}
@@ -2423,7 +2434,7 @@ async function twFight(i){if(TV.busy)return;const t=twState(),run=t.run,q=fpArr(
   await save();if(res.win)twSync();
   const bz=twBg(f);battleAnim({kind:'tower',t:Date.now(),a:{nick:acc.nick||acc.id,pet:A},d:{nick:'',pet:D},hpA:res.hpA,hpA0:res.hpA0,hpD:res.hpD,hpD0:res.hpD0,logS:JSON.stringify(res.log),win:res.win,floor:f,lbl:'구천탑 '+f+'층',wtxt:f+'층 돌파!',rlbl:'첫 돌파 보상',cut:f===TW_TOP?'최종 보스':f+'층 수문장',bgUrl:TW_ART[bz]?'t/'+bz+'.png?'+IMG_V:'',reward:rw?twRewardTxt(rw):'',ended,endTxt:ended?(f>=TW_TOP&&res.win?'구천탑 정복!':'출전할 환수가 없어 등반이 끝났어요.'):'',left:twUsable(run).length},'atk');
  }catch(e){toast('전투에 실패했어요: '+(e&&e.message||e));}finally{TV.busy=false;}}
-async function loadTower(){TV.loaded=true;try{const s=twSeason(),p=twPrevSeason();
+async function loadTower(){TV.loaded=true;await twClawRemote();try{const s=twSeason(),p=twPrevSeason();
   const getT=async()=>{const a=await db.collection('tower').where('season','==',s).get();return a.docs.map(d=>gFixDoc(d.data())).filter(r=>r.best>0&&twRvOk(r)).sort((x,y)=>y.best-x.best||x.t-y.t);};let L=await getT();{const t=twState(),me=L.find(r=>r.uid===acc.uid);if(t.best>0&&(!me||me.best<t.best)){if(await twSync())L=await getT();}}TV.rank=L;
   const b=await db.collection('tower').where('season','==',p).get(),PM={};b.docs.forEach(d=>{const x=gFixDoc(d.data());if(twRvOk(x))PM[x.uid]=x;});try{const b2=await db.collection('towerhist').where('season','==',p).get();b2.docs.forEach(d=>{const x=gFixDoc(d.data());if(!PM[x.uid]||x.best>PM[x.uid].best)PM[x.uid]=x;});}catch(e){}TV.prev=Object.values(PM).filter(r=>r.best>0).sort((x,y)=>y.best-x.best||x.t-y.t).slice(0,3);}
  catch(e){TV.rank=TV.rank||[];TV.prev=TV.prev||[];}
@@ -2433,6 +2444,8 @@ function twHpBar(v){const w=Math.max(0,Math.min(100,v*100));return '<div class="
 function vTower(){if(!TV.loaded)setTimeout(loadTower,0);const t=twState(),run=t.run,k=twTickets(),f=t.best+1,done=t.best>=TW_TOP;
  const banner=TW_ART.ui_tw_banner?'background-image:linear-gradient(90deg,rgba(20,14,30,.72),rgba(20,14,30,.05) 45%,rgba(20,14,30,.05) 55%,rgba(20,14,30,.72)),url(t/ui_tw_banner.png?'+IMG_V+')':'';
  let h='<div class="twtop" style="'+banner+'"><div><div class="serif twttl">구천탑</div><div class="twsub">'+t.season.replace('-','년 ')+'월 시즌 · 매달 1일 오전 6시 초기화</div></div><div class="twstat"><span>최고 층<b>'+t.best+'</b></span><span>남은 도전<b>'+(TW_ART.ui_ticket?'<img class="px twtk" src="t/ui_ticket.png?'+IMG_V+'" alt="">':'')+k.left+' / '+TW_CAP+'</b></span>'+((acc.inv.sec_tower||0)>0?'<button class="btn sm" data-twticket="1"><img class="px" src="'+ITEMS.sec_tower.img+'" alt="" style="width:22px;height:22px;vertical-align:-6px"> 탑재도전비서 ('+acc.inv.sec_tower+')</button>':'')+'</div></div>';
+ if(t.claw&&!t.claw.seen){const C=t.claw,L=[];if(C.c)L.push('환수코인 '+fmt(C.c));Object.entries(C.it).forEach(([k2,n])=>L.push(ITEMS[k2].n+' ×'+n));if(C.g)L.push('장비 '+C.g+'개');
+  h+='<div class="card twclaw"><b>⚠️ 12월 구천탑 기록 초기화 안내</b><p>오늘 출전 인원 제한이 풀려 있던 문제로 12월 구천탑 기록을 처음부터 다시 시작해요. 공정한 진행을 위해 초기화 전에 받은 첫 돌파 보상('+C.best+'층까지)을 회수했어요.</p><p class="twclawl">회수: '+(L.length?L.join(' · '):'회수할 보상 없음 (이미 사용함)')+'</p><p class="muted">이미 사용한 보상은 마이너스(-)로 표시되고, 다음에 얻는 만큼 자동으로 채워져요. 다시 올라가면 첫 돌파 보상을 그대로 받을 수 있어요.</p><button class="btn sm" data-twclawok="1">확인</button></div>';}
  h+='<div class="tmode"><button class="'+(TV.tab==='climb'?'on':'')+'" data-twtab="climb">등반</button><button class="'+(TV.tab==='rank'?'on':'')+'" data-twtab="rank">구천탑 순위</button></div>';
  if(TV.tab==='rank')return h+vTowerRank();
  if(done)return h+'<div class="card" style="text-align:center"><b class="serif" style="font-size:26px;color:#b0302a">구천탑 정복!</b><p class="muted">이번 시즌 100층을 모두 올랐어요. 다음 시즌에 다시 도전해요.</p></div>';
@@ -6283,6 +6296,7 @@ document.addEventListener('click',async ev=>{const t=ev.target.closest('button,[
  if(ds.decoopen)return decoModal();
  if(ds.fpsel){const [p2,i2]=ds.fpsel.split(':');return fpToggle(p2,+i2);}
  if(ds.fpok)return fpConfirm(ds.fpok);
+ if(ds.twclawok){const t=twState();if(t.claw)t.claw.seen=1;return commit();}
  if(ds.twstart)return twStart();
  if(ds.twgo!=null)return twFight(+ds.twgo);
  if(ds.twpick)return twPick(ds.twpick);

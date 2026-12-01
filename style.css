@@ -3266,3 +3266,6 @@ main.v-boss .bossc .bossimg{background:#211922;border:1px solid #6b2b30;box-sizi
 .fppick .fpc.off{opacity:.45;filter:grayscale(.7)}
 .fppick .fpc:disabled{cursor:default}
 .fppick .muted{color:#c9d8d5!important}
+.card.twclaw{background:#fff6e2!important;border:2px solid #d9a93a!important;color:#3a2410!important}
+.card.twclaw b{font-size:15px}.card.twclaw p{margin:6px 0}.card.twclaw .twclawl{font-weight:700;color:#8a3b12}.card.twclaw .muted{color:#6a5a3a!important}
+.iq.neg{color:#c0281c!important;font-weight:800}
