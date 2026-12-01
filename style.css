@@ -3340,3 +3340,7 @@ small.rjd-n,small.rjd-h,small.rjd-m{padding:0 6px;border-radius:6px;color:#fff}
 /* 환수장단 제목: 판 안쪽 글자칸(가로 27~73%, 세로 25~64%) 정중앙 */
 .rjhero h2{box-sizing:border-box;width:min(560px,94%)!important;aspect-ratio:4/1!important;height:auto!important;padding:0 0 1.6%!important;display:flex!important;align-items:center;justify-content:center;line-height:1!important;font-size:clamp(18px,3.6vw,30px)!important;letter-spacing:3px!important;white-space:nowrap;overflow:visible}
 .twhall2 .hallt{display:flex!important;align-items:center!important;justify-content:center!important;padding:0 14%!important;text-align:center!important;text-indent:0!important}
+/* 모바일 성장창: 단계(no.·n단계) 다시 표시 — 이름 아래 작은 줄 */
+@media (max-width:640px){.stagebox .plate.gname :has(>.muted){flex-wrap:wrap!important;row-gap:0!important;white-space:normal!important}.stagebox .plate.gname{white-space:normal!important}.stagebox .plate.gname .muted{display:block!important;flex-basis:100%;order:9;font-size:11.5px!important;line-height:1.3;margin-top:-2px}}
+@media (max-width:640px){.stagebox .plate.gname :has(>.muted)>*{white-space:nowrap!important;flex-shrink:0}.stagebox .plate.gname :has(>.muted)>.muted{flex:0 0 100%!important;width:100%;order:9}}
+@media (max-width:640px){.stagebox .plate.gname{flex-wrap:wrap!important;row-gap:0!important;white-space:normal!important}.stagebox .plate.gname>*{white-space:nowrap!important;flex-shrink:0}.stagebox .plate.gname>.muted{display:block!important;flex:0 0 100%!important;order:9;font-size:11.5px!important;line-height:1.25;margin-top:-1px}}
