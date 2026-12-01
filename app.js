@@ -2341,7 +2341,7 @@ function twState(){const s=twSeason();if(!acc.tower||acc.tower.season!==s){acc.t
 async function twClawRemote(){const t=twState();if(!t.clawDoc||!db||MODE!=='player')return;try{const o=await db.doc('tower/'+acc.uid).get(),d=o.exists?o.data():null;delete t.clawDoc;if(d&&d.season===TW_RV_SEA&&!d.rv&&d.best>0)twClaw(t,d.best);commit();}catch(e){}}
 // 구천탑 몬스터: 1층 체력 114·공격 34·방어 21·확률 12 → 100층 9412·2206·1323·72 (구역 n = 3+n단계 기준) · 수문장 체력 ×1.6 공격 ×1.2
 const TW_A={hp:[114,9412],atk:[34,2206],def:[21,1323]};
-function twMonStat(f,boss){const t=(f-1)/99,r={},mu=twMul();for(const k in TW_A){const [a,b]=TW_A[k];r[k]=Math.round(a*Math.pow(b/a,t)*mu);}const rr=Math.round(12+60*t);r.eva=rr;r.pen=rr;r.crit=rr;if(boss){r.hp=Math.round(r.hp*1.6);r.atk=Math.round(r.atk*1.2);}return r;}
+function twMonStat(f,boss,mu0){const t=(f-1)/99,r={},mu=mu0||twMul();for(const k in TW_A){const [a,b]=TW_A[k];r[k]=Math.round(a*Math.pow(b/a,t)*mu);}const rr=Math.round(12+60*t);r.eva=rr;r.pen=rr;r.crit=rr;if(boss){r.hp=Math.round(r.hp*1.6);r.atk=Math.round(r.atk*1.2);}return r;}
 function twRec(f){return powerOf(twMonStat(f,f%10===0));}
 function twZone(f){return Math.min(10,Math.ceil(f/10));}
 function twHash(n){let x=(n*2654435761)>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;x^=x>>>13;return x>>>0;}
@@ -2498,7 +2498,9 @@ const XM_END_RUN=40,XM_END_DAY=60;
 function xmEndCoin(g){return g<10?3:g<20?2:1;}
 function xmEndLeft(run){const ad=accDaily();return Math.max(0,Math.min(XM_END_RUN-(run?run.earned:0),XM_END_DAY-(ad.xme||0)));}
 function xmFloor(ti,g){const T=XM_TIERS[ti];return T.endless?Math.min(100,Math.round(XM_FLOOR[ti]+g*1.5)):XM_FLOOR[ti];}
-function xmMonStat(ti,g){const T=XM_TIERS[ti],s=twMonStat(xmFloor(ti,g),false),m=T.endless?(g>57?1+(g-57)*.05:1):XM_GATE[g];['hp','atk','def'].forEach(k=>{s[k]=Math.round(s[k]*m);});if(!T.endless&&g===4){s.hp=Math.round(s.hp*1.6);s.atk=Math.round(s.atk*1.2);}return s;}
+// 설화 던전은 구천탑 배율과 따로: 이중속성 시즌 1.5배 고정 (구천탑 2배 변경 영향 없음)
+const xmMul=()=>twDual()?1.5:1;
+function xmMonStat(ti,g){const T=XM_TIERS[ti],s=twMonStat(xmFloor(ti,g),false,xmMul()),m=T.endless?(g>57?1+(g-57)*.05:1):XM_GATE[g];['hp','atk','def'].forEach(k=>{s[k]=Math.round(s[k]*m);});if(!T.endless&&g===4){s.hp=Math.round(s.hp*1.6);s.atk=Math.round(s.atk*1.2);}return s;}
 function xmRec(ti,g){return powerOf(xmMonStat(ti,g));}
 // 안내용 추천 전투력: 실제 보스(마지막 관문) 전투력에 여유 10%를 더해 50 단위로 올림 (끝없는 겨울밤은 첫 관문)
 function xmRecShow(ti){const T=XM_TIERS[ti],v=T.endless?xmRec(ti,0):xmRec(ti,4)*1.1;return Math.ceil(v/50)*50;}
