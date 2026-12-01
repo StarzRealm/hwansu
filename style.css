@@ -1564,13 +1564,16 @@ main.v-gear .gear .gpl{right:4px;top:3px;width:20px;height:18px}
  .dbtns{flex-direction:row;justify-content:flex-end;align-items:center}
 }
 @container drows (max-width:460px){
- .dframe{aspect-ratio:1000/250}
- .dmirror{top:12%;height:76%;left:3.5%;width:13%}
- .dinfo{left:19%;top:12%;bottom:12%;gap:2px}
- .dname{flex-wrap:wrap;row-gap:2px;white-space:normal}
- .dname b,.dname .nk{font-size:13px}
- .dname .tplate{height:17px!important;min-width:74px!important;font-size:9px!important}
- .dinfo>small{font-size:10.5px!important}
+ .dframe{aspect-ratio:1000/140}
+ .dmirror{left:4.4%;top:15%;width:10.6%;height:70%}
+ .dinfo{left:18%;right:3%;top:11%;bottom:11%;gap:1px}
+ .dname{flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+ .dname b,.dname .nk{font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+ .dname .tplate{height:15px!important;min-width:58px!important;font-size:8.5px!important;flex:none}
+ .dinfo>small,.dinfo>div:not(.dname),.dinfo>span{font-size:10px!important}
+ .dinfo .chip{font-size:9px!important;padding:0 4px!important;line-height:14px}
+ .dinfo img{max-height:12px}
+ .dinfo>*:nth-child(n+3){display:none}
 }
 /* ===== 시상대 v2: 단상 그림 상자(비율 고정) 안에 환수·명패를 % 위치로 → 어느 창 크기에서도 명패 위에 글자 ===== */
 .podwrap{padding:clamp(56px,7vw,96px) 3% clamp(14px,2vw,24px)!important;margin:10px 0 18px}
@@ -3205,3 +3208,43 @@ body.ueon{overflow:hidden}
 body.player img,img.px{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 img.silg{filter:opacity(.45)!important}.xsc img.silg{filter:opacity(.25)!important}.gt-img img.silg{filter:opacity(.5)!important}
 .groom.gr-sx .grempty{color:#2a3a6a;text-shadow:0 1px 0 #fff;font-weight:700}
+/* 지난 시즌 명예의 전당 v247: 새 단상(podium) 사용 + 빈 전당 배경 */
+.card.twhall2{padding:0!important;background:#0c0e1a!important}
+.twhall2 .hallt{display:grid;place-items:center;width:min(480px,86%);aspect-ratio:960/144;margin:12px auto 0;padding:0 13%;box-sizing:border-box;background:url(i/hd/title_hall.png) 0 0/100% 100% no-repeat;color:#fff4dc;font-weight:700;font-size:clamp(14px,3.6vw,22px);letter-spacing:2px;white-space:nowrap;text-shadow:0 1px 2px #000}
+.twhall2 .podwrap{margin:0!important;border-radius:0!important}
+.podwrap.pb-hall{background-image:url(i/ui4/tw_hall_bg2.webp)!important;background-position:center bottom!important}
+.twhall2{position:relative}.twhall2 .hallt{position:relative;z-index:3}
+.card.spnote.spn-t{background:#fff8ea!important;color:#3a2a10!important}.card.spnote.spn-t .muted{color:#6a5a3a!important}.card.spnote.spn-t .spnl b{color:#b0302a!important}
+.dinfo .chip img,.dinfo .eltag img{width:11px!important;height:11px!important;max-height:none!important;object-fit:contain}
+/* v247: 비율 고정 9-slice (모서리 장식 원본 유지) */
+.side.ornate .stat .tr{background:none!important;border-style:solid;border-width:0;border-image:url(i/ui_bar.png) 0 24 0 24 fill/0 24px 0 24px stretch}
+.side.ornate .trk{background:none!important;border-style:solid!important;border-width:0!important;border-image:url(i/ui_el_bar.png) 0 14 0 10 fill/0 14px 0 10px stretch!important}
+.twl2>div.twrw{background:none!important;border-style:solid!important;border-width:0!important;border-image:url(i/tw/ui_row.png?4) 14 fill/7px stretch}
+.twl2>div.twrw.b{border-image-source:url(i/tw/ui_row_b.png?4)}
+.twl2>div.twrw.on{border-image:url(i/tw/ui_row_on.png?4) 14 14 14 40 fill/7px 7px 7px 21px stretch}
+main.v-shop .tmode button,main.v-bag .tmode button{background:none!important;border-style:solid!important;border-width:0!important;border-image:url(i/shop/tab_off.png) 12 12 4 12 fill/12px 12px 4px 12px stretch}
+main.v-shop .tmode button.on,main.v-bag .tmode button.on{border-image-source:url(i/shop/tab_on.png)}
+.card.twside,:is(main.v-tower) .card.twside{padding-bottom:22px!important}
+main.v-boss .card.bossc{background:none!important;border-style:solid!important;border-width:0!important;border-image:url(i/ui4/boss_card_frame9.png) 24 fill/24px stretch!important}
+main.v-boss .bossc .bossimg{background:#211922;border:1px solid #6b2b30;box-sizing:border-box}
+/* v247: 무혼 순위 — 거울 안에 메달, 그 옆에 환수 */
+.drow.drkrow .dmedal .drk,.drow.drkrow .dmedal .drk.top{position:absolute;inset:0;left:0;top:0;width:100%;height:100%;margin:0}
+.drow.drkrow .dmedal .drk img{inset:4%;width:92%!important;height:92%!important}
+.drow.drkrow .dmedal .drk b{font-size:clamp(11px,2.4cqw,22px)}
+.drow.drkrow .dpet{position:absolute;left:16.5%;top:12%;width:10%;height:76%;display:flex;align-items:center;justify-content:center}
+.drow.drkrow .dpet img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.drow.drkrow .dinfo{left:27.5%!important}
+/* 변환소 */
+.cvsec .cvhave{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 2px;color:#f4ead2}
+.cvsec .cvhave span{display:inline-flex;align-items:center;gap:5px}.cvsec .cvhave img{width:24px;height:24px;object-fit:contain}.cvsec .cvhave b{color:#ffd36e}
+.cvsec .cvlbl{margin:8px 0 4px;font-size:12px;font-weight:700;color:#c9d8d5}
+.cvsec .cvsrc{margin:0}
+.cvsec .cvgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.cvsec .cvk{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:10px;border:2px solid rgba(201,163,74,.4);background:rgba(255,250,235,.08);color:#f4ead2;cursor:pointer;min-width:0}
+.cvsec .cvk img{width:30px;height:30px;object-fit:contain}.cvsec .cvk small{font-size:11px;font-weight:700}.cvsec .cvk i{font-style:normal;font-size:10px;color:#c9d8d5}
+.cvsec .cvk.on{border-color:#ffd36e;background:rgba(255,211,110,.18);box-shadow:0 0 0 1px #ffd36e inset}
+.cvsec .cvk.lock{opacity:.45;cursor:default}
+.cvsec .cvinfo{margin:8px 0 6px;color:#e8dcc4!important;font-size:12.5px}.cvsec .cvinfo b{color:#ffd36e}
+.cvsec .cvgo{display:flex;gap:6px;flex-wrap:wrap}
+.cvsec .cvgo .btn{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;min-width:64px}.cvsec .cvgo .btn small{font-size:10px;opacity:.85;font-weight:600}
+@media (max-width:420px){.cvsec .cvgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
