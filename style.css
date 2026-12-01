@@ -3256,3 +3256,13 @@ main.v-boss .bossc .bossimg{background:#211922;border:1px solid #6b2b30;box-sizi
 .fptag{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;background:#2b5a5e;color:#e8fff8;font-size:10.5px;font-weight:700;vertical-align:middle;line-height:16px}
 .twpet .t>b{color:#3a2410!important}
 .fpcnt{font-size:13px;font-weight:700;color:#ffd36e;margin-left:6px}
+/* 출전 팀 고르기 */
+.fppick .fpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.fppick .fpc{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;border:2px solid var(--line);background:var(--paper2);color:#3a2410;cursor:pointer;min-width:0}
+.fppick .fpc img{width:52px;height:52px;object-fit:contain}.fppick .fpc b{font-size:13px}.fppick .fpc small{font-size:11px;color:#6a5a3a}
+.fppick .fpc.on{border-color:#d9a93a;background:#fff3cf;box-shadow:0 0 0 2px #ffd36e inset}
+.fppick .fpc i{position:absolute;top:4px;right:6px;font-style:normal;font-weight:900;color:#2e7d3a}
+.fppick .fpc .fptag{position:absolute;top:4px;left:4px;margin:0}
+.fppick .fpc.off{opacity:.45;filter:grayscale(.7)}
+.fppick .fpc:disabled{cursor:default}
+.fppick .muted{color:#c9d8d5!important}
