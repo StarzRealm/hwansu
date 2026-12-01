@@ -6270,7 +6270,7 @@ const RJ_J=[['PERFECT',42,1],['GREAT',85,.7],['GOOD',125,.3]],RJ_MISS=160;
 const RJ_KI=['ki_fire','ki_water','ki_wood','ki_earth','ki_metal'];
 const RJ_LC=['#f4f1e6','#6fb7ff','#ffd36e','#ffd36e','#6fb7ff','#f4f1e6']; // 줄 색 (흰·파랑·금·금·파랑·흰)
 function rjDef(){return{open:0,ki:10,day:3,acc:50,wk:[30,20,10,3]};}
-function rjCfg(){const c=Object.assign(rjDef(),(cfg&&cfg.rj)||{});c.ki=Math.max(0,Math.floor(+c.ki||0));c.day=Math.max(0,Math.floor(+c.day||0));c.acc=Math.max(0,Math.min(100,+c.acc||0));c.wk=[0,1,2,3].map(i=>Math.max(0,Math.floor(+((c.wk||[])[i])||0)));return c;}
+function rjCfg(){const c=Object.assign(rjDef(),(cfg&&cfg.rj)||{});c.ki=Math.max(0,Math.floor(+c.ki||0));c.day=Math.max(0,Math.floor(+c.day||0));c.acc=Math.max(0,Math.min(100,+c.acc||0));c.pick=c.pick&&typeof c.pick==='object'?c.pick:{};c.wk=[0,1,2,3].map(i=>Math.max(0,Math.floor(+((c.wk||[])[i])||0)));return c;}
 function rjOpen(){return !!(rjCfg().open||(typeof TEST!=='undefined'&&TEST));}
 function rjAcc(){if(!acc.rj)acc.rj={x:0,off:0,spd:3,best:{},wk:{}};const R=acc.rj;R.best=R.best||{};R.wk=R.wk||{};if(R.spd==null)R.spd=3;if(R.off==null)R.off=0;R.x=Math.max(0,R.x||0);return R;}
 // 오늘 남은 보상 횟수 = (하루 횟수 - 오늘 받은 횟수) + 운영자가 준 추가 횟수
@@ -6309,7 +6309,12 @@ function rjI(n){if(RJV.ims[n]!==undefined)return RJV.ims[n];const im=new Image()
 function rjPc(){const coarse=matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches;return !coarse&&innerWidth>=720;}
 async function rjLoadSongs(){if(RJV.songs||RJV.ld)return;RJV.ld=1;try{const r=await fetch('rj/songs.json?'+IMG_V);RJV.songs=await r.json();}catch(e){RJV.songs=[];}RJV.ld=0;if(!RJV.sel&&RJV.songs.length)RJV.sel=RJV.songs[0].id;if(view==='rj')render();}
 const rjSong=id=>(RJV.songs||[]).find(s=>s.id===id);
-const rjWk=()=>weekKey(now());
+// 주간 대상곡: 매주(일 06시) 곡 목록에서 3곡씩 돌아가며 · 운영자가 그 주만 직접 고를 수도 있어요 (cfg.rj.pick[주]=[곡id…])
+const RJ_PICKN=3,RJ_ANC='2026-11-29';
+function rjTargets(wk){const L=(RJV.songs||[]).map(s=>s.id).sort();if(!L.length)return [];const P=(rjCfg().pick||{})[wk];if(P&&P.length)return P.filter(id=>L.includes(id));
+ if(L.length<=RJ_PICKN)return L;const n=Math.round((Date.parse(wk+'T00:00:00Z')-Date.parse(RJ_ANC+'T00:00:00Z'))/(7*864e5)),st=((n*RJ_PICKN)%L.length+L.length)%L.length,out=[];for(let i=0;i<RJ_PICKN;i++)out.push(L[(st+i)%L.length]);return out;}
+const rjIsT=(id,wk)=>rjTargets(wk||rjWk()).includes(id);
+const rjWk=t=>weekKey(t||now());
 async function rjRankLoad(wk,id,force){const k=wk+'_'+id;if(RJV.rank[k]&&!force)return;RJV.rank[k]={loading:1,list:[]};
  try{const q=await db.collection('rjweek/'+k+'/s').get();RJV.rank[k]={list:q.docs.map(d=>d.data()).filter(r=>r.uid&&r.score>0).sort((a,b)=>b.score-a.score||b.acc-a.acc||(a.at||0)-(b.at||0)).slice(0,50)};}catch(e){RJV.rank[k]={list:[],err:1};}
  if(view==='rj'||(MODE==='admin'&&AS.tab==='rjcfg'))render();}
@@ -6317,19 +6322,19 @@ function rjThumb(s,cls){return s&&s.thumb?'<img class="'+(cls||'rjth')+'" src="r
 function vRj(){if(!rjOpen())return krClosed('환수장단');rjLoadSongs();const C=rjCfg(),R=rjAcc(),L=RJV.songs;
  let h='<section class="card rjcard"><div class="rjhero"><h2 class="serif">환수장단</h2><p>선계의 장단에 맞춰 <b>S D F · J K L</b> 여섯 줄을 두드려요.</p></div>';
  if(!rjPc())h+='<div class="rjpc">⌨️ 환수장단은 <b>PC 키보드 전용</b>이에요. 컴퓨터에서 접속해 주세요. (곡 목록과 순위는 볼 수 있어요)</div>';
- h+='<div class="rjinfo"><span class="rjday'+(rjLeft()?'':' done')+'">오늘의 보상 · 어떤 난이도든 곡을 끝까지 치면 <b>무작위 기운 '+C.ki+'개</b> <em>'+(rjLeft()?'남은 '+rjDayLeft()+'회'+(R.x?' + 추가 '+R.x+'회':''):'오늘 다 받았어요')+'</em></span><span class="muted">정확도 '+C.acc+'% 이상일 때 받아요 · 매일 오전 6시 초기화</span></div>';
+ h+='<div class="rjinfo"><span class="rjday'+(rjLeft()?'':' done')+'">오늘의 보상 · 어떤 난이도든 곡을 끝까지 치면 <b>무작위 기운 '+C.ki+'개</b> <em>'+(rjLeft()?'남은 '+rjDayLeft()+'회'+(R.x?' + 추가 '+R.x+'회':''):'오늘 다 받았어요')+'</em></span><span class="muted">정확도 '+C.acc+'% 이상일 때 받아요 · 매일 오전 6시 초기화</span></div>'+(RJV.songs&&RJV.songs.length?'<div class="rjinfo rjwtl">🎵 이번 주 장단 (주간 순위 보상 대상): <b>'+rjTargets(rjWk()).map(id=>esc((rjSong(id)||{}).title||id)).join(' · ')+'</b></div>':'');
  h+='<div class="rjset"><span>노트 속도 <button class="rjpm" data-rj="spd" data-v="-1">−</button><b>'+R.spd.toFixed(1)+'</b><button class="rjpm" data-rj="spd" data-v="1">+</button></span><span>싱크 <button class="rjpm" data-rj="off" data-v="-10">−</button><b>'+(R.off>0?'+':'')+R.off+'ms</b><button class="rjpm" data-rj="off" data-v="10">+</button><small class="muted">노트가 소리보다 늦게 맞는 느낌이면 +</small></span></div></section>';
  if(!L)return h+'<div class="card"><p class="muted">곡을 불러오는 중…</p></div>';
  if(!L.length)return h+'<div class="card"><p class="muted">아직 곡이 없어요.</p></div>';
  const s=rjSong(RJV.sel)||L[0];
- h+='<div class="row rjrow"><section class="card grow rjlist"><h3 class="serif">곡 선택</h3>'+L.map(x=>{const on=x.id===s.id;return '<button class="rjsong'+(on?' on':'')+'" data-rj="sel" data-id="'+esc(x.id)+'">'+rjThumb(x)+'<span class="rjst"><b>'+esc(x.title)+'</b><small>'+esc(x.artist||'')+' · BPM '+x.bpm+' · '+dgClock(Math.round(x.dur))+'</small><span class="rjlv">'+RJ_DK.map(d=>'<i class="rjd rjd-'+d+'">'+RJ_DIF[d][0]+' '+x.lv[d]+'</i>').join('')+'</span></span></button>';}).join('')+'</section>';
+ h+='<div class="row rjrow"><section class="card grow rjlist"><h3 class="serif">곡 선택</h3>'+L.map(x=>{const on=x.id===s.id;return '<button class="rjsong'+(on?' on':'')+'" data-rj="sel" data-id="'+esc(x.id)+'">'+rjThumb(x)+'<span class="rjst"><b>'+(rjIsT(x.id)?'<i class="rjwt">이번 주 장단</i>':'')+esc(x.title)+'</b><small>'+esc(x.artist||'')+' · BPM '+x.bpm+' · '+dgClock(Math.round(x.dur))+'</small><span class="rjlv">'+RJ_DK.map(d=>'<i class="rjd rjd-'+d+'">'+RJ_DIF[d][0]+' '+x.lv[d]+'</i>').join('')+'</span></span></button>';}).join('')+'</section>';
  // 선택한 곡
  h+='<section class="card rjsel"><div class="rjselh">'+rjThumb(s,'rjthb')+'<div><h3 class="serif">'+esc(s.title)+'</h3><p class="muted">'+esc(s.artist||'')+' · BPM '+s.bpm+'</p></div></div><div class="rjdiffs">'+RJ_DK.map(d=>{const b=R.best[s.id+'_'+d];return '<button class="rjdb rjd-'+d+(RJV.d===d?' on':'')+'" data-rj="dif" data-d="'+d+'"><b>'+RJ_DIF[d]+'</b><small>Lv.'+s.lv[d]+' · 노트 '+(s.nn&&s.nn[d]||'')+'</small><em>'+(b?rjRank(b.a/100)+' · '+fmt(b.s):'기록 없음')+'</em></button>';}).join('')+'</div>'+
   '<button class="btn rjgo" data-rj="go" '+(rjPc()?'':'disabled')+'>▶ '+RJ_DIF[RJV.d]+' 시작</button><p class="muted rjkey">S D F J K L · 길게 이어진 노트는 끝까지 누르고 있기 · Esc 그만두기</p></section></div>';
  // 주간 순위 (MAXIMUM)
  const wk=RJV.tab==='prev'?wkPrev(rjWk()):rjWk();rjRankLoad(wk,s.id);const RK=RJV.rank[wk+'_'+s.id];
  h+='<section class="card rjrk"><div class="rjrkh"><h3 class="serif">「'+esc(s.title)+'」 MAXIMUM 주간 순위</h3><div class="tmode"><button class="'+(RJV.tab!=='prev'?'on':'')+'" data-rj="tab" data-t="now">이번 주</button><button class="'+(RJV.tab==='prev'?'on':'')+'" data-rj="tab" data-t="prev">지난 주</button></div></div>'+
-  (C.wk.some(n=>n>0)?'<p class="muted">매주 일요일 오전 6시 정산 · 곡별 1위 무작위 기운 '+C.wk[0]+'개 · 2위 '+C.wk[1]+'개 · 3위 '+C.wk[2]+'개'+(C.wk[3]?' · 나머지 참여자 '+C.wk[3]+'개':'')+' (우편)</p>':'')+
+  (C.wk.some(n=>n>0)?(rjIsT(s.id,wk)?'<p class="rjwtn">🎵 '+(RJV.tab==='prev'?'지난 주':'이번 주')+' 장단 · 주간 보상 대상곡이에요</p>':'<p class="muted">이 곡은 '+(RJV.tab==='prev'?'지난 주':'이번 주')+' 보상 대상곡이 아니에요. 순위 기록만 남아요. (대상곡: '+rjTargets(wk).map(id=>esc((rjSong(id)||{}).title||id)).join(', ')+')</p>')+'<p class="muted">매주 일요일 오전 6시 정산 · 대상곡 3곡 각각 1위 무작위 기운 '+C.wk[0]+'개 · 2위 '+C.wk[1]+'개 · 3위 '+C.wk[2]+'개'+(C.wk[3]?' · 나머지 참여자 '+C.wk[3]+'개':'')+' (우편)</p>':'')+
   (!RK||RK.loading?'<p class="muted">불러오는 중…</p>':RK.err?'<p class="muted">순위를 불러오지 못했어요.</p>':!RK.list.length?'<p class="muted">아직 기록이 없어요. 첫 기록을 남겨 보세요!</p>':
    '<div class="rjrkl">'+RK.list.map((r,i)=>'<div class="rjrkr'+(r.uid===acc.uid?' me':'')+(i<3?' top t'+i:'')+'"><span class="no">'+(i+1)+'</span><span class="nm">'+esc(r.nick||'?')+'</span><span class="rk">'+rjRank(r.acc/100)+'</span><span class="ac">'+(r.acc/100).toFixed(2)+'%</span><b>'+fmt(r.score)+'</b></div>').join('')+'</div>')+'</section>';
  return h;}
@@ -6417,13 +6422,16 @@ function aRjCfg(){const C=rjCfg();if(!RJV.songs)rjLoadSongs().then(()=>{if(MODE=
  return '<div class="card adm"><h2>환수장단</h2>'+admOpenRow('rj',C.open)+
   '<div class="admrow"><label class="f">곡 완주 보상 · 무작위 기운<input type="number" id="rjKi" min="0" value="'+C.ki+'" style="width:70px"></label><label class="f">하루 보상 횟수<input type="number" id="rjDay" min="0" value="'+C.day+'" style="width:70px"></label><label class="f">보상 최소 정확도 %<input type="number" id="rjAc" min="0" max="100" value="'+C.acc+'" style="width:70px"></label></div>'+
   '<div class="admrow"><label class="f">곡별 MAXIMUM 주간 1위 기운<input type="number" id="rjW0" min="0" value="'+C.wk[0]+'" style="width:70px"></label><label class="f">2위<input type="number" id="rjW1" min="0" value="'+C.wk[1]+'" style="width:70px"></label><label class="f">3위<input type="number" id="rjW2" min="0" value="'+C.wk[2]+'" style="width:70px"></label><label class="f">나머지 참여자<input type="number" id="rjW3" min="0" value="'+C.wk[3]+'" style="width:70px"></label>'+(isMain()?'<button class="btn teal sm" data-x="rjSave">저장</button>':'')+'</div>'+
+  '<h3 class="serif adh3">이번 주 장단 (주간 보상 대상곡)</h3><p>'+rjTargets(rjWk()).map(id=>esc((rjSong(id)||{}).title||id)).join(' · ')+' <span class="muted">· 다음 주: '+rjTargets(rjWk(Date.now()+7*864e5)).map(id=>esc((rjSong(id)||{}).title||id)).join(' · ')+'</span></p>'+(L.length?'<div class="admrow">'+L.map(s=>'<label class="gmchk" style="color:inherit"><input type="checkbox" class="rjPk" value="'+esc(s.id)+'" '+(rjIsT(s.id)?'checked':'')+'>'+esc(s.title)+'</label>').join('')+(isMain()?'<button class="btn sm" data-x="rjPick">이번 주 대상곡 직접 정하기</button><button class="btn soft sm" data-x="rjPickAuto">자동으로</button>':'')+'</div>':'')+'<p class="muted">매주 일요일 오전 6시에 곡 목록에서 3곡씩 자동으로 돌아가요. 직접 정하면 이번 주에만 적용돼요.</p>'+
   '<p class="muted">완주 보상(하루 횟수)은 난이도와 상관없이 같아요. 주간 순위 보상은 곡별 MAXIMUM 순위 기준이고, 매주 일요일 오전 6시가 지나고 운영자가 이 사이트에 들어오면 곡마다 1·2·3위·나머지 참여자에게 우편으로 자동 발송돼요.</p>'+
   '<h3 class="serif adh3">추가 보상 횟수 지급</h3><div class="admrow"><label class="f">아이디<input id="rjXid" placeholder="유저 아이디" style="width:140px"></label><label class="f">추가 횟수<input type="number" id="rjXn" min="1" value="1" style="width:70px"></label>'+(isMain()?'<button class="btn sm" data-x="rjGrant">지급</button>':'')+'</div><p class="muted">하루 '+C.day+'회를 다 쓴 다음에 쓰이고, 날이 바뀌어도 남아요.</p>'+
   '<h3 class="serif adh3">곡 목록 · MAXIMUM 주간 순위</h3>'+(L.length?'<div class="admrow"><label class="f">곡<select id="rjSel">'+L.map(s=>'<option value="'+esc(s.id)+'" '+(s.id===sid?'selected':'')+'>'+esc(s.title)+' (N'+s.lv.n+'/H'+s.lv.h+'/M'+s.lv.m+')</option>').join('')+'</select></label><label class="f">주 (시작 날짜)<input type="date" id="rjWk" value="'+wk+'"></label><button class="btn soft sm" data-x="rjGo">보기</button></div>':'<p class="muted">곡이 없어요.</p>')+
   (!RK?'':RK.loading?'<p class="muted">불러오는 중…</p>':!RK.list.length?'<p class="muted">기록 없음</p>':'<table class="t"><tr><th>순위</th><th>닉네임</th><th>점수</th><th>정확도</th><th>최대 콤보</th><th></th></tr>'+RK.list.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.nick||'?')+'</td><td>'+fmt(r.score)+'</td><td>'+(r.acc/100).toFixed(2)+'%</td><td>'+(r.mc||0)+'</td><td>'+(isMain()?'<button class="btn red sm" data-x="rjDel" data-u="'+r.uid+'">삭제</button>':'')+'</td></tr>').join('')+'</table>')+'</div>';}
-MAIN_ONLY.add('rjSave');MAIN_ONLY.add('rjGrant');MAIN_ONLY.add('rjDel');
+MAIN_ONLY.add('rjSave');MAIN_ONLY.add('rjPick');MAIN_ONLY.add('rjPickAuto');MAIN_ONLY.add('rjGrant');MAIN_ONLY.add('rjDel');
 Object.assign(AD,{
  async rjSave(){const v=id=>Math.max(0,Math.floor(+document.getElementById(id).value||0));cfg.rj=Object.assign({},cfg.rj||{},{ki:v('rjKi'),day:v('rjDay'),acc:Math.min(100,v('rjAc')),wk:[v('rjW0'),v('rjW1'),v('rjW2'),v('rjW3')]});await saveGlobal('환수장단 보상 변경');render();},
+ async rjPick(){const v=[...document.querySelectorAll('.rjPk:checked')].map(e=>e.value);if(!v.length)return toast('곡을 골라 주세요.');const wk=rjWk();cfg.rj=Object.assign({},cfg.rj||{});cfg.rj.pick=Object.assign({},cfg.rj.pick||{},{[wk]:v});await saveGlobal('환수장단 이번 주 대상곡 지정');render();},
+ async rjPickAuto(){const wk=rjWk();cfg.rj=Object.assign({},cfg.rj||{});const P=Object.assign({},cfg.rj.pick||{});delete P[wk];cfg.rj.pick=P;await saveGlobal('환수장단 대상곡 자동');render();},
  rjGo(){AS.rjS=document.getElementById('rjSel').value;AS.rjwk=document.getElementById('rjWk').value||rjWk();render();},
  async rjGrant(){const id=(document.getElementById('rjXid').value||'').trim(),n=Math.max(1,Math.floor(+document.getElementById('rjXn').value||1));if(!id)return toast('아이디를 넣어 주세요.');
   const q=await db.collection('accounts').where('id','==',id).get();if(!q.docs.length)return toast('그 아이디를 찾을 수 없어요.');const d=q.docs[0],a=d.data(),rj=Object.assign({x:0},a.rj||{});rj.x=(rj.x||0)+n;
@@ -6432,7 +6440,7 @@ Object.assign(AD,{
 // 주간 순위 보상 정산 (운영자 접속 시) · spay/rj_<주>_<곡>
 async function rjSettle(){if(!acc||!isAdmin()||rjSettle.run)return;rjSettle.run=1;
  try{const C=rjCfg();if(!C.wk.some(n=>n>0))return;await rjLoadSongs();const wk=wkPrev(rjWk());
-  for(const s of RJV.songs||[]){const ref=db.doc('spay/rj_'+wk+'_'+s.id),o=await ref.get();if(o.exists&&o.data().state==='done')continue;
+  const T=rjTargets(wk);for(const s of (RJV.songs||[]).filter(x=>T.includes(x.id))){const ref=db.doc('spay/rj_'+wk+'_'+s.id),o=await ref.get();if(o.exists&&o.data().state==='done')continue;
    const q=await db.collection('rjweek/'+wk+'_'+s.id+'/s').get();const L=q.docs.map(d=>d.data()).filter(r=>r.uid&&r.score>0).sort((a,b)=>b.score-a.score||b.acc-a.acc||(a.at||0)-(b.at||0));
    const paid=(o.exists&&o.data().paid)||[];
    for(let i=0;i<L.length;i++){const r=L[i],n=C.wk[Math.min(i,3)];if(!n||paid.includes(r.uid))continue;const it={};for(let k=0;k<n;k++){const e=RJ_KI[Math.floor(Math.random()*RJ_KI.length)];it[e]=(it[e]||0)+1;}
