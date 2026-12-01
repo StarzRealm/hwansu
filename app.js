@@ -1071,7 +1071,9 @@ const THEMES={
  moon:{n:'달빛섬',ic:'🌕',img:'v/isl/moon_island.webp',q:ISLQ(36),N:36,wx:'firefly',cloud:'grayscale(1) brightness(.48) sepia(1) hue-rotate(190deg) saturate(1.8)',sky:'linear-gradient(180deg,#141b3f 0%,#2b3570 55%,#4a4f8c 100%)',p:3000,
   props:['달토끼 절구','반딧불 병','별 등롱','달맞이 정자','은빛 갈대','소원 돌탑'],pp:[100,50,60,150,40,80]},
  maple:{n:'단풍섬',ic:'🍂',img:'v/isl/maple_island.webp',q:ISLQ(36),N:36,wx:'leaf',cloud:'grayscale(.6) sepia(.7) saturate(1.5) hue-rotate(-8deg) brightness(1.03)',sky:'linear-gradient(180deg,#f2a36b 0%,#f8cf9c 55%,#fff1dc 100%)',p:3000,
-  props:['감나무','장독대','허수아비','낙엽 더미','곡식 수레','단풍 정자'],pp:[120,80,60,40,100,150]}};
+  props:['감나무','장독대','허수아비','낙엽 더미','곡식 수레','단풍 정자'],pp:[120,80,60,40,100,150]},
+ earth:{n:'땅의 섬',ic:'⛰️',img:'v/isl/earth_island.webp',q:ISLQ(36),N:36,wx:'leaf',bgm:'maple',sky:'linear-gradient(180deg,#f2b96a 0%,#f6d39a 45%,#fbe6c2 75%,#fdf1dc 100%)',p:50,ki:{earth:50},
+  props:['은행나무','황토 가마','옹기 장독대','돌탑','호박 원석 바위','곡식 볏단'],pp:[120,100,80,50,90,60]}};
 const THEME_KEYS=Object.keys(THEMES);
 const curIsl=()=>(VS.isl&&VS.isl!=='main'&&acc.vil&&(acc.vil.isls||[]).includes(VS.isl))?VS.isl:'main';
 const oIsl=o=>o.i||'main';
@@ -1094,7 +1096,7 @@ const cellH=()=>{const g=geo();return (g.q[2][1]-g.q[0][1])/g.N/2;};
 /* 바닥 그림을 발자국 평행사변형에 붙이기 (affine) — d: 이미지 속 마름모 [top x,y, right x,y, left x,y] */
 function flatImg(src,x,y,w,h,d,cls,attrs,z){const p=fpPts(x,y,w,h),e1=[d[2]-d[0],d[3]-d[1]],e2=[d[4]-d[0],d[5]-d[1]],s1=[p.R[0]-p.T[0],p.R[1]-p.T[1]],s2=[p.L[0]-p.T[0],p.L[1]-p.T[1]],det=e1[0]*e2[1]-e2[0]*e1[1];
  const i00=e2[1]/det,i01=-e2[0]/det,i10=-e1[1]/det,i11=e1[0]/det,a=s1[0]*i00+s2[0]*i10,b=s1[1]*i00+s2[1]*i10,c=s1[0]*i01+s2[0]*i11,dd=s1[1]*i01+s2[1]*i11,tx=p.T[0]-(a*d[0]+c*d[1]),ty=p.T[1]-(b*d[0]+dd*d[1]);
- return '<img class="'+cls+'" '+attrs+' src="'+src+'" alt="" draggable="false" style="transform:matrix('+[a,b,c,dd,tx,ty].map(n=>n.toFixed(4)).join(',')+');z-index:'+z+'">';}
+ return '<img class="'+cls+'" '+attrs+' src="'+src+'" alt="" draggable="false" style="width:'+(d[2]+1)+'px;height:'+(d[3]*2+.5)+'px;transform:matrix('+[a,b,c,dd,tx,ty].map(n=>n.toFixed(4)).join(',')+');z-index:'+z+'">';}
 const D_TILE=[32,0,64,16,0,16],D_POND=[80,0,160,40,0,40];
 function pathSrc(o){const k=curIsl(),h=((o.x*7+o.y*13)%4+4)%4+1;if(k!=='main')return 'v/path/'+k+'_'+h+'.webp';if((acc.vil.skin||'base')==='xm')return 'v/path/xm_'+h+'.webp';return 'v/path/main_'+h+'.webp';}
 function tileFlat(o,sel,bad){const n=+o.k.slice(5),t=tileSz(o),cls='vt'+(sel?' sel':'')+(bad?' bad':''),at='data-vo="'+o.u+'"',z=1+o.x+o.y;
@@ -1112,7 +1114,7 @@ function gridSvg(){const [lo,hi]=islBounds();let M='',m='';const P=v=>v[0].toFix
 const xmSky=()=>curIsl()==='main'&&acc.vil&&(acc.vil.skin||'base')==='xm';
 /* 구름 색은 미리 칠한 이미지로 (CSS filter는 모바일에서 큰 레이어 깜빡임 원인) */
 /* 구름은 움직이지 않음 (큰 레이어 애니메이션이 모바일에서 깜빡임·튕김 원인) */
-function skyHtml(){const k=curIsl(),tk=THEMES[k]?k:(xmSky()?'snow':''),ck=tk&&tk!=='main'&&['snow','blossom','moon','maple'].includes(tk)?' cl-'+tk:'';
+function skyHtml(){const k=curIsl(),tk=THEMES[k]?k:(xmSky()?'snow':''),ck=tk&&tk!=='main'&&['snow','blossom','moon','maple','earth'].includes(tk)?' cl-'+tk:'';
  return ['ca','cb','cc'].map(c=>'<div class="vclouds '+c+ck+'"></div>').join('');}
 function skyFront(){const k=curIsl(),T=THEMES[k],f=T?T.cloud:'none';return '';}
 const skyBg=()=>{const T=THEMES[curIsl()]||(xmSky()?THEMES.snow:null);return T?T.sky:'linear-gradient(180deg,#f3b9d6 0%,#e9cdf3 45%,#d9d4f5 75%,#cfd8f5 100%)';};
@@ -1147,7 +1149,7 @@ function wxStart(){const cv=document.getElementById('vwx'),kind=wxKind();if(!cv|
 const wxAttr=()=>WXSZ?' width="'+WXSZ.w+'" height="'+WXSZ.h+'"':'';
 /* 테마섬 배경음 */
 let IBGM=null;
-function islBgm(){const k=view==='village'?curIsl():'main',src=k!=='main'?'snd/isl_'+k+'.mp3':null;
+function islBgm(){const k=view==='village'?curIsl():'main',src=k!=='main'?'snd/isl_'+((THEMES[k]&&THEMES[k].bgm)||k)+'.mp3':null;
  if(IBGM&&IBGM.k===k)return;if(IBGM){IBGM.a.pause();IBGM=null;}if(!src||acc.bgmOff){SFX.bgmHold(0);return;}
  SFX.bgmHold(1);const a=new Audio(src);a.loop=true;a.volume=.45;a.play().catch(()=>{});IBGM={k,a};}
 /* 구경용 환수 (테마섬에서 돌아다니기) */
@@ -1162,10 +1164,10 @@ function islOpen(k){vilInit();const v=acc.vil;v.isls=v.isls||[];if(v.isls.includ
 function islShopHtml(){const v=acc.vil,own=v.isls||[],st=v.store||{};
  const ownK=THEME_KEYS.filter(k=>own.includes(k));
  return '<h2 class="shsec serif">테마섬</h2><p class="muted shnote">테마섬은 꾸미기 전용 섬이에요. 섬마다 전용 길·소품·배경음악·날씨가 있고, 마을 환수를 구경 보낼 수 있어요. 마을 화면 위쪽 섬 버튼으로 오가요.</p><div class="igrid">'+THEME_KEYS.map(k=>{const T=THEMES[k],o=own.includes(k);
-  return '<div class="icard2'+(o?' own':'')+'"><img class="iim" src="v/isl/t_'+k+'.webp" alt=""><div class="it"><b class="serif">'+T.ic+' '+T.n+'</b><small>전용 길 · 소품 '+T.props.length+'종 · 배경음악 · 날씨</small><span class="xinfo">'+(o?'보유 중':'<b>'+fmt(T.p)+'</b>환수코인')+'</span></div><div class="ibtn">'+(o?'<button class="btn soft" data-visl="'+k+'" data-view="village">가 보기</button>':'<button class="btn" data-buyisl="'+k+'">구매</button>')+'</div></div>';}).join('')+'</div>'+
+  return '<div class="icard2'+(o?' own':'')+'"><img class="iim" src="v/isl/t_'+k+'.webp" alt=""><div class="it"><b class="serif">'+T.ic+' '+T.n+'</b><small>'+(T.props.length?'전용 길 · 소품 '+T.props.length+'종 · 배경음악 · 날씨':'전용 배경 · 배경음악 · 날씨')+'</small><span class="xinfo">'+(o?'보유 중':'<b>'+fmt(T.p)+'</b>환수코인'+(T.ki?Object.entries(T.ki).map(([e,n])=>' + <b>'+n+'</b>'+ITEMS[KI[e]].n.replace('의 기운','')+' 기운').join(''):''))+'</span></div><div class="ibtn">'+(o?'<button class="btn soft" data-visl="'+k+'" data-view="village">가 보기</button>':'<button class="btn" data-buyisl="'+k+'">구매</button>')+'</div></div>';}).join('')+'</div>'+
   (ownK.length?'<h2 class="shsec serif">섬 전용 소품</h2><div class="decogrid">'+ownK.map(k=>{const T=THEMES[k];return T.props.map((n,i)=>{const kk='tp:'+k+':'+(i+1);return decoCard('v/tp/'+k+'_'+(i+1)+'.webp',n,T.n,T.pp[i],st[kk]||0,'data-buytp="'+kk+'"');}).join('');}).join('')+'</div>':'');}
-function islBuy(k){const T=THEMES[k];if(!T)return;vilInit();if((acc.vil.isls||[]).includes(k))return toast('이미 가지고 있어요.');if(acc.coins<T.p)return toast('환수코인이 부족해요.');
- confirmBox('테마섬',T.n+'을(를) '+fmt(T.p)+'환수코인으로 열까요?',()=>{if(acc.coins<T.p)return;acc.coins-=T.p;islOpen(k);SFX.play('fanfare');toast(T.n+'이(가) 열렸어요! 마을 화면 위쪽 버튼으로 가 보세요.');commit();});}
+function islBuy(k){const T=THEMES[k];if(!T)return;vilInit();if((acc.vil.isls||[]).includes(k))return toast('이미 가지고 있어요.');const C={c:T.p,ki:T.ki||{}},lk=costLack(C);if(lk.length)return toast(lk.join(', ')+'이(가) 부족해요.');
+ confirmBox('테마섬',T.n+'을(를) '+costTxt(C)+'(으)로 열까요?',()=>{if(costLack(C).length)return;payCost(C);islOpen(k);SFX.play('fanfare');toast(T.n+'이(가) 열렸어요! 마을 화면 위쪽 버튼으로 가 보세요.');commit();});}
 function tpBuy(kk){const I=tpInfo(kk);if(!I)return;vilInit();if(!(acc.vil.isls||[]).includes(I.t))return;if(acc.coins<I.p)return toast('환수코인이 부족해요.');acc.coins-=I.p;acc.vil.store[kk]=(acc.vil.store[kk]||0)+1;SFX.play('buy');toast(I.n+'을(를) '+THEMES[I.t].n+' 보관함에 넣었어요.');commit();}
 function vBoundsFix(){if(curIsl()!=='main')return;const v=acc.vil,[lo,hi]=islBounds();v.b.concat(v.o.filter(inIsl)).forEach(o=>{const f=fpOf(o);if(f.x<lo||f.y<lo||f.x+f.w>hi||f.y+f.h>hi)vFreeFor(o);});
  vilPets().forEach(p=>{if(p.vb||p.isl)return;const z=petSz(p);if(p.vx<lo||p.vy<lo||p.vx+z>hi||p.vy+z>hi){const c=vilFreeCell(z);p.vx=c[0];p.vy=c[1];}});}
@@ -1194,6 +1196,8 @@ document.addEventListener('pointerup',vpEnd,true);document.addEventListener('poi
 document.addEventListener('click',ev=>{if(VP.moved&&ev.target.closest&&ev.target.closest('#vview,.admvv')){ev.stopPropagation();ev.preventDefault();VP.moved=false;}},true);
 Object.assign(SPR,{"conv_1":[96,129,47.0,97.2,31,87],"conv_2":[96,129,47.0,97.2,35,87],"conv_3":[128,172,63.5,129.0,60,115],"conv_4":[128,172,63.5,129.0,44,115],"conv_5":[160,216,79.5,161.5,52,145]});
 Object.assign(SPR,{"kd_fire":[64,86,32.0,67.2,36,48],"kd_water":[64,86,32.0,67.2,47,50],"kd_wood":[64,86,32.0,67.2,40,52],"kd_earth":[64,86,32.0,67.2,46,50],"kd_metal":[64,86,32.0,67.2,38,50],"kd_yy":[64,86,32.0,67.2,33,46]});
+
+Object.assign(SPR,{"tp_earth_1":[64,86,32.0,67.2,28,52],"tp_earth_2":[64,86,32.0,67.2,41,48],"tp_earth_3":[64,86,32.0,67.2,37,50],"tp_earth_4":[64,86,32.0,67.2,36,40],"tp_earth_5":[64,86,32.0,67.2,42,50],"tp_earth_6":[64,86,32.0,67.2,28,47]});
 /* ================= 선계 마을 (아이소메트릭 24×24) ================= */
 // 48×48칸 · 한 칸 32×16 (아이소메트릭)
 const VG=48,VX0=1024,VY0=362,VMW=2048,VMH=1536,CW=32,CH=16;
