@@ -5402,6 +5402,9 @@ const UE_K={prep:10,n0:36,nw:.34,start:25,sum:10,gam:20,cap:80,rt:20,bt:60,bt2:7
  dmg:[0,9,20,44,96,210,470,1050,4500,14000],rate:[0,1,1.05,1.1,1.15,1.2,1.3,1.4,1.5,1.7],rng:[0,2.6,3.4,3.4,4.4,4.4,5.4,6.6,8,99],
  upA:.12,upC0:6,upC1:2,sell:[0,4,8,16,32,64,128,256,0,0],
  sumP:[0,.70,.22,.064,.0145,.0013,.0002,0,0,0],gamP:[.55,0,0,0,.234,.14,.05,.01,.004,.012]};
+/* 새 확률: 12/6(일) 오전 6시 주간 초기화부터 자동 적용 — 그 전 주 기록은 옛 확률 그대로 */
+const UE_P2_FROM='2026-12-06',UE_P2={sumP:[0,.50001,.331,.102,.051,.008,.005,.002,.0008,.00019],gamP:[.55,0,0,0,.292,.14,.01,.005,.002,.001]};
+function ueP(k){try{if(weekKey(now())>=UE_P2_FROM)return UE_P2[k];}catch(e){}return UE_K[k];}
 const UE_TYM={v:{d:.72,r:1.45},x:{d:1.5,r:.72},n:{d:.86,r:1}};
 // 보스 라운드 · 보상 (영기 + 선택권 등급)
 const UE_BR={24:{b:1,ki:50,t:[4]},37:{b:2,ki:50,t:[5]},58:{b:3,ki:50,t:[5]},79:{b:4,ki:70,t:[6]},90:{b:5,ki:100,t:[6]},95:{b:6,ki:150,t:[6]},100:{b:7,ki:100,t:[5,5]},103:{b:8,ki:100,t:[6]},105:{b:9,ki:100,t:[5,5]},107:{b:10,ki:150,t:[7]},108:{b:11,ki:0,t:[]}};
@@ -5445,8 +5448,8 @@ function uePlace(G,U,pref){const E=ueEmpty(G);if(!E.length)return -1;let i=pref!
 function ueArrange(G){const L=G.u.map((u,i)=>u?{u,i}:null).filter(Boolean).sort((a,b)=>b.u.g-a.u.g);const N=new Array(G.u.length).fill(null);const free=new Set(G.u.map((_,i)=>i));
  for(const o of L){const i=ueBestSlot(G,o.u.g,[...free],N);N[i]=o.u;free.delete(i);}
  G.u=N;G.ev.push(['arr']);}
-function ueSummon(G){if(G.ki<UE_K.sum)return 'ki';if(!ueEmpty(G).length)return 'full';G.ki-=UE_K.sum;G.sumN++;G.stat.sum++;const g=ueRollG(G,UE_K.sumP)||1,U=ueU(g,ueRollT(G)),i=uePlace(G,U);G.ev.push(['sum',i,g]);if(g>=6)G.ev.push(['hi',i,g]);return i;}
-function ueGamble(G){if(G.ki<UE_K.gam)return 'ki';if(!ueEmpty(G).length)return 'full';G.ki-=UE_K.gam;G.stat.gam++;const g=ueRollG(G,UE_K.gamP);if(!g){G.ev.push(['gfail']);return 'fail';}const U=ueU(g,ueRollT(G)),i=uePlace(G,U);G.ev.push(['sum',i,g]);if(g>=6)G.ev.push(['hi',i,g]);return i;}
+function ueSummon(G){if(G.ki<UE_K.sum)return 'ki';if(!ueEmpty(G).length)return 'full';G.ki-=UE_K.sum;G.sumN++;G.stat.sum++;const g=ueRollG(G,ueP('sumP'))||1,U=ueU(g,ueRollT(G)),i=uePlace(G,U);G.ev.push(['sum',i,g]);if(g>=6)G.ev.push(['hi',i,g]);return i;}
+function ueGamble(G){if(G.ki<UE_K.gam)return 'ki';if(!ueEmpty(G).length)return 'full';G.ki-=UE_K.gam;G.stat.gam++;const g=ueRollG(G,ueP('gamP'));if(!g){G.ev.push(['gfail']);return 'fail';}const U=ueU(g,ueRollT(G)),i=uePlace(G,U);G.ev.push(['sum',i,g]);if(g>=6)G.ev.push(['hi',i,g]);return i;}
 function ueCanMerge(G,a,b){const A=G.u[a],B=G.u[b];return !!(A&&B&&a!==b&&A.g===B.g&&A.ty===B.ty&&A.g<=4);}
 function ueMerge(G,a,b){if(!ueCanMerge(G,a,b))return 0;const g=G.u[a].g+1,N=ueU(g,ueRollT(G));N.born=G.t;G.u[a]=null;G.u[b]=N;G.stat.mrg++;G.ev.push(['mrg',b,g]);if(g>=6)G.ev.push(['hi',b,g]);return N;}
 function ueAutoMerge(G,maxG){maxG=Math.min(4,maxG||4);let n=0,again=1;while(again){again=0;for(let g=1;g<=maxG;g++)for(const ty of UE_TY){const L=[];G.u.forEach((x,i)=>{if(x&&x.g===g&&x.ty===ty)L.push(i);});while(L.length>=2){const a=L.pop(),b=L.pop();ueMerge(G,a,b);n++;again=1;}}}return n;}
