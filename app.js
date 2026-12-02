@@ -781,14 +781,27 @@ function hasGuest(){return Object.keys(acc.dex||{}).some(k=>isGuest(+k)||isXmasN
 function vGuest(){const sr=S.gsr||'s1',G=GSP[sr],L=gspOf(sr);
  const inSlot=acc.slots.map((q,i)=>q&&spSer(q.no)===sr?'<div class="gsl"><img class="px" src="'+img(q.no)+'" alt=""><span><b>'+esc(NAMES[q.no])+'</b><small>슬롯 '+(i+1)+' · '+stN(q)+' · Lv '+q.lv+'</small></span><button class="btn sm teal" data-gsend="'+i+'" '+(L.length>=GSP_MAX?'disabled':'')+'>'+(L.length>=GSP_MAX?'공간이 가득 찼어요':'공간으로 보내기')+'</button></div>':'').join('');
  return '<div class="tmode">'+Object.keys(GSP).map(k=>'<button class="'+(sr===k?'on':'')+'" data-gsr="'+k+'"><b class="gspno">'+GSP[k].no+'</b>'+GSP[k].n+' ('+gspOf(k).length+'/'+GSP_MAX+')</button>').join('')+'</div>'+
-  '<div class="groom gr-'+sr+'" style="background-image:url('+G.bg+'?'+IMG_V+')"><div class="grh">'+(sr==='sx'?'<span class="xtag">EVENT</span>':'<img src="i/tag_'+(sr==='s03'?'palgwae':'starz')+'.png?'+IMG_V+'" alt="GUEST" class="guestb" onerror="'+(sr==='s03'?"this.onerror=null;this.src='i/tag_guest.png'":GTAG_FB)+'">')+'<b class="serif"><span class="gspno2">'+G.no+'</span>'+G.n+'</b><span class="chip">'+L.length+' / '+GSP_MAX+'</span>'+(sr==='sx'&&typeof decoOwn==='function'&&(decoOwn('fr_wreath')||decoOwn('fx_snow'))?'<button class="btn sm soft grdeco" data-decoopen="1">꾸미기</button>':'')+'<small>'+(sr==='sx'?'성탄알 환수 전용 공간':(sr==='s03'?'팔괘운':'스타즈렐름')+' 환수 전용 공간')+' · 상태가 줄지 않아요 · 눌러서 성장 슬롯으로 데려가기</small></div><div class="grpets">'+
-  (L.length?L.map((q,k)=>'<button class="grp" data-gsp="'+sr+':'+k+'" style="animation-delay:-'+(k*0.37%3).toFixed(2)+'s"><img class="px" src="'+img(q.no)+'" alt=""><span class="bn">'+esc(NAMES[q.no])+'<small>'+stN(q)+' · Lv '+q.lv+'</small></span></button>').join(''):'<p class="grempty">아직 이 공간에 있는 환수가 없어요.</p>')+'</div></div>'+
+  '<div class="groom gr-'+sr+(S.gArr||L.some(q=>q.gx!=null)?' gfree':'')+'" style="background-image:url('+G.bg+'?'+IMG_V+')"><div class="grh">'+(sr==='sx'?'<span class="xtag">EVENT</span>':'<img src="i/tag_'+(sr==='s03'?'palgwae':'starz')+'.png?'+IMG_V+'" alt="GUEST" class="guestb" onerror="'+(sr==='s03'?"this.onerror=null;this.src='i/tag_guest.png'":GTAG_FB)+'">')+'<b class="serif"><span class="gspno2">'+G.no+'</span>'+G.n+'</b><span class="chip">'+L.length+' / '+GSP_MAX+'</span>'+(sr==='sx'&&typeof decoOwn==='function'&&(decoOwn('fr_wreath')||decoOwn('fx_snow'))?'<button class="btn sm soft grdeco" data-decoopen="1">꾸미기</button>':'')+(L.length?'<button class="btn sm '+(S.gArr?'teal':'soft')+' grarr" data-garr="1">'+(S.gArr?'✔ 배치 완료':'✥ 자리 옮기기')+'</button>'+(S.gArr&&L.some(q=>q.gx!=null)?'<button class="btn sm soft" data-greset="'+sr+'">자리 초기화</button>':''):'')+'<small>'+(S.gArr?'환수를 끌어서 원하는 곳에 놓아 주세요 · 다 옮기면 [배치 완료]':(sr==='sx'?'성탄알 환수 전용 공간':(sr==='s03'?'팔괘운':'스타즈렐름')+' 환수 전용 공간')+' · 상태가 줄지 않아요 · 눌러서 성장 슬롯으로 데려가기')+'</small></div><div class="grpets'+(S.gArr?' arr':'')+(L.some(q=>q.gx!=null)?' hasfree':'')+'">'+
+  (L.length?(L.some(q=>q.gx!=null)&&L.forEach((q,k)=>{if(q.gx==null){q.gx=12+(k%7)*12.6;q.gy=72+Math.floor(k/7)%2*14;}}),L).map((q,k)=>'<button class="grp'+(q.gx!=null?' free':'')+'" data-gsp="'+sr+':'+k+'" style="animation-delay:-'+(k*0.37%3).toFixed(2)+'s'+(q.gx!=null?';left:'+q.gx+'%;top:'+q.gy+'%;z-index:'+(10+Math.round(q.gy)):'')+'"><img class="px" src="'+img(q.no)+'" alt=""><span class="bn">'+esc(NAMES[q.no])+'<small>'+stN(q)+' · Lv '+q.lv+'</small></span></button>').join(''):'<p class="grempty">아직 이 공간에 있는 환수가 없어요.</p>')+'</div></div>'+
   '<div class="card"><h2>성장 슬롯의 '+G.n+' 환수</h2>'+(inSlot||'<p class="muted">성장 슬롯에 '+(sr==='sx'?'성탄알 환수가':'이 시리즈의 스타즈렐름 환수가')+' 없어요.</p>')+'</div>'+(sr==='sx'?xmShowcase():'');}
 /* 선계 성탄 마을: 성탄알 도감 진열장 (획득하면 불이 들어와요) */
 function xmShowcase(){const L=[];for(let i=221;i<282;i++)if(FORMS[i])L.push(i);const got=L.filter(i=>acc.dex[i]).length;
  const rows={};L.forEach(i=>{const st=FORMS[i].st||1;(rows[st]=rows[st]||[]).push(i);});
  return '<div class="card xshow"><h2>🎄 성탄 진열장 <small>'+got+' / '+L.length+'</small></h2><div class="xbar"><i style="width:'+Math.round(got/L.length*100)+'%"></i></div><p class="muted">성탄알 환수는 이벤트 환수라 해방할 수 없어요. 대신 한 번 만나기만 해도 진열장과 도감에 불이 들어와요.</p>'+
   Object.keys(rows).sort((a,b)=>a-b).map(st=>'<div class="xsrow"><b class="xsst">'+st+'단계</b><div class="xsgrid">'+rows[st].map(i=>{const on=!!acc.dex[i];return '<div class="xsc'+(on?' on':'')+'" data-tip="'+i+'">'+(on?'<img class="px" src="'+img(i)+'" alt="" loading="lazy">':silTag(i))+'<span>'+(on?esc(NAMES[i]):'???')+'</span></div>';}).join('')+'</div></div>').join('')+'</div>';}
+
+/* 전용 공간 자유 배치: [자리 옮기기]를 켜고 환수를 끌어다 놓아요 · 위치는 공간 크기에 대한 % (화면 크기가 달라도 같은 자리) */
+function gspArrDown(e){if(!S.gArr||view!=='guest')return;const el=e.target.closest('.grp');if(!el)return;const room=el.closest('.grpets');if(!room)return;e.preventDefault();
+ const [sr,k]=el.dataset.gsp.split(':'),q=gspOf(sr)[+k];if(!q)return;const R=(q.gx==null?el.closest('.groom'):room).getBoundingClientRect();
+ // 처음 옮기는 환수는 지금 보이는 자리에서 출발
+ if(q.gx==null){room.querySelectorAll('.grp').forEach(b=>{const [s2,k2]=b.dataset.gsp.split(':'),q2=gspOf(s2)[+k2];if(!q2||q2.gx!=null)return;const r=b.getBoundingClientRect();q2.gx=Math.max(4,Math.min(96,Math.round(((r.left+r.width/2-R.left)/R.width*100)*10)/10));q2.gy=Math.max(12,Math.min(92,Math.round(((r.top+r.height/2-R.top)/R.height*100)*10)/10));});render();
+  const nb=document.querySelector('.grpets .grp[data-gsp="'+sr+':'+k+'"]');if(!nb)return;return gspArrDown({target:nb,preventDefault(){},pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY});}
+ el.classList.add('drag');try{el.setPointerCapture&&el.setPointerCapture(e.pointerId);}catch(_){}
+ const mv=ev=>{const x=Math.max(4,Math.min(96,(ev.clientX-R.left)/R.width*100)),y=Math.max(12,Math.min(92,(ev.clientY-R.top)/R.height*100));q.gx=Math.round(x*10)/10;q.gy=Math.round(y*10)/10;el.style.left=q.gx+'%';el.style.top=q.gy+'%';el.style.zIndex=10+Math.round(q.gy);};
+ const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);el.classList.remove('drag');save();};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);}
+try{document.addEventListener('pointerdown',gspArrDown,true);}catch(e){}
+function gspReset(sr){gspOf(sr).forEach(q=>{delete q.gx;delete q.gy;});SFX.play('tap');commit();}
 /* ================= 행동 ================= */
 const P=()=>acc.slots[sel];
 function take(id,n=1){if((acc.inv[id]||0)<n){toast(ITEMS[id].n+'이(가) 부족해요.');return false;}acc.inv[id]-=n;return true;}
@@ -5402,6 +5415,9 @@ const UE_K={prep:10,n0:36,nw:.34,start:25,sum:10,gam:20,cap:80,rt:20,bt:60,bt2:7
  dmg:[0,9,20,44,96,210,470,1050,4500,14000],rate:[0,1,1.05,1.1,1.15,1.2,1.3,1.4,1.5,1.7],rng:[0,2.6,3.4,3.4,4.4,4.4,5.4,6.6,8,99],
  upA:.12,upC0:6,upC1:2,sell:[0,4,8,16,32,64,128,256,0,0],
  sumP:[0,.70,.22,.064,.0145,.0013,.0002,0,0,0],gamP:[.55,0,0,0,.234,.14,.05,.01,.004,.012]};
+/* 새 확률: 12/6(일) 오전 6시 주간 초기화부터 자동 적용 — 그 전 주 기록은 옛 확률 그대로 */
+const UE_P2_FROM='2026-12-06',UE_P2={sumP:[0,.50001,.331,.102,.051,.008,.005,.002,.0008,.00019],gamP:[.55,0,0,0,.292,.14,.01,.005,.002,.001]};
+function ueP(k){try{if(weekKey(now())>=UE_P2_FROM)return UE_P2[k];}catch(e){}return UE_K[k];}
 const UE_TYM={v:{d:.72,r:1.45},x:{d:1.5,r:.72},n:{d:.86,r:1}};
 // 보스 라운드 · 보상 (영기 + 선택권 등급)
 const UE_BR={24:{b:1,ki:50,t:[4]},37:{b:2,ki:50,t:[5]},58:{b:3,ki:50,t:[5]},79:{b:4,ki:70,t:[6]},90:{b:5,ki:100,t:[6]},95:{b:6,ki:150,t:[6]},100:{b:7,ki:100,t:[5,5]},103:{b:8,ki:100,t:[6]},105:{b:9,ki:100,t:[5,5]},107:{b:10,ki:150,t:[7]},108:{b:11,ki:0,t:[]}};
@@ -5445,8 +5461,8 @@ function uePlace(G,U,pref){const E=ueEmpty(G);if(!E.length)return -1;let i=pref!
 function ueArrange(G){const L=G.u.map((u,i)=>u?{u,i}:null).filter(Boolean).sort((a,b)=>b.u.g-a.u.g);const N=new Array(G.u.length).fill(null);const free=new Set(G.u.map((_,i)=>i));
  for(const o of L){const i=ueBestSlot(G,o.u.g,[...free],N);N[i]=o.u;free.delete(i);}
  G.u=N;G.ev.push(['arr']);}
-function ueSummon(G){if(G.ki<UE_K.sum)return 'ki';if(!ueEmpty(G).length)return 'full';G.ki-=UE_K.sum;G.sumN++;G.stat.sum++;const g=ueRollG(G,UE_K.sumP)||1,U=ueU(g,ueRollT(G)),i=uePlace(G,U);G.ev.push(['sum',i,g]);if(g>=6)G.ev.push(['hi',i,g]);return i;}
-function ueGamble(G){if(G.ki<UE_K.gam)return 'ki';if(!ueEmpty(G).length)return 'full';G.ki-=UE_K.gam;G.stat.gam++;const g=ueRollG(G,UE_K.gamP);if(!g){G.ev.push(['gfail']);return 'fail';}const U=ueU(g,ueRollT(G)),i=uePlace(G,U);G.ev.push(['sum',i,g]);if(g>=6)G.ev.push(['hi',i,g]);return i;}
+function ueSummon(G){if(G.ki<UE_K.sum)return 'ki';if(!ueEmpty(G).length)return 'full';G.ki-=UE_K.sum;G.sumN++;G.stat.sum++;const g=ueRollG(G,ueP('sumP'))||1,U=ueU(g,ueRollT(G)),i=uePlace(G,U);G.ev.push(['sum',i,g]);if(g>=6)G.ev.push(['hi',i,g]);return i;}
+function ueGamble(G){if(G.ki<UE_K.gam)return 'ki';if(!ueEmpty(G).length)return 'full';G.ki-=UE_K.gam;G.stat.gam++;const g=ueRollG(G,ueP('gamP'));if(!g){G.ev.push(['gfail']);return 'fail';}const U=ueU(g,ueRollT(G)),i=uePlace(G,U);G.ev.push(['sum',i,g]);if(g>=6)G.ev.push(['hi',i,g]);return i;}
 function ueCanMerge(G,a,b){const A=G.u[a],B=G.u[b];return !!(A&&B&&a!==b&&A.g===B.g&&A.ty===B.ty&&A.g<=4);}
 function ueMerge(G,a,b){if(!ueCanMerge(G,a,b))return 0;const g=G.u[a].g+1,N=ueU(g,ueRollT(G));N.born=G.t;G.u[a]=null;G.u[b]=N;G.stat.mrg++;G.ev.push(['mrg',b,g]);if(g>=6)G.ev.push(['hi',b,g]);return N;}
 function ueAutoMerge(G,maxG){maxG=Math.min(4,maxG||4);let n=0,again=1;while(again){again=0;for(let g=1;g<=maxG;g++)for(const ty of UE_TY){const L=[];G.u.forEach((x,i)=>{if(x&&x.g===g&&x.ty===ty)L.push(i);});while(L.length>=2){const a=L.pop(),b=L.pop();ueMerge(G,a,b);n++;again=1;}}}return n;}
@@ -6403,6 +6419,8 @@ function vRj(){if(!rjOpen())return krClosed('환수장단');rjLoadSongs();const 
 // ---- 플레이 ----
 async function rjAudio(){if(!RJV.ac){const AC=window.AudioContext||window.webkitAudioContext;RJV.ac=new AC();}if(RJV.ac.state==='suspended')await RJV.ac.resume();return RJV.ac;}
 async function rjStart(){const s=rjSong(RJV.sel),d=RJV.d;if(!s||!rjPc())return;
+ /* 두 번 눌림(더블클릭 · 스페이스로 시작 버튼이 다시 눌림) 막기: 불러오는 중·연주 중이면 무시 · 남은 소리는 먼저 끄기 */
+ if(RJV.busy||(RJV.G&&!RJV.res))return;RJV.busy=1;try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();}catch(e){}rjStop();
  const L=document.getElementById('layer');L.innerHTML='<div class="dgw rjw" id="rjw"><div class="rjload">「'+esc(s.title)+'」 불러오는 중…</div></div>';
  try{const ac=await rjAudio();if(!RJV.charts[s.id]){const r=await fetch('rj/'+s.id+'.json?'+IMG_V);RJV.charts[s.id]=await r.json();}
   if(!RJV.bufs[s.id]){const r=await fetch('rj/'+s.id+'.mp3?'+IMG_V);RJV.bufs[s.id]=await ac.decodeAudioData(await r.arrayBuffer());}
@@ -6412,9 +6430,9 @@ async function rjStart(){const s=rjSong(RJV.sel),d=RJV.d;if(!s||!rjPc())return;
   L.innerHTML='<div class="dgw rjw" id="rjw"><canvas id="rjc"></canvas><div class="rjhud"><div class="rjtt">'+rjThumb(s,'rjths')+'<div><b>'+esc(s.title)+'</b><small class="rjd-'+d+'">'+RJ_DIF[d]+' Lv.'+s.lv[d]+'</small></div></div><div class="rjsc"><small>SCORE</small><b id="rjS">0</b><small id="rjA">100.00%</small></div><button class="rjq" data-rjb="quit">Esc 그만두기</button></div><div class="rjov" id="rjov"></div></div>';
   const src=ac.createBufferSource();src.buffer=RJV.bufs[s.id];src.connect(ac.destination);const lead=2.2;RJV.t0=ac.currentTime+lead;src.start(RJV.t0);RJV.src=src;
   rjKeysOn();cancelAnimationFrame(RJV.raf);RJV.raf=requestAnimationFrame(rjLoop);
- }catch(e){console.warn(e);L.innerHTML='';toast('곡을 불러오지 못했어요. 잠시 뒤 다시 해 주세요.');}}
+ }catch(e){console.warn(e);RJV.G=null;L.innerHTML='';toast('곡을 불러오지 못했어요. 잠시 뒤 다시 해 주세요.');}finally{RJV.busy=0;}}
 function rjNow(){return (RJV.ac.currentTime-RJV.t0)*1000-rjAcc().off;}
-function rjKeysOn(){rjKeysOff();RJV.keyH=e=>{if(!RJV.G||RJV.res)return;if(e.code==='Escape'){e.preventDefault();return rjQuit();}const l=RJ_KEYS.indexOf(e.code);if(l<0)return;e.preventDefault();if(e.repeat||RJV.G.down[l])return;rjPress(RJV.G,l,rjNow());};
+function rjKeysOn(){rjKeysOff();RJV.keyH=e=>{if(!RJV.G||RJV.res)return;if(e.code==='Escape'){e.preventDefault();return rjQuit();}const l=RJ_KEYS.indexOf(e.code);if(l<0){if(['Space','Enter','NumpadEnter','Tab','ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.code)){e.preventDefault();e.stopPropagation();}return;}e.stopPropagation();e.preventDefault();if(e.repeat||RJV.G.down[l])return;rjPress(RJV.G,l,rjNow());};
  RJV.keyU=e=>{if(!RJV.G||RJV.res)return;const l=RJ_KEYS.indexOf(e.code);if(l<0)return;e.preventDefault();rjRelease(RJV.G,l,rjNow());};
  addEventListener('keydown',RJV.keyH,true);addEventListener('keyup',RJV.keyU,true);RJV.blur=()=>{if(RJV.G)for(let l=0;l<6;l++)if(RJV.G.down[l])rjRelease(RJV.G,l,rjNow());};addEventListener('blur',RJV.blur);}
 function rjKeysOff(){if(RJV.keyH)removeEventListener('keydown',RJV.keyH,true);if(RJV.keyU)removeEventListener('keyup',RJV.keyU,true);if(RJV.blur)removeEventListener('blur',RJV.blur);RJV.keyH=RJV.keyU=RJV.blur=null;}
@@ -6471,7 +6489,7 @@ function rjResult(){const r=RJV.res;if(!r)return;const G=r.G,s=G.song,C=rjCfg(),
   '<p class="rjgot">'+(r.got?'보상 · 무작위 기운 '+C.ki+'개: <b>'+rjKiTxt(r.got)+'</b>'+(r.how==='x'?' (추가 횟수 사용)':''):!r.ok?'정확도 '+C.acc+'% 이상이면 보상을 받아요.':C.ki?'오늘 보상은 다 받았어요. 기록은 계속 올릴 수 있어요.':'')+'</p>'+
   '<div class="rjbtns"><button class="btn" data-rjb="again">다시 하기</button><button class="btn soft" data-rjb="close">곡 선택으로</button></div></div>';}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-rjb]');if(!t)return;e.stopPropagation();const a=t.dataset.rjb;
- if(a==='quit')return rjQuit();if(a==='again'){RJV.res=null;return rjStart();}if(a==='close'){RJV.res=null;RJV.G=null;document.getElementById('layer').innerHTML='';render();}},true);
+ if(a==='quit')return rjQuit();if(a==='again'){RJV.res=null;RJV.G=null;return rjStart();}if(a==='close'){RJV.res=null;RJV.G=null;document.getElementById('layer').innerHTML='';render();}},true);
 document.addEventListener('click',e=>{const t=e.target.closest('[data-rj]');if(!t||t.disabled)return;e.stopPropagation();const a=t.dataset.rj,R=rjAcc();
  if(a==='sel'){RJV.sel=t.dataset.id;SFX.play('tap');return render();}
  if(a==='dif'){RJV.d=t.dataset.d;SFX.play('tap');return render();}
@@ -6725,7 +6743,9 @@ document.addEventListener('click',async ev=>{const t=ev.target.closest('button,[
  if(ds.twtab){TV.tab=ds.twtab;if(ds.twtab==='rank')loadTower();return render();}
  if(ds.twreload){TV.rank=null;render();return loadTower();}
  if(ds.gsr){S.gsr=ds.gsr;return render();}
- if(ds.gsp){const [sr,k]=ds.gsp.split(':');return gspModal(sr,+k);}
+ if(ds.garr){S.gArr=!S.gArr;if(!S.gArr)save();return render();}
+ if(ds.greset)return confirmBox('자리 초기화','이 공간 환수들의 자리를 처음처럼 되돌릴까요?',()=>{closeLayer();gspReset(ds.greset);});
+ if(ds.gsp){if(S.gArr)return;const [sr,k]=ds.gsp.split(':');return gspModal(sr,+k);}
  if(ds.gmv){const [sr,k,i]=ds.gmv.split(':');return gspMove(sr,+k,+i);}
  if(ds.gsend!=null)return gspSend(+ds.gsend);
  if(ds.buyslot||ds.slotadd){if(acc.slots.length>=MAX_SLOTS)return toast('슬롯은 최대 '+MAX_SLOTS+'칸이에요.');

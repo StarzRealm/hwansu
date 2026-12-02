@@ -3445,3 +3445,14 @@ small.rjd-n,small.rjd-h,small.rjd-m{padding:0 6px;border-radius:6px;color:#fff}
 .trmod .trimg img{width:72px;height:72px}
 @media (max-width:640px){.trfx{width:180px;height:180px}}
 .trlc.nx>img:first-child{filter:none;animation:trlNx 1.6s ease-in-out infinite}@keyframes trlNx{50%{transform:translateY(-3px)}}
+/* 전용 공간 자유 배치 */
+.grpets .grp.free{position:absolute;translate:-50% -50%;margin:0;pointer-events:auto}
+.groom>.grpets.hasfree{position:absolute;inset:0;padding:0;margin:0;max-width:none;z-index:4;pointer-events:none}
+.groom.has-wreath>.grpets.hasfree{margin:0}
+.grpets.arr .grp{cursor:grab;touch-action:none;animation:none;outline:2px dashed rgba(255,240,170,.75);outline-offset:-4px;border-radius:12px}
+.grpets.arr .grp.drag{cursor:grabbing;outline-color:#ffd36e;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+.grpets.arr .grp img{pointer-events:none}
+.grarr{margin-left:auto}
+.groom.gfree{aspect-ratio:16/9;min-height:0}
+@media (max-width:640px){.groom.gfree{aspect-ratio:3/4;min-height:0;background-size:cover;background-position:center}.groom.gfree .grp{width:24cqw;height:30cqw}.groom.gfree .grp img{width:22cqw;height:22cqw}.groom.gfree .grpets:not(.hasfree){padding-top:24cqw;gap:2cqw}}
+.groom.gfree>.grh{z-index:80}
