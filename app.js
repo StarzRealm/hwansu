@@ -781,27 +781,14 @@ function hasGuest(){return Object.keys(acc.dex||{}).some(k=>isGuest(+k)||isXmasN
 function vGuest(){const sr=S.gsr||'s1',G=GSP[sr],L=gspOf(sr);
  const inSlot=acc.slots.map((q,i)=>q&&spSer(q.no)===sr?'<div class="gsl"><img class="px" src="'+img(q.no)+'" alt=""><span><b>'+esc(NAMES[q.no])+'</b><small>슬롯 '+(i+1)+' · '+stN(q)+' · Lv '+q.lv+'</small></span><button class="btn sm teal" data-gsend="'+i+'" '+(L.length>=GSP_MAX?'disabled':'')+'>'+(L.length>=GSP_MAX?'공간이 가득 찼어요':'공간으로 보내기')+'</button></div>':'').join('');
  return '<div class="tmode">'+Object.keys(GSP).map(k=>'<button class="'+(sr===k?'on':'')+'" data-gsr="'+k+'"><b class="gspno">'+GSP[k].no+'</b>'+GSP[k].n+' ('+gspOf(k).length+'/'+GSP_MAX+')</button>').join('')+'</div>'+
-  '<div class="groom gr-'+sr+(S.gArr||L.some(q=>q.gx!=null)?' gfree':'')+'" style="background-image:url('+G.bg+'?'+IMG_V+')"><div class="grh">'+(sr==='sx'?'<span class="xtag">EVENT</span>':'<img src="i/tag_'+(sr==='s03'?'palgwae':'starz')+'.png?'+IMG_V+'" alt="GUEST" class="guestb" onerror="'+(sr==='s03'?"this.onerror=null;this.src='i/tag_guest.png'":GTAG_FB)+'">')+'<b class="serif"><span class="gspno2">'+G.no+'</span>'+G.n+'</b><span class="chip">'+L.length+' / '+GSP_MAX+'</span>'+(sr==='sx'&&typeof decoOwn==='function'&&(decoOwn('fr_wreath')||decoOwn('fx_snow'))?'<button class="btn sm soft grdeco" data-decoopen="1">꾸미기</button>':'')+(L.length?'<button class="btn sm '+(S.gArr?'teal':'soft')+' grarr" data-garr="1">'+(S.gArr?'✔ 배치 완료':'✥ 자리 옮기기')+'</button>'+(S.gArr&&L.some(q=>q.gx!=null)?'<button class="btn sm soft" data-greset="'+sr+'">자리 초기화</button>':''):'')+'<small>'+(S.gArr?'환수를 끌어서 원하는 곳에 놓아 주세요 · 다 옮기면 [배치 완료]':(sr==='sx'?'성탄알 환수 전용 공간':(sr==='s03'?'팔괘운':'스타즈렐름')+' 환수 전용 공간')+' · 상태가 줄지 않아요 · 눌러서 성장 슬롯으로 데려가기')+'</small></div><div class="grpets'+(S.gArr?' arr':'')+(L.some(q=>q.gx!=null)?' hasfree':'')+'">'+
-  (L.length?(L.some(q=>q.gx!=null)&&L.forEach((q,k)=>{if(q.gx==null){q.gx=12+(k%7)*12.6;q.gy=72+Math.floor(k/7)%2*14;}}),L).map((q,k)=>'<button class="grp'+(q.gx!=null?' free':'')+'" data-gsp="'+sr+':'+k+'" style="animation-delay:-'+(k*0.37%3).toFixed(2)+'s'+(q.gx!=null?';left:'+q.gx+'%;top:'+q.gy+'%;z-index:'+(10+Math.round(q.gy)):'')+'"><img class="px" src="'+img(q.no)+'" alt=""><span class="bn">'+esc(NAMES[q.no])+'<small>'+stN(q)+' · Lv '+q.lv+'</small></span></button>').join(''):'<p class="grempty">아직 이 공간에 있는 환수가 없어요.</p>')+'</div></div>'+
+  '<div class="groom gr-'+sr+'" style="background-image:url('+G.bg+'?'+IMG_V+')"><div class="grh">'+(sr==='sx'?'<span class="xtag">EVENT</span>':'<img src="i/tag_'+(sr==='s03'?'palgwae':'starz')+'.png?'+IMG_V+'" alt="GUEST" class="guestb" onerror="'+(sr==='s03'?"this.onerror=null;this.src='i/tag_guest.png'":GTAG_FB)+'">')+'<b class="serif"><span class="gspno2">'+G.no+'</span>'+G.n+'</b><span class="chip">'+L.length+' / '+GSP_MAX+'</span>'+(sr==='sx'&&typeof decoOwn==='function'&&(decoOwn('fr_wreath')||decoOwn('fx_snow'))?'<button class="btn sm soft grdeco" data-decoopen="1">꾸미기</button>':'')+'<small>'+(sr==='sx'?'성탄알 환수 전용 공간':(sr==='s03'?'팔괘운':'스타즈렐름')+' 환수 전용 공간')+' · 상태가 줄지 않아요 · 눌러서 성장 슬롯으로 데려가기</small></div><div class="grpets">'+
+  (L.length?L.map((q,k)=>'<button class="grp" data-gsp="'+sr+':'+k+'" style="animation-delay:-'+(k*0.37%3).toFixed(2)+'s"><img class="px" src="'+img(q.no)+'" alt=""><span class="bn">'+esc(NAMES[q.no])+'<small>'+stN(q)+' · Lv '+q.lv+'</small></span></button>').join(''):'<p class="grempty">아직 이 공간에 있는 환수가 없어요.</p>')+'</div></div>'+
   '<div class="card"><h2>성장 슬롯의 '+G.n+' 환수</h2>'+(inSlot||'<p class="muted">성장 슬롯에 '+(sr==='sx'?'성탄알 환수가':'이 시리즈의 스타즈렐름 환수가')+' 없어요.</p>')+'</div>'+(sr==='sx'?xmShowcase():'');}
 /* 선계 성탄 마을: 성탄알 도감 진열장 (획득하면 불이 들어와요) */
 function xmShowcase(){const L=[];for(let i=221;i<282;i++)if(FORMS[i])L.push(i);const got=L.filter(i=>acc.dex[i]).length;
  const rows={};L.forEach(i=>{const st=FORMS[i].st||1;(rows[st]=rows[st]||[]).push(i);});
  return '<div class="card xshow"><h2>🎄 성탄 진열장 <small>'+got+' / '+L.length+'</small></h2><div class="xbar"><i style="width:'+Math.round(got/L.length*100)+'%"></i></div><p class="muted">성탄알 환수는 이벤트 환수라 해방할 수 없어요. 대신 한 번 만나기만 해도 진열장과 도감에 불이 들어와요.</p>'+
   Object.keys(rows).sort((a,b)=>a-b).map(st=>'<div class="xsrow"><b class="xsst">'+st+'단계</b><div class="xsgrid">'+rows[st].map(i=>{const on=!!acc.dex[i];return '<div class="xsc'+(on?' on':'')+'" data-tip="'+i+'">'+(on?'<img class="px" src="'+img(i)+'" alt="" loading="lazy">':silTag(i))+'<span>'+(on?esc(NAMES[i]):'???')+'</span></div>';}).join('')+'</div></div>').join('')+'</div>';}
-
-/* 전용 공간 자유 배치: [자리 옮기기]를 켜고 환수를 끌어다 놓아요 · 위치는 공간 크기에 대한 % (화면 크기가 달라도 같은 자리) */
-function gspArrDown(e){if(!S.gArr||view!=='guest')return;const el=e.target.closest('.grp');if(!el)return;const room=el.closest('.grpets');if(!room)return;e.preventDefault();
- const [sr,k]=el.dataset.gsp.split(':'),q=gspOf(sr)[+k];if(!q)return;const R=(q.gx==null?el.closest('.groom'):room).getBoundingClientRect();
- // 처음 옮기는 환수는 지금 보이는 자리에서 출발
- if(q.gx==null){room.querySelectorAll('.grp').forEach(b=>{const [s2,k2]=b.dataset.gsp.split(':'),q2=gspOf(s2)[+k2];if(!q2||q2.gx!=null)return;const r=b.getBoundingClientRect();q2.gx=Math.max(4,Math.min(96,Math.round(((r.left+r.width/2-R.left)/R.width*100)*10)/10));q2.gy=Math.max(12,Math.min(92,Math.round(((r.top+r.height/2-R.top)/R.height*100)*10)/10));});render();
-  const nb=document.querySelector('.grpets .grp[data-gsp="'+sr+':'+k+'"]');if(!nb)return;return gspArrDown({target:nb,preventDefault(){},pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY});}
- el.classList.add('drag');try{el.setPointerCapture&&el.setPointerCapture(e.pointerId);}catch(_){}
- const mv=ev=>{const x=Math.max(4,Math.min(96,(ev.clientX-R.left)/R.width*100)),y=Math.max(12,Math.min(92,(ev.clientY-R.top)/R.height*100));q.gx=Math.round(x*10)/10;q.gy=Math.round(y*10)/10;el.style.left=q.gx+'%';el.style.top=q.gy+'%';el.style.zIndex=10+Math.round(q.gy);};
- const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);el.classList.remove('drag');save();};
- addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);}
-try{document.addEventListener('pointerdown',gspArrDown,true);}catch(e){}
-function gspReset(sr){gspOf(sr).forEach(q=>{delete q.gx;delete q.gy;});SFX.play('tap');commit();}
 /* ================= 행동 ================= */
 const P=()=>acc.slots[sel];
 function take(id,n=1){if((acc.inv[id]||0)<n){toast(ITEMS[id].n+'이(가) 부족해요.');return false;}acc.inv[id]-=n;return true;}
@@ -6743,9 +6730,7 @@ document.addEventListener('click',async ev=>{const t=ev.target.closest('button,[
  if(ds.twtab){TV.tab=ds.twtab;if(ds.twtab==='rank')loadTower();return render();}
  if(ds.twreload){TV.rank=null;render();return loadTower();}
  if(ds.gsr){S.gsr=ds.gsr;return render();}
- if(ds.garr){S.gArr=!S.gArr;if(!S.gArr)save();return render();}
- if(ds.greset)return confirmBox('자리 초기화','이 공간 환수들의 자리를 처음처럼 되돌릴까요?',()=>{closeLayer();gspReset(ds.greset);});
- if(ds.gsp){if(S.gArr)return;const [sr,k]=ds.gsp.split(':');return gspModal(sr,+k);}
+ if(ds.gsp){const [sr,k]=ds.gsp.split(':');return gspModal(sr,+k);}
  if(ds.gmv){const [sr,k,i]=ds.gmv.split(':');return gspMove(sr,+k,+i);}
  if(ds.gsend!=null)return gspSend(+ds.gsend);
  if(ds.buyslot||ds.slotadd){if(acc.slots.length>=MAX_SLOTS)return toast('슬롯은 최대 '+MAX_SLOTS+'칸이에요.');
