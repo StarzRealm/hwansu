@@ -874,7 +874,7 @@ const A={
   const ms=TDUR[d]*MIN*(1-trainCut(p));p.en-=TCOST[d];p.train={m,d,start:now(),end:now()+ms,cp:cp(p)};if(p.xpb){p.train.xb=p.xpb;p.xpb=0;}if(p.fxp){p.train.fx=p.fxp;p.fxp=0;}if(p.fxm){p.train.fm=p.fxm;p.fxm=0;}SFX.play('whoosh');toast(NAMES[p.no]+'이(가) '+mp.n+'(으)로 '+durTxt(TDUR[d])+' 수련을 떠났어요.');commit();},
  evolve(){const p=P();const e=evoCheck(p);if(!e.ok)return toast(e.reason);if(nlEvolve(p,e))return;evoAnim(p,evoPick(e));},
  transcend(){trDo();},
- liberate(){const p=P();if(!p)return;if(isGuest(p.no))return toast('스타즈렐름 등급 환수는 해방할 수 없어요.');if(isXmasNo(p.no))return toast('성탄알 환수는 이벤트 환수라 해방할 수 없어요. 선계 성탄 마을로 보내 주세요.');if(p.st<4)return toast('4단계부터 해방할 수 있어요.');if(p.sick!=null)return toast('아플 때는 해방할 수 없어요.');if(acc.dex[p.no]&&acc.dex[p.no].freed)return toast('이미 해방한 환수예요. 선계 귀환만 가능해요.');
+ liberate(){const p=P();if(!p)return;if(isGuest(p.no))return toast(gradeOf(p.no)+' 등급 환수는 해방할 수 없어요. 선계 귀환만 가능해요.');if(isXmasNo(p.no))return toast('성탄알 환수는 이벤트 환수라 해방할 수 없어요. 선계 성탄 마을로 보내 주세요.');if(p.st<4)return toast('4단계부터 해방할 수 있어요.');if(p.sick!=null)return toast('아플 때는 해방할 수 없어요.');if(acc.dex[p.no]&&acc.dex[p.no].freed)return toast('이미 해방한 환수예요. 선계 귀환만 가능해요.');
   const lm=libMail(p.st);
   confirmBox('해방하기',NAMES[p.no]+'('+stN(p)+')을(를) 해방할까요? 되돌릴 수 없어요. 도감에 解 도장이 찍혀요.\n\n【해방 보상 · 우편으로 도착】\n'+mailParts(lm).join(', ')+'\n\n인게임 아이템(패)은 가방의 [코드화]에서 코드로 바꿔 게임에서 받아요.',()=>{const no=p.no,st=p.st;dexAdd(no);acc.dex[no].freed=true;unequipAll(p);
    acc.mail=acc.mail||[];acc.mail.push(stampMail(Object.assign(lm,{msg:NAMES[no]+'('+st+'단계)을(를) 해방한 보상이에요. 선계에서 새로운 인연을 기다려요.'})));
@@ -1313,7 +1313,9 @@ const isJobB=b=>b&&(b.k==='craft'||b.k==='conv');
 function convNeed(b,t){const n=CONV.need[Math.max(0,b.lv-1)];return t==='yy'?n*CONV.yyK:n;}
 function convHave(src){return src==='soap'?(acc.inv.soap||0):src==='dew'?(acc.inv.dew||0):(acc.inv.soap||0)+(acc.inv.dew||0);}
 /* 제작소 제작 시간: 배치 환수 속도 · 방울 장신구 · 중심부(공력) · 생산 단축 모두 적용 (예전엔 배치 환수가 안 들어갔어요) */
-function petScore(b,p){const gr=isBd(p.no)?4:isGuest(p.no)?0:grTier(GRADE_N[p.no]||0),st=isGFinal(p.no)?9:p.st;return PET_GB[gr]+st*(TRAIT[p.no]===BLD[b.k].tr?5:2);}
+function petScore(b,p){const gr=isBd(p.no)?4:isGuest(p.no)?0:grTier(GRADE_N[p.no]||0),st=isGFinal(p.no)?9:p.st;return PET_GB[gr]+st*(TRAIT[p.no]===BLD[b.k].tr?PET_ST_MATCH:2);}
+/* v272 밸런스: 특성 일치 단계당 5→4, 속도 합계 상한 100→80% (12단계 1마리로는 상한에 못 닿게) */
+const PET_ST_MATCH=4,PET_SP_CAP=80;
 function craftMin(b,r){const B=bBonus(b),cc=centerCut(b.k);return r.min*(b.lv>=5?.8:1)/(1+B.sp/100)*(1-B.bell/100)*(1-cc/100)*(1-prodCut());}
 function convMs(b,n){const B=bBonus(b),cc=centerCut(b.k);return n*CONV.min[Math.max(0,b.lv-1)]*MIN/(1+B.sp/100)*(1-B.bell/100)*(1-cc/100)*(1-prodCut());}
 function convMaxN(b,t,src){return Math.max(0,Math.min(CONV.max[Math.max(0,b.lv-1)],Math.floor(convHave(src)/convNeed(b,t))));}
@@ -1380,8 +1382,8 @@ function canBuild(k){const c=centerLv();if(k==='craft')return craftCount()<CRAFT
 function pgBar(s,e,cls,top){const p=Math.max(0,Math.min(100,(now()-s)/Math.max(1,e-s)*100));return '<div class="pgb '+(cls||'')+'" data-pgs="'+s+'" data-pge="'+e+'"'+(top!=null?' style="top:'+top+'px"':'')+'><i style="width:'+p.toFixed(1)+'%"></i><b>'+fmtDur(e-now())+'</b></div>';}
 setInterval(()=>{document.querySelectorAll('.pgb[data-pge]').forEach(el=>{const s=+el.dataset.pgs,e=+el.dataset.pge,p=Math.max(0,Math.min(100,(now()-s)/Math.max(1,e-s)*100));el.firstChild.style.width=p.toFixed(1)+'%';el.lastChild.textContent=e-now()>0?fmtDur(e-now()):'완료!';});},1000);
 function bPetsOf(b){return (b.pets||[]).map(id=>vilPets().find(p=>p.born===id)).filter(Boolean);}
-/* 배치 환수 효율: 효과가 큰 환수가 첫째(100%) · 둘째는 50% · 건물마다 최대 2마리 · 속도 합계 최대 +100% */
-function bBonus(b){let ex=0,bell=0;const S2=bPetsOf(b).slice(0,2).map(p=>{ex=Math.max(ex,PET_EXTRA[isBd(p.no)?4:isGuest(p.no)?0:grTier(GRADE_N[p.no]||0)]);bell=Math.max(bell,gearSum(p).bell.prod);return petScore(b,p);}).sort((x,y)=>y-x);return{sp:Math.min(100,Math.round((S2[0]||0)+(S2[1]||0)*.5)),ex,bell};}
+/* 배치 환수 효율: 효과가 큰 환수가 첫째(100%) · 둘째는 50% · 건물마다 최대 2마리 · 속도 합계 최대 +80% */
+function bBonus(b){let ex=0,bell=0;const S2=bPetsOf(b).slice(0,2).map(p=>{ex=Math.max(ex,PET_EXTRA[isBd(p.no)?4:isGuest(p.no)?0:grTier(GRADE_N[p.no]||0)]);bell=Math.max(bell,gearSum(p).bell.prod);return petScore(b,p);}).sort((x,y)=>y-x);return{sp:Math.min(PET_SP_CAP,Math.round((S2[0]||0)+(S2[1]||0)*.5)),ex,bell};}
 function bProd(b){const k=BLD[b.k].make,L=b.lv-1;if(!k||k==='craft'||b.lv<1)return null;
  let iv,cap;if(k==='coins'){iv=1440/MARKET_DAY[L];cap=MARKET_DAY[L];}else if(k.startsWith('ki_')){iv=PRD.ki.iv[L];cap=PRD.ki.cap[L];}else if(k==='sus'){iv=PRD.sus.iv[L];cap=PRD.sus.cap[L];}else if(k==='wish_note'){iv=PRD.wish.iv[L];cap=PRD.wish.cap[L];}else{iv=PRD.life.iv[L];cap=PRD.life.cap[L];}
  const B=bBonus(b),cc=centerCut(b.k),kd=k.startsWith('ki_')&&kdPlaced(k.slice(3))?KD_BOOST:0;let ms0=iv*MIN/(1+(B.sp+kd)/100)*(1-B.bell/100)*(1-cc/100),ex=B.ex/100,capped=0;
@@ -4378,7 +4380,7 @@ Object.assign(AD,{
    try{await db.doc('accounts/'+r.uid).pushMail(m);ok++;}catch(x){}}
   await db.doc('krweek/'+wk).set({settled:1,at:Date.now(),n:ok});(KRV.rank[wk]||{}).settled=1;log('근두운 주간 정산 '+wk+' '+ok+'명');toast(ok+'명에게 보냈어요.');render();}});
 if(/[?&](test|mock)/.test(location.search))window.__KR={KRV,accDaily,krStart,krFinish,krLeft,krCfg,krAcc,krRankLoad,krMods,krMergeDo,krBuy,krLearn,KR_TREE,KR_CH,KR_MUT,krMut,mgEv,go:v=>{view=v;render();},__step:krStep};
-if(/[?&](test|mock)/.test(location.search))window.__DK={evoCheck,evoPick,dkTargets,newPet,FORMS,NAMES,GRADE_N,ELOF,DK_RULE,gCap,GAUGES,acc:()=>acc,img,skillOf,cp,hatch,DEX_N,gMigrate,isGuest,gno,go:v=>{view=v;render();}};
+if(/[?&](test|mock)/.test(location.search))window.__DK={petStats,hitCalc,seeded,evoCheck,evoPick,dkTargets,newPet,FORMS,NAMES,GRADE_N,ELOF,DK_RULE,gCap,GAUGES,acc:()=>acc,img,skillOf,cp,hatch,DEX_N,gMigrate,isGuest,gno,go:v=>{view=v;render();}};
 /* ===== 이십팔수 성도 (도감 → 이십팔수 성도) · 그림: i/sky/ ===== */
 // [한자, 한글, 방위, 칠전사 번호, 설명, 별 좌표(u 방위각 0~1, v 안→밖 0~1), 선(번호 이어 그리기)]
 const SKY_M=[
