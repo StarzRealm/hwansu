@@ -3537,3 +3537,4 @@ small.rjd-n,small.rjd-h,small.rjd-m{padding:0 6px;border-radius:6px;color:#fff}
 @keyframes rlpop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 .rlhead,.rlg,.rlinfo,.rlgrid{width:100%;box-sizing:border-box;align-self:stretch}
 .gtip.gt-relic .gt-i span{white-space:normal;overflow:visible;text-overflow:clip}
+.rlshop .muted{color:#6b5a3c!important}.rlshop .rlinfo p{color:#3a2e1c}
