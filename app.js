@@ -454,7 +454,7 @@ const ITEMS={
  elixir:{n:'영약환단',p:30,img:'i/elixir.png',cat:'약',d:'50% 확률로 병 치료 (제작소에서도 만들 수 있어요)'},
  sus_s:{n:'수상한 기운 (소)',p:3,img:'i/sus_s.png',cat:'성장',d:'경험치 +100, 무작위 오행 +1 · 부작용: 포만감 -10',daily:5},
  sus_m:{n:'수상한 기운 (중)',p:0,img:'i/sus_m.png',cat:'성장',d:'레벨 경험치 50%, 무작위 오행 +2 · 부작용: 포만감·청결·목마름 -20 (마을 생산)'},
- sus_l:{n:'수상한 기운 (대)',p:0,img:'i/sus_l.png',cat:'성장',d:'즉시 레벨 +1 · 무작위 오행 +3 (마을 생산)'},
+ sus_l:{n:'수상한 기운 (대)',p:0,img:'i/sus_l.png',cat:'성장',d:'즉시 레벨 +1 · 무작위 오행 +3 (마을 생산)'},sinsu_tear:{n:'신수의 눈물',p:0,img:'i/sinsu_tear.png',cat:'기타',d:'신수의 제단에서 만드는 재료 · 마을 조각상을 세울 때 필요해요'},
  wish_note:{n:'소원 쪽지',p:0,img:'i/ui/icon_wish.png',cat:'보상',d:'가방에서 [열기]를 누르면 소원을 비는 탑과 같은 무작위 보상이 나와요 (환수코인·기운·알·금패)'},
  sec_active:{n:'환수행동력 회복 비서',p:10,img:'i/sec_active.gif',cat:'성장',d:'행동력 +50',daily:1},
  reset_ki:{n:'오행초기화기운',p:50,img:'i/reset_ki.gif',cat:'기타',d:'오행 게이지를 모두 0으로'},
@@ -576,7 +576,7 @@ const VIL_CAP0=15,VIL_CAPMAX=40,VIL_EXP=[200,400,800,1500,2500];
 // 슬롯 번호: 0~ 성장 슬롯, 500~ 마을, 1000~ 스타즈렐름 s1 공간, 2000~ s2 공간
 const GS_L=['s1','s2','s03','s04','s05','sx'];
 function petAt(i){if(i>=1000)return gspOf(GS_L[Math.floor(i/1000)-1])[i%1000];if(i>=500)return vilPets()[i-500];return acc.slots[i];}
-function allPets(){return acc.slots.filter(Boolean).concat(vilPets(),...GS_L.map(gspOf));}
+function allPets(){return acc.slots.filter(Boolean).concat(vilPets(),tourPets(),...GS_L.map(gspOf));}
 function gspOf(sr){acc.gsp=acc.gsp||{};if(sr==='s03'&&acc.gsp.s3){acc.gsp.s03=(acc.gsp.s03||[]).concat(acc.gsp.s3);delete acc.gsp.s3;}acc.gsp[sr]=acc.gsp[sr]||[];return acc.gsp[sr];}
 function vilPets(){return (acc.vil&&acc.vil.pets)||[];}
 // 전투 콘텐츠(구천탑·설화 던전·토벌)용: 성장 슬롯 + 마을 환수 (번호 0~4는 성장 슬롯, 5부터 마을)
@@ -676,7 +676,7 @@ const durMs=ms=>{const m=Math.round(ms/MIN);if(m>=1440){const d=Math.floor(m/144
 TMAP.forEach((m,i)=>{const st=i+1,s=petStats(25,st,Math.ceil(maxLv(st)*.6),0);m.rec=powerOf(s);});
 const ENC_W={egg:2,gear:4,kifind:8,dosa:8,susluck:10,blesssec:10,bless:14,luck:14,snack:14,lost:16};
 const LUCK=[[2,4],[3,5],[3,6],[4,8],[5,10],[6,13],[7,16],[9,20],[11,25],[13,30],[16,36],[18,40]];
-function trainCut(p){return gearSum(p).bell.train/100;}
+function trainCut(p){return 1-(1-gearSum(p).bell.train/100)*(1-samjokCut());}
 function finishTraining(p,t){
  const tr=p.train,mp=TMAP[tr.m],hrs=TDUR[tr.d]/60,dur=Math.max(0,(tr.end-tr.start)-fixOverlap(p,tr.start,tr.end))/H,G=gearSum(p),m=.5*(1-G.decay/100);
  const ded=(k,rate)=>{p[k]=Math.max(0,p[k]-rate*dur*m);};ded('hu',huRate(p));ded('th',10);ded('cl',100/24);
@@ -882,7 +882,7 @@ const A={
    acc.notice[sel]=NAMES[no]+'을(를) 해방했어요. 보상이 우편함에 도착했어요!';acc.slots[sel]=null;commit();SFX.play('mystic');toast('해방했어요! 우편함을 확인하세요.');});},
  home(){const p=P();if(!p)return;if(isGuest(p.no)&&!isBd(p.no)&&!isGFinal(p.no))return toast('스타즈렐름 알·유체는 선계 귀환할 수 없어요. 완전체가 되면 보낼 수 있어요.');if(!homeOk(p))return toast('알(1단계)은 선계로 돌려보낼 수 없어요. 2단계부터 보낼 수 있어요.');const c=homeCoin(p);
   confirmBox('선계 귀환',NAMES[p.no]+'('+stN(p)+' · '+gradeOf(p.no)+')을(를) 선계로 돌려보내고 환수코인 '+c+'개를 받을까요? 되돌릴 수 없어요.',()=>{SFX.play('mystic');SFX.play('coins');unequipAll(p);acc.coins+=c;acc.notice[sel]=NAMES[p.no]+'이(가) 선계로 돌아갔어요. (환수코인 +'+c+')';acc.slots[sel]=null;commit();});},
- toVil(){const p=P();if(!p)return;const w=moveBlock(p);if(w)return toast(w);if(vilPets().length>=vilCap())return toast('마을이 가득 찼어요 ('+vilCap()+'마리). 상점에서 마을을 넓힐 수 있어요.');
+ toVil(){const p=P();if(!p)return;const w=moveBlock(p);if(w)return toast(w);if(vilCount()>=vilCap())return toast('마을이 가득 찼어요 ('+vilCap()+'마리). 상점에서 마을을 넓힐 수 있어요.');
   restIn(p);p.vb=null;const c=vilFreeCell(petSz(p));p.vx=c[0];p.vy=c[1];acc.vil.pets.push(p);acc.slots[sel]=null;acc.notice[sel]=null;SFX.play('equip');toast(NAMES[p.no]+'이(가) 마을로 갔어요. 마을에서는 생활 수치가 줄지 않고 행동력은 차요.');commit();},
  autoSleep(){const p=P();if(!p)return;p.autoSleep=!autoOn(p);toast(NAMES[p.no]+': 성장 후 자동 수면 (수련·심부름) '+(p.autoSleep?'켜짐':'꺼짐'));commit();},
  ack(){const p=P();if(p){p.result=null;commit();}}
@@ -985,7 +985,7 @@ function vMail(){const ms=(acc.mail||[]).slice().sort((a,b)=>b.t-a.t);
  (ms.length?'<div class="mlist">'+ms.map(m=>'<div class="card mail'+(m.gift?' mgift':'')+'"><div class="mhead"><b class="serif" style="font-size:18px">'+(m.gift?'<img class="px mgic" src="i/gift/mail_gift.png" alt="">':'')+esc(m.gift?String(m.title||'').replace(/^🎁 /,''):m.title||'우편')+'</b><small class="muted">'+esc(m.from||'운영자')+' · '+new Date(m.t).toLocaleDateString('ko-KR')+'</small></div>'+(m.msg?'<p style="margin:6px 0;white-space:pre-wrap;white-space:pre-line">'+esc(m.msg)+'</p>':'')+'<div class="mchips">'+mailIcons(m)+'</div><div style="text-align:right;margin-top:8px"><button class="btn" data-mclaim="'+esc(m.id)+'">'+(mailParts(m).length?'받기':'확인')+'</button></div></div>').join('')+'</div>'
  :'<div class="card" style="text-align:center;padding:40px 16px"><img class="px" src="i/ui4/mail_empty.png" alt="" style="width:160px;height:120px"><p class="muted">받은 우편이 없어요.</p></div>');}
 function claimMail(id){const list=acc.mail||[];const want=id==='*'?list.slice().sort((a,b)=>a.t-b.t):list.filter(m=>m.id===id);if(!want.length)return;const got=[],done=new Set();let free=acc.slots.filter(q=>!q).length,blocked=0;
- let pSlot=acc.slots.filter(q=>!q).length,pVil=Math.max(0,vilCap()-vilPets().length),held=0,gotPets=0;
+ let pSlot=acc.slots.filter(q=>!q).length,pVil=Math.max(0,vilCap()-vilCount()),held=0,gotPets=0;
  want.forEach(m=>{const e=(m.eggs||0)+(m.yyEggs||0);const pn=(m.pets||[]).filter(pt=>NAMES[pt.no]&&FORMS[pt.no]).length;if(pn>pSlot+pVil){held++;return;}
   (m.pets||[]).forEach(pt=>{if(!NAMES[pt.no]||!FORMS[pt.no])return;const np=newPet(pt.no);np.lv=Math.min(maxLvP(np),Math.max(1,pt.lv||1));dexAdd(pt.no);gotPets++;const k=acc.slots.findIndex(q=>!q);if(k>=0){acc.slots[k]=np;acc.notice[k]=null;pSlot--;}else{vilInit();restIn(np);np.vb=null;const c=vilFreeCell(petSz(np));np.vx=c[0];np.vy=c[1];acc.vil.pets.push(np);pVil--;}});
   if(m.coins)acc.coins+=m.coins;if(m.evc)acc.evc=(acc.evc||0)+m.evc;Object.entries(m.items||{}).forEach(([k,n])=>{if(ITEMS[k]&&n>0)acc.inv[k]=(acc.inv[k]||0)+n;});(m.gear||[]).forEach(g=>{const n=gearNew(g.t,g.g);if(g.t==='n'&&g.o&&NG_OPT[g.o]){n.o=g.o;n.subs=[];ngFill(n);}if(g.t==='b'&&BELL[g.k])n.k=g.k;n.p=g.p||0;acc.gear.push(n);});
@@ -1080,7 +1080,7 @@ function vTrain(){const p=P();
  const running=acc.slots.map((q,i)=>q&&q.train?'<div class="trun"><img class="px" src="'+img(q.no)+'" alt=""><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:14px"><b>'+NAMES[q.no]+' · '+esc(TMAP[q.train.m].n)+'</b><b style="color:#2b5a5e">'+fmtDur(q.train.end-now())+'</b></div><div class="stat" style="margin:4px 0"><div class="tr"><i style="width:'+((now()-q.train.start)/(q.train.end-q.train.start)*100)+'%;background:linear-gradient(90deg,#3d7d84,#7cc4c2)"></i></div></div></div><button class="btn soft sm" data-a="tcancel" data-v="'+i+'">취소</button></div>':'').join('');
  return '<div class="row"><section class="grow"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><span></span>'+expBreak(p,G)+'</div><div class="mapgrid">'+TMAP.map((q,i)=>{const r=c/q.rec,tag=i===rec?['추천','background:#f0c75e;color:#3a2a08']:r>=1?['여유','background:#e3f1e4;color:#2e7d3a']:['전투력 부족','background:#fbe4df;color:#8f2219'];
   return '<button class="mapc'+(i===s?' on':'')+'" data-spot="'+i+'" style="background-image:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(10,20,24,.85)),url('+q.img+')"><span class="mtag" style="'+tag[1]+'">'+tag[0]+'</span><b class="serif">'+(i+1)+'. '+q.n+'</b><small>권장 전투력 '+fmt(q.rec)+' · 시간당 '+fmt(q.xph)+' EXP</small></button>';}).join('')+'</div></section>'+
- '<aside class="side"><div class="card"><h2>'+(s+1)+'. '+mp.n+'</h2><div class="thumb2" style="background-image:url('+mp.img+')"></div><div class="kv" style="font-size:14px;margin:8px 0"><span>보낼 환수 <b>'+NAMES[p.no]+'</b></span><span>전투력 <b style="color:'+(ratio>=1?'#2e7d3a':'#b02a1f')+'">'+fmt(c)+' / '+fmt(mp.rec)+'</b></span><span>행동력 <b>'+Math.floor(p.en)+'</b></span>'+(cut?'<span>방울 <b>-'+Math.round(cut*100)+'%</b></span>':'')+'</div>'+(ratio<.5?'<p class="warn" style="margin:0 0 6px">전투력이 권장의 절반도 안 돼요! 실패하면 경험치를 하나도 못 받아요.</p>':'')+
+ '<aside class="side"><div class="card"><h2>'+(s+1)+'. '+mp.n+'</h2><div class="thumb2" style="background-image:url('+mp.img+')"></div><div class="kv" style="font-size:14px;margin:8px 0"><span>보낼 환수 <b>'+NAMES[p.no]+'</b></span><span>전투력 <b style="color:'+(ratio>=1?'#2e7d3a':'#b02a1f')+'">'+fmt(c)+' / '+fmt(mp.rec)+'</b></span><span>행동력 <b>'+Math.floor(p.en)+'</b></span>'+(cut?'<span>'+(samjokCut()?'방울·삼족오':'방울')+' <b>-'+Math.round(cut*100)+'%</b></span>':'')+'</div>'+(ratio<.5?'<p class="warn" style="margin:0 0 6px">전투력이 권장의 절반도 안 돼요! 실패하면 경험치를 하나도 못 받아요.</p>':'')+
   '<div class="durgrid">'+TDUR.map((m,d)=>{const exp=Math.round(mp.xph*m/60*TEFF[d]*(1+(G.exp+HEART_BON[hearts(p)])/100)*expM()*welXpK(p)),dis=p.train||p.errand||p.sick!=null||p.sleep||p.en<TCOST[d]||p.lv>=maxLvP(p);return '<button class="durb" data-a="train" data-v="'+s+':'+d+'" '+(dis?'disabled':'')+'><b>'+durTxt(m)+'</b><small>~'+fmt(exp)+' EXP · 효율 '+Math.round(TEFF[d]*100)+'%</small><small>행동력 -'+TCOST[d]+'</small></button>';}).join('')+'</div>'+
   '<p class="muted">짧은 수련은 행동력을 적게 쓰고, 긴 수련은 행동력을 많이 쓰는 대신 시간당 경험치가 많아요 (10분 85% → 12시간 115%). 수련·심부름 중에는 행동력이 절반만 차요. 끝나면 생활 수치가 한 번에 줄어요.'+(p.lv>=maxLvP(p)?'<br><b>최대 레벨이에요. 진화하면 다시 수련할 수 있어요.</b>':'')+(autoOn(p)?' 끝나면 자동으로 잠들어요.':'')+'</p></div><div class="card"><h2>진행 중</h2>'+(running||'<p class="muted">진행 중인 수련이 없어요.</p>')+'</div></aside></div>';}
 /* ================= 상점 ================= */
@@ -1309,15 +1309,15 @@ const BLD_ORDER=['fire','water','wood','metal','earth','food','drink','soap','yi
 const CRAFT_MAX_BY_C=[0,0,1,2,3,5];
 // 변환소: 비누·설화의 이슬 → 오행 기운 (단계별 필요 개수 · 기운 1개당 시간 · 한 번에 최대) · 음양은 4단계부터, 2배
 const CONV={need:[4,4,3,3,2],min:[6,5,4,3,2],max:[10,15,20,30,40],yyLv:4,yyK:2};
-const isJobB=b=>b&&(b.k==='craft'||b.k==='conv');
+const isJobB=b=>b&&(b.k==='craft'||b.k==='conv'||b.k==='altar');
 function convNeed(b,t){const n=CONV.need[Math.max(0,b.lv-1)];return t==='yy'?n*CONV.yyK:n;}
 function convHave(src){return src==='soap'?(acc.inv.soap||0):src==='dew'?(acc.inv.dew||0):(acc.inv.soap||0)+(acc.inv.dew||0);}
 /* 제작소 제작 시간: 배치 환수 속도 · 방울 장신구 · 중심부(공력) · 생산 단축 모두 적용 (예전엔 배치 환수가 안 들어갔어요) */
 function petScore(b,p){const gr=isBd(p.no)?4:isGuest(p.no)?0:grTier(GRADE_N[p.no]||0),st=isGFinal(p.no)?9:p.st;return PET_GB[gr]+st*(TRAIT[p.no]===BLD[b.k].tr?PET_ST_MATCH:2);}
 /* v272 밸런스: 특성 일치 단계당 5→4, 속도 합계 상한 100→80% (12단계 1마리로는 상한에 못 닿게) */
 const PET_ST_MATCH=4,PET_SP_CAP=80;
-function craftMin(b,r){const B=bBonus(b),cc=centerCut(b.k);return r.min*(b.lv>=5?.8:1)/(1+B.sp/100)*(1-B.bell/100)*(1-cc/100)*(1-prodCut());}
-function convMs(b,n){const B=bBonus(b),cc=centerCut(b.k);return n*CONV.min[Math.max(0,b.lv-1)]*MIN/(1+B.sp/100)*(1-B.bell/100)*(1-cc/100)*(1-prodCut());}
+function craftMin(b,r){const B=bBonus(b),cc=centerCut(b.k);return r.min*(b.lv>=5?.8:1)/(1+B.sp/100)*(1-B.bell/100)*(1-cc/100)*(1-prodCut())*(1-girinCut());}
+function convMs(b,n){const B=bBonus(b),cc=centerCut(b.k);return n*CONV.min[Math.max(0,b.lv-1)]*MIN/(1+B.sp/100)*(1-B.bell/100)*(1-cc/100)*(1-prodCut())*(1-girinCut());}
 function convMaxN(b,t,src){return Math.max(0,Math.min(CONV.max[Math.max(0,b.lv-1)],Math.floor(convHave(src)/convNeed(b,t))));}
 function convTake(src,need){let a=acc.inv.soap||0,d=acc.inv.dew||0,ts=0,td=0;if(src==='soap')ts=need;else if(src==='dew')td=need;else{while(ts+td<need){if(a-ts>=d-td)ts++;else td++;}}acc.inv.soap=a-ts;acc.inv.dew=d-td;return{ts,td};}
 const B_COIN=[0,30,50,150,500,1200],C_COIN=[0,0,100,300,1000,2400],B_KI=[0,0,30,80,200,500],C_KI=[0,0,5,50,150,400];
@@ -1325,7 +1325,7 @@ const B_TIME=[0,20*MIN,1*H,4*H,12*H,36*H],C_TIME=[0,0,6*H,24*H,72*H,168*H];
 const PRD={ki:{iv:[36,30,24,18,12],cap:[8,12,16,24,36]},life:{iv:[40,35,30,25,20],cap:[6,8,12,16,24]},sus:{iv:[180,150,120,90,60],cap:[3,4,6,8,10]},wish:{iv:[720,600,480,360,240],cap:[1,2,2,3,3]}};
 const MARKET_DAY=[30,45,65,90,120];
 const B_SLOTS=[1,1,2,2,3];
-const bSlots=b=>b.k==='center'?1:b.k==='wish'?0:Math.min(2,B_SLOTS[Math.max(0,b.lv-1)]||1);
+const bSlots=b=>b.k==='center'?1:BLD[b.k].fix?(BLD[b.k].st?1:0):b.k==='wish'?0:Math.min(2,B_SLOTS[Math.max(0,b.lv-1)]||1);
 const PET_GB=[0,5,10,15,20],PET_EXTRA=[0,3,6,9,12];
 // 제작소 레시피 (제작소 단계로 해금 · 5단계는 제작 시간 -20%)
 // 중심부 배치 환수(대표 환수): 같은 배치 특성 건물의 생산 시간 감소 · 등급별 환수 1% · 영물 3% · 영수 5% · 성수 7% · 신수 10% (스타즈렐름 5%)
@@ -1361,20 +1361,20 @@ const bOf=u=>acc.vil.b.find(b=>b.u===u);
 const centerLv=()=>(bOf('center')||{lv:1}).lv;
 // 건물 자리(단계별): 1·2단계 3×3 · 3·4단계 4×4 · 5단계 5×5 (중심부도 같음) · 제작소는 1~4단계 3×3, 5단계 5×5 · 앞줄 2칸은 배치 환수 자리
 const B_FRONT=2,B_SZ=[3,3,4,4,5],CRAFT_SZ=[3,3,3,3,5];
-function bSize(k,lv){const L=Math.max(1,Math.min(5,lv||1)),s=(k==='craft'?CRAFT_SZ:B_SZ)[L-1];return{w:s,d:s,h:s+B_FRONT};}
+function bSize(k,lv){if(BLD[k]&&BLD[k].fix){const f=BLD[k].fix;return{w:f,d:f,h:f+B_FRONT};}const L=Math.max(1,Math.min(k==='center'?6:5,lv||1)),s=(k==='craft'?CRAFT_SZ:B_SZ)[L-1];return{w:s,d:s,h:s+B_FRONT};}
 const tileSz=o=>(TILES[+String(o.k).slice(5)]||{s:2}).s||2;
 // 환수 크기: 1~3단계 2칸 · 4~8단계 3칸 · 9단계 이상·스타즈렐름 완전체 4칸
 function petSz(p){const st=isGFinal(p.no)?9:p.st;return st>=9?4:st>=4?3:2;}
 function fpOf(o){if(o.k&&BLD[o.k]){const s=bSize(o.k,Math.max(o.lv||1,o.bt?o.bt.to:0));return{x:o.x,y:o.y,w:s.w,h:s.h};}if(String(o.k).startsWith('deco:')||String(o.k).startsWith('tp:'))return{x:o.x,y:o.y,w:2,h:2};const t=tileSz(o);return{x:o.x,y:o.y,w:t,h:t};}
 const isTile=o=>String(o.k).startsWith('tile:');
 const overlap=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
-function bCost(k,to,nth){if(k==='center'){const r={c:C_COIN[to],ki:{}};EL.forEach(e=>{r.ki[e]=C_KI[to];});if(to>=3)r.ki.yy=C_KI[to];return r;}
+function bCost(k,to,nth){if(BLD[k].cost)return JSON.parse(JSON.stringify(BLD[k].cost));if(k==='center'){const r={c:C_COIN[to],ki:{}};EL.forEach(e=>{r.ki[e]=C_KI[to];});if(to>=3)r.ki.yy=C_KI[to];return r;}
  if(to===1){if(k==='craft'&&nth===4)return{c:3000,ki:{metal:50,fire:50}};if(k==='craft'&&nth===5)return{c:6000,ki:{metal:100,fire:100}};return{c:B_COIN[1],ki:{}};}
  const r={c:B_COIN[to],ki:{}};BLD[k].ki.forEach(e=>{r.ki[e]=B_KI[to];});return r;}
-function bTime(k,to){return k==='center'?C_TIME[to]:B_TIME[to];}
-function costTxt(c){return [c.c?'환수코인 '+fmt(c.c):''].concat(Object.entries(c.ki).map(([e,n])=>ITEMS[KI[e]].n.replace('의 기운','')+' '+n)).filter(Boolean).join(' · ');}
-function costLack(c){const l=[];if(acc.coins<c.c)l.push('환수코인');Object.entries(c.ki).forEach(([e,n])=>{if((acc.inv[KI[e]]||0)<n)l.push(ITEMS[KI[e]].n);});return l;}
-function payCost(c){acc.coins-=c.c;Object.entries(c.ki).forEach(([e,n])=>{acc.inv[KI[e]]-=n;});}
+function bTime(k,to){return BLD[k].bt||(k==='center'?C_TIME[to]:B_TIME[to]);}
+function costTxt(c){return [c.c?'환수코인 '+fmt(c.c):''].concat(Object.entries(c.it||{}).map(([k,n])=>ITEMS[k].n+' '+n),Object.entries(c.ki).map(([e,n])=>ITEMS[KI[e]].n.replace('의 기운','')+' '+n)).filter(Boolean).join(' · ');}
+function costLack(c){const l=[];if(acc.coins<c.c)l.push('환수코인');Object.entries(c.it||{}).forEach(([k,n])=>{if((acc.inv[k]||0)<n)l.push(ITEMS[k].n);});Object.entries(c.ki).forEach(([e,n])=>{if((acc.inv[KI[e]]||0)<n)l.push(ITEMS[KI[e]].n);});return l;}
+function payCost(c){acc.coins-=c.c;Object.entries(c.it||{}).forEach(([k,n])=>{acc.inv[k]-=n;});Object.entries(c.ki).forEach(([e,n])=>{acc.inv[KI[e]]-=n;});}
 const building=()=>acc.vil.b.find(b=>b.bt);
 function craftCount(){return acc.vil.b.filter(b=>b.k==='craft').length;}
 function canBuild(k){const c=centerLv();if(k==='craft')return craftCount()<CRAFT_MAX_BY_C[c];return c>=BLD[k].un&&!acc.vil.b.some(b=>b.k===k);}
@@ -1389,7 +1389,7 @@ function bProd(b){const k=BLD[b.k].make,L=b.lv-1;if(!k||k==='craft'||b.lv<1)retu
  const B=bBonus(b),cc=centerCut(b.k),kd=k.startsWith('ki_')&&kdPlaced(k.slice(3))?KD_BOOST:0;let ms0=iv*MIN/(1+(B.sp+kd)/100)*(1-B.bell/100)*(1-cc/100),ex=B.ex/100,capped=0;
  // 환수코인 장터: 배치 환수·방울·중심부 효과를 모두 합쳐도 기본 생산의 1.5배까지 (운영자 이벤트는 따로 적용)
  if(k==='coins'){const mn=iv*MIN/MARKET_MAXK;if(ms0<mn){ms0=mn;capped=1;}ex=0;}
- return{ms:ms0*(1-prodCut()),cap,ex,sp:B.sp,bell:B.bell,cc,capped,kd};}
+ return{ms:ms0*(1-prodCut())*(1-girinCut()),gc:girinCut(),cap,ex,sp:B.sp,bell:B.bell,cc,capped,kd};}
 const MARKET_MAXK=1.5;
 function bRoll(b){const k=BLD[b.k].make,L=b.lv;if(k==='food'){const w=[8,5,3,2,1].slice(0,L),t=w.reduce((a,c)=>a+c,0);let r=rnd()*t;for(let i=0;i<w.length;i++){r-=w[i];if(r<0)return 'food_'+(i+1);}return 'food_1';}
  if(k==='sus'){const r=rnd();if(L>=5&&r<.1)return 'sus_l';if(L>=3&&r<(L>=5?.4:L>=4?.3:.2))return 'sus_m';return 'sus_s';}return k;}
@@ -1401,24 +1401,25 @@ function bTick(b,t){if(b.bt){if(t>=b.bt.e){b.lv=b.bt.to;b.bt=null;b.pt=t;SFX.pla
  b.pt=n>=R.cap?t:t-el;return ch;}
 function vilTick(){if(!acc.vil)return false;let ch=false;const t=now();acc.vil.b.forEach(b=>{if(bTick(b,t))ch=true;});return ch;}
 function bHarvest(b,quiet){const got=b.st||{},ks=Object.keys(got).filter(k=>got[k]>0);const col=quiet&&typeof quiet==='object'?quiet:null;if(isJobB(b)&&b.job&&b.job.done){const it=b.job.o||b.job.r,n=b.job.n||1;outGive(it,n);if(col)col[it]=(col[it]||0)+n;b.job=null;if(!quiet){SFX.play('coins');toast(outInfo(it).n+' ×'+n+' 완성품을 받았어요!');}return 1;}
- if(!ks.length)return 0;const parts=[];ks.forEach(k=>{if(col)col[k]=(col[k]||0)+got[k];if(k==='coins')acc.coins+=got[k];else acc.inv[k]=(acc.inv[k]||0)+got[k];parts.push((k==='coins'?'환수코인':ITEMS[k].n)+' +'+got[k]);});
- const R=bProd(b);if(R&&stCount(b)>=R.cap)b.pt=now();b.st={};if(!quiet){SFX.play('coins');toast(parts.join(', '));}return parts.length;}
+ if(!ks.length)return 0;const parts=[];let ht=0;ks.forEach(k=>{const hb=haetaeBonus(k,got[k]);if(hb){got[k]+=hb;ht+=hb;}if(col)col[k]=(col[k]||0)+got[k];if(k==='coins')acc.coins+=got[k];else acc.inv[k]=(acc.inv[k]||0)+got[k];parts.push((k==='coins'?'환수코인':ITEMS[k].n)+' +'+got[k]);});
+ const R=bProd(b);if(R&&stCount(b)>=R.cap)b.pt=now();b.st={};if(ht&&col)col._ht=(col._ht||0)+ht;if(!quiet){SFX.play('coins');toast(parts.join(', ')+(ht?' (해태 조각상 보너스!)':''));}return parts.length;}
 function harvestAll(){vilTick();let n=0;const col={};acc.vil.b.forEach(b=>{n+=bHarvest(b,col);});if(!n)return toast('수확할 게 없어요.');SFX.play('coins');commit();harvSum(col);}
 function harvSum(col){const ks=Object.keys(col).sort((a,b)=>a==='coins'?-1:b==='coins'?1:0),tot=ks.reduce((a,k)=>a+col[k],0);
  const chip=k=>{const I=k==='coins'?{n:'환수코인',img:'i/ui/icon_coin.png'}:outInfo(k);return '<span class="bsi"><img class="px" src="'+I.img+'" alt=""><span>'+esc(I.n)+'</span><b>×'+fmt(col[k])+'</b></span>';};
  const L=document.getElementById('layer');L.innerHTML='<div class="overlay" data-close="1"><div class="modal harvsum" role="dialog" aria-label="수확 결과"><img class="px" src="i/ui/ui_collect.png" alt="" style="width:56px;height:56px"><b class="serif" style="font-size:22px">마을 전체 수확!</b><small style="color:#c9d8d5">'+ks.length+'종 · 모두 '+fmt(tot)+'개를 받았어요</small><div class="bagsum" style="margin:12px 0;max-height:46vh;overflow:auto">'+ks.map(chip).join('')+'</div><button class="btn teal" data-close="1">확인</button></div></div>';}
 function bShortcut(b,k){const c=TCUT[k];if(!b.bt)return toast('진행 중인 건설이 없어요.');if(!take(k))return;const left=b.bt.e-now();if(left<=c*MIN){b.bt.e=now();vilTick();}else b.bt.e-=c*MIN;SFX.play('magic');toast('건설 시간이 '+durTxt(c)+' 줄었어요.');commit();bModal(b.u);}
-function bUpgrade(u){const b=bOf(u);if(!b||b.bt)return;if(building())return toast('지금 다른 건물을 짓고 있어요. 건설은 한 번에 하나씩이에요.');if(b.lv>=5)return toast('최고 단계예요.');
+function bUpgrade(u){const b=bOf(u);if(!b||b.bt)return;if(building())return toast('지금 다른 건물을 짓고 있어요. 건설은 한 번에 하나씩이에요.');if(b.lv>=bMax(b))return toast('최고 단계예요.');
+ if(b.k==='center'&&b.lv+1===6&&mainStage()<C6_ISL)return toast('중심부 6단계는 마을 확장(섬) '+C6_ISL+'단계 이상에서 올릴 수 있어요.');
  if(b.k!=='center'&&b.lv+1>centerLv())return toast('중심부 단계까지만 올릴 수 있어요. 먼저 중심부를 '+(b.lv+1)+'단계로 올려 주세요.');
- {const t={u:b.u,k:b.k,lv:b.lv+1,x:b.x,y:b.y};if(!vValid(t))return toast((b.lv+1)+'단계가 되면 건물이 넓어져요. 오른쪽·아래쪽 공간이 부족하니 배치 모드에서 건물을 옮기거나 주변을 비워 주세요.');}
+ {const t={u:b.u,k:b.k,lv:b.lv+1,x:b.x,y:b.y};if(!vValidB(t))return toast((b.lv+1)+'단계가 되면 건물이 넓어져요. 오른쪽·아래쪽 공간이 부족하니 배치 모드에서 건물을 옮기거나 주변을 비워 주세요.');}
  const c=bCost(b.k,b.lv+1),l=costLack(c);if(l.length)return toast(l.join(', ')+'이(가) 부족해요.');
- confirmBox(BLD[b.k].n+' '+(b.lv+1)+'단계','필요: '+costTxt(c)+'\n시간: '+durMs(bBuildMs(b.k,b.lv+1))+'\n건설 중에는 생산이 멈춰요.',()=>{if(costLack(c).length)return;bHarvest(b,true);payCost(c);b.bt={to:b.lv+1,s:now(),e:now()+bBuildMs(b.k,b.lv+1)};SFX.play('build');toast('건설을 시작했어요!');commit();});}
+ confirmBox(BLD[b.k].n+' '+(b.lv+1)+'단계','필요: '+costTxt(c)+'\n시간: '+durMs(bBuildMs(b.k,b.lv+1))+'\n건설 중에는 생산이 멈춰요.',()=>{if(costLack(c).length)return;bHarvest(b,true);payCost(c);b.bt={to:b.lv+1,s:now(),e:now()+bBuildMs(b.k,b.lv+1)};petsOff(b);SFX.play('build');toast('건설을 시작했어요!');commit();});}
 function bBuildMs(k,to){return bTime(k,to);}
 /* ----- 화면 좌표 ----- */
 function skinOf(){return SKINS[(acc.vil&&acc.vil.skin)||'base']||SKINS.base;}
 function tileSrc(n){const s=skinOf();return 'v/'+(s.tile||'tile')+'_'+n+'.webp';}
 const XDECO_N=8;function decoSrc(n){if(PROPS[n]&&PROPS[n].img)return 'v/'+PROPS[n].img+'.webp';const s=skinOf(),d=s.deco&&!(s.deco==='xdeco'&&n>=XDECO_N)?s.deco:'deco';return 'v/'+d+'_'+n+'.webp';}
-function bSrc(b){const lv=Math.max(1,b.lv||1);return 'v/b_'+BLD[b.k].img+'_'+lv+'.webp';}
+function bSrc(b){if(BLD[b.k].src)return BLD[b.k].src;const lv=Math.max(1,b.lv||1);return 'v/b_'+BLD[b.k].img+'_'+lv+'.webp';}
 const B_BOX={"center_1":[320,48,272,301,120],"center_2":[320,30,289,301,79],"center_3":[384,29,355,361,60],"center_4":[448,45,403,421,45],"center_5":[512,23,489,481,51],"craft_1":[160,34,125,149,56],"craft_2":[160,32,127,149,43],"craft_3":[160,30,129,145,34],"craft_4":[160,24,136,146,20],"craft_5":[160,12,147,147,9],"drink_1":[256,38,217,241,89],"drink_2":[256,24,231,241,46],"drink_3":[320,26,294,301,32],"drink_4":[384,26,357,361,38],"drink_5":[448,31,416,421,45],"earth_1":[256,38,217,241,135],"earth_2":[256,24,231,241,71],"earth_3":[320,24,296,301,41],"earth_4":[384,25,359,361,38],"earth_5":[448,31,416,421,45],"exp_1":[256,38,217,241,52],"exp_2":[256,24,231,241,40],"exp_3":[320,29,290,301,32],"exp_4":[384,30,354,361,39],"exp_5":[448,34,413,421,45],"fire_1":[256,38,217,241,102],"fire_2":[256,26,229,241,26],"fire_3":[320,28,291,301,32],"fire_4":[384,48,336,361,38],"fire_5":[448,32,416,421,45],"food_1":[256,38,217,241,82],"food_2":[256,24,231,241,39],"food_3":[320,24,296,301,36],"food_4":[384,23,361,361,53],"food_5":[448,32,416,421,45],"market_1":[256,38,217,241,79],"market_2":[256,24,231,241,56],"market_3":[320,24,296,301,46],"market_4":[384,23,361,361,50],"market_5":[448,28,420,421,45],"metal_1":[256,38,217,241,114],"metal_2":[256,24,231,241,50],"metal_3":[320,24,295,301,32],"metal_4":[384,23,360,361,38],"metal_5":[448,33,414,421,45],"soap_1":[256,38,217,241,71],"soap_2":[256,24,231,241,31],"soap_3":[320,24,296,301,40],"soap_4":[384,27,356,361,38],"soap_5":[448,20,428,421,54],"water_1":[256,38,217,241,108],"water_2":[256,24,231,241,47],"water_3":[320,24,296,301,45],"water_4":[384,23,361,361,39],"water_5":[448,38,410,421,45],"wish_1":[256,38,217,241,91],"wish_2":[256,33,222,241,26],"wish_3":[320,49,270,301,32],"wish_4":[384,50,334,361,38],"wish_5":[448,43,405,421,45],"wood_1":[256,38,217,241,94],"wood_2":[256,24,230,241,46],"wood_3":[320,27,292,301,32],"wood_4":[384,23,360,361,38],"wood_5":[448,29,418,421,45],"yinyang_1":[256,38,217,241,78],"yinyang_2":[256,24,231,241,56],"yinyang_3":[320,24,296,301,73],"yinyang_4":[384,23,361,360,61],"yinyang_5":[448,45,402,420,45]};
 const D_BOX={"deco_0":[192,14,178,184,10],"deco_1":[192,9,183,184,14],"deco_2":[192,9,183,184,17],"deco_3":[192,9,183,184,65],"deco_4":[192,9,183,184,34],"deco_5":[192,9,183,184,49],"deco_6":[192,22,169,184,10],"deco_7":[192,9,183,184,52],"deco_8":[192,20,172,184,10],"xdeco_0":[160,26,133,153,7],"xdeco_1":[160,20,140,153,7],"xdeco_2":[160,29,131,153,7],"xdeco_3":[160,7,153,152,7],"xdeco_4":[160,20,139,153,7],"xdeco_5":[160,7,153,147,13],"xdeco_6":[160,7,153,149,11],"xdeco_7":[160,24,136,153,7]};
 const B_GROW=[1.05,1.1,1.16,1.22,1.3];
@@ -1435,7 +1436,8 @@ function objHtml(o,sel,bad){const f=fpOf(o);
   else{const n=stCount(o),R=bProd(o),done=isJobB(o)&&o.job;if(R&&o.pt&&n<R.cap)h+=pgBar(o.pt,o.pt+R.ms,'vpg',Math.round(TOP-14));else if(done&&!o.job.done)h+=pgBar(o.job.s||now(),o.job.e,'vpg',Math.round(TOP-14));if(n>0||done){const k=done?(o.job.o||o.job.r):Object.keys(o.st).sort((a,b2)=>o.st[b2]-o.st[a])[0],ic=k==='coins'?'i/ui/icon_coin.png':outInfo(k).img,full=done?o.job.done:R&&n>=R.cap;
    if(!done||o.job.done)h+='<button class="vbub'+(full?' full':'')+'" data-vharv="'+o.u+'" style="top:'+Math.round(TOP-62)+'px"><img class="px" src="'+ic+'" alt=""><b>'+(done?'완성':n)+'</b></button>';
 }}
-  h+='<span class="vbn">'+esc(BLD[o.k].n)+(o.lv>0?' <i>'+o.lv+'</i>':'')+'</span>';}
+  if(o.k==='tour'&&o.lv>0&&!o.bt&&acc.vil&&acc.vil.tour&&acc.vil.tour.run&&!VS.visiting){const r=acc.vil.tour.run;if(now()>=r.e)h+='<button class="vbub full" data-tourgo="1" style="top:'+Math.round(TOP-62)+'px"><img class="px" src="i/ui/ui_collect.png" alt=""><b>귀환</b></button>';else h+=pgBar(r.s,r.e,'vpg',Math.round(TOP-14));}
+  h+='<span class="vbn">'+esc(BLD[o.k].n)+(o.lv>0&&!BLD[o.k].fix?' <i>'+o.lv+'</i>':'')+'</span>';}
  const selU=VS.place?VS.place.sel:VS.sel;
  if(!isTile(o)&&!VS.visiting&&selU===o.u){
   if(VS.place)h+='<div class="vfloat" style="top:'+Math.round((TOP||0)-30)+'px">'+(VS.place.ghost&&VS.place.ghost.u===o.u?'<button class="btn teal sm" data-vbuildgo="1">✔ 여기에 건설</button>':'<button class="btn teal sm" data-vdone="1">✔ 완료</button>')+'<button class="btn ghost sm" data-vcancel="1">✕ 취소</button></div>';
@@ -1465,7 +1467,7 @@ function vVillage(){const v=vilInit();vilTick();GEO=null;v.isls=v.isls||[];const
  const bar=pl?'<div class="vtool place"><b>배치 모드</b><span class="muted">'+(pl.ghost?BLD[pl.ghost.k].n+'을(를) 놓을 곳으로 끌어 주세요':'건물·길·소품·환수를 끌어서 옮겨요')+'</span>'+
    (pl.ghost?'<button class="btn teal sm" data-vbuildgo="1">여기에 건설</button>':'<button class="btn soft sm" data-vstore="1">보관함</button>'+(pl.sel&&!String(pl.sel).startsWith('p')&&!bOf(pl.sel)?'<button class="btn soft sm" data-vput="1">보관함에 넣기</button><button class="btn soft sm" data-vdel="1">삭제</button>':''))+
    '<button class="btn sm" data-vdone="1">완료</button><button class="btn ghost sm" data-vcancel="1">취소</button></div>'
-  :'<div class="vtool">'+tabs+'<span class="vstat">'+(main?'환수 '+vilPets().length+'/'+vilCap()+' · 섬 '+mainStage()+'단계'+(bld?' · 건설 중: '+esc(BLD[bld.k].n)+' '+fmtDur(bld.bt.e-now()):''):'구경 온 환수 '+vilPets().filter(p=>p.isl===k).length+'마리')+'</span>'+
+  :'<div class="vtool">'+tabs+'<span class="vstat">'+(main?'환수 '+vilCount()+'/'+vilCap()+' · 섬 '+mainStage()+'단계'+(bld?' · 건설 중: '+esc(BLD[bld.k].n)+' '+fmtDur(bld.bt.e-now()):''):'구경 온 환수 '+vilPets().filter(p=>p.isl===k).length+'마리')+'</span>'+
    (main?'<button class="btn sm" data-vharvall="1" '+(harv?'':'disabled')+'><img src="i/ui/ui_collect.png" alt="" class="vic"> 한 번에 수확</button><button class="btn teal sm" data-vbuildmenu="1"><img src="i/ui/ui_build.png" alt="" class="vic"> 건설</button>':'<button class="btn teal sm" data-vroam="1">환수 구경 보내기</button>')+
    '<button class="btn soft sm" data-vplace="1">배치 모드</button>'+(main?'<button class="btn soft sm" data-vskin="1">스킨</button>':'<button class="btn soft sm" data-vbgm="1">'+(acc.bgmOff?'🔇':'🔊')+'</button>')+(main?'<button class="btn soft sm" data-vshow="1">⭐ 대표 환수</button>':'')+'<button class="btn soft sm" data-vtitle="1"><img src="i/ui2/icon_title.png" alt="" class="vic"> 칭호</button>'+(main?'<button class="btn soft sm" data-vgb="1"><img src="i/ui2/icon_guestbook.png" alt="" class="vic"> 방명록</button>':'')+'<button class="btn soft sm" data-vzoom="-1" aria-label="축소">－</button><button class="btn soft sm" data-vzoom="1" aria-label="확대">＋</button></div>';
  return '<div class="vwrap isl-'+k+(pl?' placing':'')+'">'+bar+'<div class="vview" id="vview" style="background:'+skyBg()+'"><div class="vsize" style="width:'+VMW*z+'px;height:'+VMH*z+'px"><div class="vmap skin-'+(v.skin||'base')+'" id="vmap" style="transform:scale('+z+')">'+skyHtml()+islImgTag(G)+(pl?gridSvg()+vFootprints():'')+objs+pets+skyFront()+'</div></div></div><canvas id="vwx" class="vwx"'+wxAttr()+'></canvas></div>';}
@@ -1476,10 +1478,10 @@ function vFit(){const el=document.getElementById('vview');if(!el)return;wxStart(
  if(VS.z<vZmin()-.001){VS.z=vZmin();render();}
  if(S._vEnter){S._vEnter=0;vCenter();}}
 /* ----- 건물 창 ----- */
-function bModal(u){const b=bOf(u);if(!b)return;const D=BLD[b.k],L=document.getElementById('layer'),R=bProd(b),B=bBonus(b),slots=bSlots(b),ps=bPetsOf(b);vilTick();
+function bModal(u){const b=bOf(u);if(!b)return;if(BLD[b.k].fix)return b6Modal(u);const D=BLD[b.k],L=document.getElementById('layer'),R=bProd(b),B=bBonus(b),slots=bSlots(b),ps=bPetsOf(b);vilTick();
  let h='<div class="overlay" data-close="1"><div class="modal bmod" role="dialog" aria-label="'+esc(D.n)+'"><div class="bmh"><img class="px" src="'+bSrc(b)+'" alt=""><div><b class="serif" style="font-size:22px;color:#ffd36e">'+esc(D.n)+'</b> <span class="chip">'+(b.lv>0?b.lv+'단계':'건설 중')+'</span><div class="muted" style="color:#c9d8d5">배치 특성: <b>'+TRAITN[D.tr]+'</b>'+(D.d?' · '+esc(D.d):'')+'</div></div></div>';
  if(b.bt)h+='<div class="bmrow"><img src="i/ui/ui_build.png" alt="" width="28"> <b>'+(b.bt.to===1?'건설':b.bt.to+'단계로 올리는')+' 중 · 남은 '+fmtDur(b.bt.e-now())+'</b></div><div class="bmrow">'+Object.keys(TCUT).filter(k=>acc.inv[k]>0).map(k=>'<button class="btn sm" data-bcut="'+b.u+':'+k+'"><img class="px" src="'+ITEMS[k].img+'" alt="" style="width:22px;height:22px;vertical-align:-6px"> '+durTxt(TCUT[k])+' 단축 ('+acc.inv[k]+')</button>').join('')+'</div>';
- if(R&&!b.bt){const per=R.ms/MIN;h+=(b.pt&&stCount(b)<R.cap?'<div class="bmpg"><small>다음 생산까지</small>'+pgBar(b.pt,b.pt+R.ms,'big')+'</div>':'<div class="bmpg"><small class="warn">보관함이 가득 찼어요 · 수확하면 다시 생산해요</small></div>');h+='<div class="bmrow"><span>생산 <b>'+(D.make==='coins'?'환수코인':D.make==='food'?'먹이 (1~'+b.lv+'단계 음식)':D.make==='sus'?'수상한 기운':ITEMS[D.make].n)+'</b> · '+(per>=60?(per/60).toFixed(1)+'시간':per.toFixed(1)+'분')+'마다 1개 · 보관 '+stCount(b)+'/'+R.cap+'</span>'+(stCount(b)?'<button class="btn sm" data-vharv="'+b.u+'">수확</button>':'')+'</div>'+(B.sp||B.bell||R.cc||R.kd?'<div class="muted" style="color:#c9d8d5">보너스: 배치 환수 생산 속도 +'+B.sp+'%'+(R.kd?' · 기운 장식 +'+R.kd+'%':'')+(B.bell?' · 방울 -'+B.bell+'%':'')+(B.ex&&D.make!=='coins'?' · 추가 생산 '+B.ex+'%':'')+(R.cc?' · 대표 환수 -'+R.cc+'%':'')+'</div>':'')+(D.make==='coins'?'<div class="muted" style="color:#c9d8d5">환수코인 장터는 보너스를 모두 합쳐도 기본 생산의 최대 '+MARKET_MAXK+'배까지 올라가요 · 추가 생산 없음'+(R.capped?' · <b style="color:#ffd36e">지금 최대치예요</b>':'')+'</div>':'');}
+ if(R&&!b.bt){const per=R.ms/MIN;h+=(b.pt&&stCount(b)<R.cap?'<div class="bmpg"><small>다음 생산까지</small>'+pgBar(b.pt,b.pt+R.ms,'big')+'</div>':'<div class="bmpg"><small class="warn">보관함이 가득 찼어요 · 수확하면 다시 생산해요</small></div>');h+='<div class="bmrow"><span>생산 <b>'+(D.make==='coins'?'환수코인':D.make==='food'?'먹이 (1~'+b.lv+'단계 음식)':D.make==='sus'?'수상한 기운':ITEMS[D.make].n)+'</b> · '+(per>=60?(per/60).toFixed(1)+'시간':per.toFixed(1)+'분')+'마다 1개 · 보관 '+stCount(b)+'/'+R.cap+'</span>'+(stCount(b)?'<button class="btn sm" data-vharv="'+b.u+'">수확</button>':'')+'</div>'+(B.sp||B.bell||R.cc||R.kd?'<div class="muted" style="color:#c9d8d5">보너스: 배치 환수 생산 속도 +'+B.sp+'%'+(R.kd?' · 기운 장식 +'+R.kd+'%':'')+(B.bell?' · 방울 -'+B.bell+'%':'')+(B.ex&&D.make!=='coins'?' · 추가 생산 '+B.ex+'%':'')+(R.cc?' · 대표 환수 -'+R.cc+'%':'')+(R.gc?' · 기린 조각상 -5%':'')+'</div>':'')+(D.make==='coins'?'<div class="muted" style="color:#c9d8d5">환수코인 장터는 보너스를 모두 합쳐도 기본 생산의 최대 '+MARKET_MAXK+'배까지 올라가요 · 추가 생산 없음'+(R.capped?' · <b style="color:#ffd36e">지금 최대치예요</b>':'')+'</div>':'');}
  if(b.k==='wish'&&b.lv>0&&!b.bt)h+='<div class="bmsec"><b>소원 빌기</b><span class="muted" style="color:#c9d8d5">하루 한 번 · 환수코인·기운·알·금패 중 무작위</span><button class="btn teal" data-wishgo="1" '+(wishReady()?'':'disabled')+'>'+(wishReady()?'소원 빌기':'오늘은 이미 빌었어요')+'</button></div>';
  if(b.k==='conv'&&b.lv>0&&!b.bt){h+='<div class="bmsec cvsec"><b>변환</b>';
   if(b.job){const o2=b.job.o;h+='<div class="bmrow"><img class="px" src="'+outInfo(o2).img+'" width="40" alt=""> <b>'+esc(outInfo(o2).n)+' ×'+(b.job.n||1)+'</b> '+(b.job.done?'<button class="btn sm" data-vharv="'+b.u+'">받기</button>':'· 남은 '+fmtDur(b.job.e-now()))+'</div>';}
@@ -1494,17 +1496,17 @@ function bModal(u){const b=bOf(u);if(!b)return;const D=BLD[b.k],L=document.getEl
   else{const tab=S.rcpTab||'item',E=Object.entries(RCP).filter(([k,r])=>outInfo(r.out).ok&&(String(r.out).startsWith('gear:')?'gear':'item')===tab).sort((x,y)=>(x[1].lv||1)-(y[1].lv||1));h+='<div class="tmode" style="margin:4px 0"><button class="'+(tab==='item'?'on':'')+'" data-rcptab="item:'+b.u+'">아이템</button><button class="'+(tab==='gear'?'on':'')+'" data-rcptab="gear:'+b.u+'">장비</button></div>';let lastLv=0;h+=E.map(([k,r])=>{let hd='';if((r.lv||1)!==lastLv){lastLv=r.lv||1;hd='<div class="rcphd">제작소 '+lastLv+'단계'+(tab==='gear'?' · '+GN[lastLv-1]+' 장비':'')+(b.lv<lastLv?' <small>(잠김)</small>':'')+'</div>';}const c={c:r.c||0,ki:r.ki||{}},l=costLack(c),lock=b.lv<(r.lv||1),min=craftMin(b,r);return hd+'<div class="rcp'+(lock?' lock':'')+'"><img class="px" src="'+outInfo(r.out).img+'" alt=""><div><b>'+esc(outInfo(r.out).n)+(r.n>1?' ×'+r.n:'')+(outInfo(r.out).ig?' <small style="color:#ffd36e">인게임</small>':'')+'</b><small>'+(costTxt(c)||'재료 없음')+' · '+durTxt(min)+(lock?' · 제작소 '+r.lv+'단계 필요':'')+'</small></div><button class="btn sm" data-craft="'+b.u+':'+k+'" '+(lock||l.length?'disabled':'')+'>제작</button></div>';}).map((x,i)=>x).join('');}
   h+='</div>';}
  if((b.lv>0||b.k==='center')&&bSlots(b)>0){h+='<div class="bmsec"><b>'+(b.k==='center'?'중심부 환수':'배치 환수 '+ps.length+'/'+slots)+'</b> <small class="muted" style="color:#c9d8d5">'+(b.k==='center'?'중심부에서 일하며 같은 특성 건물의 생산 시간을 줄여요 (등급별 1~10%) · 대전 대표는 대전 화면에서 따로 골라요'+(centerPet()?' · 지금 '+TRAITN[TRAIT[centerPet().no]]+' 건물 -'+(isGuest(centerPet().no)?5:CENTER_CUT[grTier(GRADE_N[centerPet().no]||0)])+'%':''):'등급·단계가 높을수록, 특성이 맞을수록('+TRAITN[D.tr]+') 효과가 커요 · 둘째 환수는 효과 50%')+'</small><div class="bmpets">'+ps.map(p=>'<button class="bmp" data-vunassign="'+p.born+'"><img class="px" src="'+img(p.no)+'" alt=""><small>'+esc(NAMES[p.no])+'<br>'+TRAITN[TRAIT[p.no]]+(TRAIT[p.no]===D.tr?' ✓':'')+'</small><span>빼기</span></button>').join('')+(ps.length<slots?'<button class="bmp add" data-vassign="'+b.u+'">＋<small>환수 배치</small></button>':'')+'</div></div>';}
- if(!b.bt){if(b.lv<5){const c=bCost(b.k,b.lv+1),lk=b.k!=='center'&&b.lv+1>centerLv();h+='<div class="bmsec"><b>'+(b.lv+1)+'단계로 올리기</b><div class="muted" style="color:#c9d8d5">'+costTxt(c)+' · '+durMs(bBuildMs(b.k,b.lv+1))+(lk?'<br>중심부를 먼저 '+(b.lv+1)+'단계로 올려야 해요':'')+'</div><button class="btn teal" data-vup="'+b.u+'" '+(lk||building()?'disabled':'')+'>'+(building()?'다른 건물 건설 중':'업그레이드')+'</button></div>';}else h+='<p class="muted" style="color:#ffd36e">최고 단계예요!</p>';}
+ if(!b.bt){if(b.lv<bMax(b)){const c=bCost(b.k,b.lv+1),lk=b.k!=='center'&&b.lv+1>centerLv()||b.k==='center'&&b.lv+1===6&&mainStage()<C6_ISL;h+='<div class="bmsec"><b>'+(b.lv+1)+'단계로 올리기</b><div class="muted" style="color:#c9d8d5">'+costTxt(c)+' · '+durMs(bBuildMs(b.k,b.lv+1))+(lk?(b.k==='center'?'<br>마을 확장(섬) '+C6_ISL+'단계 이상이 필요해요 (지금 '+mainStage()+'단계)':'<br>중심부를 먼저 '+(b.lv+1)+'단계로 올려야 해요'):'')+(b.k==='center'&&b.lv+1===6?'<br>6단계: 6×6칸으로 넓어지고 선계유람·신수의 제단·조각상을 지을 수 있어요':'')+'</div><button class="btn teal" data-vup="'+b.u+'" '+(lk||building()?'disabled':'')+'>'+(building()?'다른 건물 건설 중':'업그레이드')+'</button></div>';}else h+='<p class="muted" style="color:#ffd36e">최고 단계예요!</p>';}
  L.innerHTML=h+'<button class="btn ghost" data-close="1" style="width:100%">닫기</button></div></div>';}
-function assignModal(u){const b=bOf(u),L=document.getElementById('layer'),D=BLD[b.k];const free=vilPets().map((p,i)=>[p,i]).filter(([p])=>!p.vb&&!(b.u==='center'&&noArena(p.no)));
- L.innerHTML='<div class="overlay" data-close="1"><div class="modal" role="dialog" aria-label="환수 배치"><b class="serif" style="font-size:20px">'+esc(D.n)+'에 배치할 환수</b><p class="muted" style="color:#c9d8d5;margin:0">마을에 있는 환수만 배치할 수 있어요. 성장 슬롯의 환수는 먼저 마을로 보내 주세요.</p><div class="bmlist">'+(free.length?free.map(([p,i])=>{const gr=isGuest(p.no)?0:grTier(GRADE_N[p.no]||0),st=isGFinal(p.no)?9:p.st,bo=Math.min(100,PET_GB[gr]+st*(TRAIT[p.no]===D.tr?5:2));return '<button class="btn teal bmrow" data-vas="'+u+':'+i+'"><img class="px" src="'+img(p.no)+'" alt=""><span>'+esc(NAMES[p.no])+' · '+stN(p)+' · '+gradeOf(p.no)+' · '+TRAITN[TRAIT[p.no]]+(TRAIT[p.no]===D.tr?' ✓':'')+'<small>생산 속도 +'+bo+'%</small></span></button>';}).join(''):'<p class="muted">배치할 수 있는 환수가 없어요.</p>')+'</div><button class="btn ghost" data-close="1">닫기</button></div></div>';}
+function assignModal(u){const b=bOf(u),L=document.getElementById('layer'),D=BLD[b.k];const free=vilPets().map((p,i)=>[p,i]).filter(([p])=>!p.vb&&!(b.u==='center'&&noArena(p.no))&&(!D.st||stOk(b.k,p)));
+ L.innerHTML='<div class="overlay" data-close="1"><div class="modal" role="dialog" aria-label="환수 배치"><b class="serif" style="font-size:20px">'+esc(D.n)+'에 배치할 환수</b><p class="muted" style="color:#c9d8d5;margin:0">마을에 있는 환수만 배치할 수 있어요. 성장 슬롯의 환수는 먼저 마을로 보내 주세요.</p><div class="bmlist">'+(free.length?free.map(([p,i])=>{const gr=isGuest(p.no)?0:grTier(GRADE_N[p.no]||0),st=isGFinal(p.no)?9:p.st,bo=Math.min(100,PET_GB[gr]+st*(TRAIT[p.no]===D.tr?5:2));return '<button class="btn teal bmrow" data-vas="'+u+':'+i+'"><img class="px" src="'+img(p.no)+'" alt=""><span>'+esc(NAMES[p.no])+' · '+stN(p)+' · '+gradeOf(p.no)+' · '+TRAITN[TRAIT[p.no]]+(TRAIT[p.no]===D.tr?' ✓':'')+'<small>'+(D.st?esc(D.eff):'생산 속도 +'+bo+'%')+'</small></span></button>';}).join(''):'<p class="muted">'+(D.st?'마을에 12단계 '+TRAITN[D.tr]+' 환수가 없어요.':'배치할 수 있는 환수가 없어요.')+'</p>')+'</div><button class="btn ghost" data-close="1">닫기</button></div></div>';}
 function vPetModal(i){const p=vilPets()[i],L=document.getElementById('layer');if(!p)return;const free=acc.slots.findIndex(q=>!q),b=p.vb&&bOf(p.vb);
  L.innerHTML='<div class="overlay" data-close="1"><div class="modal" role="dialog" aria-label="마을 환수"><div style="display:flex;gap:12px;align-items:center"><img class="px" src="'+img(p.no)+'" alt="" style="width:80px;height:80px;object-fit:contain"><div><b class="serif" style="font-size:22px;color:#ffd36e">'+esc(NAMES[p.no])+'</b> '+gradeTag(p.no)+'<div class="muted" style="color:#c9d8d5">no.'+dexNo(p.no)+' · '+stN(p)+' · Lv '+p.lv+' · '+elName(ELOF[p.no])+' · 특성 '+TRAITN[TRAIT[p.no]]+'</div>'+'<div style="color:#9fe0d8">행동력 '+Math.floor(restEn(p))+' / '+maxEn(p)+'</div>'+(b?'<div style="color:#ffd36e">'+esc(BLD[b.k].n)+'에서 일하는 중</div>':'')+'</div></div><p class="muted" style="color:#c9d8d5;margin:0">마을에서는 생활 수치가 줄지 않고, 행동력은 평소처럼 차요. 수련·심부름은 성장 슬롯으로 데려가야 해요.</p><div class="bmlist">'+
   '<button class="btn teal" data-vtoslot="'+i+'" '+(free<0?'disabled':'')+'>'+(free<0?'빈 성장 슬롯이 없어요':'성장 슬롯 '+(free+1)+'(으)로 데려가기')+'</button>'+(b?'<button class="btn soft" data-vunassign="'+p.born+'">배치 해제</button>':'')+(isGuest(p.no)?'<button class="btn soft" data-vtogsp="'+i+'">전용 공간으로 보내기</button>':'')+'</div><button class="btn ghost" data-close="1">닫기</button></div></div>';}
 function buildMenu(){const L=document.getElementById('layer'),c=centerLv(),bd=building();
  const rows=BLD_ORDER.map(k=>{const D=BLD[k],has=acc.vil.b.filter(b=>b.k===k).length,ok=canBuild(k),nth=k==='craft'?has+1:1,cost=bCost(k,1,nth),lock=c<D.un;
   if(!ok&&!lock&&k!=='craft')return '';if(k==='craft'&&!ok&&!lock&&has>=5)return '';
-  return '<div class="rcp'+(lock||!ok?' lock':'')+'"><img class="px" src="v/b_'+D.img+'_1.webp" alt=""><div><b>'+esc(D.n)+(k==='craft'?' ('+has+'/'+CRAFT_MAX_BY_C[Math.max(c,2)]+')':'')+'</b><small>'+(lock?'중심부 '+D.un+'단계에서 열려요':!ok?'중심부 단계를 올리면 더 지을 수 있어요':costTxt(cost)+' · '+durMs(bTime(k,1)))+' · 특성 '+TRAITN[D.tr]+'</small></div><button class="btn sm" data-vnew="'+k+'" '+(lock||!ok||bd?'disabled':'')+'>짓기</button></div>';}).join('');
+  return '<div class="rcp'+(lock||!ok?' lock':'')+'"><img class="px" src="'+bSrc({k,lv:1})+'" alt=""><div><b>'+esc(D.n)+(k==='craft'?' ('+has+'/'+CRAFT_MAX_BY_C[Math.max(c,2)]+')':'')+'</b><small>'+(lock?'중심부 '+D.un+'단계에서 열려요':!ok?'중심부 단계를 올리면 더 지을 수 있어요':costTxt(cost)+' · '+durMs(bTime(k,1)))+(D.tr?' · 특성 '+TRAITN[D.tr]:'')+(D.eff?' · '+esc(D.eff):'')+'</small></div><button class="btn sm" data-vnew="'+k+'" '+(lock||!ok||bd?'disabled':'')+'>짓기</button></div>';}).join('');
  L.innerHTML='<div class="overlay" data-close="1"><div class="modal bmod" role="dialog" aria-label="건설"><b class="serif" style="font-size:22px;color:#ffd36e">건설</b><p class="muted" style="color:#c9d8d5;margin:0">같은 건물은 한 채씩 지을 수 있어요 (제작소는 최대 5채). 건설은 한 번에 하나씩 진행돼요.'+(bd?'<br><b style="color:#ffd36e">지금 '+esc(BLD[bd.k].n)+' 건설 중 · '+fmtDur(bd.bt.e-now())+'</b>':'')+'</p>'+(rows||'<p class="muted">지금 지을 수 있는 건물이 없어요.</p>')+'<button class="btn ghost" data-close="1" style="width:100%">닫기</button></div></div>';}
 function storeModal(){const L=document.getElementById('layer'),st=acc.vil.store||{},k=curIsl();let body;
  if(k==='main'){const tiles=TILES.map((t,n)=>{const kk='tile:'+n,c=t.free?'∞':(st[kk]||0);return '<button class="vsi" data-vtake="'+kk+'" '+(t.free||st[kk]>0?'':'disabled')+'><img src="'+(n===2?'v/path/main_1.webp':tileSrc(n))+'" alt=""><small>'+t.n+'<br>'+c+'</small></button>';}).join('');
@@ -1540,7 +1542,7 @@ function vPointerUp(){VDRAG=null;}
 document.addEventListener('pointerdown',ev=>{if(VS.place&&ev.target.closest&&ev.target.closest('#vmap'))vPointerDown(ev);});
 document.addEventListener('pointermove',ev=>{if(VDRAG)vPointerMove(ev);});
 document.addEventListener('pointerup',vPointerUp);
-function vClick(ds){const v=acc.vil;
+function vClick(ds){const v=acc.vil;if(v6Click(ds))return;
  if(ds.vzoom){const e=document.getElementById('vview');if(!e)return;const r=e.getBoundingClientRect();vZoomTo((VS.z||1)*(+ds.vzoom>0?1.25:1/1.25),r.left+r.width/2,r.top+r.height/2);return;}
  if(ds.visl){if(VS.place)return toast('배치 모드를 먼저 끝내 주세요.');VS.sel=null;VS.isl=ds.visl;GEO=null;render();setTimeout(vCenter,0);return;}
  if(ds.vbgm){acc.bgmOff=!acc.bgmOff;islBgm();save();return render();}
@@ -1578,7 +1580,7 @@ function vClick(ds){const v=acc.vil;
  if(ds.rcptab){const [tb,u]=ds.rcptab.split(':');S.rcpTab=tb;return bModal(u);}
  if(ds.craft){const [u,k]=ds.craft.split(':'),b=bOf(u),r=RCP[k];if(!b||!r||b.job||!outInfo(r.out).ok)return;if(b.lv<(r.lv||1))return toast('제작소 '+r.lv+'단계가 필요해요.');const c={c:r.c||0,ki:r.ki||{}};if(costLack(c).length)return toast('재료가 부족해요.');payCost(c);const ms=craftMin(b,r)*MIN;b.job={r:k,o:r.out,n:r.n||1,s:now(),e:now()+ms};SFX.play('build');toast(outInfo(r.out).n+' 제작을 시작했어요!');commit();return bModal(u);}
  if(ds.vassign)return assignModal(ds.vassign);
- if(ds.vas){const [u,i]=ds.vas.split(':'),b=bOf(u),p=vilPets()[+i];if(!b||!p)return;const slots=bSlots(b);b.pets=b.pets||[];if(b.pets.length>=slots)return toast('배치 칸이 가득 찼어요.');vilTick();bHarvest(b,true);b.pets.push(p.born);p.vb=b.u;SFX.play('equip');toast(NAMES[p.no]+'을(를) '+BLD[b.k].n+'에 배치했어요.'+(b.u==='center'?' 같은 특성 건물의 생산 시간이 줄어요.':''));commit();return bModal(u);}
+ if(ds.vas){const [u,i]=ds.vas.split(':'),b=bOf(u),p=vilPets()[+i];if(!b||!p||p.vb)return;if(BLD[b.k].st&&!stOk(b.k,p))return toast('12단계 '+TRAITN[BLD[b.k].tr]+' 환수만 배치할 수 있어요.');const slots=bSlots(b);b.pets=b.pets||[];if(b.pets.length>=slots)return toast('배치 칸이 가득 찼어요.');vilTick();bHarvest(b,true);b.pets.push(p.born);p.vb=b.u;SFX.play('equip');toast(NAMES[p.no]+'을(를) '+BLD[b.k].n+'에 배치했어요.'+(b.u==='center'?' 같은 특성 건물의 생산 시간이 줄어요.':BLD[b.k].st?' 조각상 효과가 켜졌어요! (조각상 환수는 대전에 나갈 수 없어요)':''));if(BLD[b.k].st){try{autoRep();}catch(e){}}commit();return bModal(u);}
  if(ds.vunassign){const id=+ds.vunassign,p=vilPets().find(q=>q.born===id);if(!p)return;const b=bOf(p.vb);vilTick();if(b){bHarvest(b,true);b.pets=(b.pets||[]).filter(x=>x!==id);}p.vb=null;const c=vilFreeCell(petSz(p));p.vx=c[0];p.vy=c[1];SFX.play('clank');toast(NAMES[p.no]+'의 배치를 해제했어요.');commit();return b?bModal(b.u):closeLayer();}
  if(ds.vtoslot!=null){const i=+ds.vtoslot,p=vilPets()[i],k=acc.slots.findIndex(q=>!q);if(!p)return;if(k<0)return toast('빈 성장 슬롯이 없어요.');if(p.vb){const b=bOf(p.vb);vilTick();if(b){bHarvest(b,true);b.pets=b.pets.filter(x=>x!==p.born);}p.vb=null;}
   acc.vil.pets.splice(i,1);restOut(p,true);delete p.vx;delete p.vy;acc.slots[k]=p;acc.notice[k]=null;sel=k;closeLayer();SFX.play('equip');toast(NAMES[p.no]+'이(가) 성장 슬롯 '+(k+1)+'(으)로 왔어요.');view='home';return commit();}
@@ -1596,6 +1598,121 @@ function vFootprints(){const pl=VS.place;if(!pl)return '';const v=acc.vil,L=v.o.
   if(BLD[o.k]){const d=bSize(o.k,Math.max(o.lv||1,o.bt?o.bt.to:0)).d;return flatImg(sel?(bad?FP_BAD:FP_OK):FP_ALL,f.x,f.y,f.w,d,D,'vfp','',95)+flatImg(sel?(bad?FP_BAD:FP_FRONT):FP_FRONT,f.x,f.y+d,f.w,f.h-d,D,'vfp','',95);}
   return flatImg(sel?(bad?FP_BAD:FP_OK):FP_ALL,f.x,f.y,f.w,f.h,D,'vfp','',95);}).join('');}
 if(/[?&](test|mock)/.test(location.search))window.__VL={craftMin,petScore,bBonus,get RCP(){return RCP;},bProd,MARKET_MAXK,bModal,bOf,CONV,convMs,bTick:typeof bTick!=='undefined'?bTick:null,bHarvest};
+/* ================= 중심부 6단계 · 6단계 신규 건물 (v273) =================
+   - 중심부 5→6: 환수코인 5,000 + 오행·음양 기운 각 800 · 7일 · 마을 확장(섬) 3단계 이상 · 6×6칸
+   - 기존 건물은 최대 5단계 그대로. 6단계 건물은 업그레이드 없음(지으면 바로 완성)
+   - 선계유람(파견) · 신수의 제단(신수의 눈물) · 조각상 5종(12단계 + 특성 일치 1마리) */
+C_COIN[6]=5000;C_KI[6]=800;C_TIME[6]=168*H;B_SZ[5]=6;CRAFT_MAX_BY_C[6]=5;
+const C6_ISL=3;
+const KI6=(n,yy)=>{const r={};EL.forEach(e=>{r[e]=n;});if(yy)r.yy=n;return r;};
+Object.assign(BLD,{
+ tour:{n:'선계유람',img:'tour',fix:5,un:6,bt:24*H,cost:{c:1000,ki:KI6(150,1)},d:'마을 환수들을 선계 유람에 보내요. 합산 전투력이 높을수록 더 좋은 유람지로 가요.'},
+ altar:{n:'신수의 제단',img:'altar',fix:4,un:6,bt:24*H,cost:{c:1500,ki:KI6(200,1)},d:'신수의 눈물을 만들어요. 조각상을 세울 때 필요해요.'},
+ st_hwang:{n:'황룡 조각상',img:'st_hwangryong',src:'v/st_hwangryong.webp',fix:2,st:1,tr:'gong',un:6,bt:12*H,cost:{c:5000,ki:KI6(200),it:{sinsu_tear:10}},eff:'개인전·단체전 전투력 +5%'},
+ st_girin:{n:'기린 조각상',img:'st_girin',src:'v/st_girin.webp',fix:2,st:1,tr:'jeong',un:6,bt:12*H,cost:{c:500,ki:KI6(60),it:{sinsu_tear:2}},eff:'마을 생산·제작 시간 -5% (배치 환수 상한과 별도)'},
+ st_samjok:{n:'삼족오 조각상',img:'st_samjokoh',src:'v/st_samjokoh.webp',fix:2,st:1,tr:'do',un:6,bt:12*H,cost:{c:500,ki:KI6(60),it:{sinsu_tear:2}},eff:'수련·심부름 시간 -5%'},
+ st_haetae:{n:'해태 조각상',img:'st_haetae',src:'v/st_haetae.webp',fix:2,st:1,tr:'seup',un:6,bt:12*H,cost:{c:500,ki:KI6(60),it:{sinsu_tear:2}},eff:'기운·환수코인 수확 때 10% 확률로 50% 더 (최소 1개)'},
+ st_gumiho:{n:'구미호 조각상',img:'st_gumiho',src:'v/st_gumiho.webp',fix:2,st:1,tr:'yeong',un:6,bt:12*H,cost:{c:500,ki:KI6(60),it:{sinsu_tear:2}},eff:'선계유람 시간 16시간 → 14시간'}});
+const BLD6=['tour','altar','st_hwang','st_girin','st_samjok','st_haetae','st_gumiho'];
+BLD_ORDER.push(...BLD6);
+Object.assign(SPR,{"center_6":[192,259,95.5,209,14,170],"tour_1":[160,216,79.5,175,47,140],"altar_1":[128,172,64,138,23,112],
+ "st_hwangryong_1":[64,86,32,69,2,56],"st_girin_1":[64,86,32,69,2,56],"st_samjokoh_1":[64,86,32,69,2,56],"st_haetae_1":[64,86,32,69,2,56],"st_gumiho_1":[64,86,32,69,2,56]});
+const bMax=b=>BLD[b.k].fix?1:b.k==='center'?6:5;
+/* ----- 조각상 ----- */
+/* 조각상에 배치된 환수: 대전(개인전·단체전)에 못 나가요 */
+function stLock(p){if(!p||!p.vb||!acc||!acc.vil)return false;const b=acc.vil.b.find(x=>x.u===p.vb);return !!(b&&BLD[b.k]&&BLD[b.k].st);}
+const stOk=(k,p)=>!!p&&(p.st||0)>=12&&TRAIT[p.no]===BLD[k].tr;
+function statueOn(k){const b=acc&&acc.vil&&acc.vil.b&&acc.vil.b.find(x=>x.k===k);if(!b||b.lv<1||b.bt)return false;return stOk(k,bPetsOf(b)[0]);}
+const girinCut=()=>statueOn('st_girin')?.05:0;
+const samjokCut=()=>statueOn('st_samjok')?.05:0;
+const pvMul=()=>statueOn('st_hwang')?1.05:1;
+/* 대전(개인전·단체전) 전용 스냅샷: 황룡 조각상 +5% (다른 콘텐츠의 petSnap은 그대로) */
+function pvSnap(p){const s=petSnap(p),m=pvMul();if(m===1)return s;const bs={};for(const k in s.bs)bs[k]=Math.round(s.bs[k]*m);return Object.assign({},s,{bs,cp:powerOf(bs)});}
+/* 해태: 기운·환수코인 수확마다 10% 확률로 +50% (최소 1) · 환수코인 장터 상한과 별도 */
+function haetaeBonus(k,n){if(!(n>0)||!(k==='coins'||String(k).startsWith('ki_'))||!statueOn('st_haetae'))return 0;return rnd()<.1?Math.max(1,Math.floor(n*.5)):0;}
+/* ----- 신수의 제단 ----- */
+const ALTAR={out:'sinsu_tear',ms:12*H,cost:{c:30,ki:KI6(20)}};
+/* ----- 선계유람 ----- */
+const TOUR={n0:3,slotP:{4:800,5:2000},dur:16*H,durG:14*H,cd:4*H,
+ cut:[8500,13000,20000,29000,43000,65000],
+ dest:['운해 계곡','천도 복숭아 과수원','옥류 폭포 호수','봉래산','월궁 계수나무 정원','옥황 천궁'],
+ rw:[{c:[10,15],k:[10,15],pae:[['ig_dpp',4,8,1]],sec:[.1,'tal_time']},
+  {c:[10,20],k:[15,20],pae:[['ig_dpp',6,12,70],['ig_dp',1,1,30]],sec:[.2,'sec_t60']},
+  {c:[15,20],k:[20,30],pae:[['ig_dpp',8,16,50],['ig_dp',1,2,45],['ig_ep',1,1,5]],sec:[.3,'sec_t180']},
+  {c:[15,25],k:[25,35],pae:[['ig_dp',2,4,70],['ig_ep',1,2,30]],sec:[.4,'sec_t180']},
+  {c:[20,30],k:[30,40],pae:[['ig_dp',2,4,60],['ig_ep',1,3,40]],sec:[.5,'sec_t300']},
+  {c:[20,30],k:[40,50],pae:[['ig_ep',2,3,98],['ig_gp',1,1,2]],sec:[.6,'sec_t480'],jack:[.05,100]}]};
+function tourSt(){const v=acc.vil;if(!v.tour||typeof v.tour!=='object')v.tour={n:TOUR.n0,run:null,cd:0};v.tour.n=Math.max(TOUR.n0,Math.min(5,v.tour.n||TOUR.n0));return v.tour;}
+function tourPets(){const t=acc&&acc.vil&&acc.vil.tour;return (t&&t.run&&t.run.pets)||[];}
+const vilCount=()=>vilPets().length+tourPets().length;
+const tourB=()=>acc.vil&&acc.vil.b.find(b=>b.k==='tour'&&b.lv>=1&&!b.bt);
+function tourBand(c){let k=-1;TOUR.cut.forEach((x,i)=>{if(c>=x)k=i;});return k;}
+function tourLinked(){const s=new Set();try{(acc.pvLine||[]).forEach(b=>s.add(b));if(acc.arenaRep!=null)s.add(acc.arenaRep);}catch(e){}try{tmTeam().b.forEach(b=>{if(b!=null)s.add(b);});}catch(e){}return s;}
+function tourCan(p){return !!p&&!p.vb&&(p.st||1)>=2&&!tourLinked().has(p.born);}
+const tourCp=L=>L.reduce((a,p)=>a+cp(p),0);
+const r2=([a,b],R)=>a+Math.floor(R()*(b-a+1));
+function tourRoll(band,R){R=R||rnd;const T=TOUR.rw[band],out={coins:r2(T.c,R),ki:{},it:{}};
+ if(T.jack&&R()<T.jack[0])out.coins=T.jack[1];
+ out.ki[EL[Math.floor(R()*EL.length)]]=r2(T.k,R);
+ const tw=T.pae.reduce((a,x)=>a+x[3],0);let v=R()*tw,pk=T.pae[0];for(const x of T.pae){v-=x[3];if(v<0){pk=x;break;}}out.it[pk[0]]=r2([pk[1],pk[2]],R);
+ if(R()<T.sec[0])out.it[T.sec[1]]=(out.it[T.sec[1]]||0)+1;return out;}
+function tourRwTxt(r){const L=[];if(r.coins)L.push('환수코인 '+r.coins);Object.entries(r.ki||{}).forEach(([e,n])=>L.push(ITEMS[KI[e]].n+' '+n));Object.entries(r.it||{}).forEach(([k,n])=>L.push(outInfo(k).n+' ×'+n));return L.join(' · ');}
+function tourBack(t){const pets=(t.run&&t.run.pets)||[];const k0=VS.isl;VS.isl='main';GEO=null;
+ pets.forEach(p=>{delete p.isl;p.vb=null;acc.vil.pets.push(p);const c=vilFreeCell(petSz(p));p.vx=c[0];p.vy=c[1];});VS.isl=k0;GEO=null;t.run=null;t.cd=now()+TOUR.cd;}
+function tourSend(){const t=tourSt();if(!tourB())return;if(t.run)return toast('이미 유람 중이에요.');if(now()<(t.cd||0))return toast('다음 유람까지 '+fmtDur(t.cd-now())+' 남았어요.');
+ const sel=(S.tourSel||[]).slice(0,t.n),L=sel.map(b=>vilPets().find(p=>p.born===b)).filter(tourCan);if(!L.length)return toast('유람 보낼 환수를 골라 주세요.');
+ const c=tourCp(L),band=tourBand(c);if(band<0)return toast('합산 전투력이 '+fmt(TOUR.cut[0])+' 이상이어야 떠날 수 있어요.');
+ const dur=statueOn('st_gumiho')?TOUR.durG:TOUR.dur,rw=tourRoll(band);
+ confirmBox(TOUR.dest[band]+'(으)로 유람','환수 '+L.length+'마리 · 합산 전투력 '+fmt(c)+'\n'+durMs(dur)+' 뒤에 돌아와요. 보상은 떠날 때 정해져요.\n중간에 돌아오게 하면 보상은 없어요. 돌아온 뒤 4시간 동안은 다시 보낼 수 없어요.\n유람 중인 환수는 마을·대전·수련 등 다른 곳에 쓸 수 없어요.',()=>{
+  if(t.run)return;const L2=L.filter(p=>vilPets().includes(p)&&tourCan(p));if(L2.length!==L.length)return toast('고른 환수가 바뀌었어요. 다시 골라 주세요.');
+  acc.vil.pets=vilPets().filter(p=>!L2.includes(p));L2.forEach(p=>{delete p.isl;});t.run={pets:L2,band,cp:c,s:now(),e:now()+dur,rw};S.tourSel=[];SFX.play('whoosh');toast(TOUR.dest[band]+'(으)로 유람을 떠났어요!');commit();tourModal();});}
+function tourClaim(){const t=tourSt();if(!t.run||now()<t.run.e)return;const r=t.run.rw||{},band=t.run.band;
+ if(r.coins)acc.coins+=r.coins;Object.entries(r.ki||{}).forEach(([e,n])=>{acc.inv[KI[e]]=(acc.inv[KI[e]]||0)+n;});Object.entries(r.it||{}).forEach(([k,n])=>outGive(k,n));
+ tourBack(t);SFX.play('fanfare');commit();const L=document.getElementById('layer');
+ L.innerHTML='<div class="overlay" data-close="1"><div class="modal harvsum" role="dialog" aria-label="유람 보상"><img src="m/tour'+(band+1)+'.webp" alt="" style="width:100%;border-radius:10px;aspect-ratio:16/9;object-fit:cover"><b class="serif" style="font-size:22px;color:#ffd36e">'+TOUR.dest[band]+' 유람 완료!</b><div class="bagsum" style="margin:10px 0">'+tourChips(r)+'</div><button class="btn teal" data-close="1">확인</button></div></div>';}
+function tourChips(r){const L=[];if(r.coins)L.push(['i/ui/icon_coin.png','환수코인',r.coins]);Object.entries(r.ki||{}).forEach(([e,n])=>L.push([ITEMS[KI[e]].img,ITEMS[KI[e]].n,n]));Object.entries(r.it||{}).forEach(([k,n])=>L.push([outInfo(k).img,outInfo(k).n,n]));
+ return L.map(([im,n,c])=>'<span class="bsi"><img class="px" src="'+im+'" alt=""><span>'+esc(n)+'</span><b>×'+fmt(c)+'</b></span>').join('');}
+function tourCancel(){const t=tourSt();if(!t.run)return;if(now()>=t.run.e)return tourClaim();confirmBox('유람 중단','지금 돌아오게 하면 보상은 받을 수 없어요. 돌아온 뒤 4시간 동안 다시 보낼 수 없어요. 돌아오게 할까요?',()=>{if(!t.run)return;tourBack(t);SFX.play('clank');toast('환수들이 마을로 돌아왔어요.');commit();tourModal();});}
+function tourModal(){const b=tourB(),t=tourSt(),L=document.getElementById('layer');if(!b)return;
+ let h='<div class="overlay" data-close="1"><div class="modal bmod tourmod" role="dialog" aria-label="선계유람"><div class="bmh"><img class="px" src="'+bSrc(b)+'" alt=""><div><b class="serif" style="font-size:22px;color:#ffd36e">선계유람</b> <span class="chip">완성</span><div class="muted" style="color:#c9d8d5">'+esc(BLD.tour.d)+'</div></div></div>';
+ if(t.run){const r=t.run,done=now()>=r.e;h+='<div class="tourdest"><img src="m/tour'+(r.band+1)+'.webp" alt=""><b>'+(r.band+1)+'구간 · '+TOUR.dest[r.band]+'</b></div>'+(done?'':'<div class="bmpg"><small>돌아오기까지</small>'+pgBar(r.s,r.e,'big')+'</div>')+
+  '<div class="tourpets">'+r.pets.map(p=>'<span><img class="px" src="'+img(p.no)+'" alt=""><small>'+esc(NAMES[p.no])+'</small></span>').join('')+'</div><div class="muted" style="color:#c9d8d5">합산 전투력 '+fmt(r.cp||0)+'</div>'+
+  (done?'<button class="btn teal" data-tclaim="1" style="width:100%">보상 받기</button>':'<button class="btn soft" data-tcancel="1" style="width:100%">중간에 돌아오게 하기 (보상 없음)</button>');}
+ else{const cd=now()<(t.cd||0),sel=(S.tourSel||[]).filter(x=>vilPets().some(p=>p.born===x&&tourCan(p))).slice(0,t.n);S.tourSel=sel;const SL=sel.map(x=>vilPets().find(p=>p.born===x)),c=tourCp(SL),band=tourBand(c),nb=TOUR.cut.find(x=>x>c);
+  h+='<div class="tourdest">'+(band>=0?'<img src="m/tour'+(band+1)+'.webp" alt=""><b>'+(band+1)+'구간 · '+TOUR.dest[band]+'</b>':'<div class="tourno">합산 전투력 '+fmt(TOUR.cut[0])+' 이상이면 떠날 수 있어요</div>')+'</div>';
+  h+='<div class="tourbar"><span>합산 전투력 <b>'+fmt(c)+'</b></span><small>'+(nb?'다음 구간까지 '+fmt(nb-c):'최고 구간!')+' · '+durMs(statueOn('st_gumiho')?TOUR.durG:TOUR.dur)+'</small></div>';
+  h+='<div class="tourslots">'+[0,1,2,3,4].map(i=>{if(i>=t.n){const pr=TOUR.slotP[i+1];return i===t.n?'<button class="tslot lock" data-tslot="'+(i+1)+'">＋<small>'+fmt(pr)+'코인</small></button>':'<span class="tslot lock off">🔒</span>';}const p=SL[i];return p?'<button class="tslot" data-tsel="'+p.born+'"><img class="px" src="'+img(p.no)+'" alt=""><small>'+fmt(cp(p))+'</small></button>':'<span class="tslot"></span>';}).join('')+'</div>';
+  const all=vilPets().filter(p=>(p.st||1)>=2).sort((x,y)=>cp(y)-cp(x)),lk=tourLinked();
+  h+='<div class="cvlbl">마을 환수 <small>(눌러서 넣고 빼기 · 일하는 환수·대전 출전 환수는 보낼 수 없어요)</small></div><div class="tourlist">'+(all.length?all.map(p=>{const on=sel.includes(p.born),why=p.vb?'일하는 중':lk.has(p.born)?'대전 출전':'';return '<button class="tpk'+(on?' on':'')+'" data-tsel="'+p.born+'" '+(why?'disabled':'')+'><img class="px" src="'+img(p.no)+'" alt=""><small>'+esc(NAMES[p.no])+'</small><i>'+(why||fmt(cp(p)))+'</i></button>';}).join(''):'<p class="muted">마을에 환수가 없어요.</p>')+'</div>';
+  h+='<button class="btn teal" data-tsend="1" style="width:100%" '+(cd||band<0?'disabled':'')+'>'+(cd?'다음 유람까지 '+fmtDur(t.cd-now()):'유람 보내기')+'</button>';
+  h+='<details class="tourinfo"><summary>구간·보상 안내</summary><table>'+TOUR.cut.map((x,i)=>{const R=TOUR.rw[i];return '<tr><td>'+(i+1)+'구간</td><td>'+TOUR.dest[i]+'<small>'+fmt(x)+'↑</small></td><td>코인 '+R.c.join('~')+(R.jack?' (드물게 '+R.jack[1]+')':'')+' · 기운 '+R.k.join('~')+' · '+R.pae.map(q=>IG_N(q[0])).join('/')+' 중 1종 · 비서 '+Math.round(R.sec[0]*100)+'%</td></tr>';}).join('')+'</table></details>';}
+ L.innerHTML=h+'<button class="btn ghost" data-close="1" style="width:100%">닫기</button></div></div>';}
+const IG_N=k=>({ig_dpp:'동패조각',ig_dp:'동패',ig_ep:'은패',ig_gp:'금패'}[k]||outInfo(k).n);
+/* ----- 6단계 건물 창 (제단·조각상) ----- */
+function b6Modal(u){const b=bOf(u);if(!b)return;if(b.k==='tour'&&b.lv>=1&&!b.bt)return tourModal();const D=BLD[b.k],L=document.getElementById('layer'),ps=bPetsOf(b);vilTick();
+ let h='<div class="overlay" data-close="1"><div class="modal bmod" role="dialog" aria-label="'+esc(D.n)+'"><div class="bmh"><img class="px" src="'+bSrc(b)+'" alt=""><div><b class="serif" style="font-size:22px;color:#ffd36e">'+esc(D.n)+'</b> <span class="chip">'+(b.lv>0?'완성':'건설 중')+'</span><div class="muted" style="color:#c9d8d5">'+(D.st?'배치 조건: <b>12단계 · '+TRAITN[D.tr]+'</b> 환수 1마리 · 효과: <b>'+esc(D.eff)+'</b>':esc(D.d||''))+'</div></div></div>';
+ if(b.bt)h+='<div class="bmrow"><img src="i/ui/ui_build.png" alt="" width="28"> <b>건설 중 · 남은 '+fmtDur(b.bt.e-now())+'</b></div><div class="bmrow">'+Object.keys(TCUT).filter(k=>acc.inv[k]>0).map(k=>'<button class="btn sm" data-bcut="'+b.u+':'+k+'"><img class="px" src="'+ITEMS[k].img+'" alt="" style="width:22px;height:22px;vertical-align:-6px"> '+durTxt(TCUT[k])+' 단축 ('+acc.inv[k]+')</button>').join('')+'</div>';
+ if(b.k==='altar'&&b.lv>0&&!b.bt){const I=outInfo(ALTAR.out);h+='<div class="bmsec"><b>제작</b> <small class="muted" style="color:#c9d8d5">한 번에 1개씩 · 12시간</small>';
+  if(b.job)h+='<div class="bmrow"><img class="px" src="'+I.img+'" width="40" alt=""> <b>'+esc(I.n)+' ×1</b> '+(b.job.done?'<button class="btn sm" data-vharv="'+b.u+'">받기</button>':'· 남은 '+fmtDur(b.job.e-now()))+'</div>'+(b.job.done?'':pgBar(b.job.s,b.job.e,'big'));
+  else{const l=costLack(ALTAR.cost);h+='<div class="rcp"><img class="px" src="'+I.img+'" alt=""><div><b>'+esc(I.n)+'</b><small>'+costTxt(ALTAR.cost)+' · 12시간 · 가진 개수 '+fmt(acc.inv[ALTAR.out]||0)+'</small></div><button class="btn sm teal" data-altgo="'+b.u+'" '+(l.length?'disabled':'')+'>만들기</button></div>';}
+  h+='</div>';}
+ if(D.st&&b.lv>0&&!b.bt){const p=ps[0],on=stOk(b.k,p);h+='<div class="bmsec"><b>조각상 환수</b> <small class="muted" style="color:#c9d8d5">'+(on?'효과가 켜져 있어요':'12단계 '+TRAITN[D.tr]+' 환수를 배치하면 효과가 켜져요')+' · 배치한 환수는 다른 곳에 쓸 수 없어요</small><div class="bmpets">'+(p?'<button class="bmp" data-vunassign="'+p.born+'"><img class="px" src="'+img(p.no)+'" alt=""><small>'+esc(NAMES[p.no])+'<br>'+stN(p)+' · '+TRAITN[TRAIT[p.no]]+'</small><span>빼기</span></button>':'<button class="bmp add" data-vassign="'+b.u+'">＋<small>환수 배치</small></button>')+'</div></div>';}
+ if(!b.bt&&b.lv>0)h+='<p class="muted" style="color:#ffd36e">업그레이드가 없는 건물이에요 · 이미 완성!</p>';
+ L.innerHTML=h+'<button class="btn ghost" data-close="1" style="width:100%">닫기</button></div></div>';}
+function v6Click(ds){
+ if(ds.tsel!=null){const id=+ds.tsel,t=tourSt();let s=(S.tourSel||[]).slice();if(s.includes(id))s=s.filter(x=>x!==id);else{if(s.length>=t.n)return toast('유람 칸이 가득 찼어요 ('+t.n+'칸).'),true;s.push(id);}S.tourSel=s;SFX.play('tap');tourModal();return true;}
+ if(ds.tsend){tourSend();return true;}
+ if(ds.tclaim){tourClaim();return true;}
+ if(ds.tcancel){tourCancel();return true;}
+ if(ds.tourgo){tourModal();return true;}
+ if(ds.tslot){const n=+ds.tslot,t=tourSt(),pr=TOUR.slotP[n];if(n!==t.n+1||!pr)return true;if(acc.coins<pr){toast('환수코인이 부족해요 ('+fmt(pr)+'환수코인).');return true;}
+  confirmBox('유람 칸 늘리기',fmt(pr)+'환수코인으로 유람 칸을 '+n+'칸으로 늘릴까요?',()=>{const t2=tourSt();if(t2.n!==n-1||acc.coins<pr)return;acc.coins-=pr;t2.n=n;SFX.play('fanfare');toast('유람 칸이 '+n+'칸이 됐어요!');commit();tourModal();});return true;}
+ if(ds.altgo){const b=bOf(ds.altgo);if(!b||b.k!=='altar'||b.job||b.bt||b.lv<1)return true;if(costLack(ALTAR.cost).length){toast('재료가 부족해요.');return true;}payCost(ALTAR.cost);b.job={r:'tear',o:ALTAR.out,n:1,s:now(),e:now()+ALTAR.ms};SFX.play('build');toast('신수의 눈물을 만들기 시작했어요!');commit();b6Modal(b.u);return true;}
+ return false;}
+if(/[?&](test|mock)/.test(location.search))window.__V6={vValid:o=>vValid(o),islBounds:()=>islBounds(),fpOf:o=>fpOf(o),get TRAIT(){return TRAIT;},BLD,bUpgrade,buildMenu,assignModal,petSnap,cp,TCUT,TOUR,tourRoll,tourBand,tourSt,tourPets,tourSend,tourClaim,tourCancel,tourModal,statueOn,pvSnap,girinCut,samjokCut,haetaeBonus,b6Modal,bMax,ALTAR,vilCount,tourCan};
+/* 업그레이드로 넓어질 때: 돌아다니는 환수는 막지 않고 옆으로 비켜 줘요 */
+function vValidB(o){const f=fpOf(o),[lo,hi]=islBounds();if(f.x<lo||f.y<lo||f.x+f.w>hi||f.y+f.h>hi)return false;return !vOcc(o.u).some(q=>overlap(q,f));}
+function petsOff(b){const k0=VS.isl;VS.isl='main';GEO=null;const f=fpOf(b);vilPets().forEach(p=>{if(p.vb||p.isl)return;const z=petSz(p);if(overlap({x:p.vx,y:p.vy,w:z,h:z},f)){const c=vilFreeCell(z);p.vx=c[0];p.vy=c[1];}});VS.isl=k0;GEO=null;}
 /* ================= 운영자 설정 (상점 · 제작 · 인게임 아이템 · 컬렉션 · 이벤트) ================= */
 // 인게임 아이템 (코드로 바꿔 마인크래프트에서 받는 아이템) · 번호(no)는 코드에 들어가니 바꾸지 마세요
 const IG_DEF=[{no:1,k:'ig_dpp',n:'동패조각',c:'gold',m:'b25',img:'i/ig_b25.png'},{no:2,k:'ig_epp',n:'은패조각',c:'light_purple',m:'b26',img:'i/ig_b26.png'},{no:3,k:'ig_dp',n:'동패',c:'gold',m:'b27',img:'i/ig_b27.png'},{no:4,k:'ig_ep',n:'은패',c:'light_purple',m:'b28',img:'i/ig_b28.png'},{no:5,k:'ig_gp',n:'금패',c:'yellow',m:'b29',img:'i/ig_b29.png'},{no:6,k:'ig_kp',n:'금강패',c:'aqua',m:'b30',img:'i/ig_b30.png'}]
@@ -1760,7 +1877,7 @@ function repModal(keep){const L=document.getElementById('layer'),all=acc.slots.m
  if(!keep)PV.pick=pvLine().map(p=>p.born);const pk=PV.pick||[];
  const top='<div class="pvpk">'+[0,1,2].map(k=>{const q=all.find(x=>x.p.born===pk[k]);return '<div class="pvpks'+(q?' on':'')+'"><span class="pvn">'+(k+1)+'</span>'+(q?'<img class="px" src="'+img(q.p.no)+'" alt=""><small>'+esc(NAMES[q.p.no])+'</small>':'<small>'+(k===0?'대표':'숨김')+'</small>')+'</div>';}).join('')+'</div>';
  L.innerHTML='<div class="overlay" data-close="1"><div class="modal" role="dialog" aria-label="출전 순서 정하기"><b class="serif" style="font-size:20px">개인전 출전 순서</b><p class="muted" style="margin:0">누른 순서대로 1·2·3번이 돼요. 다시 누르면 빠져요. 1번(대표)만 다른 유저에게 보이고, 2·3번은 전투에서 나올 때 공개돼요. 스타즈렐름·게스트 등급은 고를 수 없어요.</p>'+top+'<div class="bmlist">'+
-  all.map(({p,w})=>{if(!p.born)p.born=Date.now()+Math.floor(Math.random()*1e6);const no=noArena(p.no),k=pk.indexOf(p.born);return '<button class="btn '+(k>=0?'teal':'soft')+' bmrow" data-pvpick="'+p.born+'" '+(no?'disabled':'')+'><img class="px" src="'+img(p.no)+'" alt=""><span>'+(k>=0?'<b class="pvbadge">'+(k+1)+'번</b> ':'')+esc(NAMES[p.no])+' · '+stN(p)+' · 전투력 '+fmt(cp(p))+'<small>'+w+(p.sick!=null?' · 아픔':'')+(no?' · 대전 불가 등급':'')+'</small></span></button>';}).join('')+'</div><div style="display:flex;gap:8px;justify-content:center"><button class="btn teal" data-pvsave="1" '+(pk.length?'':'disabled')+'>저장</button><button class="btn ghost" data-close="1">닫기</button></div></div></div>';}
+  all.map(({p,w})=>{if(!p.born)p.born=Date.now()+Math.floor(Math.random()*1e6);const no=noArena(p.no)||stLock(p),k=pk.indexOf(p.born);return '<button class="btn '+(k>=0?'teal':'soft')+' bmrow" data-pvpick="'+p.born+'" '+(no?'disabled':'')+'><img class="px" src="'+img(p.no)+'" alt=""><span>'+(k>=0?'<b class="pvbadge">'+(k+1)+'번</b> ':'')+esc(NAMES[p.no])+' · '+stN(p)+' · 전투력 '+fmt(cp(p))+'<small>'+w+(p.sick!=null?' · 아픔':'')+(no?' · 대전 불가 등급':'')+'</small></span></button>';}).join('')+'</div><div style="display:flex;gap:8px;justify-content:center"><button class="btn teal" data-pvsave="1" '+(pk.length?'':'disabled')+'>저장</button><button class="btn ghost" data-close="1">닫기</button></div></div></div>';}
 function pvPick(b){const all=pvAll(),q=all.find(p=>String(p.born)===String(b));if(!q||noArena(q.no))return;PV.pick=PV.pick||[];const k=PV.pick.indexOf(q.born);if(k>=0)PV.pick.splice(k,1);else if(PV.pick.length<PV_N)PV.pick.push(q.born);else return toast('최대 '+PV_N+'마리까지 고를 수 있어요. 먼저 하나를 빼 주세요.');SFX.play('tap');repModal(1);}
 async function pvSave(){const pk=(PV.pick||[]).slice(0,PV_N);if(!pk.length)return;acc.pvLine=pk;acc.arenaRep=pk[0];closeLayer();SFX.play('equip');toast('출전 순서를 저장했어요.');await commit();await syncArena(true);loadArena();render();}
 async function setRep(born){PV.pick=[Number(born)].concat((pvLine().map(p=>p.born)).filter(b=>String(b)!==String(born))).slice(0,PV_N);return pvSave();}
@@ -1770,17 +1887,17 @@ const noArena=no=>isGuest(no)||GRADE_N[no]===-2;
 const PV_N=3;
 function pvAll(){return acc.slots.filter(Boolean).concat(vilPets());}
 function pvLine(){let L=Array.isArray(acc.pvLine)?acc.pvLine.slice(0,PV_N):[];if(!L.length&&acc.arenaRep!=null)L=[acc.arenaRep];const all=pvAll(),out=[];
- L.forEach(b=>{const p=all.find(q=>q.born===b);if(p&&!noArena(p.no)&&!out.includes(p))out.push(p);});return out;}
+ L.forEach(b=>{const p=all.find(q=>q.born===b);if(p&&!noArena(p.no)&&!stLock(p)&&!out.includes(p))out.push(p);});return out;}
 function pvLineFix(){const L=pvLine(),b=L.map(p=>p.born);if(JSON.stringify(b)!==JSON.stringify(acc.pvLine||[])){acc.pvLine=b;}if(L[0]&&acc.arenaRep!==L[0].born)acc.arenaRep=L[0].born;}
-function pvTcp(L){return L.reduce((a,p)=>a+(p.cp!=null&&p.bs?p.cp:cp(p)),0);}
+function pvTcp(L){return L.reduce((a,p)=>a+(p.cp!=null&&p.bs?p.cp:pvSnap(p).cp),0);}
 function atkIdx(){if(PV.atk==='rep'){const r=repPet();if(r&&!noArena(r.p.no)&&r.p.sick==null)return r.i>=0?r.i:'rep';}if(PV.atk!=null&&PV.atk!=='rep'&&acc.slots[PV.atk]&&!noArena(acc.slots[PV.atk].no))return PV.atk;return acc.slots.findIndex(q=>q&&q.sick==null&&!noArena(q.no));}
 function petSnap(p){const s=statsOf(p);return{no:p.no,st:p.st,lv:p.lv,star:p.star||0,cp:powerOf(s),el:ELOF[p.no]||'fire',bs:{hp:s.hp,atk:s.atk,def:s.def,eva:s.eva,pen:s.pen,crit:s.crit}};}
 /* 대표 환수가 비었거나(미등록·해방·삭제) 대전에 못 나가는 환수면 → 가진 환수 중 전투력이 가장 높은 환수로 자동 등록 */
 function autoRep(){const L=pvLine();if(L.length){const ch=acc.arenaRep!==L[0].born||JSON.stringify(acc.pvLine||[])!==JSON.stringify(L.map(p=>p.born));pvLineFix();return ch;}const r=repPet();if(r&&!noArena(r.p.no)){acc.pvLine=[r.p.born];return true;}
- const all=acc.slots.filter(Boolean).concat(vilPets()).filter(p=>!noArena(p.no));if(!all.length)return false;
+ const all=acc.slots.filter(Boolean).concat(vilPets()).filter(p=>!noArena(p.no)&&!stLock(p));if(!all.length)return false;
  let best=all[0],bc=cp(best);all.slice(1).forEach(p=>{const c=cp(p);if(c>bc){best=p;bc=c;}});
  if(!best.born)best.born=Date.now()+Math.floor(Math.random()*1e6);acc.arenaRep=best.born;acc.pvLine=[best.born];return true;}
-async function syncArena(force){if(MODE!=='player'||!acc||!db)return;if(autoRep()){force=true;save();}if(acc.arenaRep==null&&!force)return;const L=pvLine(),line=L.map(petSnap),pet=line[0]||null,tcp=line.reduce((a,x)=>a+x.cp,0);
+async function syncArena(force){if(MODE!=='player'||!acc||!db)return;if(autoRep()){force=true;save();}if(acc.arenaRep==null&&!force)return;const L=pvLine(),line=L.map(pvSnap),pet=line[0]||null,tcp=line.reduce((a,x)=>a+x.cp,0);
  const key=pet?JSON.stringify([line.map(x=>[x.no,x.st,x.lv,x.cp,x.bs]),acc.title||'']):'none';if(!force&&key===arenaKey)return;arenaKey=key;
  const ref=db.doc('arena/'+acc.uid);try{const s=await ref.get();if(!s.exists){if(!pet)return;await ref.set({uid:acc.uid,id:acc.id,nick:acc.nick||acc.id,week:arenaWk(now()),medals:100,w:0,l:0,dw:0,dl:0,pet,line,tcp,show:showSnap(),title:acc.title||null,t:Date.now()});}else await ref.update({pet,line,tcp,show:showSnap(),nick:acc.nick||acc.id,title:acc.title||null,t:Date.now()});}catch(e){arenaKey=null;}}
 function bStat(s){const b=snapStats(s);return{hp:b.hp,atk:b.atk};}
@@ -1820,7 +1937,7 @@ async function fight(uid,re){if(PV.busy)return;const ad=accDaily();
  PV.busy=true;try{
   const dRef=db.doc('arena/'+uid),ds=await dRef.get();if(!ds.exists||!ds.data().pet){toast('상대 정보를 찾지 못했어요.');return;}const dd=ds.data();
   const myRef=db.doc('arena/'+acc.uid);let ms=await myRef.get();if(!ms.exists){await syncArena(true);ms=await myRef.get();}const mine=ms.exists?ms.data():null;
-  const AL=ML.map(petSnap),DL=pvDLine(dd),A=AL[0],D=DL[0],aT=AL.reduce((x,q)=>x+q.cp,0),dT=dd.tcp||DL.reduce((x,q)=>x+(q.cp||0),0);
+  const AL=ML.map(pvSnap),DL=pvDLine(dd),A=AL[0],D=DL[0],aT=AL.reduce((x,q)=>x+q.cp,0),dT=dd.tcp||DL.reduce((x,q)=>x+(q.cp||0),0);
   if(!pvpAllowed(aT,(PV.list||[]).map(a=>a.uid===uid?dd:a).concat((PV.list||[]).some(a=>a.uid===uid)?[]:[dd])).has(uid)){toast('전투력 차이가 너무 커서 도전할 수 없어요. (내 전투력의 '+pvpCfg().range+'% 이상'+(sunKey(now())>=PVP_UP_FROM?'이거나 나보다 무혼패가 많은 상대만)':'인 상대만)'));return;}
   const res=simChain(AL,DL,Math.floor(rnd()*4294967296)),T=pvpTier(pvpRatio(aT,dT)),C=pvpCfg(),today=dayKey(now());
   const dc=dd.dcap&&dd.dcap.d===today?dd.dcap.n:0,shield=res.win&&dc>=C.cap;/* 오늘 방어로 메달 잃은 횟수가 상한이면 보호막 */
@@ -2150,7 +2267,7 @@ const ERRAND_DAILY=10;
 /* 심부름충전비서(운영자 지급): 오늘 심부름 횟수 +1 */
 function errRefill(){const ad=accDaily();if(!(ad.errand>0))return toast('아직 심부름 횟수가 가득해요.');if(!take('sec_errand'))return;ad.errand=Math.max(0,ad.errand-1);SFX.play('magic');toast('심부름 횟수가 1번 충전됐어요! (남은 '+(ERRAND_DAILY-ad.errand)+'번)');commit();}
 const rr=([a,b])=>a+Math.floor(rnd()*(b-a+1));
-function errCut(p){return gearSum(p).bell.errand/100;}
+function errCut(p){return 1-(1-gearSum(p).bell.errand/100)*(1-samjokCut());}
 function finishErrand(p){const m=ERR[p.errand.m],coins=rr(m.c),kn=rr(m.k),ki={};for(let j=0;j<kn;j++){const k=GAUGES[Math.floor(rnd()*6)];ki[k]=(ki[k]||0)+1;}
  /* 보상은 유저가 [받기]를 눌러야 들어감 (pend) · 여러 마리가 동시에 끝나도 각자 결과가 남음 */
  const gear=[],r=rnd();if(r<m.g1)gear.push(gearNew(GT[Math.floor(rnd()*GT.length)],1));else if(r<m.g1+m.g0)gear.push(gearNew(GT[Math.floor(rnd()*GT.length)],0));
@@ -2176,7 +2293,7 @@ function bagOpen(btn){if(btn.classList.contains('open'))return;btn.classList.add
  if(document.querySelectorAll('.bagb:not(.open)').length===0){const e=document.getElementById('bagTot');if(e)e.style.display='';const h=document.getElementById('bagHint');if(h)h.style.display='none';}}
 function bagAll(){document.querySelectorAll('.bagb:not(.open)').forEach((b,k)=>setTimeout(()=>bagOpen(b),k*180));}
 function vErrand(){const p=P();if(!p)return '<div class="card"><p class="muted">환수를 먼저 골라 주세요.</p></div>';const ad=accDaily(),left=ERRAND_DAILY-(ad.errand||0),cut=errCut(p);
- let h='<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b class="serif" style="font-size:20px">선계 심부름</b><div class="muted">심부름을 보내면 환수코인·기운(음양 포함)·가끔 장비를 가져와요. 심부름 중에는 수련·돌보기를 할 수 없어요.'+(cut?' · 방울 -'+Math.round(cut*100)+'%':'')+'</div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="color:#2b5a5e">오늘 남은 심부름 '+left+' / '+ERRAND_DAILY+'</b>'+((acc.inv.sec_errand||0)>0?'<button class="btn soft sm errfill" data-errfill="1" '+((ad.errand||0)>0?'':'disabled')+'><img class="px" src="i/sec_errand.gif" alt="">심부름충전비서 사용 ('+acc.inv.sec_errand+')</button>':'')+'</div></div>';
+ let h='<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b class="serif" style="font-size:20px">선계 심부름</b><div class="muted">심부름을 보내면 환수코인·기운(음양 포함)·가끔 장비를 가져와요. 심부름 중에는 수련·돌보기를 할 수 없어요.'+(cut?' · '+(samjokCut()?'방울·삼족오':'방울')+' -'+Math.round(cut*100)+'%':'')+'</div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="color:#2b5a5e">오늘 남은 심부름 '+left+' / '+ERRAND_DAILY+'</b>'+((acc.inv.sec_errand||0)>0?'<button class="btn soft sm errfill" data-errfill="1" '+((ad.errand||0)>0?'':'disabled')+'><img class="px" src="i/sec_errand.gif" alt="">심부름충전비서 사용 ('+acc.inv.sec_errand+')</button>':'')+'</div></div>';
  if(p.errand)h+='<div class="card errnow"><b>'+esc(NAMES[p.no])+' · '+esc(ERR[p.errand.m].n)+' 심부름 중</b><div class="stat" style="margin:4px 0"><div class="tr"><i style="width:'+Math.min(100,(now()-p.errand.start)/(p.errand.end-p.errand.start)*100)+'%;background:linear-gradient(90deg,#c9822b,#f0c98a)"></i></div></div><span class="muted">남은 시간 '+fmtDur(p.errand.end-now())+'</span></div>';
  h+='<div class="errgrid">'+ERR.map((m,k)=>'<div class="errc"><div class="errbg" style="background-image:url('+m.img+')"><span class="errt">'+durTxt(m.min)+'</span></div><div class="errb"><b class="serif" style="font-size:17px">'+esc(m.n)+'</b><small class="muted">환수코인 '+m.c.join('~')+' · 기운 '+m.k.join('~')+'개'+(m.g0?' · 일반 장비 '+(m.g0*100)+'%':'')+(m.g1?' · 고급 장비 '+(m.g1*100)+'%':'')+'</small>'+
   '<button class="btn teal" data-errand="'+k+'" '+(p.errand||p.train||p.sleep||p.sick!=null||p.st<2||left<=0?'disabled':'')+'>'+(p.errand?'심부름 중':p.train?'수련 중':p.sleep?'자는 중':p.sick!=null?'아파서 못 가요':p.st<2?'알은 못 가요':left<=0?'오늘 횟수 끝':'심부름 보내기')+'</button></div></div>').join('')+'</div>';
@@ -4870,10 +4987,10 @@ function tmCfg(){return Object.assign({open:0},(cfg&&cfg.tm)||{});}
 function tmOpen(){return !!(tmCfg().open||(typeof TEST!=='undefined'&&TEST));}
 function tmWk(t){return sunKey(t);}
 function tmEff(a){return a&&a.week===tmWk(now())?{m:a.medals,w:a.w||0,l:a.l||0,dw:a.dw||0,dl:a.dl||0}:{m:100,w:0,l:0,dw:0,dl:0};}
-function tmOk(p){return p&&!noArena(p.no)&&(p.st||1)<=TM_MAXST;}
+function tmOk(p){return p&&!noArena(p.no)&&!stLock(p)&&(p.st||1)<=TM_MAXST;}
 function tmTeam(){const T=acc.tmTeam&&typeof acc.tmTeam==='object'?acc.tmTeam:{b:[null,null,null],tac:1};if(!Array.isArray(T.b))T.b=[null,null,null];T.tac=[1,2,3].includes(T.tac)?T.tac:1;acc.tmTeam=T;return T;}
 function tmPets(){const T=tmTeam(),all=pvAll();return T.b.map(b=>{const p=b==null?null:all.find(q=>q.born===b);return tmOk(p)?p:null;});}
-function tmSnaps(){return tmPets().map(p=>p?petSnap(p):null);}
+function tmSnaps(){return tmPets().map(p=>p?pvSnap(p):null);}
 async function tmSync(force){if(MODE!=='player'||!acc||!db)return;const team=tmSnaps();if(!team.some(Boolean))return;const T=tmTeam(),tcp=team.reduce((a,x)=>a+(x?x.cp:0),0),key=JSON.stringify([team.map(x=>x&&[x.no,x.st,x.lv,x.cp]),T.tac,acc.title||'']);
  if(!force&&key===TM.key)return;TM.key=key;const ref=db.doc('teamar/'+acc.uid),pet=team.find(Boolean);
  try{const s=await ref.get();if(!s.exists)await ref.set({uid:acc.uid,id:acc.id,nick:acc.nick||acc.id,week:tmWk(now()),medals:100,w:0,l:0,dw:0,dl:0,team,pet,tac:T.tac,tcp,title:acc.title||null,t:Date.now()});
@@ -4958,7 +5075,7 @@ async function tmTac(t){const T=tmTeam();T.tac=+t;SFX.play('tap');await commit()
 /* --- 화면 --- */
 function vTeam(){if(!tmOpen())return krClosed('단체전');if(!TM.loaded)setTimeout(()=>{tmSync();loadTeam();},0);if(SO.users==null)setTimeout(loadUsers,0);
  const T=tmTeam(),P=tmPets(),me=(TM.list||[]).find(a=>a.uid===acc.uid),e=tmEff(me),ad=accDaily(),left=Math.max(0,TM_DAILY-(ad.tm||0)),tab=TM.tab;
- const myT=P.reduce((a,p)=>a+(p?cp(p):0),0),allow=pvpAllowed(myT,TM.list,tmEff),users={};(SO.users||[]).forEach(u=>{users[u.uid]=u;});
+ const myT=P.reduce((a,p)=>a+(p?pvSnap(p).cp:0),0),allow=pvpAllowed(myT,TM.list,tmEff),users={};(SO.users||[]).forEach(u=>{users[u.uid]=u;});
  let h='<div class="duel tbwrap"><div class="tbban" style="background-image:url(i/tb/banner.jpg?'+IMG_V+')"><b class="serif">단체전</b><small>3:3 한 화면 대결 · '+TM_MAXST+'단계 이하 환수만</small></div>';
  h+='<div class="dtop"><span class="dmp"><img class="px mp" src="i/ui/nav_team.png" alt=""><b>'+e.m+'</b><small>이번 주 단체전 메달</small></span><span class="dleft"><img src="i/ui2/icon_duel.png" alt=""> 남은 도전 <b>'+left+'/'+TM_DAILY+'</b></span><span class="dleft"><img src="'+ITEMS.sec_pvp.img+'" alt=""> 대전재도전비서 <b>'+(acc.inv.sec_pvp||0)+'</b></span><span class="muted">매주 일요일 오전 6시 초기화 (기본 100) · 공격 '+e.w+'승 '+e.l+'패 · 방어 '+e.dw+'승 '+e.dl+'패</span></div>';
  h+='<div class="dgrid"><div class="dleftcol"><div class="dcaph">나의 단체전 팀 <small>· 공격·방어 모두 이 팀으로</small></div><div class="tbset">'+[0,1,2].map(pos=>{const p=P[pos];return '<button class="tbslot p'+pos+'" data-tmpick="'+pos+'"><img class="tbspot" src="i/tb/spot'+(p?'_on':'')+'.png?'+IMG_V+'" alt="">'+(p?'<img class="px tbpet" src="'+img(p.no)+'" alt="">':'<span class="tbplus">+</span>')+'<span class="tbsl"><b>'+TM_POS[pos]+'</b>'+(p?'<small>'+esc(NAMES[p.no])+' · '+fmt(cp(p))+'</small>':'<small>비어 있음</small>')+'</span></button>';}).join('')+'</div>'+
@@ -6839,7 +6956,7 @@ if(ds.usevil){vilInit();if(vilCap()>=VIL_CAPMAX)return toast('마을 한도가 �
  if(ds.colclaim)return colClaim(ds.colclaim);
  if(ds.wishgo)return doWish();
  if(ds.wishnote)return doWish(true);
- if(['vzoom','vharvall','vharv','vact','visl','vbgm','vroam','vroamgo','vroamback','vo','vpet','vbuildmenu','vplace','vcancel','vdone','vstore','vskin','vskinset','vtake','vput','vdel','vnew','vbuildgo','vup','bcut','craft','cvs','cvt','cvgo','vassign','vas','vunassign','vtoslot','vtogsp','rcptab'].some(k=>ds[k]!=null)){vilInit();return vClick(ds);}
+ if(['vzoom','vharvall','vharv','vact','visl','vbgm','vroam','vroamgo','vroamback','vo','vpet','vbuildmenu','vplace','vcancel','vdone','vstore','vskin','vskinset','vtake','vput','vdel','vnew','vbuildgo','vup','bcut','craft','cvs','cvt','cvgo','vassign','vas','vunassign','vtoslot','vtogsp','rcptab','tsel','tsend','tclaim','tcancel','tslot','altgo','tourgo'].some(k=>ds[k]!=null)){vilInit();return vClick(ds);}
  if(ds.gpick){const u=ds.gpick;if(S.synA){if(u===S.synA){S.synA=null;return render();}const a=gearOf(S.synA),b=gearOf(u);if(!synOk(a,b))return toast(b&&equippedBy(b.u)!=null?'장착 중인 장비는 합성할 수 없어요.':'같은 종류·같은 등급이고 최대 강화된 장비만 합성할 수 있어요.');S.forgeSel=[a.u,b.u];return synthModal();}return gearModal(u);}
  if(ds.synpick){const a=gearOf(ds.synpick);closeLayer();S.gm=null;if(!acc.gear.some(x=>synOk(a,x)))return toast('같이 합성할 수 있는 장비가 없어요. 같은 종류·같은 등급의 최대 강화 장비가 하나 더 필요해요.');S.synA=a.u;S.forgeSel=[];return render();}
  if(ds.syncancel){S.forgeSel=[];closeLayer();if(ds.syncancel==='all')S.synA=null;return render();}

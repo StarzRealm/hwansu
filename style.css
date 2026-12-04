@@ -3457,3 +3457,33 @@ small.rjd-n,small.rjd-h,small.rjd-m{padding:0 6px;border-radius:6px;color:#fff}
 .groom.gfree{aspect-ratio:16/9;min-height:0}
 @media (max-width:640px){.groom.gfree{aspect-ratio:3/4;min-height:0;background-size:cover;background-position:center}.groom.gfree .grp{width:24cqw;height:30cqw}.groom.gfree .grp img{width:22cqw;height:22cqw}.groom.gfree .grpets:not(.hasfree){padding-top:24cqw;gap:2cqw}}
 .groom.gfree>.grh{z-index:80}
+/* v273 선계유람 */
+.tourdest{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/7;background:rgba(0,0,0,.25);margin:6px 0;display:flex;align-items:center;justify-content:center}
+.tourdest img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tourdest b{position:absolute;left:10px;bottom:8px;color:#fff;font-size:17px;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.7)}
+.tourno{color:#c9d8d5;font-size:14px;padding:10px;text-align:center}
+.tourbar{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:4px 0}
+.tourbar b{color:#ffd36e;font-size:18px}
+.tourbar small{opacity:.8}
+.tourslots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:6px 0}
+.tslot{aspect-ratio:1;border-radius:10px;border:2px dashed rgba(240,199,94,.5);background:rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;min-width:0;color:inherit;font:inherit}
+.tslot img{width:70%;height:70%;object-fit:contain}
+.tslot small{font-size:11px;line-height:1.1}
+.tslot.lock{border-style:solid;opacity:.75;cursor:pointer}
+.tslot.off{cursor:default;opacity:.4}
+.tourlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;max-height:34vh;overflow:auto;margin-bottom:8px}
+.tpk{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px;border-radius:10px;border:2px solid rgba(201,163,74,.35);background:rgba(255,250,235,.06);color:inherit;font:inherit;min-width:0;cursor:pointer}
+.tpk img{width:46px;height:46px;object-fit:contain}
+.tpk small{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tpk i{font-style:normal;font-size:11px;color:#ffd36e}
+.tpk.on{border-color:#5ee0c8;background:rgba(94,224,200,.18)}
+.tpk:disabled{opacity:.45;cursor:default}
+.tourpets{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.tourpets span{display:flex;flex-direction:column;align-items:center;width:64px}
+.tourpets img{width:48px;height:48px;object-fit:contain}
+.tourpets small{font-size:11px}
+.tourinfo{margin-top:8px;font-size:12px}
+.tourinfo summary{cursor:pointer;color:#ffd36e}
+.tourinfo table{width:100%;border-collapse:collapse;margin-top:4px}
+.tourinfo td{padding:3px 4px;border-top:1px solid rgba(255,255,255,.1);vertical-align:top}
+.tourinfo td small{display:block;opacity:.7}
