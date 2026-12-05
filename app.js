@@ -6966,7 +6966,7 @@ const JP_OB={
     m:[[603,'s','water'],[605,'s','wood'],[607,'b','fire'],[609,'s','wood'],[611,'s','yin'],[613,'s','yang'],[615,'r','earth'],[617,'s','metal'],[619,'b','water']],
     h:[[645,'s','yin'],[646,'s','yang'],[647,'b','fire'],[648,'s','yin'],[649,'s','yang'],[650,'b','yin'],[651,'s','earth'],[652,'s','water'],[653,'r','earth'],[654,'s','wood'],[655,'b','yang'],[657,'s','metal'],[659,'s','yang'],[661,'b','water']]}};
 /* ---------- 맵 만들기 (고정 시드) ---------- */
-const JP_MAPC={};
+const JP_MAPC={},JP_PWS=[80,128,176]; /* 발판은 작은·중간·긴 3가지 고정 크기 (그림을 늘이지 않게) */
 function jpMap(d){if(JP_MAPC[d])return JP_MAPC[d];const P=JP_P[d],R=seeded(P.seed),H=P.scr*JP_SH,rr=(a,b)=>a+R()*(b-a);
  const pf=[{x:0,y:0,w:JP_W,h:28,z:0,gnd:1}],obs=[];let cur=pf[0],px=JP_W/2-60,pw=120,py=0,dir=R()<.5?-1:1,k=0;
  const peak=d==='h'?P.vmax*P.vmax/2/P.g:P.vj*P.vj/2/P.g;
@@ -6976,8 +6976,8 @@ function jpMap(d){if(JP_MAPC[d])return JP_MAPC[d];const P=JP_P[d],R=seeded(P.see
  pf.push(cur={x:JP_W/2-80,y:70,w:160,h:22,z:0,path:1});px=cur.x;pw=cur.w;py=cur.y;const arcs=[];let lastAmp=0;
  /* 어려움(단단한 발판): 앞 점프의 궤적 위를 다음 발판이 막지 않게 */
  const clear=(nx,ny,w)=>d!=='h'||!arcs.some(a=>nx<a.x1&&nx+w>a.x0&&ny-22<a.top);
- while(py<H-JP_SH*.55){const fr=py/H,z=Math.min(9,Math.floor(fr*10)),w=Math.round(rr(P.pw[0],P.pw[1])*(1-fr*.25));let tries=0,nx,ny,gap,dy;
-  do{dy=Math.round(rr(P.dy[0],P.dy[1])*(0.85+fr*.2));gap=Math.round(rr(P.gap[0],P.gap[1]));
+ while(py<H-JP_SH*.55){const fr=py/H,z=Math.min(9,Math.floor(fr*10)),w0=Math.round(rr(P.pw[0],P.pw[1])*(1-fr*.25));let w=w0,tries=0,nx,ny,gap,dy;
+  do{w=JP_PWS.reduce((a,b)=>Math.abs(b-w0)<Math.abs(a-w0)?b:a);dy=Math.round(rr(P.dy[0],P.dy[1])*(0.85+fr*.2));gap=Math.round(rr(P.gap[0],P.gap[1]));
    if(R()<.18)dir=-dir;nx=dir>0?px+pw+gap:px-gap-w;if(nx<16||nx+w>JP_W-16){dir=-dir;nx=dir>0?px+pw+gap:px-gap-w;}
    nx=Math.max(16,Math.min(JP_W-16-w,nx));gap=nx>=px+pw?nx-(px+pw):px>=nx+w?px-(nx+w):0;ny=py+dy;tries++;}
   while(!(ok(gap,dy+lastAmp)&&clear(nx,ny,w))&&tries<60);
@@ -7068,6 +7068,11 @@ function jpStep(G,dt,K){const P=G.P,M=G.M,hard=G.d==='h';G.t+=dt;const T=G.t;if(
  for(const s of M.sc){if(Math.abs(s.x-cx)<38&&Math.abs(s.y-cy)<40)jpCloud(G,s.i);}
  if(!G.cl&&Math.abs(M.goal.x-cx)<M.goal.r&&Math.abs(M.goal.y-cy)<M.goal.r){G.cl=1;jpSnd('goal');jpFinish(G,1);}}
 const p_w=(M,o)=>o.w||M.pf[o.pid].w;
+/* 투사체 그림: 환수마다 개성 있게 (그림이 없으면 속성 색 구슬) */
+const JP_PJN={110:'ob_dust.gif',80:'ob_leaf.gif',95:'pj_acorn.gif',148:'pj_sunring.gif',167:'pj_crescent.gif',193:'pj_wave.gif',200:'pj_thorn.gif',207:'pj_shuriken.gif'};
+const JP_PJE={fire:'pj_fire.gif',water:'pj_water.gif',metal:'pj_metal.gif',wood:'pj_acorn.gif',earth:'ob_dust.gif',yang:'pj_sun.gif',yin:'pj_moon.gif',yy:'pj_sun.gif'};
+const JP_SPIN={'pj_shuriken.gif':1,'pj_card.gif':1,'pj_sunring.gif':1,'pj_candy.gif':1};
+function jpPj(pr){let n=JP_PJN[pr.no];if(!n){if(pr.no>=644&&pr.no<=661)n='pj_card.gif';else if(pr.no>=600&&pr.no<=620)n=(pr.no%2===0?'pj_candy.gif':'pj_laser.gif');else n=JP_PJE[pr.el]||'pj_sun.gif';}return{n,spin:!!JP_SPIN[n],sz:n==='pj_laser.gif'?34:n==='ob_dust.gif'?30:26};}
 function jpHit(G,dir,pow,k){if(G.stun>0)return;G.on=null;G.stun=.35;G.vx=dir*pow;G.vy=260;jpSnd('hit');G.fx.push({k,x:G.x+G.w/2,y:G.y+G.h/2,t:0});}
 /* 별구름 열기 (세 맵 공유 · 주 1회) */
 function jpCloud(G,i){const J=jpAcc();if(J.sc[i])return;const S=JP_SC[i],R=JP_SCR[G.d],m=JP_SCM[i],rr=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -7138,10 +7143,10 @@ function jpDraw(G){const cv=document.getElementById('jpcv');if(!cv)return;const 
  const T=G.t;for(const p of M.pf){if(p.y<cam-60||p.y>cam+vh+60)continue;const q=jpPfPos(p,T),on=jpPfOn(p,T);x.globalAlpha=on?1:.28;jpDrawPf(x,p,sx(q.x),sy(q.y),p.w*s,Math.max(p.h,18)*s);x.globalAlpha=1;}
  /* 장애물 */
  for(const o of M.obs){if(o.y<cam-80||o.y>cam+vh+80)continue;
-  if(o.t==='r'){const q=jpPfPos(M.pf[o.pid],T);if(o.st){const im=o.st==='up'?jpI('ob_rock.png'):null;if(im)x.drawImage(im,sx(q.x),sy(q.y)-30*s,o.w*s,30*s);else{x.fillStyle=o.st==='up'?'#8a5a2a':'rgba(255,80,40,.45)';const n=Math.max(3,Math.floor(o.w/18));for(let i=0;i<n;i++){const bx=sx(q.x+i*o.w/n),bw=o.w/n*s;x.beginPath();x.moveTo(bx,sy(q.y));x.lineTo(bx+bw/2,sy(q.y)-(o.st==='up'?26:8)*s);x.lineTo(bx+bw,sy(q.y));x.fill();}}}}
+  if(o.t==='r'){const q=jpPfPos(M.pf[o.pid],T);if(o.st){const T=jpTrim(o.st==='up'?'ob_rock.gif':'ob_rock_warn.gif');if(T){const n=Math.max(1,Math.round(o.w/(o.st==='up'?34:56))),bw=o.w/n,bh=bw*T.sh/T.sw;for(let i=0;i<n;i++)x.drawImage(T.im,T.sx,T.sy,T.sw,T.sh,sx(q.x+i*bw),sy(q.y)-bh*s+(o.st==='up'?2:bh*s*.5),bw*s,bh*s);}else{x.fillStyle=o.st==='up'?'#8a5a2a':'rgba(255,80,40,.45)';const n=Math.max(3,Math.floor(o.w/18));for(let i=0;i<n;i++){const bx=sx(q.x+i*o.w/n),bw=o.w/n*s;x.beginPath();x.moveTo(bx,sy(q.y));x.lineTo(bx+bw/2,sy(q.y)-(o.st==='up'?26:8)*s);x.lineTo(bx+bw,sy(q.y));x.fill();}}}}
   if(o.t==='b'){const bx=sx(o.x),by=sy(o.y);if(o.st!=='boom'){const im=jpI('ob_bomb.gif');const pulse=o.st==='warn'?1+.15*Math.sin(T*30):1;if(im)x.drawImage(im,bx-18*s*pulse,by-18*s*pulse,36*s*pulse,36*s*pulse);else{x.fillStyle=o.st==='warn'?'#ff5030':'#ff9a3d';x.beginPath();x.arc(bx,by,14*s*pulse,0,7);x.fill();x.strokeStyle='#5a2a10';x.lineWidth=2;x.stroke();}}
    if(o.st==='warn'){const w=jpI('ob_warn.gif');if(w)x.drawImage(w,bx-10*s,by-46*s,20*s,20*s);else{x.fillStyle='#ffd84a';x.font='bold '+Math.round(20*s)+'px sans-serif';x.textAlign='center';x.fillText('!',bx,by-26*s);}}}}
- for(const pr of G.proj){const im=jpI(pr.el==='wood'&&pr.no<200?'ob_leaf.gif':pr.el==='earth'&&pr.no<200?'ob_dust.gif':'_');const px=sx(pr.x),py=sy(pr.y);if(im)x.drawImage(im,px-12*s,py-12*s,24*s,24*s);else{const g=x.createRadialGradient(px,py,1,px,py,11*s);g.addColorStop(0,'#fff');g.addColorStop(.5,JP_EC[pr.el]||'#fff');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,11*s,0,7);x.fill();}}
+ for(const pr of G.proj){const pk=jpPj(pr),im=jpI(pk.n),px=sx(pr.x),py=sy(pr.y),sz=(pk.sz||26)*s;if(im){x.save();x.translate(px,py);if(pk.spin)x.rotate(pr.t*9);if(pr.vx>0&&!pk.spin)x.scale(-1,1);x.drawImage(im,-sz/2,-sz/2,sz,sz);x.restore();}else{const g=x.createRadialGradient(px,py,1,px,py,11*s);g.addColorStop(0,'#fff');g.addColorStop(.5,JP_EC[pr.el]||'#fff');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,11*s,0,7);x.fill();}}
  /* 별구름 · 골인 */
  const J=jpAcc();for(const c of M.sc){if(c.y<cam-60||c.y>cam+vh+60)continue;if(!J.sc[c.i]){const im=jpI('sc_idle.gif'),bob=Math.sin(T*2+c.i)*4;if(im)x.drawImage(im,sx(c.x)-30*s,sy(c.y)-30*s+bob,60*s,60*s);else{x.fillStyle='rgba(255,246,200,.9)';x.beginPath();x.arc(sx(c.x),sy(c.y)+bob,20*s,0,7);x.fill();x.fillStyle='#fff';x.fillText('✦',sx(c.x),sy(c.y)+bob+5);}}}
  const gl=jpI('goal.gif');if(gl)x.drawImage(gl,sx(M.goal.x)-80*s,sy(M.goal.y)-80*s,160*s,160*s);else{const gx=sx(M.goal.x),gy=sy(M.goal.y),g=x.createRadialGradient(gx,gy,4,gx,gy,70*s);g.addColorStop(0,'#fff8c0');g.addColorStop(.6,'rgba(143,224,240,.6)');g.addColorStop(1,'rgba(143,224,240,0)');x.fillStyle=g;x.beginPath();x.arc(gx,gy,70*s,0,7);x.fill();}
@@ -7158,15 +7163,26 @@ function jpDraw(G){const cv=document.getElementById('jpcv');if(!cv)return;const 
  /* 앞쪽 장식 */
  const z=jpZone(M,cam+vh/2),fg=jpI(['fg_cloud.png','fg_branch.png','fg_branch.png','fg_lantern.png','fg_cloud.png','fg_cloud.png','fg_stardust.png','fg_stardust.png','fg_stardust.png','fg_stardust.png'][z]);if(fg){x.globalAlpha=.55;const fw=W*.42,fh=fw*fg.height/fg.width,fy=((cam*1.6)%(Hh+fh*2))-fh;x.drawImage(fg,z%2?W-fw*.8:-fw*.2,Hh-fy-fh,fw,fh);x.globalAlpha=1;}}
 function jpDrawPf(x,p,X,Y,w,h){const k=JP_PF[p.z]||'a',S=p.mv?null:jpSheet(k),c=JP_PFC[p.z];
- if(p.mv){const n={h:'mv_cloud.png',v:'mv_lift.png',m:'mv_meteor.gif',f:'mv_fade.gif'}[p.mv.t],im=jpI(n);if(im){const ih=w*im.height/im.width;x.drawImage(im,X,Y-ih*.3,w,ih);return;}}
- if(S){const r=S.r,ph=S.y1-S.y0+1,hh=Math.max(h,w*0)||h,th=h*1.6,draw=(i,dx,dw)=>{const q=r[i];x.drawImage(S.im,q[0],S.y0,q[1]-q[0],ph,dx,Y-th*.12,dw,th);};
-  if(p.w<110&&r[3]){draw(3,X,w);return;}const cw=th*(r[0][1]-r[0][0])/ph,ew=Math.min(cw,w/3);draw(0,X,ew);draw(2,X+w-ew,ew);const mw=th*(r[1][1]-r[1][0])/ph;let mx=X+ew;while(mx<X+w-ew-1){const dw=Math.min(mw,X+w-ew-mx);x.drawImage(S.im,r[1][0],S.y0,(r[1][1]-r[1][0])*dw/mw,ph,mx,Y-th*.12,dw,th);mx+=dw;}return;}
+ if(p.mv){const n={h:'mv_cloud.png',v:'mv_lift.png',m:'mv_meteor.gif',f:'mv_fade.gif'}[p.mv.t],T=jpTrim(n);if(T){const ih=w*T.sh/T.sw;x.drawImage(T.im,T.sx,T.sy,T.sw,T.sh,X,Y-Math.min(ih*.1,6),w,ih);return;}}
+ {const sz=w>=p.w*0+0&&p.w>=150?'l':p.w>=104?'m':'s',T=jpTrim('pf_'+k+'_'+sz+'.png');if(T){const ih=w*T.sh/T.sw;x.drawImage(T.im,T.sx,T.sy,T.sw,T.sh,X,Y-Math.min(ih*.1,6),w,ih);return;}}
+ if(S){/* 3조각(왼쪽 끝·가운데·오른쪽 끝)을 비율 그대로 겹쳐 이어 붙여요 (늘이지 않고, 틈 없이) */
+  const r=S.r,ph=S.y1-S.y0+1,th=h*1.7,ov=.16,pw=i=>th*(r[i][1]-r[i][0])/ph,piece=(i,dx,dw)=>x.drawImage(S.im,r[i][0],S.y0,r[i][1]-r[i][0],ph,dx,Y-th*.14,dw,th);
+  let L=pw(0),R=pw(2),M=pw(1);const need=w;if(L+R>need*1.05){const f=need/(L+R)*1.06;L*=f;R*=f;}
+  const midSpan=need-(L+R)*(1-ov),n=midSpan>M*.35?Math.max(1,Math.round(midSpan/(M*(1-ov)))):0,mw=n?(midSpan/(n*(1-ov)+ov)):0;
+  for(let i=0;i<n;i++)piece(1,X+L*(1-ov)+i*mw*(1-ov)-mw*ov/2,mw);
+  piece(0,X,L);piece(2,X+w-R,R);return;}
  const g=x.createLinearGradient(0,Y,0,Y+h);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);x.fillStyle=g;const r2=Math.min(h/2,10);x.beginPath();x.moveTo(X+r2,Y);x.lineTo(X+w-r2,Y);x.quadraticCurveTo(X+w,Y,X+w,Y+r2);x.lineTo(X+w,Y+h-r2);x.quadraticCurveTo(X+w,Y+h,X+w-r2,Y+h);x.lineTo(X+r2,Y+h);x.quadraticCurveTo(X,Y+h,X,Y+h-r2);x.lineTo(X,Y+r2);x.quadraticCurveTo(X,Y,X+r2,Y);x.fill();
  x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=1.5;x.stroke();if(p.mv){x.fillStyle='rgba(255,255,255,.6)';x.fillRect(X+w/2-6,Y+h/2-1,12,2);}}
+/* 투명 여백 잘라내기 (그림 크기를 발판에 정확히 맞추려고) */
+const JP_TRIM={};
+function jpTrim(n){if(JP_TRIM[n]!==undefined)return JP_TRIM[n];const im=jpI(n);if(!im)return null;
+ try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const D=x.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;
+  for(let j=0;j<c.height;j+=2)for(let i=0;i<c.width;i+=2)if(D[(j*c.width+i)*4+3]>30){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j;}
+  JP_TRIM[n]=x1>x0?{im,sx:x0,sy:y0,sw:x1-x0+2,sh:y1-y0+2}:{im,sx:0,sy:0,sw:im.width,sh:im.height};}catch(e){JP_TRIM[n]={im,sx:0,sy:0,sw:im.width,sh:im.height};}return JP_TRIM[n];}
 /* GIF는 캔버스에서 움직이지 않아서 DOM 이미지로 겹쳐 그려요 */
 function jpSprites(G,sx,sy,s,cam,vh){const box=document.getElementById('jpsp');if(!box)return;const want=[];const M=G.M,J=jpAcc();
  const rp=jpRep();want.push({k:'me',src:rp?img(rp.no):'h/00.gif',x:sx(G.x+G.w/2),y:sy(G.y),sz:52*s,flip:G.face<0});
- for(const o of M.obs){if(o.y<cam-60||o.y>cam+vh+60)continue;if(o.t==='s')want.push({k:'o'+o.pid,src:img(o.no),x:sx(o.x+24),y:sy(o.y-10),sz:48*s,flip:o.side>0});else if(o.t==='r'){const q=jpPfPos(M.pf[o.pid],G.t);want.push({k:'o'+o.pid,src:img(o.no),x:sx(q.x+12),y:sy(q.y),sz:40*s,flip:false});}else want.push({k:'o'+o.pid,src:img(o.no),x:sx(o.x+(o.x<JP_W/2?-44:44)),y:sy(o.y-14),sz:44*s,flip:o.x<JP_W/2});}
+ for(const o of M.obs){if(o.y<cam-60||o.y>cam+vh+60)continue;if(o.t==='s')want.push({k:'o'+o.pid,src:img(o.no),x:sx(o.x+24),y:sy(o.y-10),sz:38*s,flip:o.side>0});else if(o.t==='r'){const q=jpPfPos(M.pf[o.pid],G.t);want.push({k:'o'+o.pid,src:img(o.no),x:sx(q.x-14),y:sy(q.y),sz:32*s,flip:false});}else want.push({k:'o'+o.pid,src:img(o.no),x:sx(o.x+(o.x<JP_W/2?-44:44)),y:sy(o.y-14),sz:36*s,flip:o.x<JP_W/2});}
  for(const c of M.sc){if(J.sc[c.i]&&c.y>cam-60&&c.y<cam+vh+60)want.push({k:'s'+c.i,src:img(JP_SC[c.i].no),x:sx(c.x),y:sy(c.y-28),sz:56*s,flip:false});}
  const have={};[...box.children].forEach(e=>{have[e.dataset.k]=e;});
  want.forEach(w=>{let e=have[w.k];if(!e){e=document.createElement('img');e.className='px';e.dataset.k=w.k;e.alt='';box.appendChild(e);}if(e.dataset.src!==w.src){e.dataset.src=w.src;e.src=w.src;}e.style.cssText='width:'+w.sz+'px;height:'+w.sz+'px;transform:translate('+(w.x-w.sz/2)+'px,'+(w.y-w.sz)+'px)'+(w.flip?' scaleX(-1)':'');delete have[w.k];});
