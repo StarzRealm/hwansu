@@ -3538,3 +3538,91 @@ small.rjd-n,small.rjd-h,small.rjd-m{padding:0 6px;border-radius:6px;color:#fff}
 .rlhead,.rlg,.rlinfo,.rlgrid{width:100%;box-sizing:border-box;align-self:stretch}
 .gtip.gt-relic .gt-i span{white-space:normal;overflow:visible;text-overflow:clip}
 .rlshop .muted{color:#6b5a3c!important}.rlshop .rlinfo p{color:#3a2e1c}
+.side.ornate h2{background-position:center bottom}
+/* v276 헤더: 태블릿·좁은 PC(761~1280)에서 버튼이 잘리던 문제 → 메뉴를 아래 줄로 */
+@media (min-width:761px) and (max-width:1280px){
+ header .bar{row-gap:6px}
+ header .bar .logo{order:0}
+ header .bar .coinbox{order:1;margin-left:auto}
+ header .bar>.btn,header .bar>span:not(.logo){order:2}
+ header nav.main{order:3;flex:1 1 100%;justify-content:center}
+}
+/* 모바일: 로그아웃 버튼만 혼자 줄바꿈되던 문제 */
+@media (max-width:760px){
+ header .bar>.btn{padding:4px 7px;font-size:12px;min-height:30px}
+ header .bar>span:not(.logo){font-size:11px;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media (min-width:761px) and (max-width:1280px){
+ header nav.main{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
+ header nav.main::-webkit-scrollbar{display:none}
+ header nav.main button{padding:6px 7px!important;font-size:13px!important;flex:none}
+}
+@media (min-width:1100px) and (max-width:1280px){header nav.main{justify-content:center}}
+@media (max-width:440px){header .coinbox .muted{display:none}header .coinbox{padding-right:10px}}
+@media (max-width:440px){header .bar .coinbox{margin-left:0!important;order:1}header .bar{gap:4px!important;justify-content:center}header .bar>.btn{padding:4px 5px!important;font-size:11.5px!important}header .bar>span:not(.logo){display:none}}
+/* v276 유물 상점·도감 다듬기 */
+.rlshop .rlsub{margin:-2px 0 10px;color:#c9d8d5;font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rlshop .rlsub b{color:#ffd36e}
+.rlshop .rlh2{display:flex;align-items:center;gap:8px;margin-top:14px}
+.rlshop .rlh2 small{font-size:13px;color:#c9d8d5;font-weight:400}.rlshop .rlh2 small b{color:#ffd36e}
+.rlshop .item>img{object-fit:contain}
+.rlshop .rlinfo{color:#c9d8d5;margin-top:10px}.rlshop .rlinfo p{color:#c9d8d5!important}
+.rlshop .muted{color:#c9d8d5!important}
+.rlhead.card{padding:12px 16px}
+.rlhead .rldust{color:#eef6ff}.rlhead .rlinfo{color:#eef6ff}
+.rlgrid{grid-template-columns:repeat(5,minmax(0,1fr))!important;justify-items:center}
+@media (min-width:1250px){.rlgrid{grid-template-columns:repeat(15,minmax(0,1fr))!important}.rlc small{font-size:10.5px}}
+@media (max-width:440px){.rlic{width:56px;height:56px}.rlc small{font-size:10px}}
+.rlgh{justify-content:flex-start}
+.rlbody{margin-top:10px;width:100%}.rlbody .rlshop .items{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}@media (max-width:760px){.rlbody .rlshop .items{grid-template-columns:1fr}}
+.rlbody .rlhead{background:rgba(14,18,30,.72)!important;border:1px solid rgba(240,195,90,.45)!important;color:#f3ead8!important}
+.rlbody .rlhead .rldust span,.rlbody .rlhead summary{color:#ffe3a0}.rlbody .rlhead .rlsum{color:#eef6ff}
+.rlgrid{grid-template-columns:repeat(5,92px)!important;justify-content:center}
+@media (min-width:1250px){.rlgrid{grid-template-columns:repeat(15,minmax(0,1fr))!important}}
+@media (max-width:520px){.rlgrid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+@media (min-width:761px) and (max-width:1320px){.plate.cpp{top:auto!important;bottom:64px!important;right:14px!important}}
+@media (max-width:600px){.lthero-t{background:linear-gradient(90deg,transparent,rgba(20,14,8,.55) 30%);padding:6px 8px;border-radius:8px}.lthero-t p{color:#fff4dc!important;text-shadow:0 1px 2px #000}}
+/* v276 별구름 너머 */
+.jpcard{max-width:1100px;margin:0 auto;background:linear-gradient(180deg,rgba(255,244,200,.96),rgba(207,238,255,.96));border:2px solid #e8c56a;color:#2c3a52}
+.jphero{position:relative;text-align:center;padding:8px 0 4px}
+.jplogo{display:block;width:min(520px,90%);margin:0 auto;aspect-ratio:3/1;object-fit:contain}
+.jplogo+.jptitle{position:absolute;left:0;right:0;top:50%;transform:translateY(-62%);margin:0}
+.jptitle{font-size:clamp(26px,4vw,40px);color:#4a3a8a;text-shadow:0 2px 0 #fff,0 0 12px rgba(255,255,255,.9);letter-spacing:4px}
+.jphero p{margin:4px 0 0;color:#4a5a78}
+.jpwarn{background:#ffe2e2;border:1px solid #e88;border-radius:10px;padding:8px 12px;margin:8px 0;color:#8a2a2a;text-align:center}
+.jpfree{background:rgba(255,255,255,.7);border:1px dashed #b8a0e8;border-radius:10px;padding:6px 12px;margin:8px 0;text-align:center;color:#5a4a9a;font-weight:700}
+.jpcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.jpdc{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px;border-radius:14px;border:2px solid rgba(120,110,180,.35);background:rgba(255,255,255,.6);color:inherit;font:inherit;cursor:pointer;min-width:0}
+.jpdc.on{border-color:#7a5ae0;background:#fff;box-shadow:0 0 0 3px rgba(122,90,224,.25)}
+.jpdci{width:100%;aspect-ratio:3/4;max-height:200px;object-fit:cover;border-radius:10px}
+.jpdci-fb{display:block;width:100%;height:90px;border-radius:10px;background:linear-gradient(180deg,#cfeeff,#fff4c8)}
+.jpdc:nth-child(2) .jpdci-fb{background:linear-gradient(180deg,#1d2147,#3a3f7a)}.jpdc:nth-child(3) .jpdci-fb{background:linear-gradient(180deg,#0b0b24,#3b2a6e)}
+.jpdc b{font-size:18px;color:#3a2a7a}.jpdc small{font-size:12px;color:#5a6a88;text-align:center}.jpdc i{font-style:normal;font-size:12px;color:#7a5ae0;font-weight:700}
+.jpgo{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}.jpgo .btn{min-width:200px;font-size:16px}
+.jpkeys{text-align:center;font-size:13px;color:#4a5a78;margin:4px 0 10px}
+.jpsc,.jpex,.jprk{background:rgba(255,255,255,.65);border-radius:12px;padding:10px 12px;margin:8px 0}
+.jpsc small,.jprkh small{color:#6a7a98;font-size:12px}
+.jpscl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:6px}
+.jpscl span{display:flex;flex-direction:column;align-items:center;opacity:.55}.jpscl span.on{opacity:1}
+.jpscl img{width:52px;height:52px;object-fit:contain}.jpscl small{font-size:12px}
+.jpex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.jpss{width:32px;height:32px}.jpss-fb{font-size:24px;color:#e8b830}
+.jprkh{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
+.jprk table{width:100%}.jprk tr.me td{background:rgba(122,90,224,.12);font-weight:700}
+.jprw summary{cursor:pointer;color:#5a4a9a;font-weight:700;margin-top:6px}.jprw p{font-size:13px;line-height:1.7}
+#jpov{position:fixed;inset:0;z-index:9000;background:#000;overflow:hidden}
+#jpov canvas{position:absolute;inset:0;display:block}
+#jpsp{position:absolute;inset:0;pointer-events:none}#jpsp img{position:absolute;left:0;top:0;object-fit:contain;image-rendering:pixelated;transform-origin:center}
+.jphud{position:absolute;left:12px;right:12px;top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;pointer-events:none}
+.jphud span{background:rgba(10,14,30,.6);color:#fff4dc;padding:4px 10px;border-radius:12px;font-size:14px;font-weight:700}
+.jphud button{margin-left:auto;pointer-events:auto}
+#jpgauge{position:absolute;right:14px;top:60px;bottom:30px;width:14px;border-radius:8px;background:rgba(10,14,30,.55);border:2px solid #e8c56a;overflow:visible}
+#jpgauge i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,#8fe0f0,#ffd84a);border-radius:6px}
+#jpgauge b{position:absolute;left:-5px;right:-5px;height:3px;background:#fff}
+#jpgauge s{position:absolute;left:-4px;width:8px;height:8px;margin-bottom:-4px;border-radius:50%;background:#fff4b0;box-shadow:0 0 6px #ffd84a}
+#jpmsg{position:absolute;left:50%;top:56px;transform:translateX(-50%);background:rgba(20,16,50,.75);color:#ffe9a0;padding:8px 16px;border-radius:14px;font-weight:700;transition:opacity .4s;opacity:0;pointer-events:none;white-space:nowrap}
+.jpres{position:relative;text-align:center}.jpresbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;border-radius:inherit;opacity:.5}
+@media (max-width:600px){.jpcards{gap:6px}.jpdc{padding:5px}.jpdci{max-height:80px}.jpdci-fb{height:54px}.jpdc b{font-size:15px}.jpdc small{font-size:10.5px}.jpscl img{width:38px;height:38px}}
+.jp-gauge #jpgauge{border:0;background:url(jp/ui_gauge.png) center/100% 100% no-repeat;width:22px;right:10px}
+.jp-gauge #jpgauge i{left:6px;right:6px;bottom:8px;max-height:calc(100% - 16px)}
+.jpgfx{width:160px;height:160px;display:block;margin:-20px auto 0}
+.jplogo+.jptitle{top:58%!important;font-size:clamp(22px,3.2vw,34px)!important;color:#5a3418!important;text-shadow:0 1px 0 #fff6d8,0 0 6px rgba(255,246,216,.9)!important;letter-spacing:6px}
