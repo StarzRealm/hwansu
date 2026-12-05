@@ -7097,7 +7097,7 @@ function jpImgTag(n,cls,fb){return '<img class="px '+(cls||'')+'" src="jp/'+n+'?
 function vJp(){if(!jpOpen())return krClosed('별구름 너머');const J=jpAcc(),d=JPV.d,wk=weekKey(now()),free=JP_NORANK.includes(wk);
  if(JPV.res){const r=JPV.res;JPV.res=null;setTimeout(()=>jpResultModal(r),30);}
  jpRankLoad(d);const RK=JPV.rank[wk+'_'+d]||{list:[]};
- let h='<section class="card jpcard"><div class="jphero">'+jpImgTag('ui_logo.webp','jplogo','<div class=jplogo-fb></div>')+'<h2 class="serif jptitle">별구름 너머</h2><p>구름을 밟고 하늘 끝 북두칠성까지 · 떨어지면 그대로 아래로!</p></div>';
+ let h='<section class="card jpcard"><div class="jphero"><div class="jplw">'+jpImgTag('ui_logo.webp','jplogo','<div class=jplogo-fb></div>')+'<h2 class="serif jptitle">별구름 너머</h2></div><p>구름을 밟고 하늘 끝 북두칠성까지 · 떨어지면 그대로 아래로!</p></div>';
  if(!rjPc())h+='<div class="jpwarn">별구름 너머는 PC(키보드)에서만 할 수 있어요. 랭킹과 별구름 보상도 PC에서만 받을 수 있어요.</div>';
  if(free)h+='<div class="jpfree">이번 주는 연습 주간이에요 · 랭킹 보상은 없고, 별구름 보상은 받을 수 있어요</div>';
  h+='<div class="jpcards">'+JP_DS.map(k=>{const b=J.best[k],P=JP_P[k];return '<button class="jpdc'+(d===k?' on':'')+'" data-jpd="'+k+'">'+jpImgTag('card_'+({e:'easy',m:'normal',h:'hard'})[k]+'.webp','jpdci','<span class=jpdci-fb></span>')+'<b>'+JP_DN[k]+'</b><small>'+P.scr+'화면 · '+(k==='h'?'기 모아 점프 · 자동 저장':'바로 점프 · 저장 없음')+'</small><i>'+(b?(b.cl?'클리어 '+jpTime(b.t):'최고 '+b.h+'m'):'기록 없음')+'</i></button>';}).join('')+'</div>';
