@@ -1,0 +1,9146 @@
+{
+"ys_egg_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_egg_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_child_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_child_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_child_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_child_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_mukgap_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_mukgap_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_mukgap_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_mukgap_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_yeondam_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_yeondam_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_yeondam_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_yeondam_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_hyangyeon_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_hyangyeon_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_hyangyeon_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_hyangyeon_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_juryeong_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_juryeong_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_juryeong_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_juryeong_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_bichim_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_bichim_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_bichim_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_bichim_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_gwanga_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_gwanga_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_gwanga_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_gwanga_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_maek_6_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_maek_6_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_maek_6_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_maek_6_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_sanye_6_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_sanye_6_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_sanye_6_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_sanye_6_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_bihyu_6_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_bihyu_6_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_bihyu_6_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_bihyu_6_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_okto_6_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_okto_6_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_okto_6_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_okto_6_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_cheongran_6_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_cheongran_6_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_cheongran_6_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_cheongran_6_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_gusaengnok_6_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_gusaengnok_6_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_gusaengnok_6_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_gusaengnok_6_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_munyoeo_6_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_munyoeo_6_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_munyoeo_6_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_munyoeo_6_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_pilbang_6_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_pilbang_6_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_pilbang_6_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_pilbang_6_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_guyeong_6_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_guyeong_6_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_guyeong_6_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_guyeong_6_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_gojo_6_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_gojo_6_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_gojo_6_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_gojo_6_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_jegang_6_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_jegang_6_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_jegang_6_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_jegang_6_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_baektaek_6_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_baektaek_6_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_baektaek_6_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_baektaek_6_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_yeok_6_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_yeok_6_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_yeok_6_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_yeok_6_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_biryeom_6_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_biryeom_6_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_biryeom_6_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_biryeom_6_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_cheongu_6_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_cheongu_6_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_cheongu_6_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_cheongu_6_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_chakyu_6_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_chakyu_6_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_chakyu_6_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_chakyu_6_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_juyeom_6_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_juyeom_6_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_juyeom_6_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_juyeom_6_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_gyu_6_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_gyu_6_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_gyu_6_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_gyu_6_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_maek_9_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_maek_9_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_maek_9_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_maek_9_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_sanye_9_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_sanye_9_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_sanye_9_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_sanye_9_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_bihyu_9_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_bihyu_9_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_bihyu_9_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_bihyu_9_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_okto_9_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_okto_9_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_okto_9_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_okto_9_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_cheongran_9_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_cheongran_9_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_cheongran_9_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_cheongran_9_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_gusaengnok_9_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_gusaengnok_9_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_gusaengnok_9_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_gusaengnok_9_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_munyoeo_9_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_munyoeo_9_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_munyoeo_9_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_munyoeo_9_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_pilbang_9_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_pilbang_9_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_pilbang_9_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_pilbang_9_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_guyeong_9_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_guyeong_9_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_guyeong_9_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_guyeong_9_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_gojo_9_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_gojo_9_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_gojo_9_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_gojo_9_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_jegang_9_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_jegang_9_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_jegang_9_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_jegang_9_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_baektaek_9_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_baektaek_9_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_baektaek_9_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_baektaek_9_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_yeok_9_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_yeok_9_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_yeok_9_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_yeok_9_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_biryeom_9_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_biryeom_9_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_biryeom_9_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_biryeom_9_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_cheongu_9_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_cheongu_9_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_cheongu_9_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_cheongu_9_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_chakyu_9_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_chakyu_9_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_chakyu_9_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_chakyu_9_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_juyeom_9_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_juyeom_9_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_juyeom_9_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_juyeom_9_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_gyu_9_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_gyu_9_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_gyu_9_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_gyu_9_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_maek_12_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_maek_12_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_maek_12_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_maek_12_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_sanye_12_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_sanye_12_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_sanye_12_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_sanye_12_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_bihyu_12_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_bihyu_12_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_bihyu_12_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_bihyu_12_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_okto_12_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_okto_12_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_okto_12_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_okto_12_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_cheongran_12_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_cheongran_12_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_cheongran_12_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_cheongran_12_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_gusaengnok_12_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_gusaengnok_12_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_gusaengnok_12_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_gusaengnok_12_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_munyoeo_12_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_munyoeo_12_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_munyoeo_12_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_munyoeo_12_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_pilbang_12_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_pilbang_12_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_pilbang_12_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_pilbang_12_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_guyeong_12_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_guyeong_12_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_guyeong_12_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_guyeong_12_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_gojo_12_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_gojo_12_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_gojo_12_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_gojo_12_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_jegang_12_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_jegang_12_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_jegang_12_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_jegang_12_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_baektaek_12_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_baektaek_12_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_baektaek_12_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_baektaek_12_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_yeok_12_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_yeok_12_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_yeok_12_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_yeok_12_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_biryeom_12_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_biryeom_12_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_biryeom_12_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_biryeom_12_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_cheongu_12_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_cheongu_12_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_cheongu_12_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_cheongu_12_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_chakyu_12_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_chakyu_12_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_chakyu_12_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_chakyu_12_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_juyeom_12_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_juyeom_12_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_juyeom_12_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_juyeom_12_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"ys_gyu_12_idle": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "요수"
+},
+"ys_gyu_12_attack": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "요수"
+},
+"ys_gyu_12_hit": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "요수"
+},
+"ys_gyu_12_skill": {
+"dir": "ys",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 90,
+"grp": "요수"
+},
+"wing_guard_base_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_guard_base_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_guard_leg_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_guard_leg_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_guard_myth_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_guard_myth_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_guard_div_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_guard_div_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_heal_base_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_heal_base_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_heal_leg_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_heal_leg_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_heal_myth_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_heal_myth_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_heal_div_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_heal_div_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_magic_base_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_magic_base_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_magic_leg_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_magic_leg_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_magic_myth_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_magic_myth_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_magic_div_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_magic_div_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_shaman_base_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_shaman_base_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_shaman_leg_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_shaman_leg_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_shaman_myth_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_shaman_myth_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_shaman_div_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_shaman_div_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_ranged_base_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_ranged_base_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_ranged_leg_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_ranged_leg_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_ranged_myth_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_ranged_myth_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_ranged_div_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_ranged_div_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_melee_base_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_melee_base_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_melee_leg_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_melee_leg_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_melee_myth_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_melee_myth_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_melee_div_b": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"wing_melee_div_h": {
+"dir": "wing",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 16,
+"d": 100,
+"grp": "날개"
+},
+"fx_taunt": {
+"dir": "fx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 8,
+"d": null,
+"grp": "역할 스킬 FX"
+},
+"fx_ironwall": {
+"dir": "fx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 8,
+"d": null,
+"grp": "역할 스킬 FX"
+},
+"fx_heal_burst": {
+"dir": "fx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 8,
+"d": null,
+"grp": "역할 스킬 FX"
+},
+"fx_shield": {
+"dir": "fx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 8,
+"d": null,
+"grp": "역할 스킬 FX"
+},
+"fx_heal_dot": {
+"dir": "fx",
+"kind": "anim",
+"w": 192,
+"h": 96,
+"n": 8,
+"d": null,
+"grp": "역할 스킬 FX"
+},
+"fx_magic_aoe": {
+"dir": "fx",
+"kind": "anim",
+"w": 192,
+"h": 192,
+"n": 10,
+"d": null,
+"grp": "역할 스킬 FX"
+},
+"fx_magic_field": {
+"dir": "fx",
+"kind": "anim",
+"w": 192,
+"h": 96,
+"n": 8,
+"d": null,
+"grp": "역할 스킬 FX"
+},
+"fx_magic_single_proj": {
+"dir": "fx",
+"kind": "anim",
+"w": 96,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "역할 스킬 FX"
+},
+"fx_magic_single_hit": {
+"dir": "fx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "역할 스킬 FX"
+},
+"fx_buff_cast": {
+"dir": "fx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 8,
+"d": null,
+"grp": "역할 스킬 FX"
+},
+"fx_debuff_cast": {
+"dir": "fx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 8,
+"d": null,
+"grp": "역할 스킬 FX"
+},
+"fx_arrow_rain": {
+"dir": "fx",
+"kind": "anim",
+"w": 192,
+"h": 192,
+"n": 10,
+"d": null,
+"grp": "역할 스킬 FX"
+},
+"fx_snipe_proj": {
+"dir": "fx",
+"kind": "anim",
+"w": 160,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "역할 스킬 FX"
+},
+"fx_snipe_hit": {
+"dir": "fx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "역할 스킬 FX"
+},
+"fx_dash": {
+"dir": "fx",
+"kind": "anim",
+"w": 192,
+"h": 96,
+"n": 6,
+"d": null,
+"grp": "역할 스킬 FX"
+},
+"fx_leap_slam": {
+"dir": "fx",
+"kind": "anim",
+"w": 192,
+"h": 160,
+"n": 8,
+"d": null,
+"grp": "역할 스킬 FX"
+},
+"fx_hit_phys": {
+"dir": "fx",
+"kind": "anim",
+"w": 64,
+"h": 64,
+"n": 4,
+"d": null,
+"grp": "역할 스킬 FX"
+},
+"fx_hit_magic": {
+"dir": "fx",
+"kind": "anim",
+"w": 64,
+"h": 64,
+"n": 4,
+"d": null,
+"grp": "역할 스킬 FX"
+},
+"fx_hit_crit": {
+"dir": "fx",
+"kind": "anim",
+"w": 64,
+"h": 64,
+"n": 4,
+"d": null,
+"grp": "역할 스킬 FX"
+},
+"st_atk_up": {
+"dir": "fx",
+"kind": "anim",
+"w": 96,
+"h": 96,
+"n": 8,
+"d": 100,
+"grp": "상태 효과"
+},
+"st_def_up": {
+"dir": "fx",
+"kind": "anim",
+"w": 96,
+"h": 96,
+"n": 8,
+"d": 100,
+"grp": "상태 효과"
+},
+"st_spd_up": {
+"dir": "fx",
+"kind": "anim",
+"w": 96,
+"h": 96,
+"n": 8,
+"d": 100,
+"grp": "상태 효과"
+},
+"st_def_down": {
+"dir": "fx",
+"kind": "anim",
+"w": 96,
+"h": 96,
+"n": 8,
+"d": 100,
+"grp": "상태 효과"
+},
+"st_stun": {
+"dir": "fx",
+"kind": "anim",
+"w": 96,
+"h": 96,
+"n": 8,
+"d": 100,
+"grp": "상태 효과"
+},
+"st_atk_down": {
+"dir": "fx",
+"kind": "anim",
+"w": 96,
+"h": 96,
+"n": 8,
+"d": 100,
+"grp": "상태 효과"
+},
+"st_shield": {
+"dir": "fx",
+"kind": "anim",
+"w": 96,
+"h": 96,
+"n": 8,
+"d": 100,
+"grp": "상태 효과"
+},
+"st_taunt": {
+"dir": "fx",
+"kind": "anim",
+"w": 96,
+"h": 96,
+"n": 8,
+"d": 100,
+"grp": "상태 효과"
+},
+"ult_maek_6": {
+"dir": "fx",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 12,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_maek_9": {
+"dir": "fx",
+"kind": "anim",
+"w": 320,
+"h": 256,
+"n": 14,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_maek_12": {
+"dir": "fx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_sanye_6": {
+"dir": "fx",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 12,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_sanye_9": {
+"dir": "fx",
+"kind": "anim",
+"w": 320,
+"h": 256,
+"n": 14,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_sanye_12": {
+"dir": "fx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_bihyu_6": {
+"dir": "fx",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 12,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_bihyu_9": {
+"dir": "fx",
+"kind": "anim",
+"w": 320,
+"h": 256,
+"n": 14,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_bihyu_12": {
+"dir": "fx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_okto_6": {
+"dir": "fx",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 12,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_okto_9": {
+"dir": "fx",
+"kind": "anim",
+"w": 320,
+"h": 256,
+"n": 14,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_okto_12": {
+"dir": "fx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_cheongran_6": {
+"dir": "fx",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 12,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_cheongran_9": {
+"dir": "fx",
+"kind": "anim",
+"w": 320,
+"h": 256,
+"n": 14,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_cheongran_12": {
+"dir": "fx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_gusaengnok_6": {
+"dir": "fx",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 12,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_gusaengnok_9": {
+"dir": "fx",
+"kind": "anim",
+"w": 320,
+"h": 256,
+"n": 14,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_gusaengnok_12": {
+"dir": "fx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_munyoeo_6": {
+"dir": "fx",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 12,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_munyoeo_9": {
+"dir": "fx",
+"kind": "anim",
+"w": 320,
+"h": 256,
+"n": 14,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_munyoeo_12": {
+"dir": "fx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_pilbang_6": {
+"dir": "fx",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 12,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_pilbang_9": {
+"dir": "fx",
+"kind": "anim",
+"w": 320,
+"h": 256,
+"n": 14,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_pilbang_12": {
+"dir": "fx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_guyeong_6": {
+"dir": "fx",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 12,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_guyeong_9": {
+"dir": "fx",
+"kind": "anim",
+"w": 320,
+"h": 256,
+"n": 14,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_guyeong_12": {
+"dir": "fx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_gojo_6": {
+"dir": "fx",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 12,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_gojo_9": {
+"dir": "fx",
+"kind": "anim",
+"w": 320,
+"h": 256,
+"n": 14,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_gojo_12": {
+"dir": "fx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_jegang_6": {
+"dir": "fx",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 12,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_jegang_9": {
+"dir": "fx",
+"kind": "anim",
+"w": 320,
+"h": 256,
+"n": 14,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_jegang_12": {
+"dir": "fx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_baektaek_6": {
+"dir": "fx",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 12,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_baektaek_9": {
+"dir": "fx",
+"kind": "anim",
+"w": 320,
+"h": 256,
+"n": 14,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_baektaek_12": {
+"dir": "fx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_yeok_6": {
+"dir": "fx",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 12,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_yeok_9": {
+"dir": "fx",
+"kind": "anim",
+"w": 320,
+"h": 256,
+"n": 14,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_yeok_12": {
+"dir": "fx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_biryeom_6": {
+"dir": "fx",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 12,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_biryeom_9": {
+"dir": "fx",
+"kind": "anim",
+"w": 320,
+"h": 256,
+"n": 14,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_biryeom_12": {
+"dir": "fx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_cheongu_6": {
+"dir": "fx",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 12,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_cheongu_9": {
+"dir": "fx",
+"kind": "anim",
+"w": 320,
+"h": 256,
+"n": 14,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_cheongu_12": {
+"dir": "fx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_chakyu_6": {
+"dir": "fx",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 12,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_chakyu_9": {
+"dir": "fx",
+"kind": "anim",
+"w": 320,
+"h": 256,
+"n": 14,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_chakyu_12": {
+"dir": "fx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_juyeom_6": {
+"dir": "fx",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 12,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_juyeom_9": {
+"dir": "fx",
+"kind": "anim",
+"w": 320,
+"h": 256,
+"n": 14,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_juyeom_12": {
+"dir": "fx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_gyu_6": {
+"dir": "fx",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 12,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_gyu_9": {
+"dir": "fx",
+"kind": "anim",
+"w": 320,
+"h": 256,
+"n": 14,
+"d": 80,
+"grp": "폭주 FX"
+},
+"ult_gyu_12": {
+"dir": "fx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "폭주 FX"
+},
+"mon_001_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_001_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_001_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_001": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_002_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_002_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_002_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_002": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_003_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_003_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_003_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_003_proj": {
+"dir": "mfx",
+"kind": "anim",
+"w": 96,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_003_hit": {
+"dir": "mfx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_004_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_004_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_004_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_004": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_005_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_005_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_005_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_005_proj": {
+"dir": "mfx",
+"kind": "anim",
+"w": 96,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_005_hit": {
+"dir": "mfx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_006_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_006_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_006_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_006": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_007_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_007_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_007_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_007": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_008_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_008_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_008_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_008_proj": {
+"dir": "mfx",
+"kind": "anim",
+"w": 96,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_008_hit": {
+"dir": "mfx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_009_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_009_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_009_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_009": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_010_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_010_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_010_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_010": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_011_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_011_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_011_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_011": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_012_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_012_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 8,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_012_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_012_skill": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 10,
+"d": 90,
+"grp": "몬스터"
+},
+"mfx_012": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_012_ult": {
+"dir": "mfx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "몬스터 FX"
+},
+"mon_013_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_013_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_013_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_013_proj": {
+"dir": "mfx",
+"kind": "anim",
+"w": 96,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_013_hit": {
+"dir": "mfx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_014_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_014_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_014_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_014": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_015_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_015_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_015_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_015": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_016_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_016_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_016_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_016": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_017_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_017_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_017_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_017": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_018_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_018_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_018_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_018": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_019_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_019_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_019_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_019_proj": {
+"dir": "mfx",
+"kind": "anim",
+"w": 96,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_019_hit": {
+"dir": "mfx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_020_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_020_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_020_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_020": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_021_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_021_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_021_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_021": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_022_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_022_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_022_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_022": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_023_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_023_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_023_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_023": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_024_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_024_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 8,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_024_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_024_skill": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 10,
+"d": 90,
+"grp": "몬스터"
+},
+"mfx_024": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_024_ult": {
+"dir": "mfx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "몬스터 FX"
+},
+"mon_025_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_025_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_025_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_025": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_026_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_026_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_026_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_026": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_027_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_027_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_027_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_027_proj": {
+"dir": "mfx",
+"kind": "anim",
+"w": 96,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_027_hit": {
+"dir": "mfx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_028_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_028_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_028_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_028": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_029_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_029_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_029_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_029_proj": {
+"dir": "mfx",
+"kind": "anim",
+"w": 96,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_029_hit": {
+"dir": "mfx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_030_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_030_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_030_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_030": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_031_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_031_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_031_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_031": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_032_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_032_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_032_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_032": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_033_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_033_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_033_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_033_proj": {
+"dir": "mfx",
+"kind": "anim",
+"w": 96,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_033_hit": {
+"dir": "mfx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_034_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_034_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_034_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_034": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_035_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_035_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_035_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_035": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_036_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_036_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 8,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_036_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_036_skill": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 10,
+"d": 90,
+"grp": "몬스터"
+},
+"mfx_036": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_036_ult": {
+"dir": "mfx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "몬스터 FX"
+},
+"mon_037_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_037_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_037_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_037": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_038_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_038_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_038_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_038_proj": {
+"dir": "mfx",
+"kind": "anim",
+"w": 96,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_038_hit": {
+"dir": "mfx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_039_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_039_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_039_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_039": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_040_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_040_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_040_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_040": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_041_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_041_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_041_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_041": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_042_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_042_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_042_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_042": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_043_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_043_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_043_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_043": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_044_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_044_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_044_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_044_proj": {
+"dir": "mfx",
+"kind": "anim",
+"w": 96,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_044_hit": {
+"dir": "mfx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_045_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_045_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_045_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_045": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_046_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_046_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_046_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_046_proj": {
+"dir": "mfx",
+"kind": "anim",
+"w": 96,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_046_hit": {
+"dir": "mfx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_047_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_047_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_047_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_047": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_048_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_048_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 8,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_048_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_048_skill": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 10,
+"d": 90,
+"grp": "몬스터"
+},
+"mfx_048": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_048_ult": {
+"dir": "mfx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "몬스터 FX"
+},
+"mon_049_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_049_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_049_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_049_proj": {
+"dir": "mfx",
+"kind": "anim",
+"w": 96,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_049_hit": {
+"dir": "mfx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_050_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_050_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_050_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_050": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_051_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_051_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_051_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_051": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_052_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_052_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_052_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_052": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_053_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_053_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_053_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_053": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_054_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_054_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_054_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_054": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_055_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_055_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_055_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_055": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_056_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_056_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_056_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_056": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_057_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_057_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_057_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_057": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_058_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_058_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_058_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_058_proj": {
+"dir": "mfx",
+"kind": "anim",
+"w": 96,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_058_hit": {
+"dir": "mfx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_059_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_059_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_059_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_059": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_060_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_060_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 8,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_060_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_060_skill": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 10,
+"d": 90,
+"grp": "몬스터"
+},
+"mfx_060": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_060_ult": {
+"dir": "mfx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "몬스터 FX"
+},
+"mon_061_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_061_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_061_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_061": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_062_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_062_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_062_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_062": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_063_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_063_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_063_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_063": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_064_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_064_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_064_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_064": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_065_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_065_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_065_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_065": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_066_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_066_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_066_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_066": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_067_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_067_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_067_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_067_proj": {
+"dir": "mfx",
+"kind": "anim",
+"w": 96,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_067_hit": {
+"dir": "mfx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_068_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_068_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_068_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_068": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_069_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_069_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_069_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_069": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_070_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_070_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_070_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_070": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_071_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_071_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_071_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_071": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_072_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_072_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 8,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_072_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_072_skill": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 10,
+"d": 90,
+"grp": "몬스터"
+},
+"mfx_072": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_072_ult": {
+"dir": "mfx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "몬스터 FX"
+},
+"mon_073_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_073_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_073_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_073_proj": {
+"dir": "mfx",
+"kind": "anim",
+"w": 96,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_073_hit": {
+"dir": "mfx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_074_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_074_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_074_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_074": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_075_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_075_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_075_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_075_proj": {
+"dir": "mfx",
+"kind": "anim",
+"w": 96,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_075_hit": {
+"dir": "mfx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_076_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_076_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_076_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_076": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_077_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_077_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_077_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_077": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_078_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_078_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_078_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_078_proj": {
+"dir": "mfx",
+"kind": "anim",
+"w": 96,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_078_hit": {
+"dir": "mfx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_079_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_079_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_079_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_079": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_080_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_080_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_080_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_080": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_081_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_081_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_081_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_081": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_082_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_082_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_082_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_082": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_083_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_083_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_083_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_083": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_084_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_084_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 8,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_084_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_084_skill": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 10,
+"d": 90,
+"grp": "몬스터"
+},
+"mfx_084": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_084_ult": {
+"dir": "mfx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "몬스터 FX"
+},
+"mon_085_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_085_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_085_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_085_proj": {
+"dir": "mfx",
+"kind": "anim",
+"w": 96,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_085_hit": {
+"dir": "mfx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_086_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_086_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_086_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_086": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_087_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_087_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_087_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_087": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_088_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_088_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_088_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_088": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_089_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_089_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_089_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_089": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_090_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_090_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_090_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_090_proj": {
+"dir": "mfx",
+"kind": "anim",
+"w": 96,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_090_hit": {
+"dir": "mfx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_091_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_091_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_091_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_091": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_092_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_092_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_092_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_092": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_093_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_093_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_093_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_093": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_094_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_094_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_094_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_094_proj": {
+"dir": "mfx",
+"kind": "anim",
+"w": 96,
+"h": 48,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_094_hit": {
+"dir": "mfx",
+"kind": "anim",
+"w": 128,
+"h": 128,
+"n": 6,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_095_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_095_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_095_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_095": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_096_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_096_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 8,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_096_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_096_skill": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 10,
+"d": 90,
+"grp": "몬스터"
+},
+"mfx_096": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_096_ult": {
+"dir": "mfx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "몬스터 FX"
+},
+"mon_097_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_097_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_097_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_097": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_098_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_098_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_098_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_098": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_099_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_099_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_099_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_099": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_100_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_100_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_100_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_100": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_101_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_101_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_101_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_101": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_102_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_102_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_102_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_102": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_103_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_103_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_103_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_103": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_104_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_104_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_104_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_104": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_105_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_105_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_105_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_105": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_106_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_106_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_106_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_106": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_107_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_107_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 6,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_107_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 160,
+"h": 160,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mfx_107": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mon_108_idle": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 8,
+"d": 100,
+"grp": "몬스터"
+},
+"mon_108_attack": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 8,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_108_hit": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 3,
+"d": 80,
+"grp": "몬스터"
+},
+"mon_108_skill": {
+"dir": "mon",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": 10,
+"d": 90,
+"grp": "몬스터"
+},
+"mfx_108": {
+"dir": "mfx",
+"kind": "anim",
+"w": null,
+"h": null,
+"n": null,
+"d": null,
+"grp": "몬스터 FX"
+},
+"mfx_108_ult": {
+"dir": "mfx",
+"kind": "anim",
+"w": 384,
+"h": 256,
+"n": 16,
+"d": 80,
+"grp": "몬스터 FX"
+},
+"bg_1_normal": {
+"dir": "bg",
+"kind": "bg",
+"w": 1600,
+"h": 600,
+"n": null,
+"d": null,
+"grp": "배경"
+},
+"bg_1_boss": {
+"dir": "bg",
+"kind": "bg",
+"w": 1600,
+"h": 600,
+"n": null,
+"d": null,
+"grp": "배경"
+},
+"bg_2_normal": {
+"dir": "bg",
+"kind": "bg",
+"w": 1600,
+"h": 600,
+"n": null,
+"d": null,
+"grp": "배경"
+},
+"bg_2_boss": {
+"dir": "bg",
+"kind": "bg",
+"w": 1600,
+"h": 600,
+"n": null,
+"d": null,
+"grp": "배경"
+},
+"bg_3_normal": {
+"dir": "bg",
+"kind": "bg",
+"w": 1600,
+"h": 600,
+"n": null,
+"d": null,
+"grp": "배경"
+},
+"bg_3_boss": {
+"dir": "bg",
+"kind": "bg",
+"w": 1600,
+"h": 600,
+"n": null,
+"d": null,
+"grp": "배경"
+},
+"bg_4_normal": {
+"dir": "bg",
+"kind": "bg",
+"w": 1600,
+"h": 600,
+"n": null,
+"d": null,
+"grp": "배경"
+},
+"bg_4_boss": {
+"dir": "bg",
+"kind": "bg",
+"w": 1600,
+"h": 600,
+"n": null,
+"d": null,
+"grp": "배경"
+},
+"bg_5_normal": {
+"dir": "bg",
+"kind": "bg",
+"w": 1600,
+"h": 600,
+"n": null,
+"d": null,
+"grp": "배경"
+},
+"bg_5_boss": {
+"dir": "bg",
+"kind": "bg",
+"w": 1600,
+"h": 600,
+"n": null,
+"d": null,
+"grp": "배경"
+},
+"bg_6_normal": {
+"dir": "bg",
+"kind": "bg",
+"w": 1600,
+"h": 600,
+"n": null,
+"d": null,
+"grp": "배경"
+},
+"bg_6_boss": {
+"dir": "bg",
+"kind": "bg",
+"w": 1600,
+"h": 600,
+"n": null,
+"d": null,
+"grp": "배경"
+},
+"bg_7_normal": {
+"dir": "bg",
+"kind": "bg",
+"w": 1600,
+"h": 600,
+"n": null,
+"d": null,
+"grp": "배경"
+},
+"bg_7_boss": {
+"dir": "bg",
+"kind": "bg",
+"w": 1600,
+"h": 600,
+"n": null,
+"d": null,
+"grp": "배경"
+},
+"bg_8_normal": {
+"dir": "bg",
+"kind": "bg",
+"w": 1600,
+"h": 600,
+"n": null,
+"d": null,
+"grp": "배경"
+},
+"bg_8_boss": {
+"dir": "bg",
+"kind": "bg",
+"w": 1600,
+"h": 600,
+"n": null,
+"d": null,
+"grp": "배경"
+},
+"bg_9_normal": {
+"dir": "bg",
+"kind": "bg",
+"w": 1600,
+"h": 600,
+"n": null,
+"d": null,
+"grp": "배경"
+},
+"bg_9_boss": {
+"dir": "bg",
+"kind": "bg",
+"w": 1600,
+"h": 600,
+"n": null,
+"d": null,
+"grp": "배경"
+},
+"map_yogye": {
+"dir": "bg",
+"kind": "bg",
+"w": 1600,
+"h": 900,
+"n": null,
+"d": null,
+"grp": "배경"
+},
+"lobby_expedition": {
+"dir": "bg",
+"kind": "bg",
+"w": 1600,
+"h": 900,
+"n": null,
+"d": null,
+"grp": "배경"
+},
+"guide_smile": {
+"dir": "ui",
+"kind": "still",
+"w": 512,
+"h": 512,
+"n": null,
+"d": null,
+"grp": "튜토리얼"
+},
+"guide_happy": {
+"dir": "ui",
+"kind": "still",
+"w": 512,
+"h": 512,
+"n": null,
+"d": null,
+"grp": "튜토리얼"
+},
+"guide_think": {
+"dir": "ui",
+"kind": "still",
+"w": 512,
+"h": 512,
+"n": null,
+"d": null,
+"grp": "튜토리얼"
+},
+"guide_worry": {
+"dir": "ui",
+"kind": "still",
+"w": 512,
+"h": 512,
+"n": null,
+"d": null,
+"grp": "튜토리얼"
+},
+"guide_surprise": {
+"dir": "ui",
+"kind": "still",
+"w": 512,
+"h": 512,
+"n": null,
+"d": null,
+"grp": "튜토리얼"
+},
+"guide_serious": {
+"dir": "ui",
+"kind": "still",
+"w": 512,
+"h": 512,
+"n": null,
+"d": null,
+"grp": "튜토리얼"
+},
+"prologue_1": {
+"dir": "ui",
+"kind": "bg",
+"w": 1280,
+"h": 720,
+"n": null,
+"d": null,
+"grp": "튜토리얼"
+},
+"prologue_2": {
+"dir": "ui",
+"kind": "bg",
+"w": 1280,
+"h": 720,
+"n": null,
+"d": null,
+"grp": "튜토리얼"
+},
+"prologue_3": {
+"dir": "ui",
+"kind": "bg",
+"w": 1280,
+"h": 720,
+"n": null,
+"d": null,
+"grp": "튜토리얼"
+},
+"prologue_4": {
+"dir": "ui",
+"kind": "bg",
+"w": 1280,
+"h": 720,
+"n": null,
+"d": null,
+"grp": "튜토리얼"
+},
+"prologue_5": {
+"dir": "ui",
+"kind": "bg",
+"w": 1280,
+"h": 720,
+"n": null,
+"d": null,
+"grp": "튜토리얼"
+},
+"prologue_title": {
+"dir": "ui",
+"kind": "bg",
+"w": 1280,
+"h": 720,
+"n": null,
+"d": null,
+"grp": "튜토리얼"
+},
+"fx_egg_hatch": {
+"dir": "fx",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": null,
+"d": null,
+"grp": "연출"
+},
+"fx_evo_basic": {
+"dir": "fx",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": null,
+"d": null,
+"grp": "연출"
+},
+"fx_evo_rare": {
+"dir": "fx",
+"kind": "anim",
+"w": 320,
+"h": 320,
+"n": null,
+"d": null,
+"grp": "연출"
+},
+"fx_evo_top": {
+"dir": "fx",
+"kind": "anim",
+"w": 384,
+"h": 384,
+"n": null,
+"d": null,
+"grp": "연출"
+},
+"fx_victory": {
+"dir": "fx",
+"kind": "anim",
+"w": 512,
+"h": 256,
+"n": null,
+"d": null,
+"grp": "연출"
+},
+"fx_defeat": {
+"dir": "fx",
+"kind": "anim",
+"w": 512,
+"h": 256,
+"n": null,
+"d": null,
+"grp": "연출"
+},
+"fx_wave": {
+"dir": "fx",
+"kind": "anim",
+"w": 512,
+"h": 128,
+"n": null,
+"d": null,
+"grp": "연출"
+},
+"fx_purify": {
+"dir": "fx",
+"kind": "anim",
+"w": 256,
+"h": 256,
+"n": null,
+"d": null,
+"grp": "연출"
+},
+"chest_1": {
+"dir": "fx",
+"kind": "anim",
+"w": 192,
+"h": 192,
+"n": 12,
+"d": null,
+"grp": "연출"
+},
+"chest_2": {
+"dir": "fx",
+"kind": "anim",
+"w": 192,
+"h": 192,
+"n": 12,
+"d": null,
+"grp": "연출"
+},
+"chest_3": {
+"dir": "fx",
+"kind": "anim",
+"w": 192,
+"h": 192,
+"n": 12,
+"d": null,
+"grp": "연출"
+},
+"chest_4": {
+"dir": "fx",
+"kind": "anim",
+"w": 192,
+"h": 192,
+"n": 12,
+"d": null,
+"grp": "연출"
+},
+"chest_5": {
+"dir": "fx",
+"kind": "anim",
+"w": 192,
+"h": 192,
+"n": 12,
+"d": null,
+"grp": "연출"
+},
+"chest_6": {
+"dir": "fx",
+"kind": "anim",
+"w": 192,
+"h": 192,
+"n": 12,
+"d": null,
+"grp": "연출"
+},
+"chest_7": {
+"dir": "fx",
+"kind": "anim",
+"w": 192,
+"h": 192,
+"n": 12,
+"d": null,
+"grp": "연출"
+},
+"logo_yogye": {
+"dir": "ui",
+"kind": "still",
+"w": 960,
+"h": 400,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"role_guard": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_frame_guard": {
+"dir": "ui",
+"kind": "still",
+"w": 88,
+"h": 88,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"role_heal": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_frame_heal": {
+"dir": "ui",
+"kind": "still",
+"w": 88,
+"h": 88,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"role_magic": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_frame_magic": {
+"dir": "ui",
+"kind": "still",
+"w": 88,
+"h": 88,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"role_shaman": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_frame_shaman": {
+"dir": "ui",
+"kind": "still",
+"w": 88,
+"h": 88,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"role_ranged": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_frame_ranged": {
+"dir": "ui",
+"kind": "still",
+"w": 88,
+"h": 88,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"role_melee": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_frame_melee": {
+"dir": "ui",
+"kind": "still",
+"w": 88,
+"h": 88,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_frame_ult": {
+"dir": "ui",
+"kind": "still",
+"w": 88,
+"h": 88,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_icon_taunt": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_icon_ironwall": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_icon_heal_burst": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_icon_shield": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_icon_heal_dot": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_icon_magic_aoe": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_icon_magic_field": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_icon_magic_single": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_icon_buff_cast": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_icon_debuff_cast": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_icon_arrow_rain": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_icon_snipe": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_icon_dash": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_icon_leap_slam": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"fx_chain": {
+"dir": "fx",
+"kind": "anim",
+"w": 128,
+"h": 64,
+"n": 6,
+"d": null,
+"grp": "UI"
+},
+"ico_st_atk_up": {
+"dir": "ui",
+"kind": "still",
+"w": 32,
+"h": 32,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"ico_st_def_up": {
+"dir": "ui",
+"kind": "still",
+"w": 32,
+"h": 32,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"ico_st_spd_up": {
+"dir": "ui",
+"kind": "still",
+"w": 32,
+"h": 32,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"ico_st_def_down": {
+"dir": "ui",
+"kind": "still",
+"w": 32,
+"h": 32,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"ico_st_stun": {
+"dir": "ui",
+"kind": "still",
+"w": 32,
+"h": 32,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"ico_st_atk_down": {
+"dir": "ui",
+"kind": "still",
+"w": 32,
+"h": 32,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"ico_st_shield": {
+"dir": "ui",
+"kind": "still",
+"w": 32,
+"h": 32,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"ico_st_taunt": {
+"dir": "ui",
+"kind": "still",
+"w": 32,
+"h": 32,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"mat_yohon": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "재료·아이템"
+},
+"mat_hwahyeong": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "재료·아이템"
+},
+"mat_cheonnyeon": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "재료·아이템"
+},
+"ticket_expedition": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "재료·아이템"
+},
+"egg_yosu_icon": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "재료·아이템"
+},
+"mat_yohon_anim": {
+"dir": "ui",
+"kind": "anim",
+"w": 64,
+"h": 64,
+"n": 8,
+"d": 100,
+"grp": "재료·아이템"
+},
+"mat_hwahyeong_anim": {
+"dir": "ui",
+"kind": "anim",
+"w": 64,
+"h": 64,
+"n": 8,
+"d": 100,
+"grp": "재료·아이템"
+},
+"mat_cheonnyeon_anim": {
+"dir": "ui",
+"kind": "anim",
+"w": 64,
+"h": 64,
+"n": 8,
+"d": 100,
+"grp": "재료·아이템"
+},
+"gacha_banner_yosu": {
+"dir": "ui",
+"kind": "still",
+"w": 960,
+"h": 320,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"grid_tile": {
+"dir": "ui",
+"kind": "still",
+"w": 72,
+"h": 72,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"grid_tile_hl": {
+"dir": "ui",
+"kind": "still",
+"w": 72,
+"h": 72,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"grid_tile_red": {
+"dir": "ui",
+"kind": "still",
+"w": 72,
+"h": 72,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"bar_rampage": {
+"dir": "ui",
+"kind": "still",
+"w": 240,
+"h": 24,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"bar_rampage_fill": {
+"dir": "ui",
+"kind": "still",
+"w": 232,
+"h": 16,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"bar_hp_ally": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 10,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"bar_hp_enemy": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 10,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"panel_stage": {
+"dir": "ui",
+"kind": "still",
+"w": 480,
+"h": 320,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"blk_maek": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"blk_ult_maek": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"cutin_maek": {
+"dir": "ui",
+"kind": "still",
+"w": 960,
+"h": 240,
+"n": null,
+"d": null,
+"grp": "폭주 컷인"
+},
+"blk_sanye": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"blk_ult_sanye": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"cutin_sanye": {
+"dir": "ui",
+"kind": "still",
+"w": 960,
+"h": 240,
+"n": null,
+"d": null,
+"grp": "폭주 컷인"
+},
+"blk_bihyu": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"blk_ult_bihyu": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"cutin_bihyu": {
+"dir": "ui",
+"kind": "still",
+"w": 960,
+"h": 240,
+"n": null,
+"d": null,
+"grp": "폭주 컷인"
+},
+"blk_okto": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"blk_ult_okto": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"cutin_okto": {
+"dir": "ui",
+"kind": "still",
+"w": 960,
+"h": 240,
+"n": null,
+"d": null,
+"grp": "폭주 컷인"
+},
+"blk_cheongran": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"blk_ult_cheongran": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"cutin_cheongran": {
+"dir": "ui",
+"kind": "still",
+"w": 960,
+"h": 240,
+"n": null,
+"d": null,
+"grp": "폭주 컷인"
+},
+"blk_gusaengnok": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"blk_ult_gusaengnok": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"cutin_gusaengnok": {
+"dir": "ui",
+"kind": "still",
+"w": 960,
+"h": 240,
+"n": null,
+"d": null,
+"grp": "폭주 컷인"
+},
+"blk_munyoeo": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"blk_ult_munyoeo": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"cutin_munyoeo": {
+"dir": "ui",
+"kind": "still",
+"w": 960,
+"h": 240,
+"n": null,
+"d": null,
+"grp": "폭주 컷인"
+},
+"blk_pilbang": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"blk_ult_pilbang": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"cutin_pilbang": {
+"dir": "ui",
+"kind": "still",
+"w": 960,
+"h": 240,
+"n": null,
+"d": null,
+"grp": "폭주 컷인"
+},
+"blk_guyeong": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"blk_ult_guyeong": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"cutin_guyeong": {
+"dir": "ui",
+"kind": "still",
+"w": 960,
+"h": 240,
+"n": null,
+"d": null,
+"grp": "폭주 컷인"
+},
+"blk_gojo": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"blk_ult_gojo": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"cutin_gojo": {
+"dir": "ui",
+"kind": "still",
+"w": 960,
+"h": 240,
+"n": null,
+"d": null,
+"grp": "폭주 컷인"
+},
+"blk_jegang": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"blk_ult_jegang": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"cutin_jegang": {
+"dir": "ui",
+"kind": "still",
+"w": 960,
+"h": 240,
+"n": null,
+"d": null,
+"grp": "폭주 컷인"
+},
+"blk_baektaek": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"blk_ult_baektaek": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"cutin_baektaek": {
+"dir": "ui",
+"kind": "still",
+"w": 960,
+"h": 240,
+"n": null,
+"d": null,
+"grp": "폭주 컷인"
+},
+"blk_yeok": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"blk_ult_yeok": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"cutin_yeok": {
+"dir": "ui",
+"kind": "still",
+"w": 960,
+"h": 240,
+"n": null,
+"d": null,
+"grp": "폭주 컷인"
+},
+"blk_biryeom": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"blk_ult_biryeom": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"cutin_biryeom": {
+"dir": "ui",
+"kind": "still",
+"w": 960,
+"h": 240,
+"n": null,
+"d": null,
+"grp": "폭주 컷인"
+},
+"blk_cheongu": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"blk_ult_cheongu": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"cutin_cheongu": {
+"dir": "ui",
+"kind": "still",
+"w": 960,
+"h": 240,
+"n": null,
+"d": null,
+"grp": "폭주 컷인"
+},
+"blk_chakyu": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"blk_ult_chakyu": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"cutin_chakyu": {
+"dir": "ui",
+"kind": "still",
+"w": 960,
+"h": 240,
+"n": null,
+"d": null,
+"grp": "폭주 컷인"
+},
+"blk_juyeom": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"blk_ult_juyeom": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"cutin_juyeom": {
+"dir": "ui",
+"kind": "still",
+"w": 960,
+"h": 240,
+"n": null,
+"d": null,
+"grp": "폭주 컷인"
+},
+"blk_gyu": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"blk_ult_gyu": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "요수 블록"
+},
+"cutin_gyu": {
+"dir": "ui",
+"kind": "still",
+"w": 960,
+"h": 240,
+"n": null,
+"d": null,
+"grp": "폭주 컷인"
+},
+"badge_single": {
+"dir": "ui",
+"kind": "still",
+"w": 24,
+"h": 24,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"badge_aoe": {
+"dir": "ui",
+"kind": "still",
+"w": 24,
+"h": 24,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"badge_line": {
+"dir": "ui",
+"kind": "still",
+"w": 24,
+"h": 24,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"badge_field": {
+"dir": "ui",
+"kind": "still",
+"w": 24,
+"h": 24,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"badge_buff": {
+"dir": "ui",
+"kind": "still",
+"w": 24,
+"h": 24,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"badge_debuff": {
+"dir": "ui",
+"kind": "still",
+"w": 24,
+"h": 24,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"badge_heal": {
+"dir": "ui",
+"kind": "still",
+"w": 24,
+"h": 24,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"badge_shield": {
+"dir": "ui",
+"kind": "still",
+"w": 24,
+"h": 24,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"badge_taunt": {
+"dir": "ui",
+"kind": "still",
+"w": 24,
+"h": 24,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"badge_stun": {
+"dir": "ui",
+"kind": "still",
+"w": 24,
+"h": 24,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"node_normal": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"node_long": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"node_boss": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"node_clear": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"node_lock": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI"
+},
+"node_current": {
+"dir": "ui",
+"kind": "anim",
+"w": 64,
+"h": 64,
+"n": 8,
+"d": 100,
+"grp": "UI"
+}
+}

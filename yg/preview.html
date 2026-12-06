@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>요계원정대 그림 확인</title>
+<style>
+body{margin:0;background:#15121c;color:#e8e2f0;font:14px/1.5 system-ui,sans-serif}
+header{position:sticky;top:0;background:#1f1a29;padding:10px 16px;border-bottom:1px solid #3a3150;display:flex;gap:10px;flex-wrap:wrap;align-items:center;z-index:2}
+header b{font-size:16px}select,input,label{font:inherit}select,input{background:#2a2338;color:#e8e2f0;border:1px solid #4a3f63;border-radius:6px;padding:4px 8px}
+.g{padding:8px 16px}.g h2{font-size:15px;margin:14px 0 6px;color:#c9b8f0}
+.grid{display:flex;flex-wrap:wrap;gap:8px}
+.c{background:#201b2b;border:1px solid #3a3150;border-radius:8px;padding:6px;width:180px;text-align:center}
+.c.miss{opacity:.35}.c canvas{background:repeating-conic-gradient(#2a2338 0 25%,#231d30 0 50%) 0 0/16px 16px;image-rendering:pixelated;max-width:168px;height:auto}
+.c small{display:block;word-break:break-all;font-size:11px;color:#a99cc4}
+.bar{height:6px;background:#2a2338;border-radius:3px;overflow:hidden;width:160px}.bar i{display:block;height:100%;background:#9b7be0}
+</style></head><body>
+<header><b>요계원정대 그림 확인</b><span id="tot"></span>
+<select id="grp"></select>
+<label><input type="checkbox" id="onlyHave" checked> 있는 것만</label>
+<label><input type="checkbox" id="wingTest"> 날개 겹쳐 보기(요수 위)</label>
+<input id="q" placeholder="파일명 검색"></header>
+<div id="list"></div>
+<script>
+const V='?v='+Date.now();let M={},A={},AN={},IM={};
+const $=s=>document.querySelector(s);
+Promise.all(['manifest','atlas','anchors'].map(n=>fetch(n+'.json'+V).then(r=>r.ok?r.json():{}).catch(()=>({})))).then(([m,a,an])=>{M=m;A=a;AN=an;init();});
+function img(k){if(!IM[k]){const i=new Image();i.src=A[k].dir+'/'+k+'.webp'+V;IM[k]=i;}return IM[k];}
+function frameAt(a,t){if(!a.d||a.n<2)return 0;const tot=a.d.reduce((x,y)=>x+y,0);let r=t%tot;for(let i=0;i<a.n;i++){if((r-=a.d[i])<0)return i;}return a.n-1;}
+function init(){const gs=[...new Set(Object.values(M).map(v=>v[0]))];$('#grp').innerHTML='<option value="">전체</option>'+gs.map(g=>{const ks=Object.keys(M).filter(k=>M[k][0]===g),h=ks.filter(k=>A[k]).length;return '<option value="'+g+'">'+g+' ('+h+'/'+ks.length+')</option>';}).join('');
+ const h=Object.keys(M).filter(k=>A[k]).length;$('#tot').textContent=h+' / '+Object.keys(M).length+' 적용됨';
+ ['#grp','#onlyHave','#q','#wingTest'].forEach(s=>$(s).addEventListener('input',draw));draw();requestAnimationFrame(loop);}
+let cards=[];
+function draw(){const g=$('#grp').value,oh=$('#onlyHave').checked,q=$('#q').value.trim().toLowerCase();const by={};
+ Object.keys(M).forEach(k=>{if(g&&M[k][0]!==g)return;if(oh&&!A[k])return;if(q&&!k.includes(q))return;(by[M[k][0]]=by[M[k][0]]||[]).push(k);});
+ $('#list').innerHTML=Object.entries(by).map(([gg,ks])=>'<div class="g"><h2>'+gg+' — '+ks.filter(k=>A[k]).length+'/'+ks.length+'</h2><div class="grid">'+ks.slice(0,400).map(k=>'<div class="c'+(A[k]?'':' miss')+'"><canvas data-k="'+k+'" width="'+(A[k]?A[k].w:64)+'" height="'+(A[k]?A[k].h:64)+'"></canvas><small>'+k+(A[k]?' · '+A[k].n+'f':' · 없음')+'</small></div>').join('')+'</div></div>').join('')||'<p class="g">표시할 그림이 없어요.</p>';
+ cards=[...document.querySelectorAll('canvas[data-k]')].filter(c=>A[c.dataset.k]);}
+const t0=performance.now();
+function loop(now){const t=now-t0,wt=$('#wingTest').checked;
+ cards.forEach(c=>{const k=c.dataset.k,a=A[k],im=img(k);if(!im.complete)return;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,c.width,c.height);
+  if(wt&&k.startsWith('ys_')&&a.w===160){const form=/_(9|12)_/.test(k)?'h':'b',mot=k.split('_').pop(),wk=Object.keys(A).find(w=>w.startsWith('wing_')&&w.endsWith('_'+form));
+   if(wk){const wa=A[wk],wi=img(wk),fi=frameAt(a,t),wf=frameAt(wa,t),an=AN[(form==='h'?'human':'beast')+'_'+mot],ai=AN[(form==='h'?'human':'beast')+'_idle'];let dx=0,dy=0;if(an&&ai&&an[fi]){dx=an[fi][0]-ai[wf%8][0];dy=an[fi][1]-ai[wf%8][1];}
+    if(wi.complete)x.drawImage(wi,wf*wa.w,0,wa.w,wa.h,dx,dy,wa.w,wa.h);}}
+  const f=frameAt(a,t);x.drawImage(im,f*a.w,0,a.w,a.h,0,0,a.w,a.h);});
+ requestAnimationFrame(loop);}
+</script></body></html>
