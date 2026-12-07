@@ -494,7 +494,7 @@ const ITEMS={
  sec_xp50:{n:'경험의 비서 (50%)',p:0,img:'i/sec_xp50.png',cat:'운영자',d:'다음 수련(또는 진행 중인 수련) 경험치 +50%',admin:1},
  sec_gm:{n:'귀문충전비서',p:0,img:'i/sec_gm.png',cat:'운영자',d:'오늘 귀문방어전 단계 도전 또는 무한 모드 입장 +1 (가방·귀문방어전 화면에서 사용, 그 모드 입장을 다 썼을 때)',admin:1},
  sec_kr:{n:'근두운충전비서',p:0,img:'i/sec_kr.png',cat:'운영자',d:'오늘 근두운 질주 입장 +1 (가방·근두운 질주 화면에서 사용, 오늘 입장을 다 썼을 때)',admin:1},
- sec_dg:{n:'야행충전비서',p:0,img:'i/sec_dg.png',cat:'운영자',d:'오늘 도깨비 야행 입장 +1 (가방·도깨비 야행 화면에서 사용, 오늘 입장을 다 썼을 때)',admin:1},
+ sec_dg:{n:'야행충전비서',p:0,img:'i/sec_dg.png',cat:'운영자',d:'오늘 도깨비 야행 입장 +1 (가방·도깨비 야행 화면에서 사용, 입장 이용권이 없을 때)',admin:1},
  sec_errand:{n:'심부름충전비서',p:0,img:'i/sec_errand.gif',cat:'운영자',d:'오늘 심부름 횟수 +1 (가방·심부름 화면에서 사용)',admin:1},
  sec_xp100:{n:'경험의 비서 (100%)',p:0,img:'i/sec_xp100.png',cat:'운영자',d:'다음 수련(또는 진행 중인 수련) 경험치 +100%',admin:1}
 };
@@ -1333,8 +1333,8 @@ function convMaxN(b,t,src){return Math.max(0,Math.min(CONV.max[Math.max(0,b.lv-1
 function convTake(src,need){let a=acc.inv.soap||0,d=acc.inv.dew||0,ts=0,td=0;if(src==='soap')ts=need;else if(src==='dew')td=need;else{while(ts+td<need){if(a-ts>=d-td)ts++;else td++;}}acc.inv.soap=a-ts;acc.inv.dew=d-td;return{ts,td};}
 const B_COIN=[0,30,50,150,500,1200],C_COIN=[0,0,100,300,1000,2400],B_KI=[0,0,30,80,200,500],C_KI=[0,0,5,50,150,400];
 const B_TIME=[0,20*MIN,1*H,4*H,12*H,36*H],C_TIME=[0,0,6*H,24*H,72*H,168*H];
-const PRD={ki:{iv:[36,30,24,18,12],cap:[8,12,16,24,36]},life:{iv:[40,35,30,25,20],cap:[6,8,12,16,24]},sus:{iv:[180,150,120,90,60],cap:[3,4,6,8,10]},wish:{iv:[720,600,480,360,240],cap:[1,2,2,3,3]}};
-const MARKET_DAY=[30,45,65,90,120];
+const PRD={ki:{iv:[36,30,24,18,12],cap:[8,12,16,24,36]},life:{iv:[40,35,30,25,20],cap:[6,8,12,16,24]},sus:{iv:[720,660,600,570,540],cap:[2,2,3,3,4]},wish:{iv:[720,600,480,360,240],cap:[1,2,2,3,3]}};
+const MARKET_DAY=[20,35,50,70,90];/* 하루 최대 코인(단계별). 배치 환수·방울 등 속도 보너스로 늘지 않게 bProd에서 따로 처리 */
 const B_SLOTS=[1,1,2,2,3];
 const bSlots=b=>b.k==='center'?1:BLD[b.k].fix?(BLD[b.k].st?1:0):b.k==='wish'?0:Math.min(2,B_SLOTS[Math.max(0,b.lv-1)]||1);
 const PET_GB=[0,5,10,15,20],PET_EXTRA=[0,3,6,9,12];
@@ -1396,11 +1396,14 @@ function bPetsOf(b){return (b.pets||[]).map(id=>vilPets().find(p=>p.born===id)).
 /* 배치 환수 효율: 효과가 큰 환수가 첫째(100%) · 둘째는 50% · 건물마다 최대 2마리 · 속도 합계 최대 +80% */
 function bBonus(b){let ex=0,bell=0;const S2=bPetsOf(b).slice(0,2).map(p=>{ex=Math.max(ex,PET_EXTRA[isBd(p.no)?4:isGuest(p.no)?0:grTier(GRADE_N[p.no]||0)]);bell=Math.max(bell,gearSum(p).bell.prod);return petScore(b,p);}).sort((x,y)=>y-x);return{sp:Math.min(PET_SP_CAP,Math.round((S2[0]||0)+(S2[1]||0)*.5)),ex,bell};}
 function bProd(b){const k=BLD[b.k].make,L=b.lv-1;if(!k||k==='craft'||b.lv<1)return null;
- let iv,cap;if(k==='coins'){iv=1440/MARKET_DAY[L];cap=MARKET_DAY[L];}else if(k.startsWith('ki_')){iv=PRD.ki.iv[L];cap=PRD.ki.cap[L];}else if(k==='sus'){iv=PRD.sus.iv[L];cap=PRD.sus.cap[L];}else if(k==='wish_note'){iv=PRD.wish.iv[L];cap=PRD.wish.cap[L];}else{iv=PRD.life.iv[L];cap=PRD.life.cap[L];}
+ let iv,cap;if(k==='coins'){iv=1440/MARKET_DAY[L];cap=MARKET_DAY[L];}else if(k.startsWith('ki_')){iv=PRD.ki.iv[L];cap=PRD.ki.cap[L];}else if(k==='coins'){return{ms:iv*MIN,gc:0,cap,ex:0,sp:0,bell:0,cc:0,capped:0,kd:0,mk:1};}
+ if(k==='sus'){iv=PRD.sus.iv[L];cap=PRD.sus.cap[L];}else if(k==='wish_note'){iv=PRD.wish.iv[L];cap=PRD.wish.cap[L];}else{iv=PRD.life.iv[L];cap=PRD.life.cap[L];}
  const B=bBonus(b),cc=centerCut(b.k),kd=k.startsWith('ki_')&&kdPlaced(k.slice(3))?KD_BOOST:0;let ms0=iv*MIN/(1+(B.sp+kd)/100)*(1-B.bell/100)*(1-cc/100),ex=B.ex/100,capped=0;
  // 환수코인 장터: 배치 환수·방울·중심부 효과를 모두 합쳐도 기본 생산의 1.5배까지 (운영자 이벤트는 따로 적용)
  if(k==='coins'){const mn=iv*MIN/MARKET_MAXK;if(ms0<mn){ms0=mn;capped=1;}ex=0;}
  if(k!=='coins'){const ks=k.startsWith('ki_')?relicV('ks_'+k.slice(3)):0;ms0=ms0/(1+ks/100)*(1-relicV('vil')/100);}
+ /* 수상한 기운: 대(레벨 +1)가 나와서 따로 느리게. 1단계 12시간 → 5단계 9시간, 습 특성 환수 단계만큼 최대 -1/3 (12단계면 5단계 6시간). 다른 단축은 안 받아요 */
+ if(k==='sus'){const st=Math.max(0,...bPetsOf(b).filter(p=>TRAIT[p.no]===BLD[b.k].tr).map(p=>Math.min(12,p.st||0)));const cut=st/12/3;return{ms:iv*MIN*(1-cut),gc:0,cap,ex:0,sp:0,bell:0,cc:0,capped:0,kd:0,sus:Math.round(cut*100)};}
  return{ms:ms0*(1-prodCut())*(1-girinCut()),gc:girinCut(),cap,ex,sp:B.sp,bell:B.bell,cc,capped,kd};}
 const MARKET_MAXK=1.5;
 function bRoll(b){const k=BLD[b.k].make,L=b.lv;if(k==='food'){const w=[8,5,3,2,1].slice(0,L),t=w.reduce((a,c)=>a+c,0);let r=rnd()*t;for(let i=0;i<w.length;i++){r-=w[i];if(r<0)return 'food_'+(i+1);}return 'food_1';}
@@ -1493,7 +1496,7 @@ function vFit(){const el=document.getElementById('vview');if(!el)return;wxStart(
 function bModal(u){const b=bOf(u);if(!b)return;if(BLD[b.k].fix)return b6Modal(u);const D=BLD[b.k],L=document.getElementById('layer'),R=bProd(b),B=bBonus(b),slots=bSlots(b),ps=bPetsOf(b);vilTick();
  let h='<div class="overlay" data-close="1"><div class="modal bmod" role="dialog" aria-label="'+esc(D.n)+'"><div class="bmh"><img class="px" src="'+bSrc(b)+'" alt=""><div><b class="serif" style="font-size:22px;color:#ffd36e">'+esc(D.n)+'</b> <span class="chip">'+(b.lv>0?b.lv+'단계':'건설 중')+'</span><div class="muted" style="color:#c9d8d5">배치 특성: <b>'+TRAITN[D.tr]+'</b>'+(D.d?' · '+esc(D.d):'')+'</div></div></div>';
  if(b.bt)h+='<div class="bmrow"><img src="i/ui/ui_build.png" alt="" width="28"> <b>'+(b.bt.to===1?'건설':b.bt.to+'단계로 올리는')+' 중 · 남은 '+fmtDur(b.bt.e-now())+'</b></div><div class="bmrow">'+Object.keys(TCUT).filter(k=>acc.inv[k]>0).map(k=>'<button class="btn sm" data-bcut="'+b.u+':'+k+'"><img class="px" src="'+ITEMS[k].img+'" alt="" style="width:22px;height:22px;vertical-align:-6px"> '+durTxt(TCUT[k])+' 단축 ('+acc.inv[k]+')</button>').join('')+'</div>';
- if(R&&!b.bt){const per=R.ms/MIN;h+=(b.pt&&stCount(b)<R.cap?'<div class="bmpg"><small>다음 생산까지</small>'+pgBar(b.pt,b.pt+R.ms,'big')+'</div>':'<div class="bmpg"><small class="warn">보관함이 가득 찼어요 · 수확하면 다시 생산해요</small></div>');h+='<div class="bmrow"><span>생산 <b>'+(D.make==='coins'?'환수코인':D.make==='food'?'먹이 (1~'+b.lv+'단계 음식)':D.make==='sus'?'수상한 기운':ITEMS[D.make].n)+'</b> · '+(per>=60?(per/60).toFixed(1)+'시간':per.toFixed(1)+'분')+'마다 1개 · 보관 '+stCount(b)+'/'+R.cap+'</span>'+(stCount(b)?'<button class="btn sm" data-vharv="'+b.u+'">수확</button>':'')+'</div>'+(B.sp||B.bell||R.cc||R.kd?'<div class="muted" style="color:#c9d8d5">보너스: 배치 환수 생산 속도 +'+B.sp+'%'+(R.kd?' · 기운 장식 +'+R.kd+'%':'')+(B.bell?' · 방울 -'+B.bell+'%':'')+(B.ex&&D.make!=='coins'?' · 추가 생산 '+B.ex+'%':'')+(R.cc?' · 대표 환수 -'+R.cc+'%':'')+(R.gc?' · 기린 조각상 -5%':'')+'</div>':'')+(D.make==='coins'?'<div class="muted" style="color:#c9d8d5">환수코인 장터는 보너스를 모두 합쳐도 기본 생산의 최대 '+MARKET_MAXK+'배까지 올라가요 · 추가 생산 없음'+(R.capped?' · <b style="color:#ffd36e">지금 최대치예요</b>':'')+'</div>':'');}
+ if(R&&!b.bt){const per=R.ms/MIN;h+=(b.pt&&stCount(b)<R.cap?'<div class="bmpg"><small>다음 생산까지</small>'+pgBar(b.pt,b.pt+R.ms,'big')+'</div>':'<div class="bmpg"><small class="warn">보관함이 가득 찼어요 · 수확하면 다시 생산해요</small></div>');h+='<div class="bmrow"><span>생산 <b>'+(D.make==='coins'?'환수코인':D.make==='food'?'먹이 (1~'+b.lv+'단계 음식)':D.make==='sus'?'수상한 기운':ITEMS[D.make].n)+'</b> · '+(per>=60?(per/60).toFixed(1)+'시간':per.toFixed(1)+'분')+'마다 1개 · 보관 '+stCount(b)+'/'+R.cap+'</span>'+(stCount(b)?'<button class="btn sm" data-vharv="'+b.u+'">수확</button>':'')+'</div>'+(R.mk?'<div class="muted" style="color:#c9d8d5">장터 코인은 하루 '+R.cap+'개로 정해져 있어 배치 환수·장비로 빨라지지 않아요</div>':(R.sus!=null?'<div class="muted" style="color:#c9d8d5">습 특성 배치 환수 단계만큼 생산 시간 -'+R.sus+'% (12단계면 최대 -33%)</div>':(B.sp||B.bell||R.cc||R.kd?'<div class="muted" style="color:#c9d8d5">보너스: 배치 환수 생산 속도 +'+B.sp+'%'+(R.kd?' · 기운 장식 +'+R.kd+'%':'')+(B.bell?' · 방울 -'+B.bell+'%':'')+(B.ex&&D.make!=='coins'?' · 추가 생산 '+B.ex+'%':'')+(R.cc?' · 대표 환수 -'+R.cc+'%':'')+(R.gc?' · 기린 조각상 -5%':'')+'</div>':'')))+(D.make==='coins'?'<div class="muted" style="color:#c9d8d5">환수코인 장터는 보너스를 모두 합쳐도 기본 생산의 최대 '+MARKET_MAXK+'배까지 올라가요 · 추가 생산 없음'+(R.capped?' · <b style="color:#ffd36e">지금 최대치예요</b>':'')+'</div>':'');}
  if(b.k==='wish'&&b.lv>0&&!b.bt)h+='<div class="bmsec"><b>소원 빌기</b><span class="muted" style="color:#c9d8d5">하루 한 번 · 환수코인·기운·알·금패 중 무작위</span><button class="btn teal" data-wishgo="1" '+(wishReady()?'':'disabled')+'>'+(wishReady()?'소원 빌기':'오늘은 이미 빌었어요')+'</button></div>';
  if(b.k==='conv'&&b.lv>0&&!b.bt){h+='<div class="bmsec cvsec"><b>변환</b>';
   if(b.job){const o2=b.job.o;h+='<div class="bmrow"><img class="px" src="'+outInfo(o2).img+'" width="40" alt=""> <b>'+esc(outInfo(o2).n)+' ×'+(b.job.n||1)+'</b> '+(b.job.done?'<button class="btn sm" data-vharv="'+b.u+'">받기</button>':'· 남은 '+fmtDur(b.job.e-now()))+'</div>';}
@@ -3808,7 +3811,12 @@ function dgSpr(k,sz){const im=dgI(k);if(!im)return null;const b=Math.max(16,Math
 const DG_IFB={m15:'m4',m16:'m8',m17:'m7',m18:'m13',m19:'m14',m20:'m7',g5:'b4',k5:'bx',x5:'h5',m21:'pk_soul3',bs_m15:'bs_m9',bs_m17:'bs_b4',bs_m18:'bs_h1',bs_m19:'bs_b2',bs_m20:'bs_m9',bs_g5:'bs_b4',bs_k5:'bs_bx',bs_x5:'bs_h5'};
 function dgI(k){let o=DGI[k];if(!o){o=DGI[k]={im:new Image(),ok:0};o.im.onload=()=>{o.ok=1;};o.im.onerror=()=>{if(DG_IFB[k]&&!o.fb){o.fb=1;o.im.src='i/dg/dg_'+DG_IFB[k]+'.png?'+IMG_V;}else o.ok=-1;};o.im.src='i/dg/dg_'+k+'.png?'+IMG_V;}return o.ok===1?o.im:null;}
 function dgCfg(){const c=Object.assign(dgDef(),(cfg&&cfg.dg)||{});['daily','en','hp','dmg','spawn','cMin','cClear','cMax','k5','kRank','kMax'].forEach(k=>{c[k]=Math.max(0,+c[k]||0);});c.hp=c.hp||100;c.dmg=c.dmg||100;c.spawn=c.spawn||100;if(c.cMax===40&&!(cfg&&cfg.dg&&cfg.dg.cMaxV2))c.cMax=100;return c;}
-function dgLeft(){const d=accDaily();return Math.max(0,dgCfg().daily+mgEv('dgEnt')+(d.dgBonus||0)-(d.dg||0));}
+/* 입장 이용권: 최대 3장 보관, 화·목·토·일 오전 6시에 1장씩 충전 (이벤트·충전비서 입장은 그날만) */
+const DG_TK_MAX=3,DG_TK_WD=[0,2,4,6];
+function dgTk(){const g=acc.dg=acc.dg||{},dk=dayKey(now());if(g.tkDay==null){g.tk=Math.max(0,1-(accDaily().dg||0));g.tkDay=dk;return g.tk;}if(g.tkDay<dk){const d=new Date(g.tkDay+'T00:00:00Z');for(let i=0;i<60;i++){d.setUTCDate(d.getUTCDate()+1);if(d.toISOString().slice(0,10)>dk)break;if(DG_TK_WD.includes(d.getUTCDay()))g.tk=Math.min(DG_TK_MAX,(g.tk||0)+1);}g.tkDay=dk;}return Math.max(0,g.tk||0);}
+function dgExtra(){const d=accDaily();return Math.max(0,mgEv('dgEnt')+(d.dgBonus||0)-(d.dgx||0));}
+function dgLeft(){return dgTk()+dgExtra();}
+function dgNextTk(){const dk=dayKey(now()),d=new Date(dk+'T00:00:00Z');for(let i=1;i<8;i++){d.setUTCDate(d.getUTCDate()+1);if(DG_TK_WD.includes(d.getUTCDay()))return '일월화수목금토'[d.getUTCDay()];}return '';}
 function dgElOf(no){const e=String(ELOF[no]||'yang').split('|')[0];return DG_EL[e]?e:'yang';}
 function dgImgTag(k,alt,cls,fb){if(DGI[k]&&DGI[k].ok===-1&&!fb)return '<img class="px '+(cls||'')+'" alt="" style="display:none">';return '<img class="px '+(cls||'')+'" src="i/dg/dg_'+k+'.png?'+IMG_V+'" alt="'+esc(alt||'')+'" onerror="this.onerror=null;'+(fb?'this.src=\''+fb+'\'':'this.style.display=\'none\'')+'">';}
 const DG_ICF={coins:'i/ui/icon_coin.png',ki:'i/ui/icon_ki_fire.png'};
@@ -3820,7 +3828,7 @@ function dgDfView(){const sel=dgDfSel(),clr=dgClr(),mu=dgMuOf(dayKey(now()),sel)
  return '<div class="dgdf"><h3 class="dgh3 serif">난이도</h3><div class="dgdfl">'+DG_DF.map((D,i)=>{const lock=i>clr+1;return '<button class="dgdfb'+(i===sel?' on':'')+(lock?' lock':'')+'" data-dgdf="'+i+'"'+(lock?' disabled':'')+'>'+dgImgTag('df_'+i,'')+'<b>'+D.n+'</b><small>'+(lock?'🔒 '+DG_DF[i-1].n+' 완주':i?'코인 ×'+D.coin:'기본')+'</small></button>';}).join('')+'</div>'+
   (sel?'<p class="dgdfd">적 체력 ×'+DG_DF[sel].hp+' · 적 공격 ×'+DG_DF[sel].dmg+' · 환수코인 ×'+DG_DF[sel].coin+' · 보스 상자 행운 +'+DG_DF[sel].box+'%'+(DG_DF[sel].bt?' · 보스 제한시간 '+DG_DF[sel].bt+'초':'')+' · 새로운 도깨비와 강한 보스가 나와요</p>'+
    '<div class="dgmul"><small>오늘의 돌연변이</small>'+mu.map(k=>'<span class="dgmu">'+dgImgTag('mu_'+k,'')+'<b>'+DG_MU[k][0]+'</b><i>'+DG_MU[k][1]+'</i></span>').join('')+'</div>':'<p class="dgdfd">지금까지의 도깨비 야행이에요. 완주하면 그믐 야행이 열려요.</p>')+'</div>';}
-function vDgn(){if(!dgOpen())return krClosed('도깨비 야행');dgSettle();const R=dgRep('dg'),p=R&&R.p,C=dgCfg(),left=dgLeft(),best=acc.dg&&acc.dg.best||0,tot=C.daily+mgEv('dgEnt')+(accDaily().dgBonus||0);
+function vDgn(){if(!dgOpen())return krClosed('도깨비 야행');dgSettle();const R=dgRep('dg'),p=R&&R.p,C=dgCfg(),left=dgLeft(),best=acc.dg&&acc.dg.best||0,tk=dgTk(),ex=dgExtra();
  const el=p?dgElOf(p.no):'yang',sec=acc.inv.sec_dg||0,canGo=p&&left&&p.en>=C.en;
  const row=(ic,t,d)=>'<li><span class="dgri">'+ic+'</span><span><b>'+t+'</b>'+d+'</span></li>';
  return '<section class="card dgcard"><div class="dghero"><div class="dgherot"><div class="dglogo"><h2 class="serif">도깨비 야행</h2></div><small>30분 서바이벌 사냥터</small><p>영혼을 모아 강해지고, 5분마다 나타나는 보스를 쓰러뜨려 보세요</p></div></div>'+
@@ -3828,9 +3836,9 @@ function vDgn(){if(!dgOpen())return krClosed('도깨비 야행');dgSettle();cons
  (p?'<div class="dgrep"><img class="px" src="'+img(p.no)+'" alt=""><div class="dgrepi"><div class="dgrepn"><b class="serif">'+esc(NAMES[p.no])+'</b><span>'+p.st+'단계 · Lv '+p.lv+'</span></div>'+
    '<div class="dgchips"><span class="dgchip">전투력 <b>'+fmt(cp(p))+'</b></span><span class="dgchip">기본 탄막 <b>'+DG_ELN[el]+' · '+DG_EL[el]+'</b></span><span class="dgchip'+(p.en<C.en?' bad':'')+'">활동력 <b>'+Math.floor(p.en)+'</b> / '+C.en+' 필요</span></div><button class="btn soft sm mgpick" data-mgpet="dg">출전 환수 바꾸기</button></div></div>'
   :'<p class="dgwarn">출전할 환수가 없어요. 성장 화면에서 환수를 키워 주세요.</p>')+
- dgDfView()+'<div class="dgmeta"><div><small>오늘 남은 입장</small><b>'+left+' <i>/ '+tot+'</i></b></div><div><small>최고 기록</small><b>'+dgClock(best)+'</b></div><div><small>충전비서</small><b>'+sec+'</b></div></div>'+
+ dgDfView()+'<div class="dgmeta"><div><small>입장 이용권</small><b>'+tk+' <i>/ '+DG_TK_MAX+'</i>'+(ex?' <i>+'+ex+'</i>':'')+'</b></div><div><small>최고 기록</small><b>'+dgClock(best)+'</b></div><div><small>충전비서</small><b>'+sec+'</b></div></div>'+
  (!left&&sec>0?'<button class="btn soft dgfill" data-dgfill="1"><img class="px" src="'+ITEMS.sec_dg.img+'" alt="">야행충전비서 사용 · 입장 +1</button>':'')+
- '<button class="btn teal dgstart" data-dg="start"'+(canGo?'':' disabled')+'>'+(!p?'출전 환수가 필요해요':!left?'오늘 입장을 다 했어요':p.en<C.en?'활동력이 부족해요':'입장하기')+'</button>'+
+ '<button class="btn teal dgstart" data-dg="start"'+(canGo?'':' disabled')+'>'+(!p?'출전 환수가 필요해요':!left?'이용권이 없어요':p.en<C.en?'활동력이 부족해요':'입장하기')+'</button>'+
  '<h3 class="dgh3 serif">보상</h3><ul class="dglist">'+
  row('<img class="px" src="i/ui/icon_coin.png" alt="">','환수코인','1분 버틸 때마다 '+C.cMin+'개 · 완주하면 +'+C.cClear+' · 상자·꾸러미 포함 최대 '+C.cMax)+
  row('<img class="px" src="i/ui/icon_ki_fire.png" alt="">','기운세트','6가지 기운 1개씩이 1세트 · 5분마다 '+C.k5+'세트 · 경지마다 '+C.kRank+'세트 · 최대 '+C.kMax)+
@@ -3839,7 +3847,7 @@ function vDgn(){if(!dgOpen())return krClosed('도깨비 야행');dgSettle();cons
  row('<img class="px" src="i/dg/dg_chest_gold.png" alt="">','보스 상자','5분 정예(일반 상자) · 10·15·20·25분 중간보스(황금 상자) · 27분 도깨비 대왕(신비 상자)')+'</ul>'+
  '<h3 class="dgh3 serif">규칙</h3><ul class="dglist sm">'+
  row('🎮','조작','PC는 WASD·방향키, 모바일은 화면을 누른 채 끌기 · 공격은 자동, 환수 옆 화살표 방향으로 나가요')+
- row('🎟️','입장','하루 '+C.daily+'번 · 다 쓰면 야행충전비서로 1번씩 더 들어갈 수 있어요')+
+ row('🎟️','입장','이용권 1장으로 1번 · 최대 '+DG_TK_MAX+'장 보관 · 화·목·토·일 오전 6시에 1장씩 충전'+(tk<DG_TK_MAX?' (다음 충전: '+dgNextTk()+'요일)':'')+' · 다 쓰면 야행충전비서로 그날 1번씩 더 들어갈 수 있어요')+
  row('🏳️','끝나면','쓰러지거나 포기해도 그때까지 쌓인 보상을 받아요 · 1분마다 기록이 저장돼서 창이 꺼져도 다음 접속 때 받아요')+'</ul></div></section>';}
 // 미니게임 출전 환수 (도깨비 야행 dg · 근두운 질주 kr) — 따로 고르지 않으면 대전 대표 환수
 function mgFind(born){if(born==null)return null;const i=acc.slots.findIndex(q=>q&&q.born===born);if(i>=0)return{i,p:acc.slots[i]};const p=vilPets().find(q=>q.born===born);return p?{i:-1,p}:null;}
@@ -3855,8 +3863,8 @@ function dgClock(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+Stri
 /* --- 시작 --- */
 function dgEvC(){return{evRew:mgM('dgRew'),evBox:mgEv('dgBox'),evEgg:mgM('dgEgg'),evXp:mgM('dgXp')};}
 function dgStart(){const R=dgRep('dg'),p=R&&R.p,C=Object.assign({},dgCfg(),dgEvC());
- if(!p)return toast('출전 환수가 없어요.');if(!dgLeft())return toast('오늘 입장 횟수를 다 썼어요.');if(p.en<C.en)return toast('활동력이 부족해요. ('+C.en+' 필요)');
- p.en-=C.en;const d=accDaily();d.dg=(d.dg||0)+1;acc.dg=acc.dg||{};acc.dg.runs=(acc.dg.runs||0)+1;save();
+ if(!p)return toast('출전 환수가 없어요.');if(!dgLeft())return toast('입장 이용권이 없어요. 화·목·토·일 오전 6시에 1장씩 충전돼요.');if(p.en<C.en)return toast('활동력이 부족해요. ('+C.en+' 필요)');
+ p.en-=C.en;const d=accDaily();d.dg=(d.dg||0)+1;if(dgExtra()>0)d.dgx=(d.dgx||0)+1;else{acc.dg=acc.dg||{};acc.dg.tk=Math.max(0,dgTk()-1);}acc.dg=acc.dg||{};acc.dg.runs=(acc.dg.runs||0)+1;save();
  const df=dgDfSel(),G=dgNew({cp:cp(p),el:dgElOf(p.no),cfg:C,df,mu:dgMuOf(dayKey(now()),df),rlHp:relicV('dghp'),rlSpd:relicV('dgspd')});acc.dg.run=dgSnap(G);save();DGV.G=G;DGV.ckT=60;DGV.pet=p;DGV.petImg=new Image();DGV.petImg.src=img(p.no);DGV.pause=0;DGV.ov='';DGV.keys={};DGV.stick=null;DGV.warnT=0;DGV.done=0;
  Object.keys(DG_MT).forEach(k=>dgI(k));['rank1','rank2','rank3','rank4','rank5','rank6','timer','ic_kill','ic_soul','ic_pause','boss_warn','arrow','ground','hpbar'].forEach(k=>dgI(k));
  const L=document.getElementById('layer');
@@ -4049,7 +4057,7 @@ function dgFinish(){const G=DGV.G;if(!G||DGV.done)return;DGV.done=1;DGV.pause=1;
 /* --- 운영자 설정 + 시뮬레이터 --- */
 function aDgCfg(){const C=dgCfg(),main=isMain();
  return '<div class="card adm"><h2>도깨비 야행</h2>'+admOpenRow('dg',C.open)+'<p class="muted">설정은 유저가 다음에 입장할 때부터 적용돼요.</p>'+
- '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="f">하루 입장 횟수<input type="number" id="dgD" value="'+C.daily+'" min="0" style="width:70px"></label><label class="f">입장 활동력<input type="number" id="dgE" value="'+C.en+'" min="0" style="width:70px"></label>'+
+ '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="f" title="이용권 방식으로 바뀌어 지금은 쓰지 않아요">(미사용) 하루 입장<input type="number" id="dgD" value="'+C.daily+'" min="0" style="width:70px"></label><label class="f">입장 활동력<input type="number" id="dgE" value="'+C.en+'" min="0" style="width:70px"></label>'+
  '<label class="f">적 체력 %<input type="number" id="dgH" value="'+C.hp+'" min="10" style="width:80px"></label><label class="f">적 공격 %<input type="number" id="dgA" value="'+C.dmg+'" min="10" style="width:80px"></label><label class="f">몰려오는 양 %<input type="number" id="dgS" value="'+C.spawn+'" min="10" style="width:80px"></label><label class="f">보스 제한시간(초 · 0=없음)<input type="number" id="dgBT" value="'+(C.bossT==null?120:C.bossT)+'" min="0" style="width:80px"></label></div>'+
  '<h3 class="serif adh3">보상</h3><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">'+[['dgCm','1분당 코인','cMin'],['dgCc','완주 코인','cClear'],['dgCx','최대 코인','cMax'],['dgK5','5분당 기운세트','k5'],['dgKr','경지당 기운세트','kRank'],['dgKx','최대 기운세트','kMax']].map(a=>'<label class="f">'+a[1]+'<input type="number" id="'+a[0]+'" value="'+C[a[2]]+'" min="0" style="width:80px"></label>').join('')+'</div>'+
  (main?'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn soft sm" data-x="dgDef">기본값</button><button class="btn teal sm" data-x="dgSave">저장</button></div>':'<p class="muted">보조 운영자는 볼 수만 있어요.</p>')+
@@ -4068,10 +4076,10 @@ Object.assign(AD,{
     for(let n=0;n<200&&G&&!G.dead&&!G.clear;n++){const [x,y]=dgBot(G);dgStep(G,1/15,x,y);G.ev.length=0;while(G.pend>0){G.pend--;const cs=dgCards(G,3);cs.sort((a,b)=>dgCardRank(G,b)-dgCardRank(G,a));dgApply(G,cs[0]);}while(G.chests.length)dgChestRoll(G,G.chests.shift());}
     if(G.dead||G.clear){(res[jobs[j].cp]=res[jobs[j].cp]||[]).push({t:G.t,lv:G.lv,clear:G.clear});G=null;j++;show();}}
    setTimeout(run,0);};run();}});
-function dgRefill(){if(dgLeft()>0)return toast('아직 오늘 입장 횟수가 남아 있어요.');if(!take('sec_dg'))return;const d=accDaily();d.dgBonus=(d.dgBonus||0)+1;save();SFX.play('magic');toast('도깨비 야행 입장이 1번 늘었어요!');render();}
+function dgRefill(){if(dgLeft()>0)return toast('아직 입장 이용권이 남아 있어요.');if(!take('sec_dg'))return;const d=accDaily();d.dgBonus=(d.dgBonus||0)+1;save();SFX.play('magic');toast('도깨비 야행 입장이 1번 늘었어요!');render();}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-dgdf]');if(!t||t.disabled)return;e.stopPropagation();acc.dg=acc.dg||{};acc.dg.dfSel=+t.dataset.dgdf;save();SFX.play('tap');render();});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-dg="start"],[data-dgfill]');if(!t||t.disabled)return;e.stopPropagation();if(t.dataset.dgfill)dgRefill();else dgStart();},true);
-if(/[?&](test|mock)/.test(location.search))window.__DG={dgCards,dgApply,dgNew,dgChestRoll,dgStep,get V(){return DGV;},DGV,dgStart,dgFinish,dgLeft,dgCfg,dgReward,dgChestOpen,dgSpawn,acc:()=>acc,go:v=>{view=v;render();},cfg:()=>cfg};
+if(/[?&](test|mock)/.test(location.search))window.__DG={dgCards,dgApply,dgNew,dgChestRoll,dgStep,get V(){return DGV;},DGV,dgStart,dgFinish,dgLeft,dgTk,dgExtra,dgCfg,dgReward,dgChestOpen,dgSpawn,acc:()=>acc,go:v=>{view=v;render();},cfg:()=>cfg};
 if(/[?&](test|mock)/.test(location.search))Object.assign(window,{__step:dgStep,__cards:dgCards,__apply:dgApply,__chest:dgChestRoll});
 /* ===== 근두운 질주 · 게임 계산부 (화면과 분리) — 가상 높이 540 기준 ===== */
 const KR_VH=540,KR_PX=.26,KR_STAGE=40;
@@ -7593,7 +7601,9 @@ const YS_ULTD2=['적 전체 도발 · 받는 피해 45%↓ · 반사, 끝날 때
  '적 전체 기절 + 아군 전투력 증가 (⚡)','처형 일격 · 체력 30% 이하 적은 2배 (🪨)','적 전체 피해 + 적 스킬 늦추기 (🌪)','유성 7개, 각 1초 기절 (🔥)','단일 5연타 + 흡혈','범위 3연타, 50% 확률로 한 번 더 (🪨)','적 전체 번개 요술 + 기절 (⚡)'];
 /* ===================== 화면 ===================== */
 const YGV={tab:'stage',ch:1,sel:0,ws:null,wsel:[]};
-function vYg(){if(!ygOpen())return krClosed('요계원정대');ygLoad();const Y=ygAcc();
+/* 요계원정대(튜토리얼 포함)는 마을 중심부 3단계부터 */
+const YG_CENTER=3;function ygLocked(){return typeof centerLv==='function'&&centerLv()<YG_CENTER;}
+function vYg(){if(!ygOpen())return krClosed('요계원정대');if(ygLocked())return '<section class="card krclosed"><h2 class="serif">요계원정대</h2><p>마을 중심부가 <b>'+YG_CENTER+'단계</b>가 되면 열려요. (지금 '+centerLv()+'단계)</p><p class="muted">중심부를 올리면 원정대 튜토리얼부터 시작돼요.</p></section>';ygLoad();const Y=ygAcc();
  if(YQ.on){setTimeout(()=>{YQ.dirty=1;},0);}
  if(!Y.tut&&!YQ.on)return ygTutView();
  if(YQ.on)return '<div class="ybwrap"><div class="ybtop"><b id="ybhud"></b><button class="btn sm" data-yg="quit">포기</button></div><div class="ybcvw"><canvas id="ybcv" width="'+YQ_W+'" height="'+YQ_H+'"></canvas><div id="ybres" class="ybres"></div></div><div id="ybbar" class="ybbar"></div>'+(YQ.tut?'<div id="ytut" class="ytut"></div>':'')+'<p class="muted ybtip">같은 요수 블록 3개를 이어 쓰면 피해가 크게 늘고 공격 범위가 넓어져요 (1개만 쓰면 약해요) · 보라색 블록은 폭주(필살기)</p></div>';
@@ -7795,7 +7805,7 @@ yqResult=function(){const R=YQ.result,el=document.getElementById('ybres');if(!el
 function ygLogo(){if(!ygHas('logo_yogye'))return '<div class="pgtitle serif">요계원정대</div>';
  /* 로고 960x400 · 빈 칸 실측 x132~828 · y127~278 → 글씨는 칸 정중앙 */
  return '<div class="yglogo"><img src="'+ygUrl('logo_yogye')+'" alt="" draggable="false"><b class="serif">요계원정대</b></div>';}
-const _ygV0=vYg;vYg=function(){if(!ygOpen()||YQ.on||!ygAcc().tut)return _ygV0.apply(this,arguments);ygLoad();const Y=ygAcc();
+const _ygV0=vYg;vYg=function(){if(!ygOpen()||ygLocked()||YQ.on||!ygAcc().tut)return _ygV0.apply(this,arguments);ygLoad();const Y=ygAcc();
  const tabs=[['stage','원정'],['form','편성'],['ys','요수'],['wing','날개'],['shop','원정 상점']];
  const chip=(ik,fb,html)=>'<span class="ygchip">'+(ygImg(ik,'ygic','')||fb)+html+'</span>';
  return '<div class="yghead"'+(ygHas('lobby_expedition')?' style="background-image:url('+ygUrl('lobby_expedition')+')"':'')+'>'+ygLogo()+'<div class="ygtop">'+chip('ticket_expedition','🎫','오늘 입장권 <b>'+ygTkLeft()+'</b>장')+chip('ico_record','🚩','최고 기록 <b>'+Y.clr+'</b> / 108')+chip('ico_yosu','🥚','요수 <b>'+ysCount()+'</b> / '+Y.cap)+'</div></div>'
@@ -8167,7 +8177,7 @@ function testBar(){if(!TEST||!acc||document.getElementById('testbar'))return;
   if(k==='coins')acc.coins+=1000;
   if(k==='evc')acc.evc=(acc.evc||0)+500;
   if(k==='items')Object.keys(ITEMS).forEach(x=>acc.inv[x]=(acc.inv[x]||0)+5);
-  if(k==='limits'){acc.daily=null;acc.weekly=null;acc.slots.forEach(q=>{if(q)q.daily={d:'',pat:0,play:0,sleep:0};});}
+  if(k==='limits'){acc.daily=null;acc.weekly=null;if(acc.dg)acc.dg.tk=3;acc.slots.forEach(q=>{if(q)q.daily={d:'',pat:0,play:0,sleep:0};});}
   if(k==='finish'){acc.slots.forEach(q=>{if(!q)return;if(q.train)q.train.end=now();if(q.errand)q.errand.end=now();});if(acc.vil)acc.vil.b.forEach(b=>{if(b.bt)b.bt.e=now();if(b.job)b.job.e=now();b.pt=(b.pt||now())-6*H;});tickAll();}
   if(k==='fill')acc.slots.forEach(q=>{if(!q)return;q.hu=q.th=q.cl=100;q.aff=100;q.en=Math.max(q.en||0,100);q.sick=null;q.sleep=null;});
   if(k==='tower')acc.twTk={n:TW_CAP,d:dayKey(now())};
