@@ -8882,7 +8882,11 @@ async function prLeave(){const R=PRV.room,rid=PRV.rid,kind=PRV.kind;prLeaveSilen
 function prOnRoom(){if(PRV.kind==='race')prRaceOn();else{prBeatSub();prSdOn();}prDraw();}
 function prBeatSub(){const R=PRV.room;if(R&&PRV.rid)(R.mem||[]).forEach(u=>{if(!PRV.unM[u])PRV.unM[u]=db.doc('prsd/'+PRV.rid+'/m/'+u).onSnapshot(s=>{if(s.exists)PRV.mem[u]=s.data();},()=>{});});}
 function prTick(){if(view!=='pr'){return;}if(PRV.kind==='race')prRaceTick();else prSdTick();prDraw();}
-function prAfter(){if(PRV.kind==='race'&&PRV.rid)prRaceAnim();}
+function prAfter(){if(PRV.kind==='race'&&PRV.rid)prRaceAnim();prFit();}
+/* v296 디버그: 섯다·로비 판을 화면 높이에 맞춰요 (노트북 창에서 내 자리·베팅 버튼이 아래로 잘리지 않게) */
+function prFit(){const el=document.querySelector('#prRoot .prsd,#prRoot .prlob');if(!el)return;if(innerWidth<=760){el.style.maxWidth='';return;}
+ const top=el.getBoundingClientRect().top+scrollY,avail=innerHeight-top-14,w=Math.max(560,Math.floor(avail*16/9));el.style.maxWidth=w+'px';el.style.marginLeft=el.style.marginRight='auto';}
+if(typeof window!=='undefined')addEventListener('resize',()=>{if(typeof view!=='undefined'&&view==='pr')prFit();});
 /* ================= 환수 경주 ================= */
 function prRacePets(){const L=[];for(let no=1;no<NAMES.length&&L.length<400;no++)if(NAMES[no]&&FORMS[no]&&!isGuest(no))L.push(no);const out=[];while(out.length<5){const n=L[Math.floor(Math.random()*L.length)];if(!out.includes(n))out.push(n);}return out;}
 async function prRaceMake(){const rid=uid36('r').slice(-8),R={rid,ridn:1+Math.floor(Math.random()*1e9),host:prMe(),nick:{[prMe()]:prNick()},title:prNick()+'의 경주',t:Date.now(),ts:'__ST__',st:'open',pets:prRacePets(),Bm:{},T:[0,0,0,0,0],n:0,pot:0,go:null,paid:{}};
@@ -9005,7 +9009,7 @@ function prSdTick(){const R=PRV.room,g=R&&R.g;if(!g)return;const t=Date.now();
  if(g.ph==='conf'&&t-g.ts>PR_CONF){const who=g.seat.filter(u=>!g.conf[u]);prRoomTx(X=>{const G=X.g;if(G.ph!=='conf'||Date.now()-G.ts<=PR_CONF)return false;G.ph='void';G.why='확인을 누르지 않은 사람이 있어 판돈을 돌려줬어요';prVoid(X,null);});who.forEach(u=>prLog('hang',{game:'sd',rid:PRV.rid,u,ph:'conf'}));}}
 function prSdOn(){const R=PRV.room,g=R&&R.g;if(g&&(!PRV.D||PRV.D.n!==g.n)){if(PRV.unD)PRV.unD();PRV.D=null;PRV.unD=db.doc('prsd/'+PRV.rid+'/d/'+g.n).onSnapshot(s=>{PRV.D=s.exists?s.data():null;prSdTick();prDraw();},()=>{});}prSdTick();}
 /* 섯다 화면 */
-const PR_SEATPOS=[[50,86,'b'],[15,60,'l'],[50,33,'t'],[85,60,'r']];
+const PR_SEATPOS=[[50,86,'b'],[13,58,'l'],[50,30,'t'],[87,58,'r']];
 function prSdH(){const R=PRV.room;if(!R)return '<p class="muted">불러오는 중…</p>';const g=R.g,me=prMe(),t=Date.now();
  const order=g?g.seat:R.mem,mi=Math.max(0,order.indexOf(me)),rot=u=>((order.indexOf(u)-mi)%order.length+order.length)%order.length,pos=u=>{const n=order.length,k=rot(u);return PR_SEATPOS[n===2?[0,2][k]:n===3?[0,1,3][k]:k];};
  const hand=g&&['bet','keys','conf','done','void'].includes(g.ph)?prMyHand():null,res=g&&(g.ph==='conf'||g.ph==='done')?prResult():null;
@@ -9022,7 +9026,7 @@ function prSdH(){const R=PRV.room;if(!R)return '<p class="muted">불러오는 �
  /* 버튼 */
  if(!g||g.ph==='done'||g.ph==='void'){const rd=R.ready&&R.ready[me];h+='<div class="prbtns">'+(R.st==='wait'?'<button class="btn teal" data-pr="ready">'+(rd?'준비 취소':'준비')+'</button>'+(R.host===me?'<button class="btn" data-pr="start">시작</button>':''):'<small class="muted">판 정산 중…</small>')+'</div>';}
  else if(g.ph==='bet'&&g.seat[g.turn]===me&&!g.fold[me]){const can=a=>prBal()>=prBetAmt(R,a)&&(a!=='half'&&a!=='dd'||g.raises<2);
-  h+='<div class="prbtns">'+[['call','콜','pr_bet_call'],['half','하프','pr_bet_half'],['dd','따당','pr_bet_double'],['die','다이','pr_bet_die']].map(([a,n,im])=>'<button class="prbet" data-pr="bet:'+a+'" '+(can(a)?'':'disabled')+'>'+prImg(im,'','prbetbg')+'<b>'+n+'</b><small>'+(a==='die'?'포기':'+'+fmt(prBetAmt(R,a)))+'</small></button>').join('')+'</div>';}
+  h+='<div class="prbtns">'+[['call','콜','pr_bet_call'],['half','하프','pr_bet_half'],['dd','따당','pr_bet_double'],['die','다이','pr_bet_die']].map(([a,n,im])=>'<button class="prbet" data-pr="bet:'+a+'" '+(can(a)?'':'disabled')+'>'+prImg(im,'','prbetbg')+'<b>'+n+(a==='die'?'':' <small>(+'+fmt(prBetAmt(R,a))+')</small>')+'</b></button>').join('')+'</div>';}
  if(g&&g.log&&g.log.length)h+='<div class="prlog">'+g.log.slice(-4).map(x=>{const [u,a]=x.split(':');return esc(R.nick[u]||'?')+' '+({call:'콜',half:'하프',dd:'따당',die:'다이',auto:'시간 초과 · 다이'}[a]||a);}).join(' · ')+'</div>';
  if(res&&res.err)h+='<div class="prmsg warn">'+esc(res.err)+'</div>';
  return h+'</div>';}

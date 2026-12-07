@@ -4182,3 +4182,61 @@ img.tkcor{filter:grayscale(.6) brightness(.8) sepia(.3) hue-rotate(230deg) satur
 .prhp .prpt{top:12.4%;transform:translate(-50%,-50%);font-size:clamp(15px,2.4vw,22px);z-index:2}
 .prpanel.prhp .prhands{position:absolute;top:21.8%;bottom:10.6%;left:10%;right:10%;padding:0 4px;max-height:none;overflow-y:auto;overflow-x:hidden;justify-content:flex-start}
 .prhp .prhr .prmini{width:clamp(15px,3.1vh,22px)}
+/* v296 디버그: 섯다 — 판돈은 판 정가운데, 버튼은 오른쪽 아래 (내 패·자리를 가리지 않게) */
+.prsd .prpot{left:50%;top:61.5%;flex-direction:row;gap:.6cqw;padding:.3cqw 1.2cqw .3cqw .5cqw;border-radius:2cqw;background:rgba(20,4,4,.62);border:1px solid rgba(255,210,120,.45);font-size:max(13px,1.9cqw);white-space:nowrap;z-index:4}
+.prsd .prpot b{font-size:max(15px,2.3cqw);color:#ffd36e}
+.prsd .prpot .prpile{width:4.6cqw}
+.prsd .prpot small{margin-left:.4cqw}
+.prsd .prcard{width:5.8cqw}
+.prsd .prbtns{left:auto;right:1.2%;bottom:3%;transform:none;display:grid;grid-template-columns:repeat(2,auto);gap:.6cqw;justify-items:stretch}
+.prsd .prbtns .prbet{width:10.5cqw}
+.prsd .prbtns .btn{min-width:9cqw}
+@media (max-width:760px){
+ .prsd{aspect-ratio:3/4}
+ .prsd .prbg{object-fit:cover;object-position:50% 70%}
+ .prsd .prcard{width:9cqw}
+ .prsd .prseat{width:30%}
+ .prsd .prpot{top:58%}
+ .prsd .prbtns{right:2%;bottom:1.5%}
+ .prsd .prbtns .prbet{width:22cqw}
+ .prsd .prdealer{width:22%}
+ .prsd .prline{transform:none;left:auto;right:2%;top:13%;max-width:46%}
+ .prsd .prlog{max-width:44%}
+}
+/* v296 디버그: 족보 이름(몇 끗) 도장을 크게 · 내 자리는 이름표 오른쪽에 */
+.prsd .prseat .prstamp{width:9.5cqw;z-index:4}.prsd .prseat .prstamp b{font-size:max(11px,1.35cqw)}
+.prsd .prseat.sb .prstamp{top:50%;left:100%;transform:translateY(-50%);margin:0 0 0 .8cqw;width:12cqw}
+.prsd .prseat.sb .prstamp b{font-size:max(13px,1.7cqw)}
+@media (max-width:760px){
+ .prsd .prseat.sb{top:80%!important}
+ .prsd .prseat .prstamp{width:17cqw}.prsd .prseat .prstamp b{font-size:11px}
+ .prsd .prseat.sb .prstamp{width:20cqw}.prsd .prseat.sb .prstamp b{font-size:13px}
+ .prsd .prbtns{left:50%;right:auto;transform:translateX(-50%);grid-template-columns:repeat(4,auto);bottom:1%}
+ .prsd .prbtns .prbet{width:21cqw}
+}
+/* v296 디버그: 베팅 버튼 — 금액을 이름 옆 한 줄로 "콜 (+0)" */
+.prsd .prbet{flex-direction:row}
+.prsd .prbet b{display:flex;align-items:baseline;gap:.3em;white-space:nowrap;font-size:max(12px,1.45cqw)}
+.prsd .prbet b small{font-size:.78em;font-weight:500;opacity:.92}
+@media (max-width:760px){.prsd .prbet b{font-size:12px}.prsd .prbet b small{font-size:10px}}
+@media (max-width:760px){.prsd .prbtns .btn{padding:4px 12px;min-height:0;min-width:0;font-size:12px;line-height:1.3}.prrtop .btn{white-space:nowrap}}
+/* v296 디버그: 섯다 새 배치 — 모든 패는 이름표 위 · 딜러는 판 가운데 · 딜러 발 아래 판돈 · 딜러 말은 7시 · 버튼은 5시 */
+.prsd .prseat .prcards,.prsd .prseat.st .prcards,.prsd .prseat.sl .prcards,.prsd .prseat.sr .prcards{top:auto;bottom:100%;left:50%;right:auto;transform:translateX(-50%);margin:0 0 .4cqw}
+.prsd .prseat.st .prstamp,.prsd .prseat.sl .prstamp,.prsd .prseat.sr .prstamp,.prsd .prseat.sb .prstamp{top:100%;bottom:auto;left:50%;transform:translateX(-50%);margin:.2cqw 0 0}
+.prsd .prseat.sb .prstamp{width:11cqw}
+.prsd .prdealer{left:50%;top:35.5%;width:9%;transform:translateX(-50%);z-index:2}
+.prsd .prpot{left:50%;top:57%;transform:translate(-50%,-50%)}
+.prsd .prline{left:2%;right:auto;top:auto;bottom:14%;transform:none;max-width:27%;border-radius:1.2cqw 1.2cqw 1.2cqw .2cqw;z-index:6}
+.prsd .prline::after{content:'';position:absolute;left:1.6cqw;bottom:-.9cqw;border:.5cqw solid transparent;border-top:.6cqw solid rgba(255,248,230,.92)}
+@media (max-width:760px){
+ .prsd .prseat{width:27%}
+ .prsd .prseat.sl{left:15%!important}.prsd .prseat.sr{left:85%!important}
+ .prsd .prseat.st{top:31%!important}.prsd .prseat.sl,.prsd .prseat.sr{top:60%!important}
+ .prsd .prseat.sb{top:83%!important}
+ .prsd .prcard{width:10cqw}
+ .prsd .prdealer{top:35%;width:16%}
+ .prsd .prpot{top:55%}
+ .prsd .prline{left:2%;bottom:auto;top:12%;max-width:58%;border-radius:2cqw}
+ .prsd .prline::after{display:none}
+ .prsd .prseat .prstamp{width:20cqw}.prsd .prseat.sb .prstamp{width:22cqw}
+}
