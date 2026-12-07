@@ -486,7 +486,7 @@ const ITEMS={
  egg_sj:{n:'삼재알',p:0,img:'h/483.gif',cat:'알',d:'천·지·인 삼재 환수가 깨어나는 알 (마인크래프트 콘텐츠 보상)'},
  trial_tix:{n:'시련 입장권',p:0,img:'t/trial/ui_trial_ticket.png',cat:'기타',d:'시련의탑 입장권 (시련 상점에서 환수코인으로 사요)'},
  trial_tok:{n:'시련의 증표',p:0,img:'t/trial/ui_trial_token.png',cat:'보상',d:'시련의탑 특별 보상 · 시련 상점에서 십이지수비대알로 바꿔요'},
- tr_ess:{n:'신수의 정수',p:0,img:'i/q.png',cat:'보상',d:'극·멸 신수 초월 재료 (중심부 6단계 제작소에서 만들 수 있어요 · 준비 중)',admin:1},
+ tr_ess:{n:'신수의 정수',p:0,img:'i/sinsu_essence.png',cat:'보상',d:'극·멸 신수 초월 재료 (중심부 6단계 제작소에서 만들 수 있어요 · 준비 중)',admin:1},
  sec_bless:{n:'강화축복비서',p:25,img:'i/sec_bless.gif',cat:'강화',d:'강화 성공 확률 +10%'},
  sec_protect:{n:'파괴방지비서',p:200,img:'i/sec_protect.gif',cat:'강화',d:'합성 파괴를 막아요'},
  sec_cure:{n:'질병치료비서',p:0,img:'i/sec_cure.gif',cat:'운영자',d:'확률 없이 즉시 치료',admin:1},
@@ -1010,7 +1010,7 @@ function claimMail(id){const list=acc.mail||[];const want=id==='*'?list.slice().
 /* ================= 화면: 상단 · 성장 슬롯 · 탐험 ================= */
 // 메뉴 묶음: 성장(성장·수련·심부름) · 대전(개인전·단체전·깐부대전) · 미니게임(도깨비 야행·근두운 질주·삼재여의주)
 const NAV_G={grow:{n:'성장',ic:'nav_grow',m:[['home','성장'],['train','수련','train'],['train','심부름','errand']]},pvp:{n:'대전',ic:'nav_pvp',m:[['pvp','개인전'],['team','단체전'],['kb','깐부대전']]},mg:{n:'미니게임',ic:'../mg/nav_mg',m:[['dgn','도깨비 야행'],['kr','근두운 질주'],['sj','삼재여의주'],['gm','귀문방어전'],['oc','원카드'],['rj','환수장단'],['jp','별구름 너머']]}};
-const NAV=[['village','마을','nav_village'],['g_grow'],['gear','장비','nav_gear'],['bag','가방','nav_bag'],['shop','상점','nav_shop'],['dex','도감','nav_dex'],['g_pvp'],['boss','토벌','nav_boss'],['tower','구천탑','nav_tower'],['yg','원정대','nav_tower'],['g_mg'],['lotto','복권','nav_lotto']];
+const NAV=[['village','마을','nav_village'],['g_grow'],['gear','장비','nav_gear'],['bag','가방','nav_bag'],['shop','상점','nav_shop'],['dex','도감','nav_dex'],['g_pvp'],['boss','토벌','nav_boss'],['tower','구천탑','nav_tower'],['yg','원정대','nav_yg'],['g_mg'],['lotto','복권','nav_lotto']];
 const NAV_FB={nav_support:'nav_shop',nav_dgn:'nav_boss',nav_kr:'nav_tower','../kb/nav_kb':'nav_team','../mg/nav_mg':'nav_dgn'};
 function navOk(k){return !(k==='dgn'&&!dgOpen())&&!(k==='kr'&&!krOpen())&&!(k==='lotto'&&!ltOpen())&&!(k==='sj'&&!sjOpen())&&!(k==='team'&&!tmOpen())&&!(k==='kb'&&!kbOpen())&&!(k==='gm'&&!gmOpen())&&!(k==='oc'&&!ocOpen())&&!(k==='rj'&&!rjOpen())&&!(k==='jp'&&!jpOpen())&&!(k==='yg'&&!ygOpen());}
 function navGrp(v){for(const g in NAV_G)if(NAV_G[g].m.some(x=>x[0]===v))return g;return null;}
