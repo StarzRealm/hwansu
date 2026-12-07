@@ -1,0 +1,116 @@
+################################################################################
+  선계 풍류각 — 다시 그릴 그림 2장 + 족보용 그림 26장 (2026-12-08)
+  저장: v2/pr/ 아래, 파일명 그대로 (1·2번은 기존 파일 덮어쓰기)
+  기존 풍류각 그림과 같은 화풍·같은 색감으로. 총 28장
+  ★ 가능하면 기존 그림을 같이 올리고 요청하세요
+     - 1·2번: 기존 pr_sd_bg.png / pr_lobby.png 를 올리고 "이 그림을 고쳐서"
+     - 3번: 기존 카드 pr_h01a~pr_h10b 를 올리고 "이 카드를 작은 크기로 다시 찍어서"
+     - 4·5번: 기존 pr_hands_panel.png 를 올리고 "이 판과 어울리게"
+################################################################################
+
+================================================================================
+ⓐ 품질 블록 (모든 항목 맨 앞에)
+================================================================================
+High-quality hand-crafted pixel art, the polish level of modern premium 2D pixel games: rich multi-tone shading (4-6 shades per color), selective dithering, clean pixel clusters, bright rim light and specular highlights.
+NOT vector art, NOT flat polygon shapes, NOT 3D render, NOT blurry or upscaled.
+Every pixel is either fully opaque or fully transparent. No semi-transparent glow or soft halo.
+Transparent background unless a background is requested. No text, no letters, no numbers, no watermark.
+Theme: "Seongye (선계)" pleasure pavilion: a lively East Asian (Korean Joseon-inspired) heavenly gambling hall at night — red lacquer pillars, gold trims, paper lanterns, wine jars, low tables with floor cushions, soft clouds outside the windows.
+
+
+################################################################################
+ 1. pr_sd_bg.png — 섯다 테이블 배경 (1280x720, 배경 포함)  [ⓐ]
+################################################################################
+고칠 점: 지금 그림에는 위쪽 자리 뒤에 딜러(부채 든 도인)가 그려져 있어요. 딜러는 따로 움직이는 그림(pr_dealer_*)을 올릴 거라 배경에서는 빼야 해요.
+
+Redraw the same scene (keep the composition, colors and lighting of the current image):
+top-down-ish view of a round black lacquer card table on a red carpet, lantern light.
+4 empty floor cushions evenly around the table (bottom, left, top, right).
+The table center is an EMPTY flat dark area (~360x200) for the pot and cards.
+★ NO dealer, NO person standing behind the table. Behind the top cushion leave an EMPTY standing space (about 200 px wide x 260 px tall, centered horizontally, from the table edge upward) with only the floor and the background wall/railing — the game will place the dealer sprite there.
+The background crowd behind the railing may stay, but keep them small, dim and far away so they don't look like the dealer.
+
+
+################################################################################
+ 2. pr_lobby.png — 풍류각 로비 배경 (1280x720, 배경 포함)  [ⓐ]
+################################################################################
+고칠 점: 오른쪽 아치 밖이 구름길이에요. 환수 경주 입구라서 경주장이 보이게 바꿔요. 왼쪽(섯다 입구)은 지금 그대로 좋아요.
+
+Redraw the same scene (keep the left half exactly the same style: card hall with a round low table and floor cushions under lanterns).
+Right half: the open balcony arch now overlooks a RACETRACK floating in the clouds at night — an oval dirt track with white rail fences, five lanes, a small start gate and a checkered finish post, colorful pennant flags and lanterns along the track, clouds and the moon behind it.
+The track must be clearly readable through the arch even when the image is shown small.
+Keep both arch/doorway areas (left ~30% width, right ~30% width) visually open and uncluttered in the middle, where the game will put buttons.
+
+
+################################################################################
+ 3. 미니 화투 20장 — 각 48x72 PNG  [ⓐ]   (족보표·결과 화면용)
+################################################################################
+기존 큰 카드(96x144)와 같은 그림을 48x72 크기에 맞춰 "다시 찍은" 카드예요. 큰 카드를 그냥 줄이면 뭉개지니까, 작은 크기에서 잘 보이게 단순하게 다시 그려요.
+
+공통:
+- Same design, colors and border as the matching large card (pr_hXXx.png), redrawn for 48x72 — NOT a scaled-down copy.
+- Simplify: keep only the main subject (the plant + the one key object: bird / animal / ribbon / moon / cup / bridge), big and bold, thick 1-px dark outline, fewer tiny details.
+- Cream card face with the same thin dark red border and rounded corners as the large cards. Transparent outside the card.
+- ★ The card type must read instantly at this size:
+    광 (bright) = the red sun seal stays big and clear in the top corner
+    띠 (ribbon) = the ribbon is wide and fills the middle of the card (red or blue as listed)
+    열끗 (animal/object) = the animal/object is the biggest thing on the card
+- No text, no numbers, no month marks.
+
+- pr_m01a.png  1월 광   : pine tree with a white crane and a red sun
+- pr_m01b.png  1월 띠   : pine branches with a red ribbon
+- pr_m02a.png  2월 열끗 : plum blossoms with a nightingale
+- pr_m02b.png  2월 띠   : plum blossoms with a red ribbon
+- pr_m03a.png  3월 광   : cherry blossoms with a curtain canopy, red sun seal
+- pr_m03b.png  3월 띠   : cherry blossoms with a red ribbon
+- pr_m04a.png  4월 열끗 : black wisteria with a cuckoo bird
+- pr_m04b.png  4월 띠   : black wisteria with a red ribbon
+- pr_m05a.png  5월 열끗 : irises with a wooden plank bridge
+- pr_m05b.png  5월 띠   : irises with a red ribbon
+- pr_m06a.png  6월 열끗 : peonies with butterflies
+- pr_m06b.png  6월 띠   : peonies with a blue ribbon
+- pr_m07a.png  7월 열끗 : red bush clover with a boar
+- pr_m07b.png  7월 띠   : red bush clover with a red ribbon
+- pr_m08a.png  8월 광   : bright full moon over grassy hills, red sun seal
+- pr_m08b.png  8월 열끗 : grassy hills with geese flying
+- pr_m09a.png  9월 열끗 : chrysanthemums with a sake cup
+- pr_m09b.png  9월 띠   : chrysanthemums with a blue ribbon
+- pr_m10a.png  10월 열끗 : maple leaves with a deer
+- pr_m10b.png  10월 띠   : maple leaves with a blue ribbon
+
+★ 20장을 한 번에 같은 시트로 그리면 크기·테두리가 잘 맞아요. 그 뒤 한 장씩 잘라 저장.
+
+
+################################################################################
+ 4. 족보 등급 도장 5장 — 각 96x40 PNG  [ⓐ]   (족보표 줄 옆 · 결과 화면)
+################################################################################
+공통:
+- A horizontal seal/stamp plate (like a carved name seal laid sideways) with slightly rough stamped edges, gold rim, small cloud flourishes ONLY at the left and right ends.
+- ★ 가운데 빈 칸: 등급 이름(2~3자)을 게임이 써요. 정가운데에 가로 약 60%·세로 약 60% 크기의 빈 텍스트 칸을 남기고, 칸 안은 그 도장 색 한 가지로 평평하게 비워 두세요. 장식·문양·글자는 칸 바깥(양 끝과 테두리)에만.
+- Transparent outside the plate. 5장 모두 같은 모양·같은 크기, 색만 달라요.
+
+- pr_rank_gd.png : 광땡용 — bright gold plate with a tiny red sun at each end (가장 화려하게)
+- pr_rank_dd.png : 땡용 — deep crimson red plate with gold rim
+- pr_rank_sp.png : 특별 패(알리·독사·구삥·장삥·장사·세륙)용 — jade teal plate with gold rim
+- pr_rank_kk.png : 끗용 — dark bronze/brown plate with a plain thin rim (가장 수수하게)
+- pr_rank_x.png  : 특수패(땡잡이·암행어사·구사)용 — deep purple plate with a small gold lightning-cloud mark at each end
+  (특수패를 안 넣기로 하면 이 1장은 안 써요)
+
+
+################################################################################
+ 5. 족보 버튼 아이콘 — pr_hands_btn.png (48x48 PNG)  [ⓐ]
+################################################################################
+A small rolled-up hanging scroll (족자) half unrolled, red lacquer rod ends with gold caps, cream paper showing two tiny hwatu card shapes side by side (no letters).
+Centered, filling ~85% of the canvas, thick dark outline so it reads at 32x32. Transparent background.
+
+
+================================================================================
+확인할 것
+================================================================================
+- 크기: 1·2번 1280x720 / 3번 48x72 / 4번 96x40 / 5번 48x48
+- 1번: 사람이 테이블 뒤에 서 있지 않은지, 위쪽 가운데가 비어 있는지
+- 2번: 오른쪽 아치 밖에 경주장(트랙·결승 깃발)이 보이는지
+- 3번: 48x72 그대로 봤을 때 광·띠·열끗이 바로 구분되는지, 큰 카드와 같은 카드로 보이는지
+- 4번: 가운데 칸이 한 가지 색으로 깨끗하게 비어 있는지
+- 1·2번 말고는 배경이 완전히 투명한지 (반투명 픽셀 없이)
+- 글자·숫자가 하나도 없는지

@@ -566,8 +566,8 @@ function save(){if(MODE==='player'&&S.kicked)return saveChain.then(()=>false);
  if(MODE==='player'&&acc){acc.sess=SESS;acc.seen=Date.now();acc.seenV=view;}acc.rev=base+1;const snap=noNest(JSON.parse(JSON.stringify(acc)));
  saveChain=saveChain.then(async()=>{if(chk){const d=await db.doc('accounts/'+snap.uid).get();if(d.exists){const r=d.data();
    if(r.sess&&r.sess!==SESS){S.kicked=true;acc=normAcc(r);acc.uid=snap.uid;vilInit();render();kickModal();return false;}
-   if((r.rev||0)>base){acc=normAcc(r);acc.uid=snap.uid;vilInit();tickAll();render();toast('다른 곳에서 바뀐 최신 기록을 불러왔어요.');return false;}}}
-  await db.doc('accounts/'+snap.uid).set(snap);lastSaveOK=Date.now();return true;}).catch(e=>{toast('저장 실패: '+(e&&e.message||e));return false;});return saveChain;}
+   if((r.rev||0)>base){acc=normAcc(r);acc.uid=snap.uid;S.clC=acc.coins;vilInit();tickAll();render();toast('다른 곳에서 바뀐 최신 기록을 불러왔어요.');return false;}}}
+  await db.doc('accounts/'+snap.uid).set(snap);lastSaveOK=Date.now();if(typeof clAfterSave==='function')clAfterSave(snap);return true;}).catch(e=>{toast('저장 실패: '+(e&&e.message||e));return false;});return saveChain;}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)S.needCheck=true;});
 addEventListener('online',()=>{S.needCheck=true;});
 addEventListener('pageshow',e=>{if(e.persisted)S.needCheck=true;});
@@ -602,7 +602,12 @@ const fpTag=i=>fpVil(i)?' <span class="fptag">마을</span>':'';
 function restIn(p){p.restAt=now();delete p.enAt;}
 // 마을에서 쉬는 동안: 생활 수치는 그대로, 행동력만 평소 속도(시간당 5 + 보조무기 회복 보너스)로 차요
 const EN_REGEN=5,EN_AWAY=.5;
-function restEn(p){const d=Math.max(0,now()-(p.enAt||p.restAt||now()))/H;return Math.min(maxEn(p),p.en+EN_REGEN*(1+gearSum(p).regen/100)*d);}
+function restEn(p){const t=now(),a=p.enAt||p.restAt||t;return Math.min(maxEn(p),p.en+enGain(p,a,t));}
+/* v296: 쉬는 동안 행동력 = 시간당 5 × (1 + 보조무기 회복 + 온천 배수-1 + 행동력 꽃) · 꽃은 끝나는 시각까지만 */
+function enGain(p,a,b){const h=Math.max(0,b-a)/H,mul=1+gearSum(p).regen/100+(typeof ogOnMul==='function'?ogOnMul(p)-1:0);return EN_REGEN*(mul*h+flFrac(p,'en',a,b)/100*h);}
+/* 꽃 효과(선계화원): p.fl={k:'en'|'tr'|'lf',v:%,e:끝} · 구간 [a,b] 동안의 평균 % */
+function flFrac(p,k,a,b){const f=p&&p.fl;if(!f||f.k!==k||!(b>a))return 0;const o=Math.max(0,Math.min(b,f.e)-Math.max(a,f.s||0));return f.v*o/(b-a);}
+function flOn(p,k,t){const f=p&&p.fl;t=t==null?now():t;return f&&f.k===k&&t<f.e&&t>=(f.s||0)?f.v:0;}
 /* 쉬는 중인 환수의 지금 활동력 (마을·전용 공간에서도 바로 반영) */
 function enNow(p){return p&&p.restAt?restEn(p):(p?p.en:0);}
 function enUse(p,n){if(p.restAt){p.en=Math.max(0,restEn(p)-n);p.enAt=now();}else p.en-=n;}
@@ -693,7 +698,7 @@ function finishTraining(p,t){
  const ratio=(tr.cp!=null?tr.cp:cp(p))/mp.rec;let fail=8,great=12;if(ratio<1){fail=Math.min(85,8+(1-ratio)*70);great=4;}else if(ratio>=1.5){fail=4;great=20;}
  if((p.st||1)<=9){fail=Math.max(0,fail-relicV('fail'));great+=relicV('great');}
  const r=rnd()*100,out=r<fail?'fail':r<fail+great?'great':'ok';const noExp=out==='fail'&&ratio<.5;
- let exp=(noExp?0:mp.xph*hrs*TEFF[tr.d]*{fail:.3,ok:1,great:1.5}[out])*(1+(G.exp+HEART_BON[hearts(p)])/100)*expM()*welXpK(p);
+ let exp=(noExp?0:mp.xph*hrs*TEFF[tr.d]*{fail:.3,ok:1,great:1.5}[out])*(1+(G.exp+flFrac(p,'tr',tr.start,tr.end)+HEART_BON[hearts(p)])/100)*expM()*welXpK(p);
  const lvFrom=p.lv;let coins=0,gearT=null,susK=null,kiK=null;
  const er=rnd()*100,en=er<1?3:er<6?2:er<16?1:0;
  const pool=Object.keys(ENC_W).filter(k=>(k!=='dosa'||p.st>=5));let encs=[];
@@ -724,12 +729,13 @@ function advance(p,to){
   if(p.errand&&p.errand.end>t&&p.errand.end<t+step)step=p.errand.end-t;
   if(p.sleep&&p.sleep>t&&p.sleep<t+step)step=p.sleep-t;
   if(p.fix&&p.fix>t&&p.fix<t+step)step=p.fix-t;
+  if(p.fl&&p.fl.e>t&&p.fl.e<t+step)step=p.fl.e-t;
   if(p.sick!=null&&p.sick+24*H>t&&p.sick+24*H<t+step)step=p.sick+24*H-t;
   const h=step/H,G=gearSum(p),training=p.train&&t<p.train.end;
   const away=training||(p.errand&&t<p.errand.end);/* 수련·심부름 중에는 행동력 절반만 회복 */
-  p.en=Math.min(maxEn(p),p.en+EN_REGEN*(away?EN_AWAY:1)*(1+G.regen/100)*h);
+  p.en=Math.min(maxEn(p),p.en+EN_REGEN*(away?EN_AWAY:1)*(1+(G.regen+flOn(p,'en',t))/100)*h);
   if(!training){
-   const m=(p.fix&&t<p.fix&&t>=(p.fixS||0)?0:1)*(p.sleep&&t<p.sleep?.4:1)*(1-G.decay/100);
+   const m=(p.fix&&t<p.fix&&t>=(p.fixS||0)?0:1)*(p.sleep&&t<p.sleep?.4:1)*(1-Math.max(G.decay,flOn(p,'lf',t))/100);
    p.hu=Math.max(0,p.hu-huRate(p)*m*h);p.th=Math.max(0,p.th-10*m*h);p.cl=Math.max(0,p.cl-(100/24)*m*h);
   }
   // 생활 수치 중 하나라도 10 이하면 시간당 호감도 -1, 호감도 0 이하면 병
@@ -1015,7 +1021,7 @@ function claimMail(id){const list=acc.mail||[];const want=id==='*'?list.slice().
 const NAV_G={grow:{n:'성장',ic:'nav_grow',m:[['home','성장'],['train','수련','train'],['train','심부름','errand']]},pvp:{n:'대전',ic:'nav_pvp',m:[['pvp','개인전'],['team','단체전'],['kb','깐부대전']]},mg:{n:'미니게임',ic:'../mg/nav_mg',m:[['dgn','도깨비 야행'],['kr','근두운 질주'],['sj','삼재여의주'],['gm','귀문방어전'],['oc','원카드'],['rj','환수장단'],['jp','별구름 너머']]}};
 const NAV=[['village','마을','nav_village'],['g_grow'],['gear','장비','nav_gear'],['bag','가방','nav_bag'],['shop','상점','nav_shop'],['dex','도감','nav_dex'],['g_pvp'],['boss','토벌','nav_boss'],['tower','구천탑','nav_tower'],['yg','원정대','nav_yg'],['g_mg'],['lotto','복권','nav_lotto']];
 const NAV_FB={nav_support:'nav_shop',nav_dgn:'nav_boss',nav_kr:'nav_tower','../kb/nav_kb':'nav_team','../mg/nav_mg':'nav_dgn'};
-function navOk(k){return !(k==='dgn'&&!dgOpen())&&!(k==='kr'&&!krOpen())&&!(k==='lotto'&&!ltOpen())&&!(k==='sj'&&!sjOpen())&&!(k==='team'&&!tmOpen())&&!(k==='kb'&&!kbOpen())&&!(k==='gm'&&!gmOpen())&&!(k==='oc'&&!ocOpen())&&!(k==='rj'&&!rjOpen())&&!(k==='jp'&&!jpOpen())&&!(k==='yg'&&!ygOpen());}
+function navOk(k){return !(k==='dgn'&&!dgOpen())&&!(k==='kr'&&!krOpen())&&!(k==='lotto'&&!ltOpen())&&!(k==='sj'&&!sjOpen())&&!(k==='team'&&!tmOpen())&&!(k==='kb'&&!kbOpen())&&!(k==='gm'&&!gmOpen())&&!(k==='oc'&&!ocOpen())&&!(k==='rj'&&!rjOpen())&&!(k==='jp'&&!jpOpen())&&!(k==='yg'&&!ygOpen())&&!(k==='pr'&&typeof prOpen==='function'&&!prOpen());}
 function navGrp(v){for(const g in NAV_G)if(NAV_G[g].m.some(x=>x[0]===v))return g;return null;}
 function navGo(g){const M=NAV_G[g].m.filter(x=>navOk(x[0])),L=S.lastG&&S.lastG[g],pick=M.find(x=>x[0]===L)||M[0];if(!pick)return 'village';if(pick[2])S.tmode=pick[2];return pick[0];}
 function subNav(){const g=navGrp(view);if(!g)return '';const M=NAV_G[g].m.filter(x=>navOk(x[0]));if(M.length<2)return '';S.lastG=S.lastG||{};S.lastG[g]=view;const tm=S.tmode==='errand'?'errand':'train';
@@ -1027,8 +1033,8 @@ function header(){
  (acc.offset?'<div class="banner" style="background:#7a4512">테스트 시간 +'+(acc.offset/H).toFixed(1)+'시간 앞당겨진 상태예요</div>':'')+'</header>';}
 function slotsBar(){return '<div class="slots" role="tablist" aria-label="성장 슬롯">'+acc.slots.map((_,i)=>{const p=acc.slots[i];if(!p)return '<button role="tab" class="slot'+(sel===i?' on':'')+'" data-sel="'+i+'"><img class="px" src="i/q.png" alt="" style="padding:10px"><span><b>빈 슬롯</b><small>알을 부화하거나 마을에서 데려와요</small></span></button>';
 const st=p.errandResult?'🎁 심부름 완료!':p.result?'📜 수련 완료!':p.errand?'심부름 · '+fmtDur(p.errand.end-now()):p.train?'수련 · '+fmtDur(p.train.end-now()):p.sick!=null?'아파요!':p.sleep?'자는 중':stN(p)+' · Lv '+p.lv;
- return '<button role="tab" class="slot'+(sel===i?' on':'')+'" data-sel="'+i+'"><img class="px" src="'+img(p.no)+'" alt=""><span><b>'+NAMES[p.no]+'</b><small>'+st+'</small></span></button>';}).join('')+(acc.slots.length<MAX_SLOTS?'<button class="slot lockslot" data-slotadd="1"><img class="px" src="i/sec_slot.gif" alt=""><span><b>슬롯 추가</b><small>'+((acc.inv.sec_slot||0)>0?'성장슬롯추가비서 ('+acc.inv.sec_slot+')':slotPrice()+'환수코인')+'</small></span></button>':'')+'</div>'+doneBar();}
-function enTip(p,html){const away=!!(p.train||p.errand),r=EN_REGEN*(away?EN_AWAY:1)*(1+gearSum(p).regen/100),mx=maxEn(p),ax=away?' (수련·심부름 중 절반)':'';let tip;
+ return '<button role="tab" class="slot'+(sel===i?' on':'')+'" data-sel="'+i+'"><img class="px" src="'+img(p.no)+'" alt=""><span><b>'+NAMES[p.no]+'</b><small>'+st+'</small>'+(typeof ogFlTag==='function'?ogFlTag(p):'')+'</span></button>';}).join('')+(acc.slots.length<MAX_SLOTS?'<button class="slot lockslot" data-slotadd="1"><img class="px" src="i/sec_slot.gif" alt=""><span><b>슬롯 추가</b><small>'+((acc.inv.sec_slot||0)>0?'성장슬롯추가비서 ('+acc.inv.sec_slot+')':slotPrice()+'환수코인')+'</small></span></button>':'')+'</div>'+doneBar();}
+function enTip(p,html){const away=!!(p.train||p.errand),r=EN_REGEN*(away?EN_AWAY:1)*(1+(gearSum(p).regen+flOn(p,'en'))/100),mx=maxEn(p),ax=away?' (수련·심부름 중 절반)':'';let tip;
  if(p.en>=mx)tip='행동력이 가득 찼어요 · 시간당 +'+r.toFixed(2).replace(/\.?0+$/,'')+ax;
  else{const full=Math.ceil((mx-p.en)/r*60);tip='시간당 +'+r.toFixed(2).replace(/\.?0+$/,'')+ax+' · 가득 차기까지 '+(full>=60?Math.floor(full/60)+'시간 ':'')+(full%60)+'분';}
  return '<div class="entip" tabindex="0">'+html+'<span class="tipbox">'+esc(tip)+'</span></div>';}
@@ -1339,7 +1345,7 @@ const B_TIME=[0,20*MIN,1*H,4*H,12*H,36*H],C_TIME=[0,0,6*H,24*H,72*H,168*H];
 const PRD={ki:{iv:[36,30,24,18,12],cap:[8,12,16,24,36]},life:{iv:[40,35,30,25,20],cap:[6,8,12,16,24]},sus:{iv:[720,660,600,570,540],cap:[2,2,3,3,4]},wish:{iv:[720,600,480,360,240],cap:[1,2,2,3,3]}};
 const MARKET_DAY=[20,35,50,70,90];/* 하루 최대 코인(단계별). 배치 환수·방울 등 속도 보너스로 늘지 않게 bProd에서 따로 처리 */
 const B_SLOTS=[1,1,2,2,3];
-const bSlots=b=>b.k==='center'?1:BLD[b.k].fix?(BLD[b.k].st?1:0):b.k==='wish'?0:Math.min(2,B_SLOTS[Math.max(0,b.lv-1)]||1);
+const bSlots=b=>b.k==='center'?1:BLD[b.k].fix?(BLD[b.k].st?1:(BLD[b.k].ps||0)):b.k==='wish'?0:Math.min(2,B_SLOTS[Math.max(0,b.lv-1)]||1);
 const PET_GB=[0,5,10,15,20],PET_EXTRA=[0,3,6,9,12];
 // 제작소 레시피 (제작소 단계로 해금 · 5단계는 제작 시간 -20%)
 // 중심부 배치 환수(대표 환수): 같은 배치 특성 건물의 생산 시간 감소 · 등급별 환수 1% · 영물 3% · 영수 5% · 성수 7% · 신수 10% (스타즈렐름 5%)
@@ -1455,7 +1461,7 @@ function objHtml(o,sel,bad){const f=fpOf(o);
    if(!done||o.job.done)h+='<button class="vbub'+(full?' full':'')+'" data-vharv="'+o.u+'" style="top:'+Math.round(TOP-62)+'px"><img class="px" src="'+ic+'" alt=""><b>'+(done?'완성':n)+'</b></button>';
 }}
   if(o.k==='tour'&&o.lv>0&&!o.bt&&acc.vil&&acc.vil.tour&&acc.vil.tour.run&&!VS.visiting){const r=acc.vil.tour.run;if(now()>=r.e)h+='<button class="vbub full" data-tourgo="1" style="top:'+Math.round(TOP-62)+'px"><img class="px" src="i/ui/ui_collect.png" alt=""><b>귀환</b></button>';else h+=pgBar(r.s,r.e,'vpg',Math.round(TOP-14));}
-  h+='<span class="vbn">'+esc(BLD[o.k].n)+(o.lv>0&&!BLD[o.k].fix?' <i>'+o.lv+'</i>':'')+'</span>';}
+  if(BLD[o.k].bub)h+=BLD[o.k].bub(o,TOP);h+='<span class="vbn">'+esc(BLD[o.k].n)+(o.lv>0&&!BLD[o.k].fix?' <i>'+o.lv+'</i>':'')+'</span>';}
  const selU=VS.place?VS.place.sel:VS.sel;
  if(!isTile(o)&&!VS.visiting&&selU===o.u){
   if(VS.place)h+='<div class="vfloat" style="top:'+Math.round((TOP||0)-30)+'px">'+(VS.place.ghost&&VS.place.ghost.u===o.u?'<button class="btn teal sm" data-vbuildgo="1">✔ 여기에 건설</button>':'<button class="btn teal sm" data-vdone="1">✔ 완료</button>')+'<button class="btn ghost sm" data-vcancel="1">✕ 취소</button></div>';
@@ -1519,7 +1525,7 @@ function bModal(u){const b=bOf(u);if(!b)return;if(BLD[b.k].fix)return b6Modal(u)
 function assignModal(u){const b=bOf(u),L=document.getElementById('layer'),D=BLD[b.k];const free=vilPets().map((p,i)=>[p,i]).filter(([p])=>!p.vb&&!(typeof isYs==='function'&&isYs(p.no))&&!(b.u==='center'&&noArena(p.no))&&(!D.st||stOk(b.k,p)));
  L.innerHTML='<div class="overlay" data-close="1"><div class="modal" role="dialog" aria-label="환수 배치"><b class="serif" style="font-size:20px">'+esc(D.n)+'에 배치할 환수</b><p class="muted" style="color:#c9d8d5;margin:0">마을에 있는 환수만 배치할 수 있어요. 성장 슬롯의 환수는 먼저 마을로 보내 주세요.</p><div class="bmlist">'+(free.length?free.map(([p,i])=>{const gr=isGuest(p.no)?0:grTier(GRADE_N[p.no]||0),st=isGFinal(p.no)?9:p.st,bo=Math.min(100,PET_GB[gr]+st*(TRAIT[p.no]===D.tr?5:2));return '<button class="btn teal bmrow" data-vas="'+u+':'+i+'"><img class="px" src="'+img(p.no)+'" alt=""><span>'+esc(NAMES[p.no])+' · '+stN(p)+' · '+gradeOf(p.no)+' · '+TRAITN[TRAIT[p.no]]+(TRAIT[p.no]===D.tr?' ✓':'')+'<small>'+(D.st?esc(D.eff):'생산 속도 +'+bo+'%')+'</small></span></button>';}).join(''):'<p class="muted">'+(D.st?'마을에 12단계 '+TRAITN[D.tr]+' 환수가 없어요.':'배치할 수 있는 환수가 없어요.')+'</p>')+'</div><button class="btn ghost" data-close="1">닫기</button></div></div>';}
 function vPetModal(i){const p=vilPets()[i],L=document.getElementById('layer');if(!p)return;const free=acc.slots.findIndex(q=>!q),b=p.vb&&bOf(p.vb);
- L.innerHTML='<div class="overlay" data-close="1"><div class="modal" role="dialog" aria-label="마을 환수"><div style="display:flex;gap:12px;align-items:center"><img class="px" src="'+img(p.no)+'" alt="" style="width:80px;height:80px;object-fit:contain"><div><b class="serif" style="font-size:22px;color:#ffd36e">'+esc(NAMES[p.no])+'</b> '+gradeTag(p.no)+'<div class="muted" style="color:#c9d8d5">no.'+dexNo(p.no)+' · '+stN(p)+' · Lv '+p.lv+' · '+elName(ELOF[p.no])+' · 특성 '+TRAITN[TRAIT[p.no]]+'</div>'+'<div style="color:#9fe0d8">행동력 '+Math.floor(restEn(p))+' / '+maxEn(p)+'</div>'+(b?'<div style="color:#ffd36e">'+esc(BLD[b.k].n)+'에서 일하는 중</div>':'')+'</div></div><p class="muted" style="color:#c9d8d5;margin:0">마을에서는 생활 수치가 줄지 않고, 행동력은 평소처럼 차요. 수련·심부름은 성장 슬롯으로 데려가야 해요.</p><div class="bmlist">'+
+ L.innerHTML='<div class="overlay" data-close="1"><div class="modal" role="dialog" aria-label="마을 환수"><div style="display:flex;gap:12px;align-items:center"><img class="px" src="'+img(p.no)+'" alt="" style="width:80px;height:80px;object-fit:contain"><div><b class="serif" style="font-size:22px;color:#ffd36e">'+esc(NAMES[p.no])+'</b> '+gradeTag(p.no)+'<div class="muted" style="color:#c9d8d5">no.'+dexNo(p.no)+' · '+stN(p)+' · Lv '+p.lv+' · '+elName(ELOF[p.no])+' · 특성 '+TRAITN[TRAIT[p.no]]+'</div>'+'<div style="color:#9fe0d8">행동력 '+Math.floor(restEn(p))+' / '+maxEn(p)+'</div>'+(typeof ogFlTag==='function'?ogFlTag(p):'')+'<div style="color:#ffd36e">전투력 '+fmt(cp(p))+'</div>'+(b?'<div style="color:#ffd36e">'+esc(BLD[b.k].n)+'에서 일하는 중</div>':'')+'</div></div><div class="vstat">'+statBlock(p)+'</div><p class="muted" style="color:#c9d8d5;margin:0">마을에서는 생활 수치가 줄지 않고, 행동력은 평소처럼 차요. 수련·심부름은 성장 슬롯으로 데려가야 해요.</p><div class="bmlist">'+
   '<button class="btn teal" data-vtoslot="'+i+'" '+(free<0?'disabled':'')+'>'+(free<0?'빈 성장 슬롯이 없어요':'성장 슬롯 '+(free+1)+'(으)로 데려가기')+'</button>'+(b?'<button class="btn soft" data-vunassign="'+p.born+'">배치 해제</button>':'')+(isGuest(p.no)?'<button class="btn soft" data-vtogsp="'+i+'">전용 공간으로 보내기</button>':'')+'</div><button class="btn ghost" data-close="1">닫기</button></div></div>';}
 function buildMenu(){const L=document.getElementById('layer'),c=centerLv(),bd=building();
  const rows=BLD_ORDER.map(k=>{const D=BLD[k],has=acc.vil.b.filter(b=>b.k===k).length,ok=canBuild(k),nth=k==='craft'?has+1:1,cost=bCost(k,1,nth),lock=c<D.un;
@@ -1599,10 +1605,10 @@ function vClick(ds){const v=acc.vil;if(v6Click(ds))return;
  if(ds.craft){const [u,k]=ds.craft.split(':'),b=bOf(u),r=RCP[k];if(!b||!r||b.job||!outInfo(r.out).ok)return;if(b.lv<(r.lv||1))return toast('제작소 '+r.lv+'단계가 필요해요.');const c={c:r.c||0,ki:r.ki||{}};if(costLack(c).length)return toast('재료가 부족해요.');payCost(c);const ms=craftMin(b,r)*MIN;b.job={r:k,o:r.out,n:r.n||1,s:now(),e:now()+ms};SFX.play('build');toast(outInfo(r.out).n+' 제작을 시작했어요!');commit();return bModal(u);}
  if(ds.vassign)return assignModal(ds.vassign);
  if(ds.vas){const [u,i]=ds.vas.split(':'),b=bOf(u),p=vilPets()[+i];if(!b||!p||p.vb)return;if(typeof isYs==='function'&&isYs(p.no))return toast('요수는 특성이 없어서 마을 건물에서 일할 수 없어요.');if(BLD[b.k].st&&!stOk(b.k,p))return toast('12단계 '+TRAITN[BLD[b.k].tr]+' 환수만 배치할 수 있어요.');const slots=bSlots(b);b.pets=b.pets||[];if(b.pets.length>=slots)return toast('배치 칸이 가득 찼어요.');vilTick();bHarvest(b,true);b.pets.push(p.born);p.vb=b.u;SFX.play('equip');toast(NAMES[p.no]+'을(를) '+BLD[b.k].n+'에 배치했어요.'+(b.u==='center'?' 같은 특성 건물의 생산 시간이 줄어요.':BLD[b.k].st?' 조각상 효과가 켜졌어요! (조각상 환수는 대전에 나갈 수 없어요)':''));if(BLD[b.k].st){try{autoRep();}catch(e){}}commit();return bModal(u);}
- if(ds.vunassign){const id=+ds.vunassign,p=vilPets().find(q=>q.born===id);if(!p)return;const b=bOf(p.vb);vilTick();if(b){bHarvest(b,true);b.pets=(b.pets||[]).filter(x=>x!==id);}p.vb=null;const c=vilFreeCell(petSz(p));p.vx=c[0];p.vy=c[1];SFX.play('clank');toast(NAMES[p.no]+'의 배치를 해제했어요.');commit();return b?bModal(b.u):closeLayer();}
- if(ds.vtoslot!=null){const i=+ds.vtoslot,p=vilPets()[i],k=acc.slots.findIndex(q=>!q);if(!p)return;if(k<0)return toast('빈 성장 슬롯이 없어요.');if(p.vb){const b=bOf(p.vb);vilTick();if(b){bHarvest(b,true);b.pets=b.pets.filter(x=>x!==p.born);}p.vb=null;}
+ if(ds.vunassign){const id=+ds.vunassign,p=vilPets().find(q=>q.born===id);if(!p)return;const b=bOf(p.vb);vilTick();if(b){bHarvest(b,true);b.pets=(b.pets||[]).filter(x=>x!==id);};if(typeof ogLeave==='function')ogLeave(p);p.vb=null;const c=vilFreeCell(petSz(p));p.vx=c[0];p.vy=c[1];SFX.play('clank');toast(NAMES[p.no]+'의 배치를 해제했어요.');commit();return b?bModal(b.u):closeLayer();}
+ if(ds.vtoslot!=null){const i=+ds.vtoslot,p=vilPets()[i],k=acc.slots.findIndex(q=>!q);if(!p)return;if(k<0)return toast('빈 성장 슬롯이 없어요.');if(p.vb){const b=bOf(p.vb);vilTick();if(b){bHarvest(b,true);b.pets=b.pets.filter(x=>x!==p.born);};if(typeof ogLeave==='function')ogLeave(p);p.vb=null;}
   acc.vil.pets.splice(i,1);restOut(p,true);delete p.vx;delete p.vy;acc.slots[k]=p;acc.notice[k]=null;sel=k;closeLayer();SFX.play('equip');toast(NAMES[p.no]+'이(가) 성장 슬롯 '+(k+1)+'(으)로 왔어요.');view='home';return commit();}
- if(ds.vtogsp!=null){const i=+ds.vtogsp,p=vilPets()[i];if(!p||!isGuest(p.no))return;const sr=gSer(p.no);if(gspOf(sr).length>=GSP_MAX)return toast('전용 공간이 가득 찼어요.');if(p.vb){const b=bOf(p.vb);if(b)b.pets=b.pets.filter(x=>x!==p.born);p.vb=null;}acc.vil.pets.splice(i,1);gspOf(sr).push(p);closeLayer();SFX.play('mystic');toast(NAMES[p.no]+'이(가) '+GSP[sr].n+'(으)로 갔어요.');return commit();}
+ if(ds.vtogsp!=null){const i=+ds.vtogsp,p=vilPets()[i];if(!p||!isGuest(p.no))return;const sr=gSer(p.no);if(gspOf(sr).length>=GSP_MAX)return toast('전용 공간이 가득 찼어요.');if(p.vb){const b=bOf(p.vb);if(b)b.pets=b.pets.filter(x=>x!==p.born);;if(typeof ogLeave==='function')ogLeave(p);p.vb=null;}acc.vil.pets.splice(i,1);gspOf(sr).push(p);closeLayer();SFX.play('mystic');toast(NAMES[p.no]+'이(가) '+GSP[sr].n+'(으)로 갔어요.');return commit();}
 }
 
 const RING_SVG='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="128" height="64"><polygon points="64,3 125,32 64,61 3,32" fill="rgba(255,215,90,.22)" stroke="#ffd36e" stroke-width="4"/><polygon points="64,9 113,32 64,55 15,32" fill="none" stroke="#fff6c8" stroke-width="1.5" stroke-dasharray="6 5"/></svg>');
@@ -1707,7 +1713,7 @@ function tourModal(){const b=tourB(),t=tourSt(),L=document.getElementById('layer
  L.innerHTML=h+'<button class="btn ghost" data-close="1" style="width:100%">닫기</button></div></div>';}
 const IG_N=k=>({ig_dpp:'동패조각',ig_dp:'동패',ig_ep:'은패',ig_gp:'금패'}[k]||outInfo(k).n);
 /* ----- 6단계 건물 창 (제단·조각상) ----- */
-function b6Modal(u){const b=bOf(u);if(!b)return;if(b.k==='tour'&&b.lv>=1&&!b.bt)return tourModal();const D=BLD[b.k],L=document.getElementById('layer'),ps=bPetsOf(b);vilTick();
+function b6Modal(u){const b=bOf(u);if(!b)return;if(b.k==='tour'&&b.lv>=1&&!b.bt)return tourModal();if(BLD[b.k].modal&&b.lv>=1&&!b.bt)return BLD[b.k].modal(u);const D=BLD[b.k],L=document.getElementById('layer'),ps=bPetsOf(b);vilTick();
  let h='<div class="overlay" data-close="1"><div class="modal bmod" role="dialog" aria-label="'+esc(D.n)+'"><div class="bmh"><img class="px" src="'+bSrc(b)+'" alt=""><div><b class="serif" style="font-size:22px;color:#ffd36e">'+esc(D.n)+'</b> <span class="chip">'+(b.lv>0?'완성':'건설 중')+'</span><div class="muted" style="color:#c9d8d5">'+(D.st?'배치 조건: <b>12단계 · '+TRAITN[D.tr]+'</b> 환수 1마리 · 효과: <b>'+esc(D.eff)+'</b>':esc(D.d||''))+'</div></div></div>';
  if(b.bt)h+='<div class="bmrow"><img src="i/ui/ui_build.png" alt="" width="28"> <b>건설 중 · 남은 '+fmtDur(b.bt.e-now())+'</b></div><div class="bmrow">'+Object.keys(TCUT).filter(k=>acc.inv[k]>0).map(k=>'<button class="btn sm" data-bcut="'+b.u+':'+k+'"><img class="px" src="'+ITEMS[k].img+'" alt="" style="width:22px;height:22px;vertical-align:-6px"> '+durTxt(TCUT[k])+' 단축 ('+acc.inv[k]+')</button>').join('')+'</div>';
  if(b.k==='altar'&&b.lv>0&&!b.bt){const I=outInfo(ALTAR.out);h+='<div class="bmsec"><b>제작</b> <small class="muted" style="color:#c9d8d5">한 번에 1개씩 · 12시간</small>';
@@ -2482,7 +2488,7 @@ function render(){if(TEST)setTimeout(testBar,0);
  if(!acc){app.innerHTML=loginView(S.loginMsg||'');return;}
  if(MODE==='admin'){const ov=document.querySelector('.admvv'),osc=ov?[ov.scrollLeft,ov.scrollTop,AS.tgt&&AS.tgt.uid]:null;app.innerHTML=isAdmin()?adminHeader()+'<main>'+adminBody()+'</main>':'<main><div class="card">운영자 계정이 아니에요. <button class="btn sm" data-a2="logout">로그아웃</button></div></main>';if(isAdmin()){admIcons();admVvScroll(osc);}return;}
  const keep=document.activeElement&&document.activeElement.id;
- const body={village:vVillage,home:vHome,train:vTrainHub,gear:vGear,bag:vBag,shop:vShop,code:vCode,dex:vDex,pvp:vArena,boss:vBoss,tower:vTower,xmas:vXmas,visit:vVisit,guest:vGuest,mail:vMail,support:vSupport,dgn:vDgn,kr:vKr,lotto:vLotto,sj:vSj,team:vTeam,kb:vKb,gm:vGm,oc:vOc,rj:vRj,jp:vJp,yg:vYg,trial:vTrial}[view]||vVillage;
+ const body={village:vVillage,home:vHome,train:vTrainHub,gear:vGear,bag:vBag,shop:vShop,code:vCode,dex:vDex,pvp:vArena,boss:vBoss,tower:vTower,xmas:vXmas,visit:vVisit,guest:vGuest,mail:vMail,support:vSupport,dgn:vDgn,kr:vKr,lotto:vLotto,sj:vSj,team:vTeam,kb:vKb,gm:vGm,oc:vOc,rj:vRj,jp:vJp,yg:vYg,trial:vTrial,pr:vPr,jm:vJm}[view]||vVillage;
  let inner;try{inner=subNav()+body();}catch(e){console.error(e);inner='<div class="card"><b>화면을 그리는 중 문제가 생겼어요.</b><p class="muted">'+esc(String(e&&e.message||e))+'</p><button class="btn sm" data-view="home">환수 화면으로</button></div>';}
  const sv0=document.getElementById('vview'),ks=sv0&&view==='village'?[sv0.scrollLeft,sv0.scrollTop]:null,wy=window.scrollY,same=S._lastView===view;if(!same&&view==='village')S._vEnter=1;S._lastView=view;
  patchHTML(app,header()+'<main class="v-'+view+'">'+inner+'</main>'+resultOverlay()+errandOverlay(),!same);
@@ -2936,12 +2942,12 @@ async function igReissue(aid,code){const a=(AS.list||[]).find(x=>x.id===aid);if(
    toast('새 코드: '+nc+' (유저의 발급한 코드 목록에도 바뀌어 들어갔어요)');await AD.loadList();}catch(e){toast('재발급 실패: '+(e&&e.message||e));}});}
 /* ================= 운영자 사이트 ================= */
 const AS={tab:'users',tgt:null,list:null,eggs:null,logs:null,newPw:'',codeGen:'',slot:0};
-const ADM_GROUPS=[['user','유저','users',[['users','유저 관리'],['make','계정 만들기',1]]],['gift','보상·코드','gift',[['mail','우편'],['eggs','알 코드'],['lib','인게임 코드'],['tools','코드 테스트'],['att','출석 보상'],['pass','월정액'],['sup','후원 페이지']]],['cont','콘텐츠','cont',[['boss','월드보스'],['tower','구천탑'],['event','이벤트·공지'],['shop','상점 설정'],['rcp','제작소 레시피'],['cols','컬렉션'],['pvpcfg','대전 설정'],['dgcfg','도깨비 야행'],['krcfg','근두운 질주'],['ltcfg','복권'],['sjcfg','삼재여의주'],['rjcfg','환수장단'],['tmcfg','단체전'],['kbcfg','깐부대전'],['gmcfg','귀문방어전'],['occfg','원카드'],['ygcfg','요계원정대'],['spay','시즌 보상']]],['log','기록·관리','log',[['backup','수동 저장 복구'],['gb','방명록 기록'],['giftlog','선물 기록'],['logs','변경 기록'],['reset','전체 초기화',1]]]];
+const ADM_GROUPS=[['user','유저','users',[['users','유저 관리'],['make','계정 만들기',1]]],['gift','보상·코드','gift',[['mail','우편'],['eggs','알 코드'],['lib','인게임 코드'],['tools','코드 테스트'],['att','출석 보상'],['pass','월정액'],['sup','후원 페이지']]],['cont','콘텐츠','cont',[['boss','월드보스'],['tower','구천탑'],['event','이벤트·공지'],['shop','상점 설정'],['rcp','제작소 레시피'],['cols','컬렉션'],['pvpcfg','대전 설정'],['dgcfg','도깨비 야행'],['krcfg','근두운 질주'],['ltcfg','복권'],['sjcfg','삼재여의주'],['rjcfg','환수장단'],['tmcfg','단체전'],['kbcfg','깐부대전'],['gmcfg','귀문방어전'],['occfg','원카드'],['ygcfg','요계원정대'],['spay','시즌 보상']]],['log','기록·관리','log',[['backup','수동 저장 복구'],['gb','방명록 기록'],['giftlog','선물 기록'],['coinlog','코인 기록'],['logs','변경 기록'],['reset','전체 초기화',1]]]];
 function admGroups(){return ADM_GROUPS.map(([g,n,ic,tabs])=>[g,n,ic,tabs.filter(t=>!t[2]||isMain())]);}
 function admGroupOf(tab){const G=admGroups().find(x=>x[3].some(t=>t[0]===tab));return G?G[0]:'user';}
 function adminHeader(){const G=admGroups(),cg=admGroupOf(AS.tab),cur=G.find(x=>x[0]===cg);
  return '<header class="sky"><div class="bar"><span class="logo">환수 운영자</span><nav class="main admgrp" aria-label="운영자 메뉴">'+G.map(([g,n,ic,tabs])=>'<button data-xtab="'+tabs[0][0]+'" class="'+(cg===g?'on':'')+'"><img class="px" src="i/adm/hd/ag_'+ic+'.png" alt="" onerror="this.style.display=\'none\'">'+n+'</button>').join('')+'</nav><a class="btn sm" href="index.html?test" target="_blank" rel="noopener" style="background:#f0c75e;color:#3a2414" title="실제 서버와 상관없는 가짜 계정으로 유저 화면을 시험해요">🧪 테스트 모드</a><span style="color:#fff8e6;font-size:13px">'+esc(acc.nick||acc.id)+' ('+(isMain()?'메인 운영자':'보조 운영자')+')</span><button class="btn ghost sm" data-a2="logout">로그아웃</button></div><nav class="admsub" aria-label="세부 메뉴">'+cur[3].map(([k,n])=>'<button data-xtab="'+k+'" class="'+(AS.tab===k?'on':'')+'">'+n+'</button>').join('')+'</nav></header>';}
-function adminBody(){return {ygcfg:aYgCfg,users:aUsers,make:aMake,eggs:aEggs,mail:aMail,boss:aBoss,tower:aTower,lib:aLib,event:aEvent,tools:aTools,logs:aLogs,reset:aReset,shop:aShop,rcp:aRcp,cols:aCols,gb:aGb,giftlog:aGiftLog,backup:aBackup,att:aAtt,pass:aPass,sup:aSup,pvpcfg:aPvpCfg,dgcfg:aDgCfg,krcfg:aKrCfg,ltcfg:aLtCfg,sjcfg:aSjCfg,tmcfg:aTmCfg,kbcfg:aKbCfg,gmcfg:aGmCfg,occfg:aOcCfg,rjcfg:aRjCfg,spay:aSpay}[AS.tab]();}
+function adminBody(){return {coinlog:aCoinLog,ygcfg:aYgCfg,users:aUsers,make:aMake,eggs:aEggs,mail:aMail,boss:aBoss,tower:aTower,lib:aLib,event:aEvent,tools:aTools,logs:aLogs,reset:aReset,shop:aShop,rcp:aRcp,cols:aCols,gb:aGb,giftlog:aGiftLog,backup:aBackup,att:aAtt,pass:aPass,sup:aSup,pvpcfg:aPvpCfg,dgcfg:aDgCfg,krcfg:aKrCfg,ltcfg:aLtCfg,sjcfg:aSjCfg,tmcfg:aTmCfg,kbcfg:aKbCfg,gmcfg:aGmCfg,occfg:aOcCfg,rjcfg:aRjCfg,spay:aSpay,prcfg:prAdmH,jmcfg:jmAdmH}[AS.tab]();}
 const roleN={main:'메인',sub:'보조',player:'플레이어'};
 const VIEWN={village:'마을',home:'성장',train:'수련·심부름',gear:'장비',bag:'가방',shop:'상점',dex:'도감',pvp:'대전',team:'단체전',kb:'깐부대전',sj:'삼재여의주',boss:'토벌',tower:'구천탑',xmas:'설화 던전',guest:'전용 공간',code:'코드',mail:'우편',support:'후원',visit:'마을 구경'};
 function viewIc(v){const n=NAV.find(x=>x[0]===v);return n?n[2]:({home:'nav_grow',train:'nav_tower',pvp:'nav_pvp',team:'nav_team',kb:'nav_team',dgn:'nav_dgn',kr:'nav_kr',sj:'nav_sj',gm:'nav_tower',support:'nav_support',xmas:'nav_event',guest:'nav_portal',code:'nav_settings',mail:'nav_mail',visit:'nav_village'})[v]||'nav_village';}
@@ -4558,7 +4564,7 @@ function aKrCfg(){const C=krCfg(),main=isMain(),wk=AS.krwk||weekKey(now()),RK=KR
 function admOpenRow(k,on){const nm=({kr:'근두운 질주',lt:'복권',dg:'도깨비 야행',sj:'삼재여의주',tm:'단체전',kb:'깐부대전',gm:'귀문방어전',oc:'원카드',rj:'환수장단',jp:'별구름 너머',yg:'요계원정대'})[k];return '<div class="admopen '+(on?'on':'')+'"><div><b>'+(on?'열려 있어요':'닫혀 있어요')+'</b><small>'+(on?'유저 메뉴에 '+nm+'이(가) 보여요.':'유저 메뉴에서 숨겨져 있어요. (테스트 모드에서는 항상 보여요)')+'</small></div>'+(isMain()?'<button class="btn '+(on?'red':'teal')+'" data-x="openTgl" data-k="'+k+'">'+(on?'닫기':'열기')+'</button>':'')+'</div>';}
 MAIN_ONLY.add('krSave');MAIN_ONLY.add('krDel');MAIN_ONLY.add('krSettle');MAIN_ONLY.add('openTgl');
 Object.assign(AD,{
- async openTgl(b){const k=b.dataset.k,C=k==='kr'?krCfg():k==='lt'?ltCfg():k==='sj'?sjCfg():k==='tm'?tmCfg():k==='kb'?kbCfg():k==='gm'?gmCfg():k==='oc'?ocCfg():k==='rj'?rjCfg():k==='jp'?jpCfg():k==='yg'?ygCfg():dgCfg(),on=!C.open;cfg[k]=Object.assign({},cfg[k]||{},{open:on?1:0});await saveGlobal(({kr:'근두운 질주',lt:'복권',dg:'도깨비 야행',sj:'삼재여의주',tm:'단체전',kb:'깐부대전',gm:'귀문방어전',oc:'원카드',rj:'환수장단',jp:'별구름 너머',yg:'요계원정대'})[k]+(on?' 열기':' 닫기'));render();},
+ async openTgl(b){const k=b.dataset.k,C=k==='kr'?krCfg():k==='lt'?ltCfg():k==='sj'?sjCfg():k==='tm'?tmCfg():k==='kb'?kbCfg():k==='gm'?gmCfg():k==='oc'?ocCfg():k==='rj'?rjCfg():k==='jp'?jpCfg():k==='yg'?ygCfg():k==='pr'?prCfg():dgCfg(),on=!C.open;cfg[k]=Object.assign({},cfg[k]||{},{open:on?1:0});await saveGlobal(({kr:'근두운 질주',lt:'복권',dg:'도깨비 야행',sj:'삼재여의주',tm:'단체전',kb:'깐부대전',gm:'귀문방어전',oc:'원카드',rj:'환수장단',jp:'별구름 너머',yg:'요계원정대'})[k]+(on?' 열기':' 닫기'));render();},
  krDef(){const o=(cfg.kr&&cfg.kr.open)||0;cfg.kr={open:o};render();toast('기본값을 불러왔어요. [저장]을 눌러야 적용돼요.');},
  async krSave(){const g=id=>Math.max(0,+document.getElementById(id).value||0),T=[0,1,2,3,4],mf=document.getElementById('krMF').value;
   const off=KR_MUTS.filter(k=>!Array.from(document.querySelectorAll('.krMOn')).some(x=>x.value===k&&x.checked));
@@ -7018,6 +7024,15 @@ const JP_P={
  e:{scr:24,g:1700,vj:620,vx:230,dy:[50,92],gap:[40,230],pw:[110,190],mv:.12,ob:[.14,.2,.26],ps:150,pi:[3.4,2.6],seed:20261206},
  m:{scr:36,g:1700,vj:640,vx:240,dy:[66,108],gap:[60,300],pw:[84,150],mv:.2,ob:[.22,.3,.36],ps:210,pi:[2.8,2.0],seed:20261207},
  h:{scr:48,g:1700,vmin:300,vmax:860,vx:260,ct:.62,dy:[70,165],gap:[70,360],pw:[64,120],mv:.22,ob:[.26,.36,.46],ps:255,pi:[2.4,1.7],seed:20261208}};
+/* 돌연변이 (v296): 중간 1개 · 어려움 2개 · 주마다 바뀌고 한 주 동안 모두 같아요 · 1개당 별구름 보상 +10% */
+const JP_MU={wind:['돌풍','공중에 있을 때 바람이 좌우로 번갈아 밀어요','🌬️'],float:['둥실','중력이 약해져 모든 움직임이 느릿느릿해요 (점프 궤적은 그대로)','🪶'],ice:['빙판','발판이 미끄러워 착지해도 주르륵 미끄러져요','🧊'],
+ crumble:['부서지는 구름','발판을 밟고 잠시 뒤 사라져요 (3초 뒤 다시 생겨요)','☁️'],fog:['밤안개','환수 주변만 보여요','🌫️'],fury:['성난 장애물','장애물이 더 자주, 더 빠르게 공격하고 폭발 범위가 넓어져요','💢'],
+ meteor:['별똥별','하늘에서 별똥별이 떨어져요 (떨어질 자리에 먼저 표시돼요)','☄️'],blink:['깜빡 구름','일부 발판이 주기적으로 깜빡이며 잠깐 사라져요','✨'],mirror:['뒤죽박죽','좌우 방향키가 반대로 움직여요','🔄'],heavy:['휘청','맞으면 더 멀리, 더 오래 밀려나요','💫']};
+const JP_MU_FROM='2026-12-13'; /* 이 주(일요일 오전 6시)부터 돌연변이 시작 */
+const JP_MUN={m:1,h:2},JP_MUB=.1,JP_CR={m:1.4,h:1.8};
+function jpMuOf(d,wk){wk=wk||weekKey(now());if(!JP_MUN[d]||jpCfg().mu===0||wk<JP_MU_FROM)return[];let h=2166136261;for(const c of wk+'|'+d){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0;}
+ const K=Object.keys(JP_MU),out=[];for(let g=0;out.length<JP_MUN[d]&&g<99;g++){h=(Math.imul(h^(h>>>13),1103515245)+12345)>>>0;const k=K[h%K.length];if(!out.includes(k))out.push(k);}return out;}
+const jpMuChips=L=>L.map(k=>'<span class="jpmu">'+jpImgTag('mu_'+k+'.png','jpmui','<em>'+JP_MU[k][2]+'</em>')+'<b>'+JP_MU[k][0]+'</b><i>'+JP_MU[k][1]+'</i></span>').join('');
 /* 별구름: 꼬리→머리 (파군·무곡·염정·문곡·녹존·거문·탐랑 3단계) */
 const JP_SC=[{no:694,n:'파군',el:'metal'},{no:689,n:'무곡',el:'wood'},{no:684,n:'염정',el:'earth'},{no:679,n:'문곡',el:'water'},{no:674,n:'녹존',el:'fire'},{no:669,n:'거문',el:'yy'},{no:664,n:'탐랑',el:'yy'}];
 const JP_SCF=[.055,.13,.23,.35,.49,.65,.83],JP_SCM=[.4,.6,.8,1,1.2,1.4,1.6];
@@ -7098,42 +7113,52 @@ function jpSnd(k){if(!SFX||SFX.muted)return;try{const A=JPV.ac||(JPV.ac=new (win
  o.type=S[0];o.frequency.setValueAtTime(S[1],t);o.frequency.exponentialRampToValueAtTime(S[2],t+S[3]);g.gain.setValueAtTime(S[4],t);g.gain.exponentialRampToValueAtTime(.001,t+S[3]+.05);o.start(t);o.stop(t+S[3]+.08);}catch(e){}}
 /* ---------- 게임 ---------- */
 function jpRep(){try{const r=repPet();if(r&&r.p)return r.p;}catch(e){}return acc.slots.find(Boolean)||null;}
-function jpNew(d,resume){const M=jpMap(d),P=JP_P[d],G={d,M,P,x:JP_W/2-14,y:98,vx:0,vy:0,w:28,h:30,on:null,face:1,t:0,best:98,charge:0,stun:0,proj:[],fx:[],hist:0,lastLand:98,cl:0,pause:0,msg:null};
+function jpNew(d,resume){const M=jpMap(d),mu={};(JPV.muT||jpMuOf(d)).forEach(k=>{if(JP_MU[k])mu[k]=1;});let P=JP_P[d];if(mu.float){const r=Math.sqrt(.7);P=Object.assign({},P,{g:P.g*.7,vx:P.vx*r,fz:r},P.vj?{vj:P.vj*r}:{},P.vmin?{vmin:P.vmin*r,vmax:P.vmax*r}:{});}
+ const G={d,M,P,mu,crT:new Map(),x:JP_W/2-14,y:98,vx:0,vy:0,w:28,h:30,on:null,face:1,t:0,best:98,charge:0,stun:0,proj:[],fx:[],hist:0,lastLand:98,cl:0,pause:0,msg:null};
  if(resume){G.x=resume.x;G.y=resume.y;G.t=resume.t||0;G.best=resume.h||G.y;}return G;}
 function jpPfPos(p,t){if(!p.mv)return{x:p.x,y:p.y};const m=p.mv,s=Math.sin(t*6.283/m.per+m.ph);if(m.t==='h')return{x:Math.max(8,Math.min(JP_W-8-p.w,p.x+s*m.amp)),y:p.y};if(m.t==='v')return{x:p.x,y:p.y+s*m.amp};if(m.t==='m')return{x:Math.max(8,Math.min(JP_W-8-p.w,p.x+s*m.amp)),y:p.y+Math.cos(t*6.283/m.per+m.ph)*m.amp*.4};return{x:p.x,y:p.y};}
 const jpPfOn=(p,t)=>!p.mv||p.mv.t!=='f'||((t/p.mv.per+p.mv.ph/6.283)%1)<.66;
+/* 부서지는 구름: 밟은 뒤 JP_CR초 지나면 3초 동안 사라져요 */
+function jpGone(G,p,T){if(!G||!G.mu||p.gnd||p.goalpf)return 0;let r=0;
+ if(G.mu.blink&&!p.mv&&p.i%4===1){const ph=(T/3.2+p.i*.37)%1;r=ph>.7?1:ph>.55?(ph-.55)/.15*.5:0;}
+ if(G.mu.crumble){const t0=G.crT.get(p);if(t0!=null){const C=JP_CR[G.d]||1.5;if(T>t0+C+3)G.crT.delete(p);else r=Math.max(r,T>t0+C?1:(T-t0)/C*.5);}}return r;}
 function jpStep(G,dt,K){const P=G.P,M=G.M,hard=G.d==='h';G.t+=dt;const T=G.t;if(G.stun>0)G.stun-=dt;
- const L=K.l&&!K.r,Rt=K.r&&!K.l,ground=!!G.on;
+ const mr=G.mu&&G.mu.mirror,L=mr?K.r&&!K.l:K.l&&!K.r,Rt=mr?K.l&&!K.r:K.r&&!K.l,ground=!!G.on;
  /* 서 있는 발판 따라 움직이기 */
  if(G.on&&G.on.mv){const a=jpPfPos(G.on,T-dt),b=jpPfPos(G.on,T);G.x+=b.x-a.x;G.y+=b.y-a.y;if(!jpPfOn(G.on,T)){G.on=null;}}
- if(!hard){if(G.stun<=0){const tv=L?-P.vx:Rt?P.vx:0;G.vx+=(tv-G.vx)*Math.min(1,dt*(ground?16:7));if(L)G.face=-1;if(Rt)G.face=1;}
+ if(G.on&&G.mu.crumble&&!G.on.gnd&&!G.on.goalpf&&!G.crT.has(G.on))G.crT.set(G.on,T);if(G.on&&jpGone(G,G.on,T)>=1)G.on=null;
+ const ice=G.mu.ice&&ground;
+ if(!hard){if(G.stun<=0){const tv=L?-P.vx:Rt?P.vx:0;G.vx+=(tv-G.vx)*Math.min(1,dt*(ice?2.2:ground?16:7));if(L)G.face=-1;if(Rt)G.face=1;}
   if(K.j&&ground&&G.stun<=0){G.vy=P.vj;G.on=null;jpSnd('jump');G.fx.push({k:'jump',x:G.x+G.w/2,y:G.y,t:0});}}
- else{if(ground&&G.stun<=0){if(K.j){G.charge=Math.min(P.ct,G.charge+dt);G.vx=0;if(L)G.face=-1;if(Rt)G.face=1;if(Math.random()<.2)jpSnd('charge');}
+ else{if(ground&&G.stun<=0){if(K.j){G.charge=Math.min(P.ct,G.charge+dt);G.vx=ice?G.vx*Math.max(0,1-dt*2.5):0;if(L)G.face=-1;if(Rt)G.face=1;if(Math.random()<.2)jpSnd('charge');}
    else if(G.charge>0){const f=G.charge/P.ct;G.vy=P.vmin+(P.vmax-P.vmin)*f;G.vx=L?-P.vx:Rt?P.vx:0;if(G.vx)G.face=Math.sign(G.vx);G.charge=0;G.on=null;jpSnd('jump');G.fx.push({k:'jump',x:G.x+G.w/2,y:G.y,t:0});}
-   else{const tv=L?-120:Rt?120:0;G.vx=tv;if(L)G.face=-1;if(Rt)G.face=1;}}}
- if(!G.on){G.vy-=P.g*dt;if(G.vy<-1100)G.vy=-1100;}
+   else{const tv=(L?-120:Rt?120:0)*(P.fz||1);G.vx=ice?G.vx+(tv-G.vx)*Math.min(1,dt*2.5):tv;if(L)G.face=-1;if(Rt)G.face=1;}}}
+ if(!G.on){G.vy-=P.g*dt;if(G.vy<-1100*(P.fz||1))G.vy=-1100*(P.fz||1);}
+ G.wind=G.mu.wind?Math.sin(T*6.283/7)*(hard?55:80):0;if(G.wind&&!G.on)G.x+=G.wind*dt;
  const ox=G.x,oy=G.y;G.x+=G.vx*dt;G.y+=G.vy*dt;
  /* 벽 */
  if(G.x<0){G.x=0;G.vx=hard?-G.vx*.5:0;}if(G.x+G.w>JP_W){G.x=JP_W-G.w;G.vx=hard?-G.vx*.5:0;}
  /* 발판 */
  const wasOn=G.on;G.on=null;let landed=null;
- for(const p of M.pf){if(Math.abs(p.y-G.y)>260)continue;if(!jpPfOn(p,T))continue;const q=jpPfPos(p,T),top=q.y,bot=q.y-p.h;
+ for(const p of M.pf){if(Math.abs(p.y-G.y)>260)continue;if(!jpPfOn(p,T)||jpGone(G,p,T)>=1)continue;const q=jpPfPos(p,T),top=q.y,bot=q.y-p.h;
   const ovx=G.x+G.w>q.x+2&&G.x<q.x+p.w-2;if(!ovx)continue;
   if(G.vy<=0&&oy>=top-1&&G.y<=top){G.y=top;landed=p;}
   else if(hard&&!p.gnd){/* 단단한 발판: 머리·옆 부딪힘 */
    if(G.vy>0&&oy+G.h<=bot+1&&G.y+G.h>bot){G.y=bot-G.h;G.vy=0;}
    else if(G.y+G.h>bot+2&&G.y<top-2){if(ox+G.w<=q.x+1){G.x=q.x-G.w;G.vx=-G.vx*.5;}else if(ox>=q.x+p.w-1){G.x=q.x+p.w;G.vx=-G.vx*.5;}}}}
  if(landed){const fall=G.lastLand-G.y;if(!wasOn){if(fall>JP_SH*.8){jpSnd('big');G.fx.push({k:'bigland',x:G.x+G.w/2,y:G.y,t:0});}else{jpSnd('land');G.fx.push({k:'land',x:G.x+G.w/2,y:G.y,t:0});}}
-  G.on=landed;G.vy=0;if(!hard||!wasOn)G.vx=hard?0:G.vx;G.lastLand=G.y;if(G.y>G.best)G.best=G.y;
+  G.on=landed;G.vy=0;if(!hard||!wasOn)G.vx=hard?(G.mu.ice&&!wasOn?G.vx*.5:G.mu.ice?G.vx:0):G.vx;G.lastLand=G.y;if(G.y>G.best)G.best=G.y;
   if(hard&&!landed.mv&&!wasOn)jpSaveRun(G);}
  if(G.y<0){G.y=0;G.vy=0;}
  /* 장애물 */
- for(const o of M.obs){if(Math.abs(o.y-G.y)>JP_SH*1.2)continue;const ph=((T+o.ph)%o.iv)/o.iv;
-  if(o.t==='s'){const k=Math.floor((T+o.ph)/o.iv);if(o.k!==k){o.k=k;G.proj.push({x:o.side>0?o.x:o.x+48,y:o.y+16,vx:-o.side*P.ps*(1+jpZone(M,o.y)*.03),el:o.el,no:o.no,t:0});}}
+ const fu=G.mu.fury?1:0;for(const o of M.obs){if(Math.abs(o.y-G.y)>JP_SH*1.2)continue;const iv=o.iv*(fu?.75:1),ph=((T+o.ph)%iv)/iv;
+  if(o.t==='s'){const k=Math.floor((T+o.ph)/iv);if(o.k!==k){o.k=k;G.proj.push({x:o.side>0?o.x:o.x+48,y:o.y+16,vx:-o.side*P.ps*(fu?1.3:1)*(1+jpZone(M,o.y)*.03),el:o.el,no:o.no,t:0});}}
   else if(o.t==='r'){o.st=ph>.72?'up':ph>.52?'warn':'';if(o.st==='up'){const q=jpPfPos(M.pf[o.pid],T);if(G.on===M.pf[o.pid]||Math.abs(G.y-q.y)<6&&G.x+G.w>q.x&&G.x<q.x+p_w(M,o)){jpHit(G,G.x+G.w/2<q.x+o.w/2?-1:1,520,'hit');}}}
-  else if(o.t==='b'){o.st=ph>.86?'boom':ph>.66?'warn':'';const k=Math.floor((T+o.ph)/o.iv);if(o.st==='boom'&&o.bk!==k){o.bk=k;jpSnd('boom');G.fx.push({k:'boom',x:o.x,y:o.y,t:0});const cx=G.x+G.w/2,cy=G.y+G.h/2,dx=cx-o.x,dy=cy-o.y;
-    if(dx*dx+dy*dy<105*105){G.on=null;G.stun=.4;G.vx=Math.sign(dx||1)*320;G.vy=dy>=0?1000:-620;G.fx.push({k:'hit',x:cx,y:cy,t:0});}}}}
+  else if(o.t==='b'){o.st=ph>.86?'boom':ph>.66?'warn':'';const k=Math.floor((T+o.ph)/iv);if(o.st==='boom'&&o.bk!==k){o.bk=k;jpSnd('boom');G.fx.push({k:'boom',x:o.x,y:o.y,t:0});const cx=G.x+G.w/2,cy=G.y+G.h/2,dx=cx-o.x,dy=cy-o.y;
+    const br=fu?125:105;if(dx*dx+dy*dy<br*br){G.on=null;G.stun=.4;G.vx=Math.sign(dx||1)*320;G.vy=dy>=0?1000:-620;G.fx.push({k:'hit',x:cx,y:cy,t:0});}}}}
  for(const pr of G.proj){pr.x+=pr.vx*dt;pr.t+=dt;const cx=G.x+G.w/2,cy=G.y+G.h/2;if(!pr.dead&&Math.abs(pr.x-cx)<G.w/2+9&&Math.abs(pr.y-cy)<G.h/2+9){pr.dead=1;jpHit(G,Math.sign(pr.vx),380,'hit');}if(pr.x<-40||pr.x>JP_W+40)pr.dead=1;}
+ if(G.mu.meteor){G.mets=G.mets||[];G.mt=(G.mt==null?2.5:G.mt)-dt;if(G.mt<=0){G.mt=(hard?3:3.6)+Math.random()*1.2;G.mets.push({x:Math.max(24,Math.min(JP_W-24,G.x+G.w/2+(Math.random()-.5)*260)),y:G.y+JP_SH*.7,w:hard?1:.85});}
+  const mx=G.x+G.w/2,my=G.y+G.h/2;for(const m of G.mets){if(m.w>0){m.w-=dt;continue;}m.y-=640*dt;if(!m.dead&&Math.abs(m.x-mx)<G.w/2+12&&Math.abs(m.y-my)<G.h/2+14){m.dead=1;jpHit(G,Math.sign(mx-m.x)||1,300,'hit');}if(m.y<G.y-JP_SH)m.dead=1;}G.mets=G.mets.filter(m=>!m.dead);}
  G.proj=G.proj.filter(p=>!p.dead);G.fx=G.fx.filter(f=>(f.t+=dt)<.6);
  /* 별구름 · 골인 */
  const cx=G.x+G.w/2,cy=G.y+G.h/2;
@@ -7145,9 +7170,9 @@ const JP_PJN={110:'ob_dust.gif',80:'ob_leaf.gif',95:'pj_acorn.gif',148:'pj_sunri
 const JP_PJE={fire:'pj_fire.gif',water:'pj_water.gif',metal:'pj_metal.gif',wood:'pj_acorn.gif',earth:'ob_dust.gif',yang:'pj_sun.gif',yin:'pj_moon.gif',yy:'pj_sun.gif'};
 const JP_SPIN={'pj_shuriken.gif':1,'pj_card.gif':1,'pj_sunring.gif':1,'pj_candy.gif':1};
 function jpPj(pr){let n=JP_PJN[pr.no];if(!n){if(pr.no>=644&&pr.no<=661)n='pj_card.gif';else if(pr.no>=600&&pr.no<=620)n=(pr.no%2===0?'pj_candy.gif':'pj_laser.gif');else n=JP_PJE[pr.el]||'pj_sun.gif';}return{n,spin:!!JP_SPIN[n],sz:n==='pj_laser.gif'?34:n==='ob_dust.gif'?30:26};}
-function jpHit(G,dir,pow,k){if(G.stun>0)return;G.on=null;G.stun=.35;G.vx=dir*pow;G.vy=260;jpSnd('hit');G.fx.push({k,x:G.x+G.w/2,y:G.y+G.h/2,t:0});}
+function jpHit(G,dir,pow,k){if(G.stun>0)return;const hv=G.mu&&G.mu.heavy;G.on=null;G.stun=hv?.55:.35;G.vx=dir*pow*(hv?1.4:1);G.vy=hv?340:260;jpSnd('hit');G.fx.push({k,x:G.x+G.w/2,y:G.y+G.h/2,t:0});}
 /* 별구름 열기 (세 맵 공유 · 주 1회) */
-function jpCloud(G,i){const J=jpAcc();if(J.sc[i])return;const S=JP_SC[i],R=JP_SCR[G.d],m=JP_SCM[i],rr=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function jpCloud(G,i){const J=jpAcc();if(J.sc[i])return;const S=JP_SC[i],R=JP_SCR[G.d],m=JP_SCM[i]*(1+JP_MUB*Object.keys(G.mu||{}).length),rr=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
  const coins=Math.max(1,Math.round(rr(R.c[0],R.c[1])*m)),ki=Math.max(1,Math.round(rr(R.k[0],R.k[1])*m)),sh=Math.random()<R.sh*m?1:0;
  acc.coins+=coins;acc.inv[KI[S.el]]=(acc.inv[KI[S.el]]||0)+ki;if(sh)acc.inv.star_shard=(acc.inv.star_shard||0)+1;
  J.sc[i]={d:G.d,at:Date.now(),c:coins,k:ki,s:sh};jpSnd('cloud');G.fx.push({k:'open',x:G.M.sc[i].x,y:G.M.sc[i].y,t:0});
@@ -7183,6 +7208,7 @@ function vJp(){if(!jpOpen())return krClosed('별구름 너머');const J=jpAcc(),
  if(!rjPc())h+='<div class="jpwarn">별구름 너머는 PC(키보드)에서만 할 수 있어요. 랭킹과 별구름 보상도 PC에서만 받을 수 있어요.</div>';
  if(free)h+='<div class="jpfree">이번 주는 연습 주간이에요 · 랭킹 보상은 없고, 별구름 보상은 받을 수 있어요</div>';
  h+='<div class="jpcards">'+JP_DS.map(k=>{const b=J.best[k],P=JP_P[k];return '<button class="jpdc'+(d===k?' on':'')+'" data-jpd="'+k+'">'+jpImgTag('card_'+({e:'easy',m:'normal',h:'hard'})[k]+'.webp','jpdci','<span class=jpdci-fb></span>')+'<b>'+JP_DN[k]+'</b><small>'+P.scr+'화면 · '+(k==='h'?'기 모아 점프 · 자동 저장':'바로 점프 · 저장 없음')+'</small><i>'+(b?(b.cl?'클리어 '+jpTime(b.t):'최고 '+b.h+'m'):'기록 없음')+'</i></button>';}).join('')+'</div>';
+ const MU=jpMuOf(d,wk);h+='<div class="jpmub"><b>이번 주 돌연변이 · '+JP_DN[d]+'</b>'+(MU.length?'<small>일요일 오전 6시에 바뀌어요 · 이번 주 모두 같아요 · 별구름 보상 +'+Math.round(JP_MUB*MU.length*100)+'%</small><div class="jpmul">'+jpMuChips(MU)+'</div>':'<small>'+(!JP_MUN[d]?'쉬움은 돌연변이가 없어요 · 중간 1개 · 어려움 2개':wk<JP_MU_FROM?'다음 주(일요일 오전 6시)부터 매주 무작위 돌연변이가 붙어요 · 중간 1개 · 어려움 2개 · 1개당 별구름 보상 +10%':'이번 주는 돌연변이가 없어요')+'</small>')+'</div>';
  const sv=d==='h'&&J.sv&&J.sv.wk===wk?J.sv:null;
  h+='<div class="jpgo">'+(sv?'<button class="btn teal" data-jpgo="resume">이어하기 · '+jpM(sv.y)+'m · '+jpTime(sv.t*1000)+'</button><button class="btn soft" data-jpgo="new">처음부터</button>':'<button class="btn teal" data-jpgo="new" '+(rjPc()?'':'disabled')+'>'+JP_DN[d]+' 시작</button>')+'</div>';
  h+='<div class="jpkeys">'+(d==='h'?'<b>조작</b> ←→ 걷기 · 스페이스를 꾹 눌러 힘을 모으고 떼면 점프 (뗄 때 누른 방향으로) · 공중에서는 방향을 못 바꿔요 · Esc 멈춤':'<b>조작</b> ←→ 이동 · 스페이스/↑ 점프 · 공중에서도 좌우 조절 · 발판 아래에서 뚫고 올라갈 수 있어요 · Esc 멈춤')+'</div>';
@@ -7218,23 +7244,28 @@ function jpDraw(G){const cv=document.getElementById('jpcv');if(!cv)return;const 
  drawBg(z0,1);if(a>0&&z1!==z0)drawBg(z1,a);
  x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,0,ox,Hh);x.fillRect(ox+JP_W*s,0,ox,Hh);
  /* 발판 */
- const T=G.t;for(const p of M.pf){if(p.y<cam-60||p.y>cam+vh+60)continue;const q=jpPfPos(p,T),on=jpPfOn(p,T);x.globalAlpha=on?1:.28;jpDrawPf(x,p,sx(q.x),sy(q.y),p.w*s,Math.max(p.h,18)*s);x.globalAlpha=1;}
+ const T=G.t;for(const p of M.pf){if(p.y<cam-60||p.y>cam+vh+60)continue;const q=jpPfPos(p,T),gn=jpGone(G,p,T),on=jpPfOn(p,T)&&gn<1,sh=gn>.25&&gn<1?Math.sin(T*60)*2.5*s:0;x.globalAlpha=on?(gn>0?1-gn*.5:1):.22;jpDrawPf(x,p,sx(q.x)+sh,sy(q.y),p.w*s,Math.max(p.h,18)*s);x.globalAlpha=1;}
  /* 장애물 */
  for(const o of M.obs){if(o.y<cam-80||o.y>cam+vh+80)continue;
   if(o.t==='r'){const q=jpPfPos(M.pf[o.pid],T);if(o.st){const T=jpTrim(o.st==='up'?'ob_rock.gif':'ob_rock_warn.gif');if(T){const n=Math.max(1,Math.round(o.w/(o.st==='up'?34:56))),bw=o.w/n,bh=bw*T.sh/T.sw;for(let i=0;i<n;i++)x.drawImage(T.im,T.sx,T.sy,T.sw,T.sh,sx(q.x+i*bw),sy(q.y)-bh*s+(o.st==='up'?2:bh*s*.5),bw*s,bh*s);}else{x.fillStyle=o.st==='up'?'#8a5a2a':'rgba(255,80,40,.45)';const n=Math.max(3,Math.floor(o.w/18));for(let i=0;i<n;i++){const bx=sx(q.x+i*o.w/n),bw=o.w/n*s;x.beginPath();x.moveTo(bx,sy(q.y));x.lineTo(bx+bw/2,sy(q.y)-(o.st==='up'?26:8)*s);x.lineTo(bx+bw,sy(q.y));x.fill();}}}}
   if(o.t==='b'){const bx=sx(o.x),by=sy(o.y);if(o.st!=='boom'){const im=jpI('ob_bomb.gif');const pulse=o.st==='warn'?1+.15*Math.sin(T*30):1;if(im)x.drawImage(im,bx-18*s*pulse,by-18*s*pulse,36*s*pulse,36*s*pulse);else{x.fillStyle=o.st==='warn'?'#ff5030':'#ff9a3d';x.beginPath();x.arc(bx,by,14*s*pulse,0,7);x.fill();x.strokeStyle='#5a2a10';x.lineWidth=2;x.stroke();}}
    if(o.st==='warn'){const w=jpI('ob_warn.gif');if(w)x.drawImage(w,bx-10*s,by-46*s,20*s,20*s);else{x.fillStyle='#ffd84a';x.font='bold '+Math.round(20*s)+'px sans-serif';x.textAlign='center';x.fillText('!',bx,by-26*s);}}}}
  for(const pr of G.proj){const pk=jpPj(pr),im=jpI(pk.n),px=sx(pr.x),py=sy(pr.y),sz=(pk.sz||26)*s;if(im){x.save();x.translate(px,py);if(pk.spin)x.rotate(pr.t*9);if(pr.vx>0&&!pk.spin)x.scale(-1,1);x.drawImage(im,-sz/2,-sz/2,sz,sz);x.restore();}else{const g=x.createRadialGradient(px,py,1,px,py,11*s);g.addColorStop(0,'#fff');g.addColorStop(.5,JP_EC[pr.el]||'#fff');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,11*s,0,7);x.fill();}}
+ for(const m of (G.mets||[])){const X=sx(m.x);if(m.w>0){x.fillStyle='rgba(255,90,60,'+(.35+.3*Math.sin(T*25))+')';x.fillRect(X-14*s,0,28*s,Hh);x.fillStyle='#ffd84a';x.font='bold '+Math.round(22*s)+'px sans-serif';x.textAlign='center';x.fillText('!',X,28*s);}
+  else{const Y=sy(m.y),g=x.createLinearGradient(X,Y-70*s,X,Y);g.addColorStop(0,'rgba(255,240,180,0)');g.addColorStop(1,'rgba(255,220,120,.9)');x.fillStyle=g;x.fillRect(X-6*s,Y-70*s,12*s,70*s);x.fillStyle='#fff6c8';x.beginPath();x.arc(X,Y,11*s,0,7);x.fill();x.strokeStyle='#ff9a3d';x.lineWidth=2;x.stroke();}}
  /* 별구름 · 골인 */
  const J=jpAcc();for(const c of M.sc){if(c.y<cam-60||c.y>cam+vh+60)continue;if(!J.sc[c.i]){const im=jpI('sc_idle.gif'),bob=Math.sin(T*2+c.i)*4;if(im)x.drawImage(im,sx(c.x)-30*s,sy(c.y)-30*s+bob,60*s,60*s);else{x.fillStyle='rgba(255,246,200,.9)';x.beginPath();x.arc(sx(c.x),sy(c.y)+bob,20*s,0,7);x.fill();x.fillStyle='#fff';x.fillText('✦',sx(c.x),sy(c.y)+bob+5);}}}
  const gl=jpI('goal.gif');if(gl)x.drawImage(gl,sx(M.goal.x)-80*s,sy(M.goal.y)-80*s,160*s,160*s);else{const gx=sx(M.goal.x),gy=sy(M.goal.y),g=x.createRadialGradient(gx,gy,4,gx,gy,70*s);g.addColorStop(0,'#fff8c0');g.addColorStop(.6,'rgba(143,224,240,.6)');g.addColorStop(1,'rgba(143,224,240,0)');x.fillStyle=g;x.beginPath();x.arc(gx,gy,70*s,0,7);x.fill();}
  /* 이펙트 */
  for(const f of G.fx){const im=jpI({jump:'fx_jump.gif',land:'fx_land.gif',bigland:'fx_bigland.gif',hit:'fx_hit.gif',boom:'ob_boom.gif',open:'sc_open.gif'}[f.k]);const sz=(f.k==='boom'?120:f.k==='open'?90:f.k==='bigland'?80:44)*s,fx=sx(f.x),fy=sy(f.y);
   if(im)x.drawImage(im,fx-sz/2,fy-sz/2,sz,sz);else{x.globalAlpha=1-f.t/.6;x.strokeStyle=f.k==='boom'?'#ff8a3d':f.k==='open'?'#ffe680':'#fff';x.lineWidth=3;x.beginPath();x.arc(fx,fy,sz/2*(.4+f.t),0,7);x.stroke();x.globalAlpha=1;}}
+ /* 돌연변이 화면 효과 */
+ if(G.mu.wind&&Math.abs(G.wind)>8){x.strokeStyle='rgba(255,255,255,'+Math.min(.5,Math.abs(G.wind)/160)+')';x.lineWidth=1.5;const dir=Math.sign(G.wind);for(let i=0;i<26;i++){const yy=(i*97.3)%Hh,xx=((i*211.7+T*dir*420)%(W+120)+W+120)%(W+120)-60;x.beginPath();x.moveTo(xx,yy);x.lineTo(xx-dir*40,yy);x.stroke();}}
+ G.fogR=0;if(G.mu.fog){const px=sx(G.x+G.w/2),py=sy(G.y+G.h/2),R=Math.min(W,Hh)*.36;G.fogR=R*1.1;const g=x.createRadialGradient(px,py,R*.55,px,py,R*1.25);g.addColorStop(0,'rgba(14,10,30,0)');g.addColorStop(.6,'rgba(14,10,30,.75)');g.addColorStop(1,'rgba(10,6,22,.96)');x.fillStyle=g;x.fillRect(0,0,W,Hh);}
  /* GIF 스프라이트 (환수·장애물 환수·열린 별구름) */
  jpSprites(G,sx,sy,s,cam,vh);
  /* HUD */
- const set=(id,t)=>{const e=document.getElementById(id);if(e&&e.textContent!==t)e.textContent=t;};set('jph1',JP_DN[G.d]+' · '+JP_ZN[jpZone(M,G.y)]);set('jph2','높이 '+jpM(G.y)+'m · 최고 '+jpM(G.best)+'m');set('jph3','⏱ '+jpTime(G.t*1000)+(G.pause?' (멈춤)':''));
+ const set=(id,t)=>{const e=document.getElementById(id);if(e&&e.textContent!==t)e.textContent=t;};set('jph1',JP_DN[G.d]+Object.keys(G.mu||{}).map(k=>' '+JP_MU[k][2]).join('')+' · '+JP_ZN[jpZone(M,G.y)]+(G.mu&&G.mu.wind?' · 바람 '+(Math.abs(G.wind)<8?'잔잔':(G.wind<0?'←':'→').repeat(Math.abs(G.wind)>(G.d==='h'?40:58)?2:1)):''));set('jph2','높이 '+jpM(G.y)+'m · 최고 '+jpM(G.best)+'m');set('jph3','⏱ '+jpTime(G.t*1000)+(G.pause?' (멈춤)':''));
  const gg=document.getElementById('jpgauge');if(gg){gg.querySelector('i').style.height=Math.min(100,G.y/M.H*100)+'%';gg.querySelector('b').style.bottom=Math.min(100,G.best/M.H*100)+'%';if(!gg.dataset.m){gg.dataset.m=1;gg.insertAdjacentHTML('beforeend',M.sc.map(c=>'<s style="bottom:'+(c.y/M.H*100)+'%"></s>').join(''));}}
  const mg=document.getElementById('jpmsg');if(mg){if(G.msg&&(G.msg.t-=1/60)>0){if(mg.textContent!==G.msg.s)mg.textContent=G.msg.s;mg.style.opacity=1;}else mg.style.opacity=0;}
  if(G.d==='h'&&G.charge>0){const px=sx(G.x+G.w/2),py=sy(G.y);const im=jpI('fx_charge.gif');if(im)x.drawImage(im,px-30*s,py-20*s,60*s,30*s);x.fillStyle='rgba(0,0,0,.5)';x.fillRect(px-26*s,py+8*s,52*s,7*s);x.fillStyle='#ffd84a';x.fillRect(px-26*s,py+8*s,52*s*G.charge/G.P.ct,7*s);const fr=jpI('ui_charge.png');if(fr)x.drawImage(fr,px-32*s,py+4*s,64*s,15*s);}
@@ -7260,7 +7291,8 @@ function jpTrim(n){if(JP_TRIM[n]!==undefined)return JP_TRIM[n];const im=jpI(n);i
 /* GIF는 캔버스에서 움직이지 않아서 DOM 이미지로 겹쳐 그려요 */
 function jpSprites(G,sx,sy,s,cam,vh){const box=document.getElementById('jpsp');if(!box)return;const want=[];const M=G.M,J=jpAcc();
  const rp=jpRep();want.push({k:'me',src:rp?img(rp.no):'h/00.gif',x:sx(G.x+G.w/2),y:sy(G.y),sz:52*s,flip:G.face<0});
- for(const o of M.obs){if(o.y<cam-60||o.y>cam+vh+60)continue;if(o.t==='s')want.push({k:'o'+o.pid,src:img(o.no),x:sx(o.x+24),y:sy(o.y-10),sz:38*s,flip:o.side>0});else if(o.t==='r'){const q=jpPfPos(M.pf[o.pid],G.t);want.push({k:'o'+o.pid,src:img(o.no),x:sx(q.x-14),y:sy(q.y),sz:32*s,flip:false});}else want.push({k:'o'+o.pid,src:img(o.no),x:sx(o.x+(o.x<JP_W/2?-44:44)),y:sy(o.y-14),sz:36*s,flip:o.x<JP_W/2});}
+ const mx=sx(G.x+G.w/2),my=sy(G.y+G.h/2),fogOut=(X,Y)=>G.fogR&&(X-mx)*(X-mx)+(Y-my)*(Y-my)>G.fogR*G.fogR;
+ for(const o of M.obs){if(o.y<cam-60||o.y>cam+vh+60)continue;if(fogOut(sx(o.t==='s'?o.x+24:o.x),sy(o.y)))continue;if(o.t==='s')want.push({k:'o'+o.pid,src:img(o.no),x:sx(o.x+24),y:sy(o.y-10),sz:38*s,flip:o.side>0});else if(o.t==='r'){const q=jpPfPos(M.pf[o.pid],G.t);want.push({k:'o'+o.pid,src:img(o.no),x:sx(q.x-14),y:sy(q.y),sz:32*s,flip:false});}else want.push({k:'o'+o.pid,src:img(o.no),x:sx(o.x+(o.x<JP_W/2?-44:44)),y:sy(o.y-14),sz:36*s,flip:o.x<JP_W/2});}
  for(const c of M.sc){if(J.sc[c.i]&&c.y>cam-60&&c.y<cam+vh+60)want.push({k:'s'+c.i,src:img(JP_SC[c.i].no),x:sx(c.x),y:sy(c.y-28),sz:56*s,flip:false});}
  const have={};[...box.children].forEach(e=>{have[e.dataset.k]=e;});
  want.forEach(w=>{let e=have[w.k];if(!e){e=document.createElement('img');e.className='px';e.dataset.k=w.k;e.alt='';box.appendChild(e);}if(e.dataset.src!==w.src){e.dataset.src=w.src;e.src=w.src;}e.style.cssText='width:'+w.sz+'px;height:'+w.sz+'px;transform:translate('+(w.x-w.sz/2)+'px,'+(w.y-w.sz)+'px)'+(w.flip?' scaleX(-1)':'');delete have[w.k];});
@@ -7279,7 +7311,7 @@ async function jpSettle(){if(!acc||!isAdmin()||jpSettle.run)return;jpSettle.run=
     try{await db.doc('accounts/'+r.uid).pushMail(stampMail({from:'별구름 너머 주간 보상',title:'별구름 너머 '+JP_DN[d]+' 주간 '+(i<3?(i+1)+'위':'참여')+' 보상',msg:spLabel('s',wk)+' '+JP_DN[d]+' '+(i+1)+'위 ('+(r.cl?'클리어 '+jpTime(r.t):r.h+'m')+') 보상이에요.',coins:rw[0],evc:0,eggs:0,yyEggs:0,items:it,gear:[],pets:[]}));paid.push(r.uid);}catch(x){}}
    await ref.set({kind:'jp',key:wk,d,state:'done',at:Date.now(),by:acc.id,paid,top:L.slice(0,3).map(r=>({uid:r.uid,nick:r.nick,cl:r.cl,t:r.t,h:r.h}))});if(paid.length)log('별구름 너머 '+JP_DN[d]+' '+wk+' 주간 보상 '+paid.length+'명');}}
  catch(e){console.warn('jpSettle',e);}finally{jpSettle.run=0;}}
-if(/[?&](test|mock)/.test(location.search))window.__JP={JPV,jpMap,jpNew,jpStep,jpStart,jpStop,jpQuit,jpFinish,jpCloud,jpAcc,jpRep,jpSort,jpBetter,JP_P,JP_SC};
+if(/[?&](test|mock)/.test(location.search))window.__JP={JPV,jpMuOf,jpGone,jpMap,jpNew,jpStep,jpStart,jpStop,jpQuit,jpFinish,jpCloud,jpAcc,jpRep,jpSort,jpBetter,JP_P,JP_SC};
 (()=>{if(typeof document==='undefined')return;const im=new Image();im.onload=()=>document.documentElement.classList.add('jp-gauge');im.src='jp/ui_gauge.png';})();
 if(/[?&](test|mock)/.test(location.search))window.__EV=s=>eval(s);
 /* ===================== 요계원정대 (요수 · 날개 · 실시간 블록 전투 · 108스테이지) =====================
@@ -7933,6 +7965,1137 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tk],[data-
 document.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-tkb]');if(!t)return;e.preventDefault();tkTap(+t.dataset.tkb);},true);
 /* 그림이 들어오면 대체 글자 숨김 */
 (()=>{const chk=(src,cls)=>{const im=new Image();im.onload=()=>document.documentElement.classList.add(cls);im.src=src;};chk('tk/tk_cell_fire.png','tkimg-cell');chk('tk/tk_tal_fire.png','tkimg-tal');chk('tk/tk_frame.png','tkimg-frame');chk('tk/tk_fx_purify.gif','tkimg-fx');})();
+/* ================= 선계온천 · 선계화원 (v296) =================
+   - 중심부 4단계: 선계온천(노천 바위탕) · 선계화원 / 중심부 6단계: 선계 정자온천 (따로 한 채 더)
+   - 온천: 마을 환수 1마리를 담가 두면 활동력 회복 2배(정자 2.5배) · 꺼낼 때까지 시간 제한 없음 · 담근 동안 청결이 천천히 차요
+   - 화원: 화분 5개(1~3 기본, 4번 500코인 · 5번 1,500코인) · 꽃씨 하루 3개 무료(오전 6시, 최대 9개 보관)
+           심는 순간 등급이 정해지고, 8시간마다 물 · 물이 떨어지고 30분 뒤: 성장 멈춤 + 등급 1단계 하락(물 줄 때까지 1번)
+   - 꽃 30종(6갈래 × 5등급) · 환수 1마리당 하루 1번 선물 · 선물하면 호감도 +1
+   - 그림: jm/ 폴더 (없으면 색 상자·이모지로 대신 보여요 → 파일을 올리면 코드 수정 없이 바로 바뀌어요) */
+const OGI=n=>'jm/'+n+'.png?'+IMG_V;
+/* ----- 그림 대신 보이는 임시 모양 (jm/ · pr/ 공통) ----- */
+function phSrc(emo,w,h){w=w||64;h=h||64;const s=Math.min(w,h);return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><rect x="2" y="2" width="'+(w-4)+'" height="'+(h-4)+'" rx="'+Math.round(s/8)+'" fill="#3b2a1c" fill-opacity=".55" stroke="#d8b46a" stroke-width="2" stroke-dasharray="6 4"/><text x="50%" y="54%" font-size="'+Math.round(s*.5)+'" text-anchor="middle" dominant-baseline="middle">'+(emo||'?')+'</text></svg>');}
+document.addEventListener('error',ev=>{const t=ev.target;if(t&&t.tagName==='IMG'&&!t.dataset.ph&&/\/(jm|pr)\/|i\/ui\/nav_pr/.test(t.src||'')){t.dataset.ph='1';t.src=phSrc(t.dataset.emo||'❔',t.naturalWidth||+t.getAttribute('width')||64,+t.getAttribute('height')||64);}},true);
+const ogImg=(n,emo,cls,extra)=>'<img class="px '+(cls||'')+'" src="'+OGI(n)+'" alt="" data-emo="'+(emo||'❔')+'" draggable="false"'+(extra||'')+'>';
+
+/* ----- 건물 ----- */
+Object.assign(BLD,{
+ onsen4:{n:'선계온천',img:'onsen4',src:'jm/jm_onsen_1.png',fix:3,ps:1,un:4,bt:12*H,cost:{c:1000,ki:{water:150,fire:150}},og:'on',mul:2,bg:'jm_onsen_bg1',badge:'jm_onsen_badge_1',d:'노천 바위탕. 환수 1마리를 담가 두면 활동력이 2배(시간당 10)로 차요.',bub:o=>ogBubOn(o)},
+ onsen6:{n:'선계 정자온천',img:'onsen6',src:'jm/jm_onsen_2.png',fix:3,ps:1,un:6,bt:36*H,cost:{c:2400,ki:{water:300,fire:300,yy:300}},og:'on',mul:2.5,bg:'jm_onsen_bg2',badge:'jm_onsen_badge_2',d:'정자가 있는 선계 탕. 4단계 온천과 따로 지어요. 활동력이 2.5배(시간당 12.5)로 차요.',bub:o=>ogBubOn(o)},
+ garden:{n:'선계화원',img:'garden',src:'jm/jm_garden.png',fix:3,un:4,bt:12*H,cost:{c:800,ki:{wood:150,earth:150}},og:'gd',d:'꽃씨를 심어 꽃을 길러요. 다 핀 꽃을 환수에게 선물하면 보상이나 일시 효과를 받아요.',bub:o=>ogBubGd(o)}});
+BLD.onsen4.modal=u=>ogOnModal(u);BLD.onsen6.modal=u=>ogOnModal(u);BLD.garden.modal=()=>ogGdModal();
+BLD_ORDER.push('onsen4','onsen6','garden');
+Object.assign(SPR,{"onsen4_1":[96,130,48,105,10,84],"onsen6_1":[96,130,48,105,10,84],"garden_1":[96,130,48,105,10,84]});
+const ogBld=k=>acc&&acc.vil&&acc.vil.b.find(b=>b.k===k&&b.lv>=1&&!b.bt);
+/* ----- 온천 ----- */
+const OG_CL=4; /* 온천에 있는 동안 청결 시간당 +4 */
+function ogOnOf(p){if(!p||!p.vb||!acc||!acc.vil)return null;const b=acc.vil.b.find(x=>x.u===p.vb);return b&&BLD[b.k]&&BLD[b.k].og==='on'&&b.lv>=1&&!b.bt?b:null;}
+function ogOnMul(p){const b=ogOnOf(p);return b?BLD[b.k].mul:1;}
+/* 활동력 기준점: 온천에 들어가고 나올 때, 꽃 효과가 바뀔 때 지금까지의 회복을 확정해요 */
+function ogCk(p){if(!p||!p.restAt)return;const t=now(),a=p.enAt||p.restAt;if(ogOnOf(p))p.cl=Math.min(100,(p.cl||0)+OG_CL*Math.max(0,t-a)/H);p.en=restEn(p);p.enAt=t;}
+function ogLeave(p){ogCk(p);}
+function ogOnPet(b){return bPetsOf(b)[0]||null;}
+function ogBubOn(o){if(o.bt||o.lv<1||VS.visiting)return '';const p=ogOnPet(o);if(!p)return '';return '<button class="vbub ogbub" data-ogon="'+o.u+'" style="top:-6px"><img class="px" src="'+img(p.no)+'" alt=""><b>♨ '+Math.floor(restEn(p))+'</b></button>';}
+function ogOnCands(){return vilPets().map((p,i)=>[p,i]).filter(([p])=>!p.vb&&!(typeof isYs==='function'&&isYs(p.no)));}
+function ogOnModal(u){const b=bOf(u);if(!b)return;const D=BLD[b.k],p=ogOnPet(b),L=document.getElementById('layer');
+ let info='';if(p){const en=restEn(p),r=EN_REGEN*(D.mul+gearSum(p).regen/100+flOn(p,'en')/100),full=en>=maxEn(p)?0:(maxEn(p)-en)/r;
+  info='<div class="ogpet"><div><b>'+esc(NAMES[p.no])+'</b> · '+stN(p)+'</div><div class="ogen"><i style="width:'+Math.min(100,en)+'%"></i><span>활동력 '+Math.floor(en)+' / '+maxEn(p)+'</span></div><small>시간당 +'+(Math.round(r*10)/10)+' ('+D.mul+'배'+(gearSum(p).regen?' + 보조무기 '+gearSum(p).regen+'%':'')+(flOn(p,'en')?' + 꽃 '+flOn(p,'en')+'%':'')+') · '+(full?'가득 차기까지 '+durK(full*H):'가득 찼어요')+' · 청결 '+Math.floor(p.cl||0)+'</small>'+ogFlTag(p)+'</div>';}
+ const cands=ogOnCands();
+ L.innerHTML='<div class="overlay" data-close="1"><div class="modal ogmod" role="dialog" aria-label="'+esc(D.n)+'">'+
+  '<div class="ogtitle">'+ogImg('jm_onsen_title','♨','ogtitimg')+'<b class="serif">'+esc(D.n)+'</b></div>'+
+  '<div class="ogstage">'+ogImg(D.bg,'♨️','ogbg')+'<div class="ogsteam s1"></div><div class="ogsteam s2"></div>'+
+   '<div class="ogslot">'+ogImg('jm_onsen_slot','◯','ogslotimg')+(p?'<img class="px ogspet" src="'+img(p.no)+'" alt="'+esc(NAMES[p.no])+'">':'<span class="ogempty">비어 있어요</span>')+'</div>'+
+   ogImg(D.badge,'💧','ogbadge')+'</div>'+
+  '<div class="ogbody">'+(p?info+'<button class="btn" data-ogout="'+b.u+'">'+ogImg('jm_onsen_towel','🧺','ogic')+' 꺼내기</button>':
+   '<p class="muted" style="color:#c9d8d5;margin:0">마을 환수 1마리를 담가 두면 활동력이 '+D.mul+'배로 차요. 꺼낼 때까지 시간 제한 없이 둘 수 있어요. 온천에 있는 동안 청결이 천천히 차고, 수련·심부름·주막·다른 건물에는 갈 수 없어요.</p>'+
+   (cands.length?'<div class="ogpick">'+cands.map(([q,i])=>'<button class="bmp" data-ogin="'+b.u+':'+q.born+'"><img class="px" src="'+img(q.no)+'" alt=""><small>'+esc(NAMES[q.no])+'<br>활동력 '+Math.floor(restEn(q))+'</small></button>').join('')+'</div>':'<p class="muted">담글 수 있는 마을 환수가 없어요. (성장 슬롯의 환수는 먼저 마을로 보내 주세요)</p>'))+
+  '</div><button class="btn ghost" data-close="1" style="width:100%">닫기</button></div></div>';}
+function ogIn(u,born){const b=bOf(u),p=vilPets().find(q=>q.born===born);if(!b||!p||p.vb||BLD[b.k].og!=='on')return;if(ogOnPet(b))return toast('온천에는 1마리만 들어갈 수 있어요.');
+ ogCk(p);b.pets=[p.born];p.vb=b.u;p.enAt=now();SFX.play('mystic');toast(NAMES[p.no]+'이(가) '+BLD[b.k].n+'에 몸을 담갔어요. ♨');commit();ogOnModal(u);}
+function ogOut(u){const b=bOf(u),p=b&&ogOnPet(b);if(!p)return;ogCk(p);b.pets=[];p.vb=null;const c=vilFreeCell(petSz(p));p.vx=c[0];p.vy=c[1];SFX.play('tap');toast(NAMES[p.no]+'을(를) 온천에서 꺼냈어요.');commit();ogOnModal(u);}
+
+/* ----- 꽃 ----- */
+/* 갈래: xp 경험치 · ki 기운 · coin 코인 (바로) / en 행동력 · tr 수련 경험치 · lf 생활 수치 감소 (지속) — 배열은 5등급→1등급 */
+const OG_CAT=[
+ {k:'xp',n:'경험치',v:[150,300,500,1000,3000],f:[['dandelion','민들레'],['azalea','진달래'],['camellia','동백'],['cloudplum','구름매화'],['bandoflower','천년 반도화']]},
+ {k:'ki',n:'기운',v:[3,5,7,10,15],f:[['violet','제비꽃'],['hydrangea','수국'],['lotus','연꽃'],['bellcloud','은방울 운화'],['fivelotus','오색 선련']]},
+ {k:'coin',n:'환수코인',v:[5,10,15,30,50],f:[['forsythia','개나리'],['sunflower','해바라기'],['bleedingheart','금낭화'],['goldosmanthus','황금 목서'],['fortuneflower','복록 금화초']]},
+ {k:'en',n:'행동력 회복',v:[10,30,50,75,100],f:[['wildchrysanthemum','들국화'],['royalazalea','철쭉'],['peony','모란'],['nightqueen','월하미인'],['goldlotus','선계 금련']]},
+ {k:'tr',n:'수련 경험치',v:[10,30,50,75,100],f:[['morningglory','나팔꽃'],['bellflowerbloom','도라지꽃'],['herbpeony','작약'],['blueorchid','청학란'],['dragonlily','용린 백합']]},
+ {k:'lf',n:'생활 수치 감소',v:[30,45,60,80,100],f:[['mossrose','채송화'],['balsam','봉선화'],['daffodil','수선화'],['mistherb','안개 운초'],['moonosmanthus','월궁 계화']]}];
+const OG_DUR=[3,5,7,9,12]; /* 지속 꽃 시간(5등급→1등급) */
+const OG_GP=[50,30,14,5,1],OG_GT=[6,12,18,24,36]; /* 등급 확률 · 자라는 시간(시간) 5등급→1등급 */
+const OG_EMO={xp:'🌼',ki:'🪷',coin:'🌻',en:'🌺',tr:'🌸',lf:'💮'};
+const OG_FL={}; /* key → {c,g(1~5),n,k,v,dur} */
+OG_CAT.forEach((C,c)=>C.f.forEach(([k,n],i)=>{const g=5-i;OG_FL[k]={c,g,n,k:C.k,v:C.v[i],dur:['en','tr','lf'].includes(C.k)?OG_DUR[i]:0};}));
+const ogFlKey=(c,g)=>OG_CAT[c].f[5-g][0];
+function ogFlDesc(k){const F=OG_FL[k];if(!F)return '';const s=F.k==='xp'?'경험치 +'+fmt(F.v):F.k==='ki'?'그 환수 속성 기운 +'+F.v:F.k==='coin'?'환수코인 +'+F.v:F.k==='lf'?'생활 수치 감소 −'+F.v+'% · '+F.dur+'시간':(F.k==='en'?'행동력 회복':'수련 경험치')+' +'+F.v+'% · '+F.dur+'시간';return F.g+'등급 · '+s+' · 호감도 +1';}
+Object.keys(OG_FL).forEach(k=>{ITEMS['fl_'+k]={n:OG_FL[k].n,img:'jm/jm_fl_'+k+'.png',d:'선계화원 꽃 · '+ogFlDesc(k)+' (화원에서 환수에게 선물)',cat:'꽃'};});
+if(!BAG_CATS.includes('꽃'))BAG_CATS.splice(BAG_CATS.indexOf('기타'),0,'꽃');
+/* 꽃 효과 배지 (환수 카드) */
+const OG_BADGE={en:'jm_flower_badge_en',tr:'jm_flower_badge_tr',lf:'jm_flower_badge_lf'};
+function ogFlTag(p){const f=p&&p.fl;if(!f||now()>=f.e)return '';return '<i class="ogfl" title="'+esc((OG_FL[f.f]||{}).n||'꽃')+' · '+esc(OG_CAT.find(c=>c.k===f.k).n)+' '+(f.k==='lf'?'−':'+')+f.v+'%">'+ogImg(OG_BADGE[f.k],OG_EMO[f.k],'ogflic')+'<span>'+durK(f.e-now())+'</span></i>';}
+
+/* ----- 화원 상태 ----- */
+const OG_POT_P={4:500,5:1500},OG_SEED_DAY=3,OG_SEED_MAX=9,OG_WATER=8*H,OG_GRACE=30*MIN;
+function ogSt(){if(!acc.og||typeof acc.og!=='object')acc.og={pots:[null,null,null,null,null],open:3,seeds:0,sd:'',gift:{}};const o=acc.og;o.pots=o.pots||[null,null,null,null,null];while(o.pots.length<5)o.pots.push(null);o.open=Math.max(3,Math.min(5,o.open||3));o.gift=o.gift||{};o.seeds=Math.max(0,Math.min(OG_SEED_MAX,o.seeds||0));return o;}
+/* 꽃씨: 화원이 있으면 매일 오전 6시에 3개 (최대 9개까지 모아 둘 수 있어요) */
+function ogDaily(){if(!acc||!ogBld('garden'))return false;const o=ogSt(),dk=dayKey(now());if(o.sd===dk)return false;o.sd=dk;o.seeds=Math.min(OG_SEED_MAX,o.seeds+OG_SEED_DAY);const g={};Object.keys(o.gift).forEach(k=>{if(o.gift[k]===dk)g[k]=dk;});o.gift=g;return true;}
+const ogNeed=pt=>OG_GT[5-pt.g]*H;
+function ogPotTick(pt,t){if(!pt||pt.done)return;const a=pt.lt||t,ge=pt.wu+OG_GRACE,end=Math.min(t,ge);
+ if(end>a)pt.gr=Math.min(ogNeed(pt),(pt.gr||0)+(end-a));
+ if(pt.gr>=ogNeed(pt)){pt.done=1;pt.lt=t;return;}
+ if(t>ge&&!pt.pen){pt.pen=1;if(pt.g<5)pt.g++;if(pt.gr>=ogNeed(pt))pt.done=1;}
+ pt.lt=t;}
+function ogTick(){if(!acc||!acc.og)return false;const t=now();let ch=ogDaily();acc.og.pots.forEach(pt=>{if(pt&&!pt.done){const d0=pt.done,g0=pt.g;ogPotTick(pt,t);if(pt.done!==d0||pt.g!==g0)ch=true;}});return ch;}
+function ogPotState(pt){if(!pt)return 'empty';if(pt.done)return 'done';if(now()>pt.wu)return 'dry';const f=(pt.gr||0)/ogNeed(pt);return f<1/3?'seed':f<2/3?'sprout':'bud';}
+function ogRollG(){let r=rnd()*100;for(let i=0;i<5;i++){r-=OG_GP[i];if(r<0)return 5-i;}return 5;} /* OG_GP는 5등급부터 */
+function ogPlant(i){ogTick();const o=ogSt();if(i>=o.open)return;if(o.pots[i])return;if(o.seeds<1)return toast('꽃씨가 없어요. 매일 오전 6시에 3개씩 받아요.');
+ const t=now();o.seeds--;o.pots[i]={c:Math.floor(rnd()*6),g:ogRollG(),pl:t,lt:t,gr:0,wu:t+OG_WATER,pen:0};SFX.play('equip');toast((i+1)+'번 화분에 꽃씨를 심고 물을 줬어요! 다음 물은 8시간 뒤예요.');commit();ogGdModal();}
+function ogWater(i){ogTick();const o=ogSt(),pt=o.pots[i];if(!pt||pt.done)return;const t=now();ogPotTick(pt,t);pt.wu=t+OG_WATER;pt.pen=0;pt.lt=t;SFX.play('tap');}
+function ogWaterAll(){const o=ogSt();let n=0;o.pots.forEach((pt,i)=>{if(pt&&!pt.done&&i<o.open){ogWater(i);n++;}});if(!n)return toast('물을 줄 화분이 없어요.');toast('화분 '+n+'개에 물을 줬어요. 💧 다음 물은 8시간 뒤예요.');commit();ogGdModal();}
+function ogHarvest(i){ogTick();const o=ogSt(),pt=o.pots[i];if(!pt||!pt.done)return;const k=ogFlKey(pt.c,pt.g);acc.inv['fl_'+k]=(acc.inv['fl_'+k]||0)+1;o.pots[i]=null;SFX.play('fanfare');commit();ogGdModal();ogHarvPop(k);}
+function ogHarvPop(k){const L=document.getElementById('layer'),F=OG_FL[k];const d=document.createElement('div');d.className='overlay ogpop';d.dataset.close='1';
+ d.innerHTML='<div class="oghp" role="dialog" aria-label="꽃 수확">'+ogImg('jm_harvest_panel','','ogpanel')+'<b class="serif oghpt">꽃 수확</b><div class="oghpin">'+ogImg('jm_bloom_fx','✨','ogbloom')+ogImg('jm_fl_'+k,OG_EMO[F.k],'oghfl')+'<b class="serif">'+esc(F.n)+'</b><small>'+esc(ogFlDesc(k))+'</small><button class="btn teal sm" data-close="1">좋아요</button></div></div>';L.appendChild(d);}
+function ogUnlock(n){const o=ogSt(),pr=OG_POT_P[n];if(n!==o.open+1||!pr)return;if(acc.coins<pr)return toast('환수코인이 부족해요 ('+fmt(pr)+'환수코인).');
+ confirmBox('화분 늘리기',fmt(pr)+'환수코인으로 '+n+'번 화분을 열까요?',()=>{const o2=ogSt();if(o2.open!==n-1||acc.coins<pr)return;acc.coins-=pr;o2.open=n;SFX.play('fanfare');toast(n+'번 화분이 열렸어요!');commit();ogGdModal();});}
+function ogBubGd(o){if(o.bt||o.lv<1||VS.visiting||!acc.og)return '';ogTick();const P=acc.og.pots.slice(0,acc.og.open),dn=P.filter(pt=>pt&&pt.done).length,dry=P.filter(pt=>pt&&!pt.done&&now()>pt.wu).length;
+ if(dn)return '<button class="vbub full" data-oggd="1" style="top:-6px">'+ogImg('jm_bloom_fx','🌸')+'<b>'+dn+'</b></button>';if(dry)return '<button class="vbub ogdry" data-oggd="1" style="top:-6px">'+ogImg('jm_water_drop','💧')+'<b>물</b></button>';return '';}
+/* 화분 받침 자리 (jm_garden_bg 1280×720 기준 %, 받침 윗면 가운데) */
+const OG_STAND=[[14.8,64.4],[32.5,58.9],[49.7,57.5],[67.2,58.9],[83.9,65.5]];
+const OG_POTIMG={empty:'jm_pot_empty',seed:'jm_pot_seed',sprout:'jm_pot_sprout',bud:'jm_pot_bud',dry:'jm_pot_dry',done:'jm_pot_empty'};
+function ogGdModal(){if(!ogBld('garden'))return;ogTick();const o=ogSt(),L=document.getElementById('layer'),t=now();
+ const pots=o.pots.map((pt,i)=>{const [x,y]=OG_STAND[i];let inner,lab,act;
+  if(i>=o.open){inner=ogImg('jm_pot_lock','🔒','ogpotimg');lab='<b>'+fmt(OG_POT_P[i+1])+'코인</b>';act=i===o.open?'data-ogunlock="'+(i+1)+'"':'disabled';}
+  else{const s=ogPotState(pt);inner=ogImg(OG_POTIMG[s],s==='dry'?'🥀':'🪴','ogpotimg')+(s==='done'?ogImg('jm_fl_'+ogFlKey(pt.c,pt.g),'🌸','ogpotfl'):'')+(s==='dry'?ogImg('jm_water_drop','💧','ogdrop'):'');
+   if(s==='empty'){lab='<b>심기</b>';act='data-ogplant="'+i+'"';}
+   else if(s==='done'){lab='<b>수확!</b>';act='data-ogharv="'+i+'"';}
+   else{const left=Math.max(0,ogNeed(pt)-(pt.gr||0)),wl=pt.wu-t;lab='<b>'+durK(left)+'</b><span class="ogwb"><i style="width:'+Math.max(0,Math.min(100,wl/OG_WATER*100))+'%"></i></span>'+(s==='dry'?'<em>물이 말랐어요!</em>':'');act='data-ogwater="'+i+'"';}}
+  return '<button class="ogpot ogp'+i+'" style="left:'+x+'%;top:'+y+'%" '+act+' aria-label="'+(i+1)+'번 화분">'+inner+'<span class="ogpl">'+lab+'</span></button>';}).join('');
+ const fl=Object.keys(OG_FL).filter(k=>(acc.inv['fl_'+k]||0)>0);
+ L.innerHTML='<div class="overlay" data-close="1"><div class="modal ogmod" role="dialog" aria-label="선계화원">'+
+  '<div class="ogtitle">'+ogImg('jm_garden_title','🌸','ogtitimg')+'<b class="serif">선계화원</b></div>'+
+  '<div class="ogstage gd">'+ogImg('jm_garden_bg','🌸','ogbg')+pots+'</div>'+
+  '<div class="ogbar"><span class="ogseed">'+ogImg('jm_seed_32','🌱','ogic')+' 꽃씨 <b>'+o.seeds+'</b>/'+OG_SEED_MAX+'</span><button class="btn soft" data-ogwall="1">'+ogImg('jm_water_can','🪣','ogic')+' 모두 물 주기</button><button class="btn teal" data-oggift="1" '+(fl.length?'':'disabled')+'>'+ogImg('jm_gift','💐','ogic')+' 꽃 선물</button></div>'+
+  '<p class="muted ogtip">꽃씨는 매일 오전 6시에 3개씩 받아요(최대 9개). 심는 순간 등급이 정해지고, 등급이 높을수록 오래 자라요(5등급 6시간 ~ 1등급 36시간). 8시간마다 물을 주세요 — 물이 떨어지고 30분이 지나면 자라지 않고 <b>등급이 1단계 내려가요</b>.</p>'+
+  (fl.length?'<div class="ogbag">'+fl.map(k=>'<span class="ogchip" title="'+esc(ogFlDesc(k))+'">'+ogImg('jm_fl_'+k,OG_EMO[OG_FL[k].k])+'<b>'+esc(OG_FL[k].n)+'</b>×'+acc.inv['fl_'+k]+'</span>').join('')+'</div>':'')+
+  '<details class="ogtbl"><summary>꽃 30종 보기</summary><table><tr><th>등급</th>'+OG_CAT.map(C=>'<th>'+C.n+'</th>').join('')+'</tr>'+[0,1,2,3,4].map(i=>'<tr><td>'+(5-i)+'등급<br><small>'+OG_GP[i]+'% · '+OG_GT[i]+'시간</small></td>'+OG_CAT.map(C=>'<td>'+esc(C.f[i][1])+'<br><small>'+(C.k==='xp'?'+'+fmt(C.v[i]):C.k==='ki'||C.k==='coin'?'+'+C.v[i]:(C.k==='lf'?'−':'+')+C.v[i]+'% '+OG_DUR[i]+'h')+'</small></td>').join('')+'</tr>').join('')+'</table></details>'+
+  '<button class="btn ghost" data-close="1" style="width:100%">닫기</button></div></div>';}
+/* ----- 선물 ----- */
+function ogPets(){return acc.slots.filter(Boolean).concat(vilPets());}
+function ogGiftModal(){const o=ogSt(),L=document.getElementById('layer'),dk=dayKey(now()),fl=Object.keys(OG_FL).filter(k=>(acc.inv['fl_'+k]||0)>0).sort((a,b)=>OG_FL[a].g-OG_FL[b].g);
+ if(!fl.length)return toast('선물할 꽃이 없어요.');if(!S.ogF||!fl.includes(S.ogF))S.ogF=fl[0];const F=OG_FL[S.ogF];
+ L.innerHTML='<div class="overlay" data-close="1"><div class="modal ogmod oggift" role="dialog" aria-label="꽃 선물">'+
+  '<div class="ogtitle">'+ogImg('jm_garden_title','💐','ogtitimg')+'<b class="serif">꽃 선물</b></div>'+
+  '<div class="oggrid"><div class="ogsel">'+ogImg('jm_fl_'+S.ogF,OG_EMO[F.k],'ogbig')+'<b class="serif">'+esc(F.n)+'</b><small>'+esc(ogFlDesc(S.ogF))+'</small><div class="ogfls">'+fl.map(k=>'<button class="ogfb'+(k===S.ogF?' on':'')+'" data-ogf="'+k+'" title="'+esc(OG_FL[k].n)+'">'+ogImg('jm_fl_'+k,OG_EMO[OG_FL[k].k])+'<i>'+acc.inv['fl_'+k]+'</i></button>').join('')+'</div></div>'+
+  '<div class="ogplist">'+ogPets().map(p=>{const done=o.gift[p.born]===dk;return '<button class="bmp'+(done?' off':'')+'" data-oggive="'+p.born+'" '+(done?'disabled':'')+'><img class="px" src="'+img(p.no)+'" alt=""><small>'+esc(NAMES[p.no])+'<br>'+(done?'오늘 받았어요':stN(p))+'</small>'+ogFlTag(p)+'</button>';}).join('')+'</div></div>'+
+  '<p class="muted ogtip">환수 1마리당 하루 1번(오전 6시 초기화) · 어떤 꽃이든 호감도 +1 · 효과가 이어지는 꽃은 1개만 걸려요(새로 주면 덮어써요).</p><button class="btn ghost" data-oggd="1" style="width:100%">화원으로</button></div></div>';}
+function ogGive(born,k0){const o=ogSt(),dk=dayKey(now()),k=k0||S.ogF,F=OG_FL[k],p=ogPets().find(q=>q.born===born);if(!p||!F||!(acc.inv['fl_'+k]>0))return;if(o.gift[born]===dk)return toast('오늘은 이미 꽃을 받았어요.');
+ const go=()=>{tickAll();if(p.restAt)ogCk(p);acc.inv['fl_'+k]--;o.gift[born]=dk;addAff(p,1);let msg='';
+  if(F.k==='xp'){const mx=p.lv>=maxLvP(p);addExp(p,F.v);msg=mx?'최대 레벨이라 경험치는 사라졌어요':'경험치 +'+fmt(F.v);}
+  else if(F.k==='ki'){const e=String(ELOF[p.no]||'').split('|')[0],g=EL.includes(e)?e:(e==='yin'||e==='yang')?'yy':EL[Math.floor(rnd()*5)];acc.inv[KI[g]]=(acc.inv[KI[g]]||0)+F.v;msg=ITEMS[KI[g]].n+' +'+F.v;}
+  else if(F.k==='coin'){acc.coins+=F.v;msg='환수코인 +'+F.v;}
+  else{const t=now();p.fl={k:F.k,v:F.v,s:t,e:t+F.dur*H,f:k};msg=OG_CAT[F.c].n+' '+(F.k==='lf'?'−':'+')+F.v+'% · '+F.dur+'시간';}
+  SFX.play('fanfare');toast(NAMES[p.no]+'에게 '+F.n+'을(를) 선물했어요! 호감도 +1 · '+msg);commit();if((acc.inv['fl_'+k]||0)<1)S.ogF=null;if(Object.keys(OG_FL).some(x=>acc.inv['fl_'+x]>0))ogGiftModal();else ogGdModal();};
+ const cur=p.fl&&now()<p.fl.e&&['en','tr','lf'].includes(F.k);if(cur)return confirmBox('꽃 효과 덮어쓰기',NAMES[p.no]+'에게 이미 '+((OG_FL[p.fl.f]||{}).n||'꽃')+' 효과가 '+durK(p.fl.e-now())+' 남아 있어요. 새 꽃으로 덮어쓸까요?',go);go();}
+function ogClick(ds){
+ if(ds.ogon){bModal(ds.ogon);return true;}
+ if(ds.ogin){const [u,b]=ds.ogin.split(':');ogIn(u,+b);return true;}
+ if(ds.ogout){ogOut(ds.ogout);return true;}
+ if(ds.oggd){ogGdModal();return true;}
+ if(ds.ogplant!=null){ogPlant(+ds.ogplant);return true;}
+ if(ds.ogwater!=null){ogWater(+ds.ogwater);toast((+ds.ogwater+1)+'번 화분에 물을 줬어요. 💧');commit();ogGdModal();return true;}
+ if(ds.ogwall){ogWaterAll();return true;}
+ if(ds.ogharv!=null){ogHarvest(+ds.ogharv);return true;}
+ if(ds.ogunlock){ogUnlock(+ds.ogunlock);return true;}
+ if(ds.oggift){ogGiftModal();return true;}
+ if(ds.ogf){S.ogF=ds.ogf;ogGiftModal();return true;}
+ if(ds.oggive){ogGive(+ds.oggive);return true;}
+ return false;}
+setInterval(()=>{if(!acc||MODE!=='player')return;if(ogTick()){save();if(view==='village')render();}},60000);
+if(/[?&](test|mock)/.test(location.search))window.__OG={OG_FL,OG_CAT,ogSt,ogTick,ogPotTick,ogPotState,ogNeed,ogPlant,ogWater,ogHarvest,ogGive,ogIn,ogOut,ogCk,ogOnMul,restEn,enGain,flFrac,flOn,ogGdModal,ogOnModal,ogGiftModal,ogDaily,phSrc};
+/* ================= 선계주막 · 데이터 (v296) =================
+   등급: 요리·음료·술·가공품·간식은 5등급(기본) → 1등급(최상) · 재료·물고기는 하급(0) → 진귀(4) (하급=5등급 요리용 … 진귀=1등급 요리용)
+   그림: jm/jm_i_*(재료) · jm_f_*(물고기) · jm_p_*(가공품) · jm_d_*(음료) · jm_s_*(술) · jm_n_*(간식) · jm_m_*(요리) */
+const JM_TIERN=['하급','중급','상급','특급','진귀'];
+/* 재료: 키 → [이름, 나오는 곳, 등급(0~4), 뽑기 가중치] */
+const JM_ING={
+ rice:['쌀','gather',0,3],barley:['보리','gather',0,2],soybean:['콩','gather',0,2],mugwort:['쑥','gather',0,1],wildgreens:['산나물','gather',0,1.5],ginger:['생강','gather',0,1],garlic:['마늘','gather',0,1],
+ glutinous:['찹쌀','gather',1,2],chestnut:['밤','gather',1,1.5],bellflower:['도라지','gather',1,1],shiitake:['표고버섯','gather',1,1],sesame:['참깨','gather',1,1.5],sancho:['산초','gather',1,1],chopi:['초피','gather',1,1],
+ deodeok:['더덕','gather',2,1],matsutake:['송이버섯','gather',2,1],ginseng:['인삼','gather',2,1],angelica:['당귀','gather',2,1],
+ lingzhi:['영지버섯','gather',3,1],cloudflower:['구름이슬꽃','gather',3,1],seonherb:['선계 향초','gather',3,1],
+ oldginseng:['천년산삼','gather',4,1],moonherb:['월하선초','gather',4,1],borneol:['용뇌향','gather',4,1],
+ pheasant:['꿩고기','hunt',0,1],rabbit:['토끼고기','hunt',0,1],quailegg:['메추리알','hunt',0,1],
+ duck:['오리고기','hunt',1,1],boar:['멧돼지고기','hunt',1,1],venison:['사슴고기','hunt',1,1],
+ goat:['산양고기','hunt',2,1],cloudrib:['구름멧돼지 갈비','hunt',2,1],bluesteak:['청우 등심','hunt',3,1],goldegg:['금계 알','hunt',3,1],skydeer:['천록 안심','hunt',4,1],
+ apple:['사과','orchard',0,1],pear:['배','orchard',0,1],jujube:['대추','orchard',0,1],
+ persimmon:['감','orchard',1,1],peach:['복숭아','orchard',1,1],plum:['매실','orchard',1,1],yuja:['유자','orchard',1,1],
+ pomegranate:['석류','orchard',2,1],omija:['오미자','orchard',2,1],wildgrape:['머루','orchard',2,1],bokbunja:['복분자','orchard',2,1],
+ skypeach:['천도복숭아','orchard',3,1],cloudgrape:['구름포도','orchard',3,1],bando:['반도 선과','orchard',4,1]};
+/* 물고기: 키 → [이름, 곳, 등급] · 테마섬은 나중에 그 섬이 있으면 열어요 */
+const JM_FISH={
+ crucian:['붕어','pond',0],loach:['미꾸라지','pond',0],shrimp:['민물새우','pond',0],carp:['잉어','pond',1],catfish:['메기','pond',1],mandarin:['쏘가리','pond',2],eel:['장어','pond',2],goldcarp:['금잉어','pond',3],dragoncarp:['용궁잉어','pond',4],
+ smelt:['빙어','snow',0],masu:['산천어','snow',1],lenok:['열목어','snow',2],trout:['설빙송어','snow',3],icedragon:['빙룡어','snow',4],
+ sweetfish:['은어','blossom',0],sakuratrout:['벚꽃송어','blossom',1],flowershrimp:['꽃새우','blossom',2],peachfish:['도화어','blossom',3],springgold:['춘풍금붕어','blossom',4],
+ silvercrucian:['은빛붕어','moon',0],glowcat:['야광메기','moon',1],mooneel:['달빛장어','moon',2],moonmandarin:['월광쏘가리','moon',3],rabbitfish:['옥토어','moon',4],
+ kkeokji:['꺽지','maple',0],maplecarp:['단풍잉어','maple',1],redtrout:['홍송어','maple',2],goldmaple:['황금단풍메기','maple',3],autumndragon:['추월용잉어','maple',4]};
+const JM_POND={pond:'선계 연못',snow:'설경섬',blossom:'벚꽃섬',moon:'달빛섬',maple:'단풍섬'};
+/* 가공품 (가공소 · 양): [이름, 등급, 재료] · 한 번에 생재료 4개(재료 수로 나눠요) → 8개 */
+const JM_PRC={
+ ricepowder:['쌀가루',5,['rice']],tofu:['두부',5,['soybean']],jocheong:['조청',5,['rice','barley']],
+ noodle:['국수',4,['barley']],soysauce:['간장',4,['soybean']],doenjang:['된장',4,['soybean']],nuruk:['누룩',4,['barley']],
+ sesameoil:['참기름',3,['sesame']],chestnutpaste:['밤소',3,['chestnut','jocheong']],yeotgangjeong:['엿강정',3,['sesame','jocheong']],
+ ssiganjang:['씨간장',2,['soysauce','ginseng']],seonnuruk:['선계 누룩',2,['nuruk','cloudflower']],smokedeel:['훈제 장어',2,['eel','sesameoil']],
+ goldjocheong:['금단 조청',1,['jocheong','skypeach','lingzhi']],seondan:['선단 가루',1,['oldginseng','ricepowder']]};
+/* 음료(d)·술(s) (양조장 · 음): [이름, 등급, 재료, d|s] · 한 번에 6병 · 1병 = 4잔 */
+const JM_BRW={
+ barleytea:['보리차',5,['barley'],'d'],jujubetea:['대추차',5,['jujube'],'d'],applejuice:['사과즙',5,['apple'],'d'],
+ makgeolli:['막걸리',5,['rice','nuruk'],'s'],applewine:['사과주',5,['apple','nuruk'],'s'],
+ sikhye:['식혜',4,['rice','jocheong'],'d'],plumtea:['매실차',4,['plum'],'d'],yujatea:['유자차',4,['yuja'],'d'],baesuk:['배숙',4,['pear','jujube'],'d'],
+ dongdongju:['동동주',4,['glutinous','nuruk'],'s'],plumwine:['매실주',4,['plum','nuruk'],'s'],yujawine:['유자주',4,['yuja','nuruk'],'s'],
+ sujeonggwa:['수정과',3,['persimmon','jujube'],'d'],omijapunch:['오미자화채',3,['omija','pear'],'d'],ginsengtea:['인삼차',3,['ginseng','jujube'],'d'],
+ cheongju:['청주',3,['rice','nuruk','glutinous'],'s'],bokbunjawine:['복분자주',3,['bokbunja','nuruk'],'s'],omijawine:['오미자주',3,['omija','nuruk'],'s'],wildgrapewine:['머루주',3,['wildgrape','nuruk'],'s'],
+ peachpunch:['천도화채',2,['skypeach','omija'],'d'],lingzhitea:['영지차',2,['lingzhi','jujube'],'d'],dewtea:['이슬꽃차',2,['cloudflower','yuja'],'d'],
+ ihwaju:['이화주',2,['ricepowder','nuruk','pear'],'s'],ginsengwine:['인삼주',2,['ginseng','cheongju'],'s'],peachwine:['천도주',2,['skypeach','seonnuruk'],'s'],
+ seonokwater:['선과옥수',1,['bando','cloudflower'],'d'],oldginsengtea:['천년삼차',1,['oldginseng','jujube','jocheong'],'d'],
+ bandowine:['반도선주',1,['bando','seonnuruk'],'s'],moonwine:['월하선주',1,['moonherb','seonnuruk','glutinous'],'s']};
+/* 잔당 점수 [등급5..1][숙성 1~3] */
+const JM_CUP={5:[2,3,3],4:[5,6,6],3:[8,10,11],2:[13,15,18],1:[18,22,25]};
+/* 간식 (훈연간 · 화): [이름, 등급, 재료] · 한 번에 6개 · 인내심 회복 */
+const JM_SNK={
+ pheasantjerky:['꿩육포',5,['pheasant','ginger']],crucianjerky:['붕어포',5,['crucian','garlic']],smokedrabbit:['토끼 훈제',5,['rabbit','garlic']],
+ smokedegg:['메추리알 훈란',4,['quailegg','sancho']],boarjerky:['멧돼지 육포',4,['boar','chopi']],catfishjerky:['메기포',4,['catfish','ginger']],smokedduck:['오리 훈제다리',4,['duck','sancho']],
+ venisonjerky:['사슴 육포',3,['venison','angelica']],eeljerky:['장어포',3,['eel','sancho']],smokedmandarin:['쏘가리 훈제',3,['mandarin','angelica','garlic']],
+ smokedblue:['청우 훈제육',2,['bluesteak','seonherb']],smokedgoldcarp:['금잉어 훈제',2,['goldcarp','seonherb']],smokedgoldegg:['금계 훈란',2,['goldegg','seonherb','sancho']],
+ smokedskydeer:['천록 훈제육',1,['skydeer','borneol']],smokeddragoncarp:['용궁잉어 훈제',1,['dragoncarp','borneol','angelica']]};
+const JM_SNK_PAT={5:20,4:30,3:40,2:50,1:60};
+/* 요리 34가지: [이름, 등급, 재료, 입맛] · 정답표는 게임 안에서 ?로 가려져요 */
+const JM_DISH={
+ jumeokbap:['주먹밥',5,['rice'],'rice'],ssukbeomuri:['쑥버무리',5,['mugwort','ricepowder'],'tteok'],namul:['산나물무침',5,['wildgreens'],'salad'],tofufry:['두부부침',5,['tofu'],'grill'],quailgrill:['메추리알구이',5,['quailegg'],'grill'],shrimptempura:['민물새우튀김',5,['shrimp','ricepowder'],'grill'],pheasantskewer:['꿩꼬치',5,['pheasant'],'grill'],
+ bibimbap:['산채비빔밥',4,['rice','wildgreens','quailegg'],'rice'],janchiguksu:['잔치국수',4,['noodle','pheasant'],'soup'],doenjangjjigae:['된장찌개',4,['doenjang','tofu','shiitake'],'soup'],rabbitstirfry:['토끼고기볶음',4,['rabbit','soysauce'],'grill'],cruciansimmer:['붕어조림',4,['crucian','soysauce'],'steam'],chestnuttteok:['밤떡',4,['glutinous','chestnut'],'tteok'],bellflowersalad:['도라지무침',4,['bellflower','sesame'],'salad'],
+ smokedduckplate:['오리훈제',3,['duck','sesameoil','wildgreens'],'grill'],boarsuyuk:['멧돼지수육',3,['boar','doenjang','wildgreens'],'steam'],carpsteam:['잉어찜',3,['carp','soysauce','jujube'],'steam'],catfishstew:['메기매운탕',3,['catfish','doenjang','shiitake'],'soup'],deodeokgrill:['더덕구이',3,['deodeok','soysauce','sesameoil'],'grill'],matsutakeskewer:['송이산적',3,['matsutake','venison','soysauce'],'grill'],yaksik:['약식',3,['glutinous','chestnutpaste','jujube'],'tteok'],
+ cloudgalbijjim:['구름갈비찜',2,['cloudrib','ssiganjang','chestnut'],'steam'],mandarinstew:['쏘가리매운탕',2,['mandarin','doenjang','ginseng'],'soup'],eelgrill:['장어구이',2,['smokedeel','ssiganjang'],'grill'],ginsengbaeksuk:['인삼꿩백숙',2,['pheasant','ginseng','glutinous','jujube'],'soup'],goathotpot:['산양전골',2,['goat','shiitake','tofu','ssiganjang'],'soup'],neobiani:['청우너비아니',2,['bluesteak','ssiganjang','sesameoil'],'grill'],goldeggsteam:['금계알찜',2,['goldegg','cloudflower','soysauce'],'steam'],
+ sinseollo:['선계 신선로',1,['bluesteak','goldcarp','lingzhi','ssiganjang'],'soup'],skydeergrill:['천록안심구이',1,['skydeer','goldjocheong','matsutake','sesameoil'],'grill'],dragoncarpsteam:['용궁잉어찜',1,['dragoncarp','oldginseng','ssiganjang','jujube'],'steam'],bandojeonggwa:['반도정과',1,['bando','goldjocheong','chestnut','glutinous'],'tteok'],moonherbbibim:['월하선초비빔',1,['moonherb','seondan','goldegg','rice'],'rice'],gujeolpan:['오색 구절판',1,['seondan','bluesteak','lingzhi','cloudflower'],'salad']};
+const JM_TASTE={rice:'밥',soup:'국물',grill:'구이',steam:'찜',tteok:'떡',salad:'무침'};
+const JM_DPT={5:6,4:15,3:27,2:42,1:60},JM_DCT={5:5,4:6,3:7,2:8,1:10}; /* 요리 점수 · 기본 조리 시간(초) */
+/* 아이템 정보: 창고 키 → {n, img, g(등급 1~5 또는 재료 하급~진귀), t(종류)} */
+function jmInfo(k){if(JM_ING[k]){const I=JM_ING[k];return{n:I[0],img:'jm_i_'+k,t:'ing',src:I[1],tier:I[2],g:5-I[2]};}
+ if(JM_FISH[k]){const I=JM_FISH[k];return{n:I[0],img:'jm_f_'+k,t:'fish',src:I[1],tier:I[2],g:5-I[2]};}
+ if(JM_PRC[k]){const I=JM_PRC[k];return{n:I[0],img:'jm_p_'+k,t:'prc',g:I[1],tier:5-I[1],need:I[2]};}
+ if(JM_BRW[k]){const I=JM_BRW[k];return{n:I[0],img:'jm_'+I[3]+'_'+k,t:I[3],g:I[1],need:I[2]};}
+ if(JM_SNK[k]){const I=JM_SNK[k];return{n:I[0],img:'jm_n_'+k,t:'snk',g:I[1],need:I[2]};}
+ if(JM_DISH[k]){const I=JM_DISH[k];return{n:I[0],img:'jm_m_'+k,t:'dish',g:I[1],need:I[2],taste:I[3]};}
+ if(k==='fail')return{n:'실패한 요리',img:'jm_m_fail',t:'dish',g:6};
+ return{n:k,img:'q_64',t:'?',g:5};}
+const JM_EMO={ing:'🌾',fish:'🐟',prc:'🏺',d:'🍵',s:'🍶',snk:'🥓',dish:'🍲','?':'❔'};
+const jmIco=(k,cls)=>ogImg(jmInfo(k).img,JM_EMO[jmInfo(k).t]||'❔',cls||'jmic');
+/* 손님 종류 */
+const JM_CUST={walker:{n:'길손 환수지기',pat:60,w:10,say:'편'},local:{n:'동네 도인',pat:80,w:6,say:'예'},gourmet:{n:'미식 도인',pat:42,w:3,say:'예',min:3},group:{n:'수행자 일행',pat:60,w:3,say:'예',two:1},drinker:{n:'주선 도인',pat:80,w:3,say:'예',sul:1},vip:{n:'대선인',pat:45,w:0,say:'예',vip:1}};
+const JM_LINES={
+ top:{편:['이건 선계에서도 못 먹어 본 맛이야!','와… 신선이 된 기분이야!'],예:['이건 선계에서도 못 먹어 본 맛이오!','허허, 천상의 맛이로다!']},
+ good:{편:['맛있다! 또 올게.','음, 이 집 잘하네!'],예:['훌륭하구려.','과연 소문대로구먼.']},
+ ok:{편:['음, 괜찮네.','배부르다~'],예:['음, 괜찮구려.','먹을 만하오.']},
+ fail:{편:['이게… 무슨 맛이야?','으엑…'],예:['이게… 무슨 맛이오?','허, 이건 좀…']},
+ late:{편:['배가 등에 붙겠어…','언제 나와요?'],예:['배가 등에 붙겠소…','한참이구려…']},
+ leave:{편:['그냥 갈래!'],예:['다음에 오겠소.']}};
+/* 생산 건물 (모두 중심부 5단계 · 단계 없음) */
+const JM_PB={
+ gather:{n:'채집터',el:'earth',out:8,kind:'raw',img:'jm_b_gather',slot:[2,3],up:{3:['gold',3000]}},
+ hunt:{n:'수렵터',el:'metal',out:8,kind:'raw',img:'jm_b_hunt',slot:[1,2],up:{2:['silver',1000]}},
+ orchard:{n:'과수원',el:'wood',out:8,kind:'raw',img:'jm_b_orchard',slot:[1,1],up:{}},
+ process:{n:'가공소',el:'yang',out:8,kind:'prc',img:'jm_b_process',slot:[1,3],up:{2:['silver',1000],3:['jade',3000]}},
+ brew:{n:'양조장',el:'yin',out:6,kind:'brw',img:'jm_b_brew',slot:[1,2],up:{2:['jade',1000]}},
+ smoke:{n:'훈연간',el:'fire',out:6,kind:'snk',img:'jm_b_smoke',slot:[1,1],up:{}},
+ fish:{n:'선계 연못 낚시터',el:null,kind:'fish',img:'jm_b_fish',slot:[0,0],up:{}}};
+const JM_AGE_SLOT=[1,3],JM_AGE_UP={2:['silver',1000],3:['gold',3000]};
+const JM_ELN={fire:'화',water:'수',wood:'목',metal:'금',earth:'토',yin:'음',yang:'양'};
+/* 재료 등급 확률 [하급, 중급, 상급, 특급, 진귀] · 환수 단계 구간별 */
+const JM_TIERP=[[70,30,0,0,0],[45,40,15,0,0],[25,40,28,7,0],[15,30,35,17,3],[10,25,35,22,8]];
+const jmBand=st=>st>=12?4:st>=10?3:st>=7?2:st>=4?1:0;
+/* 직원 단계 → 다룰 수 있는 최고 등급 (화·수) · 음양은 한 등급 낮게 */
+const jmCan=st=>st>=12?1:st>=10?2:st>=7?3:st>=4?4:5;
+const jmCanYY=st=>Math.min(5,jmCan(st)+1);
+/* 제작 건물: 담당 속성 단계로 열리는 등급 (1→5, 4→4, 7→3, 10→2, 12→1) · 다른 속성은 5등급만 */
+const jmMake=jmCan;
+/* 명성 */
+const JM_REP=[{n:'동',need:0,staff:3},{n:'은',need:80,staff:4},{n:'금',need:200,staff:5},{n:'옥',need:380,staff:5},{n:'황룡',need:600,staff:5}];
+const JM_RK={silver:1,gold:2,jade:3,dragon:4};
+/* 명성 보너스 [확률%, 최소, 최대] · 기운 · 짧은 비서(30분) · 긴 비서(8시간) · 행동력 회복 비서 */
+const JM_RB=[
+ {ki:[30,1,5],sh:[10,1,1],lg:[0,0,0],en:[5,1,1]},
+ {ki:[40,3,10],sh:[20,1,2],lg:[2,1,1],en:[10,1,1]},
+ {ki:[50,5,15],sh:[30,1,3],lg:[5,1,1],en:[15,1,2]},
+ {ki:[60,10,20],sh:[40,2,4],lg:[8,1,1],en:[20,1,2]},
+ {ki:[70,15,30],sh:[50,3,5],lg:[12,1,1],en:[25,1,3]}];
+const JM_RB_CAP={ki:30,sh:5,lg:1,en:3},JM_RB_ITEM={sh:'tal_time',lg:'sec_t480',en:'sec_active'};
+/* 물고기 교환소 [코인, 기운(하급은 3마리 → 1개)] */
+const JM_FX=[[1,1/3],[2,1],[4,3],[10,8],[30,25]];
+const JM_FISHP=[50,28,15,6,1];
+/* 경영 */
+const JM_GAME={dur:300,cust:28,rush:30,seats:8,menu:6,drinks:3,shelf:20,snk:6,maxScore:3000,fast:15,perfect:200,failPen:10,eat:5,pour:2,serve:3,clean:3,pay:2};
+/* 도깨비 도둑 (도깨비 야행 그림 재사용) */
+const JM_THIEF={small:{n:'꼬마 도깨비',from:60,hits:1,stay:5,img:'m_imp',take:'ing'},fast:{n:'날쌘 도깨비',from:90,hits:1,stay:2.6,img:'m_fox',take:'ing'},fat:{n:'뚱보 도깨비',from:120,hits:3,stay:7,img:'m_ogre',take:'dish'},broom:{n:'빗자루 도깨비',from:30,hits:2,stay:6,img:'m_broom',take:'mess',rep:1}};
+/* ================= 선계주막 · 마을 건물 · 생산 · 창고 · 장부 · 명성 (v296) =================
+   - 중심부 5단계: 주막(4×4) + 생산 건물 6종(2×2) + 낚시터 · 건물 단계 없음
+   - 생산: 칸마다 마을 환수 1마리 · 담당 속성이면 1단계 12시간 → 12단계 8시간, 다른 속성 12시간
+     채집·수렵·과수원은 확률 생산 8개(한 칸 보관 2바퀴분 16개) · 가공소 8개 · 양조장 6병(숙성 3단계) · 훈연간 6개
+   - 수확한 것은 주막 창고로 (재료별 99개) · 경영은 하루 1판(PC 웹 전용 · 모바일은 막아요)
+   - 데이터: n46a_jmdata.js · 경영 미니게임: n46b_jmgame.js · 낚시: n46c_jmfish.js */
+const JM_WH_CAP=99,JM_PEND=2;/* 창고 재료별 99 · 칸 보관 2바퀴분 */
+const JM_BAN=['시발','씨발','병신','개새','좆','지랄','꺼져','섹스','보지','자지','fuck','shit','sex','운영자','관리자','admin'];
+const JM_MOBILE=()=>{try{return matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<820||innerWidth<760;}catch(e){return false;}};
+/* ----- 건물 ----- */
+const JM_SIGN=[50,57.9,58,11.5]; /* 간판 칸 (그림 기준 %: 가운데 x, 가운데 y, 너비, 높이) */
+Object.assign(BLD,{
+ jm_house:{n:'선계주막',img:'jm_house',get src(){return 'jm/jm_house_'+(1+jmRank())+'.png';},fix:4,un:5,bt:12*H,cost:{c:3000,ki:{fire:100,water:100,wood:100,metal:100,earth:100}},jm:'house',d:'주막을 열어 하루 한 번 경영해요. 직원을 배치하고 장부에 메뉴를 올려요.',modal:u=>jmHouseModal(u),bub:o=>jmBubHouse(o)}});
+Object.keys(JM_PB).forEach(k=>{const P=JM_PB[k];BLD['jm_'+k]={n:P.n,img:'jm_'+k,src:'jm/'+P.img+'.png',fix:2,un:5,bt:k==='fish'?4*H:8*H,cost:k==='fish'?{c:300,ki:{water:50}}:{c:500,ki:P.el==='yin'||P.el==='yang'?{yy:100}:{[P.el]:100}},jm:k,d:k==='fish'?'선계 연못에서 하루 15번 줄을 던져 물고기를 낚아요. 남는 물고기는 교환소에서 바꿔요.':'담당 속성 '+JM_ELN[P.el]+' · 칸마다 환수 1마리를 배치해요.',modal:u=>k==='fish'?jmFishModal(u):jmPbModal(u),bub:o=>jmBubPb(o)};});
+const JM_BLDS=['jm_house','jm_gather','jm_hunt','jm_orchard','jm_process','jm_brew','jm_smoke','jm_fish'];
+BLD_ORDER.push(...JM_BLDS);
+Object.assign(SPR,{"jm_house_1":[128,173,64,140,38,112]});JM_BLDS.slice(1).forEach(k=>{SPR[BLD[k].img+'_1']=[64,86,32,69,2,56];});
+/* SPR 키는 img+'_'+단계라서 주막 외형(평판 등급)이 바뀌어도 크기는 같아요 */
+const jmB=k=>acc&&acc.vil&&acc.vil.b.find(b=>b.k===k&&b.lv>=1&&!b.bt);
+/* ----- 상태 ----- */
+function jmSt(){if(!acc.jm||typeof acc.jm!=='object')acc.jm={};const J=acc.jm;J.wh=J.wh||{};J.bt=J.bt||{};J.cup=J.cup||{};J.menu=J.menu||[];J.drinks=J.drinks||[];J.shelf=J.shelf||[];J.snack=J.snack||[];J.staff=J.staff||[];J.dex=J.dex||{};J.fdex=J.fdex||{};J.ages=J.ages||[null];J.rep=J.rep||0;J.tut=J.tut||0;J.regulars=J.regulars||[];return J;}
+function jmRank(){const r=(acc&&acc.jm&&acc.jm.rep)||0;let k=0;JM_REP.forEach((x,i)=>{if(r>=x.need)k=i;});return k;}
+const jmRankOk=key=>jmRank()>=JM_RK[key];
+const whN=k=>(acc.jm&&acc.jm.wh[k])||0;
+function whAdd(k,n){const J=jmSt();const room=JM_WH_CAP-(J.wh[k]||0),a=Math.max(0,Math.min(room,n));J.wh[k]=(J.wh[k]||0)+a;if(J.wh[k]<=0)delete J.wh[k];return a;}
+function whTake(k,n){const J=jmSt();if((J.wh[k]||0)<n)return false;J.wh[k]-=n;if(J.wh[k]<=0)delete J.wh[k];return true;}
+/* 병: J.bt[k]=[숙성1, 숙성2, 숙성3] 병 수 */
+const btN=(k,a)=>{const b=(acc.jm&&acc.jm.bt[k])||[0,0,0];return a?b[a-1]||0:b[0]+b[1]+b[2];};
+function btAdd(k,a,n){const J=jmSt();const b=J.bt[k]||(J.bt[k]=[0,0,0]);b[a-1]=Math.max(0,(b[a-1]||0)+n);if(!b[0]&&!b[1]&&!b[2])delete J.bt[k];}
+/* 재료 하나를 갖고 있는지 (술 재료로 쓰는 청주는 병에서) */
+const haveIng=(k,n)=>JM_BRW[k]?btN(k)>=n:whN(k)>=n;
+function takeIng(k,n){if(JM_BRW[k]){for(let a=1;a<=3&&n>0;a++){const h=btN(k,a),t=Math.min(h,n);if(t){btAdd(k,a,-t);n-=t;}}return n<=0;}return whTake(k,n);}
+/* 제작 한 번에 드는 재료: 생재료 4개를 재료 수로 나눠요 · 누룩·선계 누룩·청주(병)는 1개 */
+function jmNeed(list){const one=['nuruk','seonnuruk','cheongju'],R={},main=list.filter(k=>!one.includes(k));list.filter(k=>one.includes(k)).forEach(k=>{R[k]=1;});
+ const n=main.length;if(n===1)R[main[0]]=4;else if(n===2){R[main[0]]=2;R[main[1]]=2;}else if(n===3){R[main[0]]=2;R[main[1]]=1;R[main[2]]=1;}return R;}
+/* 훈연간: 고기·생선 3 + 향신료 1 (재료 3개면 2·1·1) */
+function jmNeedSnk(list){const R={};if(list.length===2){R[list[0]]=3;R[list[1]]=1;}else{R[list[0]]=2;R[list[1]]=1;R[list[2]]=1;}return R;}
+const jmRecNeed=(kind,k)=>kind==='snk'?jmNeedSnk(JM_SNK[k][2]):jmNeed((kind==='prc'?JM_PRC:JM_BRW)[k][2]);
+/* ----- 환수 · 속성 ----- */
+const jmEl=p=>String(ELOF[p.no]||'').split('|')[0];
+const jmEl2=p=>String(ELOF[p.no]||'').split('|')[1]||null;
+const jmPet=born=>vilPets().find(q=>q.born===born)||null;
+function jmCycle(P,p){if(!p)return 12*H;return jmEl(p)===P.el?12*H-(Math.min(12,p.st||1)-1)*(4*H/11):12*H;}
+/* ----- 생산 칸 ----- */
+function jmPbSt(b){const P=JM_PB[b.k.slice(3)];if(!b.jm)b.jm={n:P.slot[0],s:[]};const J=b.jm;while(J.s.length<J.n)J.s.push({pet:null,job:null,pend:{}});
+ J.s.forEach(s=>{s.pend=s.pend||{};if(s.pet!=null){const p=jmPet(s.pet);if(!p||p.vb!==b.u){s.pet=null;if(P.kind==='raw')s.job=null;}}});return J;}
+const pendN=s=>Object.values(s.pend||{}).reduce((a,c)=>a+c,0);
+function jmRollRaw(P,p){const src=P===JM_PB.gather?'gather':P===JM_PB.hunt?'hunt':'orchard',st=Math.min(12,(p&&p.st)||1),band=jmBand(jmEl(p)===P.el?st:Math.max(1,st-3)),T=JM_TIERP[band];
+ let r=rnd()*100,tier=0;for(let i=0;i<5;i++){r-=T[i];if(r<0){tier=i;break;}}const pool=Object.keys(JM_ING).filter(k=>JM_ING[k][1]===src&&JM_ING[k][2]===tier);const tw=pool.reduce((a,k)=>a+JM_ING[k][3],0);let x=rnd()*tw;for(const k of pool){x-=JM_ING[k][3];if(x<0)return k;}return pool[0];}
+function jmPbTick(b,t){if(!b.k.startsWith('jm_')||b.k==='jm_house'||b.k==='jm_fish'||b.lv<1||b.bt)return false;const P=JM_PB[b.k.slice(3)],J=jmPbSt(b);let ch=false;
+ J.s.forEach(s=>{const p=s.pet!=null?jmPet(s.pet):null;
+  if(P.kind==='raw'){if(!p){s.job=null;return;}if(!s.job&&pendN(s)<P.out*JM_PEND){s.job={s:t,e:t+jmCycle(P,p)};ch=true;}
+   while(s.job&&t>=s.job.e){for(let i=0;i<P.out;i++){const k=jmRollRaw(P,p);s.pend[k]=(s.pend[k]||0)+1;}const e=s.job.e;s.job=pendN(s)<P.out*JM_PEND?{s:e,e:e+jmCycle(P,p)}:null;ch=true;}}
+  else if(s.job&&!s.job.done&&t>=s.job.e){s.job.done=1;ch=true;}});
+ return ch;}
+function jmTick(){if(!acc||!acc.vil)return false;let ch=false;const t=now();acc.vil.b.forEach(b=>{if(jmPbTick(b,t))ch=true;});if(acc.jm)jmStaffClean();return ch;}
+function jmStaffClean(){const J=jmSt(),h=jmB('jm_house');J.staff=J.staff.filter(id=>{const p=jmPet(id);return p&&h&&p.vb===h.u;});}
+/* 수확 → 창고 */
+function jmCollect(b,quiet){const P=JM_PB[b.k.slice(3)],J=jmPbSt(b),got={};let lost=0;
+ J.s.forEach(s=>{if(P.kind==='raw'){Object.keys(s.pend).forEach(k=>{const a=whAdd(k,s.pend[k]);got[k]=(got[k]||0)+a;lost+=s.pend[k]-a;});s.pend={};if(s.pet!=null&&!s.job){const p=jmPet(s.pet);if(p)s.job={s:now(),e:now()+jmCycle(P,p)};}}
+  else if(s.job&&s.job.done&&P.kind!=='brw'){const a=whAdd(s.job.k,s.job.n);got[s.job.k]=(got[s.job.k]||0)+a;lost+=s.job.n-a;s.job=null;}});
+ const ks=Object.keys(got).filter(k=>got[k]>0);if(!quiet){if(ks.length){SFX.play('coins');toast('창고로 '+ks.map(k=>jmInfo(k).n+' +'+got[k]).join(', ')+(lost?' (창고가 가득 차서 '+lost+'개는 버려졌어요)':''));}else toast('수확할 게 없어요.');}return ks.length;}
+/* 제작 시작 */
+function jmStart(b,i,k){const P=JM_PB[b.k.slice(3)],J=jmPbSt(b),s=J.s[i],p=s&&s.pet!=null?jmPet(s.pet):null;if(!s||s.job)return;if(!p)return toast('먼저 환수를 배치해 주세요.');
+ const D=(P.kind==='prc'?JM_PRC:P.kind==='brw'?JM_BRW:JM_SNK)[k];if(!D)return;const cap=jmEl(p)===P.el?jmMake(p.st||1):5;if(D[1]<cap)return toast('이 환수로는 '+cap+'등급까지 만들 수 있어요.');
+ const need=jmRecNeed(P.kind,k),lack=Object.keys(need).filter(x=>!haveIng(x,need[x]));if(lack.length)return toast('재료가 부족해요: '+lack.map(x=>jmInfo(x).n+' '+need[x]).join(', '));
+ Object.keys(need).forEach(x=>takeIng(x,need[x]));const t=now();s.job={k,n:P.out,s:t,e:t+jmCycle(P,p)};SFX.play('build');toast(jmInfo(k).n+' 만들기 시작! ('+durK(s.job.e-t)+')');commit();}
+/* 양조장: 담근 지 지나면 1단계 숙성 → 그대로 두면 12시간마다 한 단계(최대 3) · 숙성칸으로 옮기면 담그는 칸이 비어요 */
+const jmAgeOf=(t0,a0)=>Math.min(3,(a0||1)+Math.floor(Math.max(0,now()-t0)/(12*H)));
+function jmBrewTake(b,i){const s=jmPbSt(b).s[i];if(!s||!s.job||!s.job.done)return;const a=jmAgeOf(s.job.e,1);btAdd(s.job.k,a,s.job.n);toast(jmInfo(s.job.k).n+' '+s.job.n+'병을 창고로 옮겼어요. (숙성 '+a+'단계)');s.job=null;SFX.play('coins');commit();}
+function jmBrewAge(b,i){const J=jmSt(),s=jmPbSt(b).s[i];if(!s||!s.job||!s.job.done)return;const free=J.ages.findIndex(x=>!x);if(free<0)return toast('숙성칸이 가득 찼어요.');J.ages[free]={k:s.job.k,n:s.job.n,a0:jmAgeOf(s.job.e,1),t:now()};s.job=null;SFX.play('equip');toast('숙성칸으로 옮겼어요. 12시간마다 한 단계씩 익어요 (최대 3단계).');commit();}
+function jmAgeTake(i){const J=jmSt(),x=J.ages[i];if(!x)return;const a=jmAgeOf(x.t,x.a0);btAdd(x.k,a,x.n);J.ages[i]=null;SFX.play('coins');toast(jmInfo(x.k).n+' '+x.n+'병 · 숙성 '+a+'단계를 창고로 옮겼어요.');commit();}
+/* 칸 늘리기 */
+function jmSlotUp(b){const P=JM_PB[b.k.slice(3)],J=jmPbSt(b),n=J.n+1,U=P.up[n];if(!U)return;if(!jmRankOk(U[0]))return toast('주막 명성 '+JM_REP[JM_RK[U[0]]].n+' 등급부터 늘릴 수 있어요.');if(acc.coins<U[1])return toast('환수코인이 부족해요.');
+ confirmBox('칸 늘리기',P.n+' '+n+'번째 칸을 '+fmt(U[1])+'환수코인으로 열까요?',()=>{if(acc.coins<U[1]||jmPbSt(b).n!==n-1)return;acc.coins-=U[1];jmPbSt(b).n=n;SFX.play('fanfare');toast(P.n+' 칸이 '+n+'개가 됐어요!');commit();jmPbModal(b.u);});}
+function jmAgeUp(){const J=jmSt(),n=J.ages.length+1,U=JM_AGE_UP[n];if(!U)return;if(!jmRankOk(U[0]))return toast('주막 명성 '+JM_REP[JM_RK[U[0]]].n+' 등급부터 늘릴 수 있어요.');if(acc.coins<U[1])return toast('환수코인이 부족해요.');
+ confirmBox('숙성칸 늘리기','숙성칸 '+n+'번째를 '+fmt(U[1])+'환수코인으로 열까요?',()=>{if(acc.coins<U[1]||jmSt().ages.length!==n-1)return;acc.coins-=U[1];jmSt().ages.push(null);SFX.play('fanfare');commit();jmPbModal(jmB('jm_brew').u);});}
+/* 배치 */
+function jmFreePets(){return vilPets().filter(p=>!p.vb&&!(typeof isYs==='function'&&isYs(p.no)));}
+function jmAssign(b,i,born){const p=jmPet(born);if(!p||p.vb)return;if(b.k==='jm_house'){const J=jmSt(),mx=JM_REP[jmRank()].staff;if(J.staff.length>=mx)return toast('직원 칸이 가득 찼어요 ('+mx+'칸).');J.staff.push(born);}
+ else{const s=jmPbSt(b).s[i];if(!s||s.pet!=null)return;s.pet=born;if(JM_PB[b.k.slice(3)].kind==='raw'&&!s.job&&pendN(s)<JM_PB[b.k.slice(3)].out*JM_PEND)s.job={s:now(),e:now()+jmCycle(JM_PB[b.k.slice(3)],p)};}
+ p.vb=b.u;SFX.play('equip');toast(NAMES[p.no]+'을(를) '+BLD[b.k].n+'에 배치했어요.');commit();}
+function jmUnassign(b,born){const p=jmPet(born);if(!p)return;if(b.k==='jm_house'){const J=jmSt();J.staff=J.staff.filter(x=>x!==born);}else jmPbSt(b).s.forEach(s=>{if(s.pet===born){s.pet=null;if(JM_PB[b.k.slice(3)].kind==='raw')s.job=null;}});
+ if(p.vb===b.u)p.vb=null;const c=vilFreeCell(petSz(p));p.vx=c[0];p.vy=c[1];SFX.play('clank');commit();}
+function jmPickModal(u,i){const b=bOf(u),L=document.getElementById('layer'),F=jmFreePets(),P=b.k==='jm_house'?null:JM_PB[b.k.slice(3)];
+ L.innerHTML='<div class="overlay" data-close="1"><div class="modal" role="dialog" aria-label="환수 배치"><b class="serif" style="font-size:20px">'+esc(BLD[b.k].n)+'에 배치할 환수</b><p class="muted" style="color:#c9d8d5;margin:0">'+(P?'담당 속성 <b>'+JM_ELN[P.el]+'</b> 환수면 단계가 높을수록 빨라지고 좋은 것이 나와요.':'주 속성이 역할을 정해요: 화 요리 · 수 음료 · 목 서빙 · 금 치우기 · 토 계산·문지기 · 음양 만능(75%)')+'</p><div class="bmlist">'+
+  (F.length?F.map(p=>{const e=jmEl(p),ok=P?e===P.el:!!JM_ROLE[e];return '<button class="btn teal bmrow" data-jmas="'+u+':'+i+':'+p.born+'"><img class="px" src="'+img(p.no)+'" alt=""><span>'+esc(NAMES[p.no])+' · '+stN(p)+' · '+(JM_ELN[e]||elName(ELOF[p.no]))+(ok?' ✓':'')+'<small>'+(P?(e===P.el?durK(jmCycle(P,p))+'마다 · '+jmMake(p.st||1)+'등급까지':'다른 속성 · 12시간 · 5등급만'):jmRoleTxt(p))+'</small></span></button>';}).join(''):'<p class="muted">배치할 수 있는 마을 환수가 없어요.</p>')+'</div><button class="btn ghost" data-close="1">닫기</button></div></div>';}
+/* ----- 생산 건물 창 ----- */
+function jmPbModal(u){const b=bOf(u);if(!b)return;jmTick();const P=JM_PB[b.k.slice(3)],J=jmPbSt(b),L=document.getElementById('layer'),t=now();
+ let h='<div class="overlay" data-close="1"><div class="modal bmod jmmod" role="dialog" aria-label="'+esc(P.n)+'"><div class="bmh"><img class="px" src="'+OGI(P.img)+'" alt="" data-emo="🏠"><div><b class="serif" style="font-size:22px;color:#ffd36e">'+esc(P.n)+'</b> <span class="chip">담당 '+JM_ELN[P.el]+'</span><div class="muted" style="color:#c9d8d5">담당 속성 환수: 1단계 12시간 → 12단계 8시간 · 다른 속성 12시간'+(P.kind==='raw'?' · 한 바퀴에 8개 · 칸마다 2바퀴(16개)까지 쌓여요':P.kind==='brw'?' · 한 번에 6병 (1병 = 경영 4잔)':' · 한 번에 '+P.out+'개')+'</div></div></div>';
+ J.s.forEach((s,i)=>{const p=s.pet!=null?jmPet(s.pet):null;h+='<div class="bmsec jmslot"><b>'+(i+1)+'번 칸</b>'+(p?'<button class="bmp" data-jmun="'+u+':'+p.born+'"><img class="px" src="'+img(p.no)+'" alt=""><small>'+esc(NAMES[p.no])+'<br>'+stN(p)+' · '+(JM_ELN[jmEl(p)]||'?')+(jmEl(p)===P.el?' ✓':'')+'</small><span>빼기</span></button>':'<button class="bmp add" data-jmpick="'+u+':'+i+'">＋<small>환수 배치</small></button>');
+  if(P.kind==='raw'){const n=pendN(s);h+='<div class="jmst">'+(s.job?pgBar(s.job.s,s.job.e,'big'):p?'<small class="warn">보관이 가득 찼어요 · 수확하면 다시 시작해요</small>':'<small class="muted">환수를 배치하면 시작해요</small>')+'<div class="jmpend">'+Object.keys(s.pend).map(k=>'<span class="jmchip">'+jmIco(k)+'<b>'+esc(jmInfo(k).n)+'</b>×'+s.pend[k]+'</span>').join('')+'</div><small>보관 '+n+' / '+P.out*JM_PEND+'</small></div>';}
+  else if(s.job){const done=s.job.done;h+='<div class="jmst"><span class="jmchip">'+jmIco(s.job.k)+'<b>'+esc(jmInfo(s.job.k).n)+'</b>×'+s.job.n+'</span>'+(done?(P.kind==='brw'?'<small>숙성 '+jmAgeOf(s.job.e,1)+'단계 · 그대로 두면 12시간마다 익어요(이 칸은 못 써요)</small><div class="jmbtns"><button class="btn sm teal" data-jmbt="'+u+':'+i+'">창고로 꺼내기</button><button class="btn sm" data-jmag="'+u+':'+i+'">숙성칸으로 옮기기</button></div>':'<button class="btn sm teal" data-jmcol="'+u+'">창고로 받기</button>'):pgBar(s.job.s,s.job.e,'big'))+'</div>';}
+  else if(p){const cap=jmEl(p)===P.el?jmMake(p.st||1):5,R=P.kind==='prc'?JM_PRC:P.kind==='brw'?JM_BRW:JM_SNK;
+   h+='<div class="jmrecs">'+Object.keys(R).map(k=>{const D=R[k],need=jmRecNeed(P.kind,k),ok=D[1]>=cap,has=Object.keys(need).every(x=>haveIng(x,need[x]));return '<button class="jmrec'+(ok?'':' lock')+(has?'':' lack')+'" data-jmmk="'+u+':'+i+':'+k+'" '+(ok?'':'disabled')+'>'+jmIco(k)+'<span><b>'+esc(D[0])+'</b> <i>'+D[1]+'등급</i><small>'+Object.keys(need).map(x=>esc(jmInfo(x).n)+' '+need[x]+'<em>('+(JM_BRW[x]?btN(x):whN(x))+')</em>').join(' · ')+'</small></span></button>';}).join('')+'</div>';}
+  else h+='<small class="muted">환수를 배치하면 만들 수 있어요</small>';
+  h+='</div>';});
+ const U=P.up[J.n+1];if(U)h+='<div class="bmrow"><span>'+(J.n+1)+'번째 칸: 명성 '+JM_REP[JM_RK[U[0]]].n+' · '+fmt(U[1])+'코인</span><button class="btn sm" data-jmslot="'+u+'" '+(jmRankOk(U[0])?'':'disabled')+'>칸 늘리기</button></div>';
+ if(P.kind==='brw'){const A=jmSt().ages;h+='<div class="bmsec"><b>숙성칸</b> <small class="muted" style="color:#c9d8d5">환수 없이 12시간마다 한 단계씩 익어요 (최대 3단계)</small>'+A.map((x,i)=>x?'<div class="bmrow"><span class="jmchip">'+jmIco(x.k)+'<b>'+esc(jmInfo(x.k).n)+'</b>×'+x.n+' · 숙성 '+jmAgeOf(x.t,x.a0)+'단계</span><button class="btn sm" data-jmagt="'+i+'">창고로</button></div>':'<div class="bmrow"><small class="muted">'+(i+1)+'번 숙성칸 · 비어 있어요</small></div>').join('')+(JM_AGE_UP[A.length+1]?'<div class="bmrow"><span>숙성칸 '+(A.length+1)+'번째: 명성 '+JM_REP[JM_RK[JM_AGE_UP[A.length+1][0]]].n+' · '+fmt(JM_AGE_UP[A.length+1][1])+'코인</span><button class="btn sm" data-jmageup="1" '+(jmRankOk(JM_AGE_UP[A.length+1][0])?'':'disabled')+'>늘리기</button></div>':'')+'</div>';}
+ if(P.kind==='raw'&&J.s.some(s=>pendN(s)))h+='<button class="btn teal" data-jmcol="'+u+'">모두 창고로 수확</button>';
+ L.innerHTML=h+'<button class="btn ghost" data-close="1" style="width:100%">닫기</button></div></div>';}
+function jmBubPb(o){if(o.bt||o.lv<1||VS.visiting)return '';if(o.k==='jm_fish'){const n=jmFishLeft();return n>0?'<button class="vbub" data-jmfish="1" style="top:-6px">'+ogImg('jm_float','🎣')+'<b>'+n+'</b></button>':'';}
+ const P=JM_PB[o.k.slice(3)],J=jmPbSt(o);if(P.kind==='raw'){const n=J.s.reduce((a,s)=>a+pendN(s),0);if(!n)return '';const k=Object.keys(J.s.find(s=>pendN(s)).pend)[0];return '<button class="vbub'+(J.s.some(s=>pendN(s)>=P.out*JM_PEND)?' full':'')+'" data-jmcol="'+o.u+'" style="top:-6px">'+jmIco(k,'')+'<b>'+n+'</b></button>';}
+ const d=J.s.find(s=>s.job&&s.job.done);return d?'<button class="vbub full" data-jmopen="'+o.u+'" style="top:-6px">'+jmIco(d.job.k,'')+'<b>완성</b></button>':'';}
+/* ----- 창고 ----- */
+function jmWhModal(){const J=jmSt(),L=document.getElementById('layer');const grp=[['재료',k=>JM_ING[k]],['물고기',k=>JM_FISH[k]],['가공품',k=>JM_PRC[k]],['간식',k=>JM_SNK[k]]];
+ let h='<div class="overlay" data-close="1"><div class="modal bmod jmmod" role="dialog" aria-label="창고"><b class="serif" style="font-size:22px;color:#ffd36e">주막 창고</b><small class="muted" style="color:#c9d8d5">재료별 99개까지 보관해요 · 경영에서 쓴 재료는 사라져요</small>';
+ grp.forEach(([n,f])=>{const ks=Object.keys(J.wh).filter(f).sort((a,b)=>jmInfo(b).g-jmInfo(a).g);h+='<div class="bmsec"><b>'+n+'</b><div class="jmgrid">'+(ks.length?ks.map(k=>'<span class="jmchip" title="'+esc(jmInfo(k).n)+'">'+jmIco(k)+'<b>'+esc(jmInfo(k).n)+'</b>×'+J.wh[k]+'</span>').join(''):'<small class="muted">없어요</small>')+'</div></div>';});
+ const bk=Object.keys(J.bt);h+='<div class="bmsec"><b>음료·술 (병)</b><div class="jmgrid">'+(bk.length?bk.map(k=>'<span class="jmchip">'+jmIco(k)+'<b>'+esc(jmInfo(k).n)+'</b>'+J.bt[k].map((n,a)=>n?' '+ogImg('jm_age_'+(a+1),'🏺','jmage')+'×'+n:'').join('')+'</span>').join(''):'<small class="muted">없어요</small>')+'</div></div>';
+ L.innerHTML=h+'<button class="btn ghost" data-jmhome="1" style="width:100%">주막으로</button></div></div>';}
+/* ----- 직원 ----- */
+const JM_ROLE={fire:'요리사',water:'바텐더',wood:'서빙',metal:'정리',earth:'계산·문지기',yin:'만능',yang:'만능'};
+function jmRoleTxt(p){const e=jmEl(p),r=JM_ROLE[e];if(!r)return '역할 없음 (다른 속성)';const sp=jmSpd(p);return r+(e==='fire'||e==='water'?' · '+jmCan(p.st||1)+'등급까지':e==='yin'||e==='yang'?' · '+jmCanYY(p.st||1)+'등급까지 · 75%':'')+' · 속도 '+sp.toFixed(2)+'배';}
+const jmSpd=p=>Math.min(2,1+.5*Math.sqrt(Math.max(0,cp(p))/3000))*(typeof JM_STF!=='undefined'?JM_STF[Math.max(1,Math.min(12,p.st||1))]||1:1);
+function jmStaff(){const J=jmSt();return J.staff.map(jmPet).filter(Boolean);}
+/* 지금 직원으로 열리는 요리·음료 최고 등급 */
+function jmCapOf(role){const S2=jmStaff();let c=6;S2.forEach(p=>{const e=jmEl(p);if((role==='cook'&&e==='fire')||(role==='bar'&&e==='water'))c=Math.min(c,jmCan(p.st||1));if(e==='yin'||e==='yang')c=Math.min(c,jmCanYY(p.st||1));});return c===6?5:c;}
+/* ----- 주막 창 ----- */
+function jmTaste(){const L=Object.keys(JM_TASTE),d=dayKey(now());let h=0;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;return L[h%L.length];}
+function jmPlayed(){const J=jmSt();return J.play===dayKey(now());}
+/* 운영자가 이름을 초기화했으면 (접속 중이어도) 다음에 주막을 열 때 새로 짓기 */
+let jmResetChk=0;async function jmResetCheck(){if(jmResetChk)return;jmResetChk=1;try{const d=await db.doc('jmreset/'+acc.uid).get();if(d.exists){const J=jmSt(),t=d.data().t||0;if(t>(J.resetSeen||0)){J.resetSeen=t;J.name='';J.nameAt=0;save();toast('운영자가 주막 이름을 초기화했어요. 새 이름을 지어 주세요.');}}}catch(e){}}
+function jmHouseModal(u){const b=bOf(u)||jmB('jm_house');if(!b)return;const J=jmSt();jmTick();if(!jmResetChk){jmResetCheck().then(()=>jmHouseModal(u));return;}if(!J.name)return jmNameModal(true);const L=document.getElementById('layer'),rk=jmRank(),R=JM_REP[rk],nx=JM_REP[rk+1],S2=jmStaff(),tst=jmTaste();
+ L.innerHTML='<div class="overlay" data-close="1"><div class="modal bmod jmmod" role="dialog" aria-label="선계주막"><div class="jmhead"><div class="jmhimg"><img class="px" src="'+OGI('jm_house_'+(rk+1))+'" alt="" data-emo="🏮"><span class="jmsign">'+esc(J.name)+'</span></div><div><b class="serif" style="font-size:24px;color:#ffd36e">'+esc(J.name)+'</b><div class="jmrank">'+ogImg('jm_rank_'+(rk+1),'🏅','jmmedal')+' 명성 <b>'+R.n+'</b> · '+J.rep+(nx?' / '+nx.need:'')+'</div><div class="jmtaste">'+ogImg('jm_taste_'+tst,'🍚','jmtic')+' 오늘은 <b>'+JM_TASTE[tst]+'</b>이(가) 당기는 날</div></div></div>'+
+  '<div class="jmbtns big"><button class="btn teal" data-jmplay="1" '+(jmPlayed()?'disabled':'')+'>'+(jmPlayed()?'오늘 경영 끝 (내일 오전 6시)':'주막 경영하기 · 오늘 1번')+'</button><button class="btn" data-jmmenu="1">장부</button><button class="btn" data-jmwh="1">창고</button><button class="btn soft" data-jmrep="1">명성</button><button class="btn soft" data-jmdex="1">도감</button><button class="btn soft" data-jmname="1">이름 바꾸기</button></div>'+
+  (JM_MOBILE()?'<p class="warn" style="margin:0">경영은 PC 웹에서만 할 수 있어요. 장부·창고·생산 건물·낚시는 모바일에서도 돼요.</p>':'')+
+  '<div class="bmsec"><b>직원 '+S2.length+' / '+R.staff+'</b> <small class="muted" style="color:#c9d8d5">주 속성이 역할 · 단계가 다룰 등급 · 전투력이 속도</small><div class="bmpets">'+S2.map(p=>'<button class="bmp" data-jmun="'+b.u+':'+p.born+'"><img class="px" src="'+img(p.no)+'" alt=""><small>'+esc(NAMES[p.no])+'<br>'+esc(jmRoleTxt(p))+'</small><span>빼기</span></button>').join('')+(S2.length<R.staff?'<button class="bmp add" data-jmpick="'+b.u+':0">＋<small>직원 배치</small></button>':'')+'</div>'+
+  '<small class="muted jmtip">화·수는 꼭 두세요 — 요리와 술은 직원 단계가 등급을 정해요. 직원 칸이 3개인 초반에는 화·수 + 음양이 좋아요. 도둑이 신경 쓰이면 토, 손님이 밀리면 목·금을 넣어요.</small></div>'+
+  '<div class="bmsec"><b>오늘의 장부</b><div class="jmgrid">'+(J.menu.length?J.menu.map(k=>'<span class="jmchip">'+(J.dex[k]?jmIco(k):ogImg('q_64','❔','jmic'))+'<b>'+esc(jmInfo(k).n)+'</b><i>'+jmInfo(k).g+'등급</i></span>').join(''):'<small class="muted">장부에 메뉴가 없어요</small>')+J.drinks.map(d=>'<span class="jmchip">'+jmIco(d.k)+'<b>'+esc(jmInfo(d.k).n)+'</b>'+ogImg('jm_age_'+d.a,'🏺','jmage')+'×'+btN(d.k,d.a)+'병</span>').join('')+'</div></div>'+
+  '<button class="btn ghost" data-close="1" style="width:100%">닫기</button></div></div>';}
+function jmBubHouse(o){if(o.bt||o.lv<1)return '';const J=acc.jm;return '<span class="jmsign v" style="left:'+JM_SIGN[0]+'%;top:'+JM_SIGN[1]+'%;width:'+JM_SIGN[2]+'%;height:'+JM_SIGN[3]+'%">'+esc((J&&J.name)||'선계주막')+'</span>'+(!VS.visiting&&J&&J.name&&!jmPlayed()?'<button class="vbub full" data-jmopen="'+o.u+'" style="top:-4px">'+ogImg('jm_pot_1','🍲')+'<b>경영</b></button>':'');}
+/* ----- 이름 ----- */
+function jmNameOk(s){s=String(s||'').trim();if(!s)return '';if(!/^[가-힣A-Za-z0-9 ]{2,8}$/.test(s)||/ {2,}/.test(s)||(s.match(/ /g)||[]).length>1)return null;const low=s.toLowerCase().replace(/ /g,'');if(JM_BAN.some(w=>low.includes(w)))return null;return s;}
+function jmNameModal(first){const J=jmSt(),L=document.getElementById('layer');const can=first||!J.nameAt||now()-J.nameAt>=7*24*H;
+ L.innerHTML='<div class="overlay"><form class="modal" data-jmnamef="1" onsubmit="return false" role="dialog" aria-label="주막 이름"><b class="serif" style="font-size:22px;color:#ffd36e">'+(first?'주막 이름 짓기':'주막 이름 바꾸기')+'</b><p class="muted" style="color:#c9d8d5;margin:0">2~8글자 (한글·영문·숫자, 띄어쓰기 1칸까지) · 비워 두면 「'+esc(acc.nick||acc.id)+'의 주막」이 돼요.'+(first?'':' 이름은 7일에 한 번 무료로 바꿀 수 있어요.')+'</p>'+
+  (can?'<input id="jmNameI" type="text" maxlength="8" value="'+esc(first?'':J.name||'')+'" placeholder="'+esc((acc.nick||acc.id).slice(0,5))+'의 주막" style="width:100%;font-size:18px;padding:8px"><button class="btn teal" data-jmnamego="1">정하기</button>':'<p class="warn">다음 변경은 '+durK(7*24*H-(now()-J.nameAt))+' 뒤에 할 수 있어요.</p>')+(first?'':'<button class="btn ghost" data-jmhome="1">취소</button>')+'</form></div>';setTimeout(()=>{const i=document.getElementById('jmNameI');if(i)i.focus();},50);}
+function jmNameSet(){const J=jmSt(),i=document.getElementById('jmNameI'),v=jmNameOk(i&&i.value);if(v===null)return toast('2~8글자 한글·영문·숫자로, 띄어쓰기는 1칸까지 · 쓸 수 없는 말이 있어요.');
+ const first=!J.name;J.name=v||((acc.nick||acc.id).slice(0,5)+'의 주막');if(!first)J.nameAt=now();SFX.play('fanfare');toast('주막 이름: 「'+J.name+'」');commit();if(J.tut&&J.tut<99)return jmTutGo();jmHouseModal();}
+/* ----- 장부 (메뉴 6 · 음료 3 · 선반 20 · 간식 접시 6) ----- */
+function jmMenuModal(){const J=jmSt(),L=document.getElementById('layer'),cc=jmCapOf('cook'),bc=jmCapOf('bar'),tab=S.jmTab||'menu';
+ const tb=[['menu','메뉴 '+J.menu.length+'/'+JM_GAME.menu],['drink','음료·술 '+J.drinks.length+'/'+JM_GAME.drinks],['shelf','선반 '+J.shelf.length+'/'+JM_GAME.shelf],['snack','간식 '+J.snack.length+'/'+JM_GAME.snk]];
+ let body='';
+ if(tab==='menu')body='<small class="muted jmtip">요리 화 직원이 '+cc+'등급까지 열어요 · 재료 칸은 처음 만들어야 보여요 · 오늘의 입맛: '+JM_TASTE[jmTaste()]+'</small><div class="jmrecs">'+Object.keys(JM_DISH).sort((a,b)=>JM_DISH[b][1]-JM_DISH[a][1]).map(k=>{const D=JM_DISH[k],on=J.menu.includes(k),lock=D[1]<cc,kn=J.dex[k];return '<button class="jmrec'+(on?' on':'')+(lock?' lock':'')+'" data-jmmenuk="'+k+'" '+(lock?'disabled':'')+'>'+(kn?jmIco(k):ogImg('q_64','❔','jmic'))+'<span><b>'+esc(D[0])+'</b> <i>'+D[1]+'등급 · '+JM_TASTE[D[3]]+'</i><small>'+(kn?D[2].map(x=>esc(jmInfo(x).n)+'('+(JM_BRW[x]?btN(x):whN(x))+')').join(' · '):'재료 '+D[2].length+'개 · '+JM_TIERN[5-D[1]]+' 재료 · ? ? ?')+'</small></span></button>';}).join('')+'</div>';
+ if(tab==='drink'){const L2=[];Object.keys(J.bt).forEach(k=>[1,2,3].forEach(a=>{if(btN(k,a))L2.push([k,a]);}));body='<small class="muted jmtip">바텐더 수 직원이 '+bc+'등급까지 따라요 · 1병 = 4잔 · 숙성이 높을수록 잔당 점수가 커요</small><div class="jmrecs">'+(L2.length?L2.map(([k,a])=>{const D=JM_BRW[k],on=J.drinks.some(d=>d.k===k&&d.a===a),lock=D[1]<bc;return '<button class="jmrec'+(on?' on':'')+(lock?' lock':'')+'" data-jmdrk="'+k+':'+a+'" '+(lock?'disabled':'')+'>'+jmIco(k)+'<span><b>'+esc(D[0])+'</b> <i>'+D[1]+'등급 · '+(D[3]==='s'?'술':'음료')+' · 숙성 '+a+'</i><small>'+btN(k,a)+'병 · 잔당 '+JM_CUP[D[1]][a-1]+'점</small></span></button>';}).join(''):'<p class="muted">창고에 병이 없어요. 양조장에서 담가 와요.</p>')+'</div>';}
+ if(tab==='shelf'){const ks=Object.keys(J.wh).filter(k=>JM_ING[k]||JM_FISH[k]||JM_PRC[k]).sort((a,b)=>jmInfo(b).g-jmInfo(a).g);const need=new Set();J.menu.forEach(m=>{if(J.dex[m])JM_DISH[m][2].forEach(x=>need.add(x));});
+  body='<small class="muted jmtip">경영 중에는 선반 재료만 쓸 수 있어요 · 칸 하나에 그 재료를 창고에 있는 만큼(최대 99) 올려요 · 쓰지 않은 재료는 창고로 돌아와요</small><div class="jmbtns"><button class="btn sm soft" data-jmshelfauto="1">아는 레시피 재료 자동으로 올리기</button><button class="btn sm ghost" data-jmshelfclr="1">비우기</button></div><div class="jmrecs">'+(ks.length?ks.map(k=>{const on=J.shelf.includes(k);return '<button class="jmrec sm'+(on?' on':'')+(need.has(k)?' need':'')+'" data-jmshelfk="'+k+'">'+jmIco(k)+'<span><b>'+esc(jmInfo(k).n)+'</b><small>×'+J.wh[k]+'</small></span></button>';}).join(''):'<p class="muted">창고가 비어 있어요.</p>')+'</div>';}
+ if(tab==='snack'){const ks=Object.keys(J.wh).filter(k=>JM_SNK[k]);body='<small class="muted jmtip">기다리는 손님에게 내주면 인내심이 차요 (판당 최대 6번) · 간식은 점수를 주지 않아요</small><div class="jmrecs">'+(ks.length?ks.map(k=>{const n=J.snack.filter(x=>x===k).length;return '<button class="jmrec sm'+(n?' on':'')+'" data-jmsnk="'+k+'">'+jmIco(k)+'<span><b>'+esc(jmInfo(k).n)+'</b><small>인내심 +'+JM_SNK_PAT[JM_SNK[k][1]]+'% · ×'+J.wh[k]+(n?' · 접시 '+n:'')+'</small></span></button>';}).join(''):'<p class="muted">간식이 없어요. 훈연간에서 만들어 와요.</p>')+'</div>'+(J.snack.length?'<button class="btn sm ghost" data-jmsnkclr="1">접시 비우기</button>':'');}
+ L.innerHTML='<div class="overlay" data-close="1"><div class="modal bmod jmmod" role="dialog" aria-label="장부"><b class="serif" style="font-size:22px;color:#ffd36e">장부</b><div class="tmode">'+tb.map(([k,n])=>'<button class="'+(tab===k?'on':'')+'" data-jmtab="'+k+'">'+n+'</button>').join('')+'</div>'+body+'<button class="btn ghost" data-jmhome="1" style="width:100%">주막으로</button></div></div>';}
+function jmShelfAuto(){const J=jmSt(),need=[];J.menu.forEach(m=>{if(J.dex[m])JM_DISH[m][2].forEach(x=>{if(!need.includes(x)&&!JM_BRW[x]&&whN(x)>0)need.push(x);});});need.forEach(k=>{if(!J.shelf.includes(k)&&J.shelf.length<JM_GAME.shelf)J.shelf.push(k);});}
+/* ----- 명성 ----- */
+function jmRepModal(){const J=jmSt(),rk=jmRank(),L=document.getElementById('layer');
+ L.innerHTML='<div class="overlay" data-close="1"><div class="modal bmod jmmod" role="dialog" aria-label="명성"><b class="serif" style="font-size:22px;color:#ffd36e">주막 명성</b><small class="muted" style="color:#c9d8d5">한 판 명성 점수 = 10 + 경영 점수 ÷ 150 · 지금 '+J.rep+'</small><div class="jmreps">'+JM_REP.map((R,i)=>'<div class="jmrep'+(i===rk?' on':i<rk?' done':'')+'">'+ogImg('jm_rank_'+(i+1),'🏅','jmmedal')+'<b>'+R.n+'</b><small>누적 '+R.need+'</small><small>직원 '+R.staff+'칸'+(i===1?' · 빗자루 도깨비':i===3?' · 대선인 손님':i===4?' · 칭호 「황룡 주막」':'')+'</small><small>기운 '+JM_RB[i].ki[0]+'% · 짧은 비서 '+JM_RB[i].sh[0]+'%'+(JM_RB[i].lg[0]?' · 긴 비서 '+JM_RB[i].lg[0]+'%':'')+' · 행동력 '+JM_RB[i].en[0]+'%</small></div>').join('')+'</div><small class="muted jmtip">경영 점수가 너무 낮은 판(30코인 미만)은 보너스 확률이 절반이에요.</small><button class="btn ghost" data-jmhome="1" style="width:100%">주막으로</button></div></div>';}
+/* ----- 도감 ----- */
+function jmDexModal(){const J=jmSt(),L=document.getElementById('layer'),n=Object.keys(J.dex).filter(k=>JM_DISH[k]).length;
+ L.innerHTML='<div class="overlay" data-close="1"><div class="modal bmod jmmod" role="dialog" aria-label="도감"><b class="serif" style="font-size:22px;color:#ffd36e">레시피 도감 '+n+' / 34</b><small class="muted" style="color:#c9d8d5">34가지를 다 모으면 칭호 「선계 숙수」</small><div class="jmgrid">'+Object.keys(JM_DISH).map(k=>{const kn=J.dex[k],D=JM_DISH[k];return '<span class="jmdex'+(kn?'':' q')+'" title="'+esc(D[0])+'">'+(kn?jmIco(k):ogImg('q_64','❔','jmic'))+'<b>'+(kn?esc(D[0]):'?')+'</b><small>'+D[1]+'등급'+(kn?'<br>'+D[2].map(x=>esc(jmInfo(x).n)).join('·'):'')+'</small></span>';}).join('')+'</div>'+
+  '<b class="serif" style="font-size:18px;color:#ffd36e">낚시 도감</b><div class="jmgrid">'+Object.keys(JM_FISH).filter(k=>JM_FISH[k][1]==='pond'||J.fdex[k]).map(k=>{const f=J.fdex[k];return '<span class="jmdex'+(f?'':' q')+'">'+(f?jmIco(k):ogImg('q_64','❔','jmic'))+'<b>'+(f?esc(JM_FISH[k][0]):'?')+'</b><small>'+(f?f.n+'마리 · 최대 '+f.max+'cm':JM_TIERN[JM_FISH[k][2]])+'</small></span>';}).join('')+'</div><button class="btn ghost" data-jmhome="1" style="width:100%">주막으로</button></div></div>';}
+/* 칭호 */
+if(typeof TITLE_DEF!=='undefined'){TITLE_DEF.push({n:'선계 숙수',g:'rare',cond:'선계주막 레시피 34가지 모두 만들기',eff:{t:'prod',v:3},chk:()=>!!acc.jm&&Object.keys(acc.jm.dex||{}).filter(k=>JM_DISH[k]).length>=34},{n:'황룡 주막',g:'hero',cond:'선계주막 명성 황룡 달성',eff:{t:'prod',v:4},chk:()=>!!acc.jm&&(acc.jm.rep||0)>=JM_REP[4].need});}
+/* ----- 클릭 ----- */
+function jmClick(ds){
+ if(ds.jmopen){const b=bOf(ds.jmopen);if(b)bModal(b.u);return true;}
+ if(ds.jmhome){jmHouseModal();return true;}
+ if(ds.jmpick){const [u,i]=ds.jmpick.split(':');jmPickModal(u,+i);return true;}
+ if(ds.jmas){const [u,i,b]=ds.jmas.split(':');const B=bOf(u);if(B){jmAssign(B,+i,+b);if(J_TUT_HOOK())return true;bModal(u);}return true;}
+ if(ds.jmun){const [u,b]=ds.jmun.split(':');const B=bOf(u);if(B){jmUnassign(B,+b);bModal(u);}return true;}
+ if(ds.jmcol){const b=bOf(ds.jmcol);if(b){jmTick();jmCollect(b);commit();if(document.querySelector('.jmmod'))jmPbModal(b.u);}return true;}
+ if(ds.jmmk){const [u,i,k]=ds.jmmk.split(':');const b=bOf(u);if(b){jmStart(b,+i,k);jmPbModal(u);}return true;}
+ if(ds.jmbt){const [u,i]=ds.jmbt.split(':');const b=bOf(u);if(b){jmBrewTake(b,+i);jmPbModal(u);}return true;}
+ if(ds.jmag){const [u,i]=ds.jmag.split(':');const b=bOf(u);if(b){jmBrewAge(b,+i);jmPbModal(u);}return true;}
+ if(ds.jmagt!=null){jmAgeTake(+ds.jmagt);jmPbModal(jmB('jm_brew').u);return true;}
+ if(ds.jmslot){const b=bOf(ds.jmslot);if(b)jmSlotUp(b);return true;}
+ if(ds.jmageup){jmAgeUp();return true;}
+ if(ds.jmwh){jmWhModal();return true;}
+ if(ds.jmmenu){jmMenuModal();return true;}
+ if(ds.jmtab){S.jmTab=ds.jmtab;jmMenuModal();return true;}
+ if(ds.jmmenuk){const J=jmSt(),k=ds.jmmenuk;if(J.menu.includes(k))J.menu=J.menu.filter(x=>x!==k);else{if(J.menu.length>=JM_GAME.menu)return toast('메뉴는 '+JM_GAME.menu+'가지까지예요.'),true;J.menu.push(k);}save();jmMenuModal();return true;}
+ if(ds.jmdrk){const J=jmSt(),[k,a]=ds.jmdrk.split(':');const i=J.drinks.findIndex(d=>d.k===k&&d.a===+a);if(i>=0)J.drinks.splice(i,1);else{if(J.drinks.length>=JM_GAME.drinks)return toast('음료·술은 '+JM_GAME.drinks+'가지까지예요.'),true;J.drinks.push({k,a:+a});}save();jmMenuModal();return true;}
+ if(ds.jmshelfk){const J=jmSt(),k=ds.jmshelfk;if(J.shelf.includes(k))J.shelf=J.shelf.filter(x=>x!==k);else{if(J.shelf.length>=JM_GAME.shelf)return toast('선반은 '+JM_GAME.shelf+'칸이에요.'),true;J.shelf.push(k);}save();jmMenuModal();return true;}
+ if(ds.jmshelfauto){jmShelfAuto();save();jmMenuModal();return true;}
+ if(ds.jmshelfclr){jmSt().shelf=[];save();jmMenuModal();return true;}
+ if(ds.jmsnk){const J=jmSt(),k=ds.jmsnk;if(J.snack.length>=JM_GAME.snk)return toast('간식 접시는 '+JM_GAME.snk+'칸이에요.'),true;if(J.snack.filter(x=>x===k).length>=whN(k))return toast('창고에 더 없어요.'),true;J.snack.push(k);save();jmMenuModal();return true;}
+ if(ds.jmsnkclr){jmSt().snack=[];save();jmMenuModal();return true;}
+ if(ds.jmrep){jmRepModal();return true;}
+ if(ds.jmdex){jmDexModal();return true;}
+ if(ds.jmname){jmNameModal(false);return true;}
+ if(ds.jmnamego){jmNameSet();return true;}
+ if(ds.jmplay){jmPlayGo();return true;}
+ if(typeof jmFishClick==='function'&&jmFishClick(ds))return true;
+ if(typeof jmTutClick==='function'&&jmTutClick(ds))return true;
+ return false;}
+function J_TUT_HOOK(){return typeof jmTutAfterAssign==='function'&&jmTutAfterAssign();}
+/* 경영 시작 버튼 (안내 → 게임 화면) */
+function jmPlayGo(){const J=jmSt();if(jmPlayed())return toast('오늘은 이미 경영했어요. 내일 오전 6시에 다시 열어요.');if(JM_MOBILE())return toast('경영은 PC 웹에서만 할 수 있어요.');if(!J.menu.length)return toast('장부에 메뉴를 먼저 올려 주세요.');if(!J.shelf.length)return toast('선반에 재료를 올려 주세요.');if(!jmStaff().length)return toast('직원을 1마리 이상 배치해 주세요.');
+ confirmBox('주막 경영하기','5분 동안 손님 28명을 받아요. 시작하면 선반 재료와 장부의 병이 경영에 쓰여요.\n\n※ 중간에 창을 닫거나 다른 화면으로 가면 그때까지 점수로 정산하고 그날 경영은 끝나요. 쓴 재료는 돌려주지 않아요.',()=>{view='jm';S.jmStarting=1;closeLayer();render();setTimeout(()=>{S.jmStarting=0;jmGameStart(false);},30);});}
+setInterval(()=>{if(!acc||MODE!=='player'||view==='jm')return;if(jmTick()){save();if(view==='village')render();}},60000);
+if(/[?&](test|mock)/.test(location.search))window.__JM={jmSt,jmTick,jmPbTick,jmPbSt,jmCollect,jmStart,jmAssign,jmUnassign,jmCycle,jmRollRaw,whAdd,whN,btAdd,btN,jmRecNeed,jmBrewTake,jmBrewAge,jmAgeTake,jmHouseModal,jmPbModal,jmMenuModal,jmWhModal,jmRepModal,jmDexModal,jmNameOk,jmRank,jmCapOf,jmStaff,jmSpd,jmTaste,jmShelfAuto,JM_DISH,JM_BRW,JM_PRC,JM_SNK,JM_ING,JM_FISH,jmInfo,JM_CUST,JM_GAME};
+/* ================= 선계주막 · 경영 미니게임 (v296 · PC 웹 전용) =================
+   - 5분 · 손님 28명(마지막 30초 마감 러시) · 자리 8개 · 주문 → 솥에 재료 → 조리 → 서빙 → 계산 → 치우기
+   - 플레이어: 선반 재료를 솥에 끌어 넣고(눌러서도 돼요) 「조리」, 주문표 순서 바꾸기, 간식 내주기, 도깨비 쫓기, 밀린 일 직접 거들기(직원 50% 속도)
+   - 직원: 화 요리 · 수 잔 따르기 · 목 서빙 · 금 치우기 · 토 계산·문지기(도둑 절반 자동) · 음양 비어 있는 일 75% · 두 번째 속성 일은 50%
+   - 화면은 1280×720 무대를 창 크기에 맞춰 줄여요 · 로직(jmgStep)은 화면과 따로라 시뮬레이션에도 써요 */
+const JMG={G:null,raf:0,last:0,sel:null,drag:null};
+const jmgR=G=>{G.seed=(Math.imul(G.seed^(G.seed>>>15),2246822507)+12345)>>>0;return G.seed/4294967296;};
+/* 테이블 자리 (1280×720 무대 · 손님 발밑 = 테이블 윗면) */
+const JMG_TB=[[331,346],[541,346],[747,346],[960,346],[320,446],[540,446],[760,446],[980,446]];
+const JMG_SH=i=>[69+127*(i%10),570+(i<10?43:106)];
+/* ----- 판 만들기 ----- */
+/* opt: {staff:[{st,cp,el,el2}], menu, drinks:[{k,a,cups}], shelf:{k:n}, snack:[k], dex, rank, taste, regular, practice, seed, nCust} */
+/* v296: 직원 단계별 일 속도 배수 (뉴비 구성이 기획 목표 34~38코인에 맞게) · [0]은 안 써요 */
+const JM_STF=[1,.66,.66,.66,.66,.66,.66,.72,.78,.85,.9,.95,1];
+if(/[?&](test|mock)/.test(location.search))window.__JMSTF=JM_STF;
+function jmgNew(o){const G={t:0,dur:o.practice?90:JM_GAME.dur,seed:o.seed>>>0||1,practice:!!o.practice,score:0,served:0,left:0,fails:0,miss:0,perfectOk:1,rank:o.rank||0,taste:o.taste,menu:o.menu.slice(),dex:Object.assign({},o.dex),newDex:[],
+  shelf:Object.keys(o.shelf).slice(0,JM_GAME.shelf).map(k=>({k,n:o.shelf[k]})),used:{},drinks:o.drinks.map(d=>Object.assign({},d)),cupUsed:{},snack:o.snack.slice(),snackUsed:0,
+  tables:JMG_TB.map((_,i)=>({i,c:null,dirty:0})),cust:[],queue:[],pass:[],tasks:[],thieves:[],fx:[],workers:[],pots:[],ev:[],nCust:o.nCust||(o.practice?3:JM_GAME.cust),regular:o.regular||[],regNext:!!o.regNext,lastLocal:[],done:0,uid:1};
+ /* 직원 → 역할별 일꾼 */
+ const ROLE={fire:'cook',water:'bar',wood:'serve',metal:'clean',earth:'pay'};
+ o.staff.forEach((s,i)=>{const sp=Math.min(2,1+.5*Math.sqrt(Math.max(0,s.cp)/3000))*(JM_STF[Math.max(1,Math.min(12,s.st||1))]||1),W={i,n:s.n||'',no:s.no,el:s.el,sp,roles:{},busy:null,st:s.st};
+  if(ROLE[s.el])W.roles[ROLE[s.el]]=1;if(s.el2&&ROLE[s.el2]&&!W.roles[ROLE[s.el2]])W.roles[ROLE[s.el2]]=.5;if(s.el==='yin'||s.el==='yang')W.yy=1;G.workers.push(W);});
+ const cooks=G.workers.filter(w=>w.roles.cook===1),yy=G.workers.find(w=>w.yy);
+ cooks.forEach(w=>G.pots.push({w:w.i,f:1,cap:jmCan(w.st||1),items:[],st:'idle'}));
+ if(!G.pots.length){if(yy)G.pots.push({w:yy.i,f:.75,cap:jmCanYY(yy.st||1),items:[],st:'idle'});else G.pots.push({w:-1,f:.5,cap:5,items:[],st:'idle'});}
+ G.barCap=Math.min(...G.workers.filter(w=>w.roles.bar===1).map(w=>jmCan(w.st||1)).concat(G.workers.filter(w=>w.yy).map(w=>jmCanYY(w.st||1)),[5]));
+ G.gate=G.workers.some(w=>w.roles.pay===1||(w.yy&&!G.workers.some(x=>x.roles.pay)));
+ /* 손님 일정: 처음 2초부터 고르게, 마지막 30초에 남은 손님이 한꺼번에 */
+ const N=G.nCust,rushN=G.practice?0:Math.max(2,Math.round(N*.12)),normal=N-rushN,endN=G.dur-JM_GAME.rush-15;
+ /* 단체 손님은 2명으로 세요 (모두 N명) */
+ for(let i=0,h=0;h<N;i++){const at=h<normal?2+h*(endN-2)/Math.max(1,normal):G.dur-JM_GAME.rush+(h-normal)*1.2;const c=jmgMkCust(G,i,at,N-h);G.cust.push(c);h+=JM_CUST[c.type].two?2:1;}
+ /* 도깨비 도둑 3~6번 (1분부터) */
+ if(!G.practice){const n=3+Math.floor(jmgR(G)*4);for(let i=0;i<n;i++){const L=Object.keys(JM_THIEF).filter(k=>JM_THIEF[k].rep?G.rank>=1:true);const k=L[Math.floor(jmgR(G)*L.length)],T=JM_THIEF[k],at=Math.max(T.from,60)+jmgR(G)*(G.dur-30-Math.max(T.from,60));G.thieves.push({id:G.uid++,k,at,hp:T.hits,st:'wait'});}}
+ return G;}
+function jmgMenuOk(G,k){const D=JM_DISH[k];if(!D)return false;if(G.dex[k]){const need=D[2];return need.every(x=>JM_BRW[x]?false:G.shelf.some(s=>s.k===x&&s.n>0));}return true;}
+function jmgMkCust(G,i,at,room){const W=[['walker',10],['local',6],['gourmet',3]];if(room>=2)W.push(['group',3]);const hasSul=G.drinks.some(d=>JM_BRW[d.k][3]==='s');if(hasSul)W.push(['drinker',3]);
+ let type;if(i===0&&G.regNext)type='local';else{if(G.rank>=3&&!G.cust.some(c=>c.type==='vip')&&jmgR(G)<.12&&G.drinks.some(d=>JM_BRW[d.k][3]==='s'&&JM_BRW[d.k][1]<=2))type='vip';else{const tw=W.reduce((a,x)=>a+x[1],0);let r=jmgR(G)*tw;for(const [k,w] of W){r-=w;if(r<0){type=k;break;}}}}
+ if(G.practice)type='walker';const C=JM_CUST[type];return{id:G.uid++,i,type,look:jmgR(G)<.5?'a':'b',at,st:'out',tb:null,pat:100,patS:C.pat,orders:[],fast:1,score:0,line:null,lineT:0};}
+function jmgPickDish(G,c){const M=G.menu.filter(k=>jmgMenuOk(G,k));if(!M.length)return null;let L=M;
+ if(c.type==='gourmet'){const g=M.filter(k=>JM_DISH[k][1]<=3);if(g.length)L=g;else{const best=Math.min(...M.map(k=>JM_DISH[k][1]));L=M.filter(k=>JM_DISH[k][1]===best);c.noFast=1;}}
+ else if(c.type==='vip'){const g=M.filter(k=>JM_DISH[k][1]<=2);if(g.length)L=g;}
+ else if(c.type==='local'){const r=G.regular.filter(k=>M.includes(k));if(r.length)L=r;}
+ if(c.type!=='vip'&&c.type!=='gourmet'&&G.taste&&jmgR(G)<.45){const t=L.filter(k=>JM_DISH[k][3]===G.taste);if(t.length)L=t;}
+ return L[Math.floor(jmgR(G)*L.length)];}
+function jmgPickDrink(G,c){let L=G.drinks.filter(d=>d.cups+d.bottles*4>0&&JM_BRW[d.k][1]>=G.barCap);if(c.type==='drinker'||c.type==='vip'){const s=L.filter(d=>JM_BRW[d.k][3]==='s'&&(c.type!=='vip'||JM_BRW[d.k][1]<=2));if(s.length)L=s;}if(!L.length)return null;const d=L[Math.floor(jmgR(G)*L.length)];return d.k+':'+d.a;}
+/* ----- 한 걸음 (dt초) ----- */
+function jmgStep(G,dt){if(G.done)return;G.t+=dt;const t=G.t;
+ /* 도착 → 줄 → 자리 */
+ G.cust.forEach(c=>{if(c.st==='out'&&t>=c.at){c.st='queue';G.queue.push(c.id);}});
+ while(G.queue.length){const tb=G.tables.find(x=>!x.c&&!x.dirty);if(!tb)break;const c=jmgC(G,G.queue.shift());c.tb=tb.i;tb.c=c.id;c.st='wait';const n=JM_CUST[c.type].two?2:1;
+  for(let j=0;j<n;j++){const d=jmgPickDish(G,c),k=jmgPickDrink(G,c);if(!d){c.st='leave';break;}c.orders.push({d,dk:k,dd:0,kd:!k,fail:0,cupQ:0});}
+  if(c.st==='leave'){jmgLeave(G,c,'sold');}}
+ /* 인내심 */
+ G.cust.forEach(c=>{if(c.st==='queue'||c.st==='wait'){c.pat-=dt*100/c.patS;if(c.pat<=50&&c.fast&&c.st==='wait'&&!c.lateSaid){c.lateSaid=1;jmgSay(G,c,'late');}if(c.pat<=0){c.pat=0;jmgLeave(G,c,'angry');}}
+  if(c.st==='eat'&&t>=c.eatE){c.st='pay';}if(c.line&&t>c.lineT)c.line=null;});
+ /* 솥 */
+ G.pots.forEach(p=>{if(p.st==='cook'&&t>=p.e){p.st='done';}});
+ /* 일 진행 */
+ G.tasks=G.tasks.filter(k=>{if(t<k.e)return true;jmgFinish(G,k);if(k.w!=null){const W=G.workers[k.w];if(W)W.busy=null;}return false;});
+ G.workers.forEach(W=>{if(!W.busy)jmgAuto(G,W);});
+ /* 도둑 */
+ G.thieves.forEach(T=>{const D=JM_THIEF[T.k];if(T.st==='wait'&&t>=T.at){if(G.gate&&jmgR(G)<.5){T.st='block';T.e=t+1.2;G.ev.push(['block',T.id]);}else{T.st='on';T.e=t+D.stay;T.x=200+jmgR(G)*880;T.y=470+jmgR(G)*40;}}
+  else if(T.st==='on'&&t>=T.e){T.st='gone';G.miss++;G.perfectOk=0;jmgSteal(G,T);}else if(T.st==='block'&&t>=T.e)T.st='gone2';});
+ G.fx=G.fx.filter(f=>t<f.e);
+ if(t>=G.dur)jmgEnd(G);}
+const jmgC=(G,id)=>G.cust.find(c=>c.id===id);
+function jmgSay(G,c,k){const L=JM_LINES[k][JM_CUST[c.type].say];c.line=L[Math.floor(jmgR(G)*L.length)];c.lineT=G.t+3;}
+function jmgLeave(G,c,why){if(c.tb!=null){const tb=G.tables[c.tb];tb.c=null;tb.dirty=c.orders.some(o=>o.dd||o.kd&&o.dk)?1:0;if(why==='angry')tb.dirty=1;}c.st='gone';if(why==='angry'){G.left++;G.perfectOk=0;jmgSay(G,c,'leave');}G.queue=G.queue.filter(x=>x!==c.id);
+ /* 주문표·잔 정리 */G.pass=G.pass.filter(x=>x.c!==c.id);}
+function jmgSteal(G,T){const D=JM_THIEF[T.k];if(D.take==='dish'){const i=G.pass.findIndex(x=>x.t==='dish');if(i>=0){G.pass.splice(i,1);G.ev.push(['steal','요리']);return;}}
+ if(D.take==='mess'){const tb=G.tables.find(x=>!x.c&&!x.dirty);if(tb){tb.dirty=1;G.ev.push(['steal','자리']);return;}}
+ const L=G.shelf.filter(s=>s.n>0);if(L.length){const s=L[Math.floor(jmgR(G)*L.length)];s.n--;G.used[s.k]=(G.used[s.k]||0)+1;G.ev.push(['steal',jmInfo(s.k).n]);}}
+/* ----- 자동 일 (직원) ----- */
+function jmgFree(G,role){return !G.workers.some(W=>W.roles[role]===1);}
+function jmgAuto(G,W){const order=['pay','serve','clean','bar'];
+ for(const r of order){let f=W.roles[r];if(!f&&W.yy&&jmgFree(G,r))f=.75;if(!f)continue;const job=jmgFind(G,r);if(job){const base={pay:JM_GAME.pay,serve:JM_GAME.serve,clean:JM_GAME.clean,bar:JM_GAME.pour}[r];const k=Object.assign(job,{w:W.i,s:G.t,e:G.t+base/(W.sp*f)});W.busy=k;G.tasks.push(k);return;}}}
+function jmgTaken(G,f){return G.tasks.some(f);}
+function jmgFind(G,r){
+ if(r==='pay'){const c=G.cust.find(c=>c.st==='pay'&&!jmgTaken(G,k=>k.r==='pay'&&k.c===c.id));return c?{r,c:c.id}:null;}
+ if(r==='clean'){const tb=G.tables.find(x=>x.dirty&&!jmgTaken(G,k=>k.r==='clean'&&k.tb===x.i));return tb?{r,tb:tb.i}:null;}
+ if(r==='bar'){const W=G.cust.filter(c=>c.st==='wait').sort((a,b)=>a.pat-b.pat);for(const c of W)for(let j=0;j<c.orders.length;j++){const o=c.orders[j];if(o.dk&&!o.kd&&!o.cupQ&&!jmgTaken(G,k=>k.r==='bar'&&k.c===c.id&&k.j===j)&&jmgCupHave(G,o.dk))return{r,c:c.id,j};}return null;}
+ if(r==='serve'){for(const x of G.pass){if(x.t==='fail'||jmgTaken(G,k=>k.r==='serve'&&k.x===x.id))continue;const to=jmgTarget(G,x);if(to)return{r,x:x.id,c:to.c.id,j:to.j};}return null;}
+ return null;}
+/* 요리·잔이 갈 손님 (인내심이 가장 적은 손님부터) */
+function jmgTarget(G,x){const W=G.cust.filter(c=>c.st==='wait').sort((a,b)=>a.pat-b.pat);for(const c of W){if(x.t==='cup'){if(x.c===c.id)return{c,j:x.j};continue;}for(let j=0;j<c.orders.length;j++){const o=c.orders[j];if(!o.dd&&o.d===x.k&&!G.tasks.some(k=>k.r==='serve'&&k.c===c.id&&k.j===j)&&!G.pass.some(y=>y!==x&&y.for===c.id+':'+j))return{c,j};}}return null;}
+function jmgCupHave(G,dk){const [k,a]=dk.split(':'),d=G.drinks.find(d=>d.k===k&&d.a===+a);return d&&(d.cups>0||d.bottles>0);}
+function jmgCupTake(G,dk){const [k,a]=dk.split(':'),d=G.drinks.find(d=>d.k===k&&d.a===+a);if(!d)return false;if(d.cups<=0){if(d.bottles<=0)return false;d.bottles--;d.cups+=4;d.opened=(d.opened||0)+1;}d.cups--;return true;}
+function jmgFinish(G,k){const t=G.t;
+ if(k.r==='pay'){const c=jmgC(G,k.c);if(c&&c.st==='pay'){G.score+=c.score;G.served+=JM_CUST[c.type].two?2:1;c.paid=1;jmgLeave(G,c,'paid');G.fx.push({t:'pts',x:JMG_TB[c.tb!=null?c.tb:0][0],y:250,v:c.score,e:t+1.4});}}
+ else if(k.r==='clean'){const tb=G.tables[k.tb];if(tb)tb.dirty=0;}
+ else if(k.r==='bar'){const c=jmgC(G,k.c);if(c&&c.st==='wait'){const o=c.orders[k.j];if(o&&!o.kd&&jmgCupTake(G,o.dk)){o.cupQ=1;G.pass.push({id:G.uid++,t:'cup',k:o.dk,c:c.id,j:k.j});}}}
+ else if(k.r==='serve'){const x=G.pass.find(y=>y.id===k.x),c=jmgC(G,k.c);if(!x){return;}if(!c||c.st!=='wait'){return;}jmgDeliver(G,x,c,k.j);}}
+function jmgDeliver(G,x,c,j){const o=c.orders[j];G.pass=G.pass.filter(y=>y!==x);if(!o)return;
+ if(x.t==='cup'){o.kd=1;}else if(x.t==='fail'){o.dd=1;o.fail=1;G.fails++;G.perfectOk=0;}else o.dd=1;
+ if(c.orders.every(o=>o.dd&&o.kd)){/* 다 받았으면 먹기 */
+  let s=0,fail=c.orders.some(o=>o.fail);c.orders.forEach(o=>{if(o.fail)s-=JM_GAME.failPen;else s+=JM_DPT[JM_DISH[o.d][1]];if(o.dk){const [dk,a]=o.dk.split(':');s+=JM_CUP[JM_BRW[dk][1]][+a-1];}});
+  const fast=!fail&&!c.noFast&&c.pat>50;if(fast)s+=JM_GAME.fast*c.orders.length;else G.perfectOk=0;c.score=s;c.st='eat';c.eatE=G.t+JM_GAME.eat;
+  const g=Math.min(...c.orders.map(o=>o.fail?9:JM_DISH[o.d][1]));jmgSay(G,c,fail?'fail':g<=2?'top':g<=3||fast?'good':'ok');
+  if(c.type==='local'&&!fail&&fast){G.lastLocal.push(c.orders[0].d);}}}
+/* ----- 플레이어 ----- */
+function jmgPotAdd(G,pi,si){const p=G.pots[pi],s=G.shelf[si];if(!p||!s||p.st!=='idle'||s.n<=0||p.items.length>=4)return false;s.n--;p.items.push(s.k);return true;}
+function jmgPotBack(G,pi){const p=G.pots[pi];if(!p||p.st!=='idle')return;p.items.forEach(k=>{const s=G.shelf.find(x=>x.k===k);if(s)s.n++;});p.items=[];}
+function jmgMatch(items){const a=items.slice().sort().join('|');return Object.keys(JM_DISH).find(k=>JM_DISH[k][2].slice().sort().join('|')===a)||null;}
+function jmgCook(G,pi){const p=G.pots[pi];if(!p||p.st!=='idle'||!p.items.length)return false;let d=jmgMatch(p.items);if(d&&JM_DISH[d][1]<p.cap)d=null;
+ p.items.forEach(k=>{G.used[k]=(G.used[k]||0)+1;});const g=d?JM_DISH[d][1]:(G.sel&&jmgSelDish(G))?JM_DISH[jmgSelDish(G)][1]:4;
+ const W=G.workers[p.w],sp=W?W.sp*p.f:p.f;p.dish=d||'fail';p.st='cook';p.s=G.t;p.e=G.t+JM_DCT[g]/sp;p.items=[];
+ if(d&&!G.dex[d]){G.dex[d]=1;G.newDex.push(d);G.ev.push(['dex',d]);}return true;}
+function jmgSelDish(G){const [cid,j]=String(G.sel||'').split(':').map(Number),c=jmgC(G,cid);return c&&c.orders[j]?c.orders[j].d:null;}
+function jmgPotTake(G,pi){const p=G.pots[pi];if(!p||p.st!=='done')return;G.pass.push({id:G.uid++,t:p.dish==='fail'?'fail':'dish',k:p.dish});p.st='idle';p.dish=null;}
+function jmgTrash(G,xid){G.pass=G.pass.filter(x=>x.id!==xid);}
+/* 직접 거들기 (직원 50% 속도) */
+function jmgManual(G,r,o){const base={pay:JM_GAME.pay,serve:JM_GAME.serve,clean:JM_GAME.clean,bar:JM_GAME.pour}[r];if(G.tasks.some(k=>k.man)){G.ev.push(['busy']);return false;}if(jmgTaken(G,k=>k.r===r&&(r==='clean'?k.tb===o.tb:r==='serve'?k.x===o.x:k.c===o.c&&k.j===o.j)))return false;G.tasks.push(Object.assign({r,w:null,s:G.t,e:G.t+base/.5,man:1},o));return true;}
+function jmgSnack(G,si,cid){const c=jmgC(G,cid),k=G.snack[si];if(!c||!k||(c.st!=='wait'&&c.st!=='queue')||G.snackUsed>=JM_GAME.snk)return false;G.snack[si]=null;G.snackUsed++;G.used[k]=(G.used[k]||0)+1;c.pat=Math.min(100,c.pat+JM_SNK_PAT[JM_SNK[k][1]]);return true;}
+function jmgHit(G,id){const T=G.thieves.find(x=>x.id===id);if(!T||T.st!=='on')return;T.hp--;if(T.hp<=0){T.st='chased';T.e=G.t+.8;G.ev.push(['chase',T.id]);}}
+/* ----- 끝 ----- */
+function jmgEnd(G){if(G.done)return;G.done=1;G.t=Math.min(G.t,G.dur);
+ /* 다 받고 먹는 중·계산 대기 손님도 점수에 넣어요 */
+ G.cust.forEach(c=>{if((c.st==='eat'||c.st==='pay')&&!c.paid){G.score+=c.score;G.served+=JM_CUST[c.type].two?2:1;c.paid=1;}});
+ if(G.perfectOk&&G.served>=G.nCust&&!G.left&&!G.fails&&!G.miss)G.score+=JM_GAME.perfect,G.perfect=1;
+ G.score=Math.max(0,Math.min(JM_GAME.maxScore,Math.round(G.score)));}
+/* ================= 화면 ================= */
+function vJm(){if(JM_MOBILE())return '<section class="card"><h2>선계주막</h2><p class="warn">경영은 PC 웹에서만 할 수 있어요. 장부·창고·생산 건물·낚시는 모바일에서도 돼요.</p><button class="btn" data-view="village">마을로</button></section>';
+ if(!JMG.G&&!S.jmStarting)return '<section class="card"><h2>선계주막</h2><p class="muted">진행 중인 경영이 없어요. 마을의 주막에서 「주막 경영하기」를 눌러 주세요.</p><button class="btn" data-view="village">마을로</button></section>';
+ return '<section class="jmgwrap"><div id="jmg" class="jmg" tabindex="0"><div class="jmgin" id="jmgIn"></div></div></section>';}
+function jmGameStart(practice){const J=jmSt(),st=jmStaff();if(!practice&&jmPlayed())return;
+ /* 선반·간식·병을 창고에서 꺼내요 (끝나면 남은 것은 돌려줘요) */
+ const shelf={};J.shelf.forEach(k=>{const n=whN(k);if(n>0){shelf[k]=n;whTake(k,n);}});const snack=[];J.snack.forEach(k=>{if(whTake(k,1))snack.push(k);});
+ const drinks=[];J.drinks.forEach(d=>{const n=btN(d.k,d.a);if(n<=0&&!(J.cup[d.k+':'+d.a]>0))return;btAdd(d.k,d.a,-n);drinks.push({k:d.k,a:d.a,bottles:n,cups:J.cup[d.k+':'+d.a]||0});delete J.cup[d.k+':'+d.a];});
+ const G=jmgNew({staff:st.map(p=>({st:p.st||1,cp:cp(p),el:jmEl(p),el2:jmEl2(p),n:NAMES[p.no],no:p.no})),menu:J.menu,drinks,shelf,snack,dex:J.dex,rank:jmRank(),taste:jmTaste(),regular:J.regulars,regNext:J.regNext,practice,seed:(Date.now()^0x9e3779b9)>>>0,nCust:practice?3:0});
+ G.t0=Date.now();if(!practice){J.play=dayKey(now());J.regNext=0;}JMG.G=G;JMG.sel=null;commit();setTimeout(jmgMount,0);}
+function jmgMount(){const root=document.getElementById('jmg');if(!root)return;jmgFit();root.onpointerdown=jmgDown;addEventListener('pointermove',jmgMove);addEventListener('pointerup',jmgUp);addEventListener('resize',jmgFit);
+ document.addEventListener('visibilitychange',jmgVis);addEventListener('beforeunload',jmgUnload);JMG.last=performance.now();cancelAnimationFrame(JMG.raf);JMG.raf=requestAnimationFrame(jmgLoop);}
+function jmgFit(){const r=document.getElementById('jmg');if(!r)return;const s=Math.min(innerWidth/1280,innerHeight/720);r.style.setProperty('--s',s);r.style.width=(1280*s)+'px';r.style.height=(720*s)+'px';}
+function jmgVis(){if(document.hidden&&JMG.G&&!JMG.G.done){jmgEnd(JMG.G);jmgSettle(true);}}
+function jmgUnload(){if(JMG.G&&!JMG.G.done){jmgEnd(JMG.G);jmgSettle(true);}}
+function jmgLoop(ts){const G=JMG.G;if(!G)return;if(view!=='jm'||!document.getElementById('jmg')){if(!G.done){jmgEnd(G);jmgSettle(true);}return jmgUnmount();}
+ const dt=Math.min(.25,(ts-JMG.last)/1000);JMG.last=ts;if(!G.done)jmgStep(G,dt);if(G.done&&!G.settled){jmgSettle(false);jmgDraw();return;}jmgDraw();if(!G.done)JMG.raf=requestAnimationFrame(jmgLoop);}
+function jmgUnmount(){cancelAnimationFrame(JMG.raf);removeEventListener('pointermove',jmgMove);removeEventListener('pointerup',jmgUp);removeEventListener('resize',jmgFit);document.removeEventListener('visibilitychange',jmgVis);removeEventListener('beforeunload',jmgUnload);}
+const jx=(x,y,w,h)=>'left:'+x+'px;top:'+y+'px'+(w?';width:'+w+'px':'')+(h?';height:'+h+'px':'');
+function jmgDraw(){const G=JMG.G,el=document.getElementById('jmgIn');if(!G||!el)return;const J=acc.jm||{},t=G.t,left=Math.max(0,G.dur-t);
+ let h=ogImg('jm_bg','🏮','jmgbg');
+ /* 위 */
+ h+='<div class="jmgtop"><b class="serif">'+esc(J.name||'선계주막')+(G.practice?' · 연습':'')+'</b><span class="jmgtime'+(left<=JM_GAME.rush&&!G.practice?' rush':'')+'">'+Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0')+(left<=JM_GAME.rush&&!G.practice?' 마감 러시!':'')+'</span><span>점수 <b>'+fmt(Math.round(G.score))+'</b></span><span>손님 '+G.served+' / '+G.nCust+'</span>'+(G.taste?'<span class="jmgtaste">'+ogImg('jm_taste_'+G.taste,'🍚','')+JM_TASTE[G.taste]+'</span>':'')+'<button class="jmgx" data-g="quit">그만하기</button></div>';
+ /* 직원 */
+ h+='<div class="jmgstaff">'+G.workers.map(W=>'<span class="jmgw'+(W.busy?' busy':'')+'"><img class="px" src="'+img(W.no)+'" alt=""><i>'+(JM_ROLE[W.el]||'-')+'</i>'+(W.busy?'<em style="width:'+Math.min(100,(t-W.busy.s)/(W.busy.e-W.busy.s)*100)+'%"></em>':'')+'</span>').join('')+'</div>';
+ /* 주문표 */
+ const tk=[];G.cust.filter(c=>c.st==='wait').forEach(c=>c.orders.forEach((o,j)=>{if(!o.dd)tk.push([c,o,j]);}));
+ if(G.tkOrder)tk.sort((a,b)=>(G.tkOrder.indexOf(a[0].id+':'+a[2])+1||999)-(G.tkOrder.indexOf(b[0].id+':'+b[2])+1||999));
+ h+='<div class="jmgtk">'+tk.slice(0,8).map(([c,o,j])=>{const D=JM_DISH[o.d],kn=G.dex[o.d],key=c.id+':'+j;return '<div class="jmgord'+(G.sel===key?' on':'')+'" data-g="sel" data-k="'+key+'">'+ogImg('jm_order','📜','jmgordbg')+'<b>'+esc(D[0])+'</b><i>'+D[1]+'등급 · '+(c.tb+1)+'번</i><span class="jmging">'+D[2].map(x=>kn?jmIco(x,'jmgic'):ogImg('q_32','❔','jmgic')).join('')+'</span><em class="jmgpat" style="width:'+c.pat+'%"></em></div>';}).join('')+'</div>';
+ /* 손님 · 테이블 */
+ G.tables.forEach(tb=>{const [x,y]=JMG_TB[tb.i];if(tb.dirty)h+='<button class="jmgdirty" style="'+jx(x-40,y-30,80,30)+'" data-g="clean" data-k="'+tb.i+'">🍂 치우기'+(G.tasks.some(k=>k.r==='clean'&&k.tb===tb.i)?'…':'')+'</button>';
+  const c=tb.c!=null?jmgC(G,tb.c):null;if(!c)return;
+  h+='<div class="jmgc" style="'+jx(x-40,y-104,80,104)+'" data-g="cust" data-k="'+c.id+'">'+ogImg('jm_c_'+c.type+'_'+c.look,'🧑','jmgcimg')+(c.st==='wait'||c.st==='queue'?'<span class="jmgcp"><i style="width:'+c.pat+'%;background:'+(c.pat>50?'#5fd08a':c.pat>25?'#f0c75e':'#e5484d')+'"></i></span>':'')+
+   '<span class="jmgreq">'+c.orders.map((o,j)=>(o.dd?'':'<i>'+jmIco(o.d,'jmgic')+'</i>')+(o.dk&&!o.kd?'<i class="cup'+(o.cupQ?' q':'')+'" data-g="pour" data-k="'+c.id+':'+j+'">'+jmIco(o.dk.split(':')[0],'jmgic')+'</i>':'')).join('')+(c.st==='eat'?'<i>😋</i>':c.st==='pay'?'<i class="pay" data-g="pay" data-k="'+c.id+'">💰</i>':'')+'</span>'+
+   (c.line?'<span class="jmgline">'+ogImg('jm_bubble','','jmgbub')+'<b>'+esc(c.line)+'</b></span>':'')+'</div>';});
+ const q=G.queue.length;if(q)h+='<div class="jmgq">대기 '+q+'명</div>';
+ /* 솥 */
+ h+='<div class="jmgpots">'+G.pots.map((p,i)=>{const W=G.workers[p.w];return '<div class="jmgpot" data-g="pot" data-k="'+i+'">'+ogImg(p.st==='cook'?'jm_pot_1':p.st==='done'?(p.dish==='fail'?'jm_pot_fail':'jm_pot_2'):'jm_pot_0','🍲','jmgpotimg')+'<small>'+(W?esc(JM_ROLE[W.el]||'')+' '+(p.f<1?Math.round(p.f*100)+'%':''):'직접 50%')+' · '+p.cap+'등급까지</small>'+
+  (p.st==='idle'?'<span class="jmgin">'+[0,1,2,3].map(j=>p.items[j]?jmIco(p.items[j],'jmgic'):'<i></i>').join('')+'</span><span class="jmgpb"><button data-g="cook" data-k="'+i+'" '+(p.items.length?'':'disabled')+'>조리</button><button data-g="back" data-k="'+i+'" '+(p.items.length?'':'disabled')+'>빼기</button></span>':p.st==='cook'?'<span class="jmgprog"><i style="width:'+Math.min(100,(t-p.s)/(p.e-p.s)*100)+'%"></i></span>':'<button class="jmgdone" data-g="take" data-k="'+i+'">'+jmIco(p.dish,'jmgic')+(p.dish==='fail'?' 실패…':' 꺼내기')+'</button>')+'</div>';}).join('')+'</div>';
+ /* 나갈 상 */
+ h+='<div class="jmgpass">'+G.pass.map(x=>'<span class="jmgx2'+(x.t==='fail'?' fail':'')+(JMG.pick===x.id?' on':'')+(G.tasks.some(k=>k.r==='serve'&&k.x===x.id)?' go':'')+'" data-g="pass" data-k="'+x.id+'">'+jmIco(x.t==='cup'?x.k.split(':')[0]:x.k,'jmgic')+'</span>').join('')+'<span class="jmgtrash" data-g="trash">'+ogImg('jm_trash','🗑️','jmgic')+'</span></div>';
+ /* 음료 */
+ h+='<div class="jmgdr">'+G.drinks.map(d=>'<span>'+jmIco(d.k,'jmgic')+ogImg('jm_age_'+d.a,'🏺','jmgage')+'<b>'+(d.cups+d.bottles*4)+'잔</b></span>').join('')+'</div>';
+ /* 간식 */
+ h+='<div class="jmgsnk">'+ogImg('jm_snack_tray','','jmgtray')+G.snack.map((k,i)=>k?'<span class="jmgsn'+(JMG.snk===i?' on':'')+'" style="left:'+(8.4+28.6*i).toFixed(1)+'px" data-g="snk" data-k="'+i+'">'+jmIco(k,'jmgic')+'</span>':'').join('')+'<small>'+(JM_GAME.snk-G.snackUsed)+'</small></div>';
+ /* 선반 */
+ h+='<div class="jmgshelf">'+ogImg('jm_shelf','','jmgshimg')+G.shelf.map((s,i)=>{const [x,y]=JMG_SH(i);return '<span class="jmgsl'+(s.n<=0?' empty':'')+'" style="'+jx(x-28,y-570-28,56,56)+'" data-g="sh" data-k="'+i+'" title="'+esc(jmInfo(s.k).n)+'">'+jmIco(s.k,'jmgsic')+'<b>'+s.n+'</b></span>';}).join('')+'</div>';
+ /* 도둑 */
+ G.thieves.forEach(T=>{if(T.st==='on'||T.st==='chased'||T.st==='block'){const D=JM_THIEF[T.k],x=T.x||600,y=T.y||480;h+='<button class="jmgth '+T.st+'" style="'+jx(x-36,y-72,72,72)+'" data-g="hit" data-k="'+T.id+'"><img class="px" src="i/dg/'+(T.k==='broom'?'dg_k5o_broom':T.k==='fat'?'dg_m9':T.k==='fast'?'dg_m4':'dg_m1')+'.png?'+IMG_V+'" alt="" onerror="this.outerHTML=\'👹\'"><b>'+(T.st==='block'?'문지기가 막았다!':T.st==='chased'?'쫓아냈다!':esc(D.n)+(T.hp>1?' ×'+T.hp:''))+'</b></button>';}});
+ G.fx.forEach(f=>{if(f.t==='pts')h+='<span class="jmgpts" style="'+jx(f.x-30,f.y)+'">+'+f.v+'</span>';});
+ if(G.done)h+=jmgResultH(G);
+ el.innerHTML=h;}
+/* ----- 입력 ----- */
+function jmgXY(e){const r=document.getElementById('jmgIn').getBoundingClientRect(),s=r.width/1280;return[(e.clientX-r.left)/s,(e.clientY-r.top)/s];}
+function jmgDown(e){const G=JMG.G;if(!G)return;const t=e.target.closest('[data-g]');if(!t)return;const g=t.dataset.g,k=t.dataset.k;
+ if(g==='quit'){if(G.done)return jmgClose();confirmBox('경영 그만하기','지금까지의 점수로 정산하고 오늘 경영을 끝낼까요?',()=>{jmgEnd(G);jmgSettle(false);});return;}
+ if(g==='close')return jmgClose();if(G.done)return;
+ if(g==='sh'){JMG.drag={si:+k,x0:e.clientX,y0:e.clientY,moved:0};return;}
+ if(g==='sel'){G.sel=G.sel===k?null:k;JMG.drag={tk:k,x0:e.clientX,y0:e.clientY,moved:0};return;}
+ if(g==='cook'){jmgCook(G,+k)&&SFX.play('build');return;}
+ if(g==='back'){jmgPotBack(G,+k);return;}
+ if(g==='take'){jmgPotTake(G,+k);SFX.play('tap');return;}
+ if(g==='pass'){JMG.pick=JMG.pick===+k?null:+k;return;}
+ if(g==='trash'){if(JMG.pick!=null){jmgTrash(G,JMG.pick);JMG.pick=null;SFX.play('clank');}return;}
+ if(g==='snk'){JMG.snk=JMG.snk===+k?null:+k;return;}
+ if(g==='clean'){jmgManual(G,'clean',{tb:+k});return;}
+ if(g==='pour'){const [c,j]=k.split(':').map(Number),C=jmgC(G,c),o=C&&C.orders[j];if(o&&!o.cupQ&&jmgCupHave(G,o.dk))jmgManual(G,'bar',{c,j});return;}
+ if(g==='pay'){jmgManual(G,'pay',{c:+k});return;}
+ if(g==='hit'){jmgHit(G,+k);SFX.play('tap');return;}
+ if(g==='cust'){const c=jmgC(G,+k);if(JMG.snk!=null){if(jmgSnack(G,JMG.snk,+k))SFX.play('equip');JMG.snk=null;return;}
+  if(JMG.pick!=null&&c){const x=G.pass.find(y=>y.id===JMG.pick);if(x){let j=c.orders.findIndex(o=>x.t==='cup'?false:!o.dd&&(x.t==='fail'||o.d===x.k));if(x.t==='cup'&&x.c===c.id)j=x.j;if(j>=0&&jmgManual(G,'serve',{x:x.id,c:c.id,j}))JMG.pick=null;}}
+  if(c&&c.st==='pay')jmgManual(G,'pay',{c:c.id});return;}
+ if(g==='pot'){if(JMG.add!=null){jmgPotAdd(G,+k,JMG.add);JMG.add=null;}}}
+function jmgMove(e){const D=JMG.drag;if(!D)return;if(Math.abs(e.clientX-D.x0)+Math.abs(e.clientY-D.y0)>6)D.moved=1;if(!D.moved)return;let gh=document.getElementById('jmgGhost');if(!gh){gh=document.createElement('div');gh.id='jmgGhost';gh.className='jmgghost';document.body.appendChild(gh);const G=JMG.G;gh.innerHTML=D.si!=null?jmIco(G.shelf[D.si].k,'jmgic'):'📜';}gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';}
+function jmgUp(e){const D=JMG.drag;JMG.drag=null;const gh=document.getElementById('jmgGhost');if(gh)gh.remove();const G=JMG.G;if(!D||!G||G.done)return;
+ if(!D.moved){if(D.si!=null){/* 누르기: 비어 있는 첫 솥에 넣기 */const pi=G.pots.findIndex(p=>p.st==='idle'&&p.items.length<4);if(pi>=0&&jmgPotAdd(G,pi,D.si))SFX.play('tap');}return;}
+ const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('[data-g]');if(!t)return;
+ if(D.si!=null&&t.dataset.g==='pot'||D.si!=null&&t.closest('.jmgpot')){const pe=t.closest('.jmgpot');if(pe&&jmgPotAdd(G,+pe.dataset.k,D.si))SFX.play('tap');}
+ if(D.tk&&t.dataset.g==='sel'&&t.dataset.k!==D.tk){/* 주문표 끌어서 순서 바꾸기 */const cur=[];document.querySelectorAll('.jmgord').forEach(x=>cur.push(x.dataset.k));const a=cur.indexOf(D.tk),b=cur.indexOf(t.dataset.k);cur.splice(a,1);cur.splice(b,0,D.tk);G.tkOrder=cur;}}
+/* ----- 정산 ----- */
+function jmgCoins(G){return G.practice?0:Math.max(10,Math.min(300,Math.floor(G.score/10)));}
+function jmgSettle(quiet){const G=JMG.G;if(!G||G.settled)return;G.settled=1;const J=jmSt();
+ /* 남은 재료·간식·잔 돌려주기 */
+ G.shelf.forEach(s=>{if(s.n>0)whAdd(s.k,s.n);});G.snack.forEach(k=>{if(k)whAdd(k,1);});G.drinks.forEach(d=>{if(d.bottles>0)btAdd(d.k,d.a,d.bottles);if(d.cups>0)J.cup[d.k+':'+d.a]=(J.cup[d.k+':'+d.a]||0)+d.cups;});
+ G.newDex.forEach(k=>{J.dex[k]=1;});
+ if(G.practice){G.res={coins:0};J.tut=Math.max(J.tut||0,12);save();return;}
+ const real=(Date.now()-(G.t0||Date.now()))/1000,coins=jmgCoins(G),valid=G.score<=JM_GAME.maxScore&&G.served<=JM_GAME.cust&&(G.t<JM_GAME.dur-1||real>=JM_GAME.dur*.9);
+ const R={coins:valid?coins:0,rep:0,bonus:{},valid};
+ if(valid){acc.coins+=coins;R.rep=Math.round(10+G.score/150);J.rep=(J.rep||0)+R.rep;
+  const B=JM_RB[jmRank()],half=coins<30?.5:1,roll=([p,a,b])=>rnd()*100<p*half?a+Math.floor(rnd()*(b-a+1)):0;
+  const ki=Math.min(JM_RB_CAP.ki,roll(B.ki));if(ki){const e=GAUGES[Math.floor(rnd()*6)];acc.inv[KI[e]]=(acc.inv[KI[e]]||0)+ki;R.bonus[KI[e]]=ki;}
+  ['sh','lg','en'].forEach(x=>{const n=Math.min(JM_RB_CAP[x],roll(B[x]));if(n){acc.inv[JM_RB_ITEM[x]]=(acc.inv[JM_RB_ITEM[x]]||0)+n;R.bonus[JM_RB_ITEM[x]]=n;}});
+  if(G.lastLocal.length){J.regulars=G.lastLocal.slice(-6);J.regNext=1;}}
+ else{try{db.collection('adminlogs').add({t:Date.now(),by:acc.id,uid:acc.uid,kind:'jm_invalid',score:G.score,served:G.served,real:Math.round(real)});}catch(e){}}
+ J.last={d:dayKey(now()),score:G.score,coins:R.coins,served:G.served,left:G.left,perfect:!!G.perfect};G.res=R;try{titleCheck();}catch(e){}save();if(!quiet)SFX.play('fanfare');}
+function jmgResultH(G){const R=G.res||{coins:jmgCoins(G),rep:0,bonus:{}};
+ return '<div class="jmgres"><div class="jmgrp">'+ogImg('jm_result','📜','jmgrimg')+'<b class="serif jmgrt">'+(G.practice?'연습 결과':'경영 결과')+'</b><div class="jmgrin"><div class="jmgrs"><span>점수 <b>'+fmt(G.score)+'</b></span><span>환수코인 <b>+'+fmt(R.coins)+'</b></span>'+(G.practice?'':'<span>명성 <b>+'+(R.rep||0)+'</b></span>')+'</div><small>대접한 손님 '+G.served+' / '+G.nCust+' · 떠난 손님 '+G.left+' · 실패한 요리 '+G.fails+' · 놓친 도둑 '+G.miss+(G.perfect?' · <b>완벽 보너스 +200!</b>':'')+'</small>'+
+  (Object.keys(R.bonus||{}).length?'<div class="jmgrb">명성 보너스: '+Object.keys(R.bonus).map(k=>ITEMS[k].n+' ×'+R.bonus[k]).join(' · ')+'</div>':'')+(G.newDex.length?'<div class="jmgrb">새 레시피: '+G.newDex.map(k=>esc(JM_DISH[k][0])).join(' · ')+'</div>':'')+(R.valid===false?'<div class="warn">기록이 맞지 않아 보상을 주지 않았어요.</div>':'')+'<button class="btn teal" data-g="close">'+(G.practice?'다음':'주막으로')+'</button></div></div></div>';}
+function jmgClose(){const G=JMG.G;JMG.G=null;jmgUnmount();view='village';render();if(G&&G.practice&&typeof jmTutGo==='function')return jmTutGo();setTimeout(()=>{const b=jmB('jm_house');if(b)jmHouseModal(b.u);},50);}
+if(/[?&](test|mock)/.test(location.search))window.__JMG={JMG,jmgNew,jmgStep,jmgCook,jmgPotAdd,jmgPotTake,jmgManual,jmgSnack,jmgHit,jmgEnd,jmgMatch,jmgC,jmgDeliver,jmgCoins,jmGameStart,jmgDraw,jmgSettle};
+/* ================= 선계주막 · 낚시 · 교환소 · 튜토리얼 (v296) =================
+   - 낚시: 하루 15번 줄 던지기 · 찌가 크게 잠길 때 누르기 · 릴 감기(누르고 있으면 초록 칸이 올라가요) · 순수 운 · 모바일도 돼요
+   - 교환소: 남는 물고기를 환수코인이나 무작위 기운으로
+   - 튜토리얼: 중심부 5단계 · 채집터 → 쌀 → 주먹밥 → 양조장 → 막걸리 → 주막 → 장부·선반 → 연습 경영(손님 3명) · 계정당 한 번 */
+const JM_CAST=15;
+function jmFishSt(){const J=jmSt(),d=dayKey(now());if(!J.fish||J.fish.d!==d)J.fish={d,n:0};return J.fish;}
+function jmFishLeft(){if(!acc||!jmB('jm_fish'))return 0;return Math.max(0,JM_CAST-jmFishSt().n);}
+function jmFishModal(u){const L=document.getElementById('layer'),J=jmSt(),fs=Object.keys(J.wh).filter(k=>JM_FISH[k]);
+ L.innerHTML='<div class="overlay" data-close="1"><div class="modal bmod jmmod" role="dialog" aria-label="낚시터"><div class="bmh">'+ogImg('jm_b_fish','🎣','')+'<div><b class="serif" style="font-size:22px;color:#ffd36e">선계 연못 낚시터</b><div class="muted" style="color:#c9d8d5">어떤 물고기가 물지는 순수 운이에요 · 하루 '+JM_CAST+'번</div></div></div>'+
+  '<button class="btn teal" data-jmfish="1" '+(jmFishLeft()?'':'disabled')+'>낚시하기 (오늘 '+jmFishLeft()+'번 남음)</button>'+
+  '<div class="bmsec"><b>물고기 교환소</b> <small class="muted" style="color:#c9d8d5">하급 1코인 · 중급 2 · 상급 4 · 특급 10 · 진귀 30 / 기운: 하급 3마리→1 · 중급 1 · 상급 3 · 특급 8 · 진귀 25</small>'+
+  (fs.length?fs.sort((a,b)=>JM_FISH[b][2]-JM_FISH[a][2]).map(k=>{const T=JM_FISH[k][2],X=JM_FX[T],n=J.wh[k];return '<div class="bmrow"><span class="jmchip">'+jmIco(k)+'<b>'+esc(JM_FISH[k][0])+'</b><i>'+JM_TIERN[T]+'</i>×'+n+'</span><span class="jmbtns"><button class="btn sm" data-jmfx="'+k+':c:1">코인 +'+X[0]+'</button><button class="btn sm soft" data-jmfx="'+k+':c:all">전부 +'+X[0]*n+'</button><button class="btn sm soft" data-jmfx="'+k+':k:'+(T===0?3:1)+'" '+(T===0&&n<3?'disabled':'')+'>기운 +'+(T===0?1:X[1])+(T===0?' (3마리)':'')+'</button></span></div>';}).join(''):'<p class="muted">창고에 물고기가 없어요.</p>')+'</div>'+
+  '<button class="btn soft" data-jmdex="1">낚시 도감</button><button class="btn ghost" data-close="1" style="width:100%">닫기</button></div></div>';}
+function jmFx(k,how,cnt){const T=JM_FISH[k]&&JM_FISH[k][2];if(T==null)return;const n=whN(k),c=cnt==='all'?n:+cnt;if(c<1||n<c)return toast('물고기가 부족해요.');
+ if(how==='c'){whTake(k,c);acc.coins+=JM_FX[T][0]*c;toast(JM_FISH[k][0]+' '+c+'마리 → 환수코인 +'+JM_FX[T][0]*c);}
+ else{const ki=T===0?Math.floor(c/3):JM_FX[T][1]*c;if(ki<1)return;whTake(k,T===0?ki*3:c);const e=GAUGES[Math.floor(rnd()*6)];acc.inv[KI[e]]=(acc.inv[KI[e]]||0)+ki;toast(JM_FISH[k][0]+' → '+ITEMS[KI[e]].n+' +'+ki);}
+ SFX.play('coins');commit();jmFishModal();}
+/* ----- 낚시 미니게임 ----- */
+const JF={st:null};
+function jmFishOpen(){if(!jmFishLeft())return toast('오늘은 다 던졌어요. 내일 오전 6시에 다시 15번!');const L=document.getElementById('layer');
+ L.innerHTML='<div class="overlay"><div class="modal ogmod jmfmod" role="dialog" aria-label="낚시"><div class="ogtitle">'+ogImg('jm_garden_title','🎣','ogtitimg')+'<b class="serif">선계 연못</b></div><div class="ogstage jmfst" id="jmfSt">'+ogImg('jm_fish_bg','🎣','ogbg')+'<div id="jmfIn" class="jmfin"></div></div><div class="ogbar"><span id="jmfLeft"></span><button class="btn ghost" data-jmfclose="1">그만하기</button></div><p class="muted ogtip">화면을 눌러 찌를 던지고, 찌가 <b>크게</b> 잠길 때 누르세요. 릴을 감을 땐 누르고 있으면 초록 칸이 올라가고, 떼면 내려가요. 물고기를 초록 칸 안에 붙잡아 두면 게이지가 차요. (스페이스바도 돼요)</p></div></div>';
+ JF.st={ph:'ready',t:0,hold:0};const st=document.getElementById('jmfSt');st.onpointerdown=e=>{e.preventDefault();jmfPress(1);};st.onpointerup=()=>jmfPress(0);st.onpointerleave=()=>jmfPress(0);
+ addEventListener('keydown',jmfKey);addEventListener('keyup',jmfKey);JF.last=performance.now();cancelAnimationFrame(JF.raf);JF.raf=requestAnimationFrame(jmfLoop);jmfDraw();}
+function jmfKey(e){if(e.code!=='Space'||!JF.st)return;e.preventDefault();if(e.type==='keydown'&&!e.repeat)jmfPress(1);if(e.type==='keyup')jmfPress(0);}
+function jmfClose(){cancelAnimationFrame(JF.raf);removeEventListener('keydown',jmfKey);removeEventListener('keyup',jmfKey);JF.st=null;commit();jmFishModal();}
+function jmfPick(){let r=rnd()*100,T=0;for(let i=0;i<5;i++){r-=JM_FISHP[i];if(r<0){T=i;break;}}const L=Object.keys(JM_FISH).filter(k=>JM_FISH[k][1]==='pond'&&JM_FISH[k][2]===T);return L[Math.floor(rnd()*L.length)];}
+function jmfPress(down){const F=JF.st;if(!F)return;F.hold=down;if(!down)return;
+ if(F.ph==='ready'||F.ph==='result'){if(F.ph==='result'&&!jmFishLeft())return;jmFishSt().n++;F.ph='wait';F.t=0;F.x=30+rnd()*40;F.bite=2+rnd()*5;F.tw=[];for(let a=.8;a<F.bite-.4;a+=.6+rnd()*1.2)F.tw.push(a);F.msg='';SFX.play('tap');save();}
+ else if(F.ph==='wait'){F.ph='result';F.ok=0;F.msg='너무 일찍 당겼어요… 놓쳤어요.';}
+ else if(F.ph==='bite'){F.ph='reel';F.fish=jmfPick();const T=JM_FISH[F.fish][2];F.t=0;F.zone=.35;F.zv=0;F.fy=.5;F.fv=0;F.fx=.5;F.g=.3;F.spd=.25+T*.16;F.jit=.6+T*.35;F.msg='';SFX.play('equip');}}
+function jmfLoop(ts){const F=JF.st;if(!F)return;const dt=Math.min(.05,(ts-JF.last)/1000);JF.last=ts;F.t+=dt;
+ if(F.ph==='wait'&&F.t>=F.bite){F.ph='bite';F.t=0;}
+ else if(F.ph==='bite'&&F.t>.9){F.ph='result';F.ok=0;F.msg='입질을 놓쳤어요…';}
+ else if(F.ph==='reel'){/* 초록 칸 (30%): 누르면 위로, 떼면 아래로 */F.zv+=(F.hold?1.6:-1.3)*dt;F.zv*=.92;F.zone=Math.max(0,Math.min(.7,F.zone+F.zv*dt*2.2));if(F.zone<=0||F.zone>=.7)F.zv=0;
+  /* 물고기: 귀한 물고기일수록 빠르고 불규칙 */if(rnd()<dt*F.jit)F.tgt=rnd();if(F.tgt==null)F.tgt=.5;F.fv+=(F.tgt-F.fy)*F.spd*6*dt;F.fv*=.9;F.fy=Math.max(0,Math.min(1,F.fy+F.fv*dt*3));
+  const inZ=F.fy>=F.zone&&F.fy<=F.zone+.3;F.g=Math.max(0,Math.min(1,F.g+(inZ?.32:-.22)*dt));
+  if(F.g>=1){F.ph='result';F.ok=1;const k=F.fish,T=JM_FISH[k][2],cm=Math.round((8+T*9)*(1+rnd()*.8)),J=jmSt();const a=whAdd(k,1);const d=J.fdex[k]||(J.fdex[k]={n:0,max:0});const nw=!d.n;d.n++;d.max=Math.max(d.max,cm);F.cm=cm;F.msg=(nw?'처음 낚았어요! ':'')+JM_FISH[k][0]+' '+cm+'cm'+(a?'':' (창고가 가득 차 놓아줬어요)');SFX.play(T>=3?'fanfare':'coins');save();}
+  else if(F.g<=0||F.t>25){F.ph='result';F.ok=0;F.msg='놓쳤어요…';}}
+ jmfDraw();JF.raf=requestAnimationFrame(jmfLoop);}
+function jmfDraw(){const F=JF.st,el=document.getElementById('jmfIn');if(!F||!el)return;const L=document.getElementById('jmfLeft');if(L)L.textContent='오늘 남은 줄 '+jmFishLeft()+' / '+JM_CAST;let h='';
+ if(F.ph==='ready')h='<div class="jmfmsg">화면을 눌러 찌를 던져요</div>';
+ if(F.ph==='wait'||F.ph==='bite'){const tw=F.ph==='wait'&&F.tw.some(a=>F.t>a&&F.t<a+.25);h='<div class="jmffl'+(tw?' tw':'')+'" style="left:'+F.x+'%">'+ogImg(F.ph==='bite'?'jm_float_bite':'jm_float','🎈','')+'</div>'+(F.ph==='bite'?'<div class="jmfmsg big">지금!</div>':'');}
+ if(F.ph==='reel'){h='<div class="jmfbar">'+ogImg('jm_reel_bar','','jmfbarimg')+'<div class="jmfzone" style="bottom:'+(F.zone*100)+'%"></div><div class="jmffish" style="bottom:'+(F.fy*100)+'%">'+ogImg('jm_reel_fish','🐟','')+'</div></div><div class="jmfg"><i style="height:'+(F.g*100)+'%"></i></div><div class="jmfmsg">누르고 있으면 올라가요!</div>';}
+ if(F.ph==='result')h=(F.ok?'<div class="jmfcatch">'+ogImg('jm_catch_glow','✨','jmfglow')+jmIco(F.fish,'jmfbig')+'</div>':'')+'<div class="jmfmsg">'+esc(F.msg)+'<br><small>'+(jmFishLeft()?'눌러서 다시 던지기':'오늘 낚시 끝!')+'</small></div>';
+ el.innerHTML=h;}
+function jmFishClick(ds){if(ds.jmfish){jmFishOpen();return true;}if(ds.jmfclose){jmfClose();return true;}if(ds.jmfx){const [k,h,c]=ds.jmfx.split(':');jmFx(k,h,c);return true;}return false;}
+/* ================= 튜토리얼: 주막의 시작 ================= */
+const JT_SCN=(img,txt,btn,data)=>'<div class="overlay"><div class="modal ogmod jmtut" role="dialog" aria-label="주막의 시작">'+(img?'<div class="jmtscn">'+ogImg(img,'🌄','')+'</div>':'')+'<div class="jmtline">'+txt+'</div><div class="jmbtns">'+btn+'</div></div></div>';
+function jmTutReady(){return acc&&acc.vil&&centerLv()>=5&&(!acc.jm||(acc.jm.tut||0)<99);}
+function jmFreeBuild(k){if(acc.vil.b.some(b=>b.k===k))return acc.vil.b.find(b=>b.k===k);const o={u:uid36('b'),k,lv:1,x:24,y:24,pets:[],pt:now()};const k0=VS.isl;VS.isl='main';GEO=null;try{vFreeFor(o);}catch(e){}VS.isl=k0;GEO=null;acc.vil.b.push(o);try{petsOff(o);}catch(e){}return o;}
+function jmTutGo(){const J=jmSt(),L=document.getElementById('layer'),s=J.tut||0,nx=(n,lab)=>'<button class="btn teal" data-jmt="'+n+'">'+lab+'</button>',skip='<button class="btn ghost" data-jmt="skip">나중에</button>';
+ if(s<=1)L.innerHTML=JT_SCN('jm_tut_1','<b>주막의 시작</b><br>중심부 5단계가 됐어요! 선계에서 재료를 모아 나만의 주막을 열어 볼까요?<br>먼저 산자락에 <b>채집터</b>를 지어요. (튜토리얼 건물은 건설비 없이 바로 지어져요)',nx(2,'채집터 짓기')+skip);
+ else if(s===2){const b=jmB('jm_gather');L.innerHTML=JT_SCN('','<b>채집터</b>에 환수를 배치해요. 채집터의 담당 속성은 <b>토</b>예요. 토 환수가 없으면 아무 환수나 괜찮아요.',vilPets().some(p=>!p.vb)?'<button class="btn teal" data-jmpick="'+b.u+':0">환수 배치하기</button>':nx(3,'마을 환수가 없어요 · 넘어가기'));}
+ else if(s===3)L.innerHTML=JT_SCN('','첫 수확은 바로 끝나요! <b>쌀 8개</b>가 주막 창고로 들어왔어요. 🌾',nx(4,'다음'));
+ else if(s===4)L.innerHTML=JT_SCN('jm_tut_1','갓 수확한 쌀로 주먹밥을 빚어 한 입…<br><b>"맛있다! 나도 장사나 해 볼까?"</b>',nx(5,'다음'));
+ else if(s===5)L.innerHTML=JT_SCN('','"밥에는 술이 빠질 수 없지."<br><b>양조장</b>을 지어요. 담당 속성은 <b>음</b>이에요.',nx(6,'양조장 짓기'));
+ else if(s===6){const b=jmB('jm_brew');L.innerHTML=JT_SCN('','<b>양조장</b>에 환수를 배치해요.',vilPets().some(p=>!p.vb)?'<button class="btn teal" data-jmpick="'+b.u+':0">환수 배치하기</button>':nx(7,'넘어가기'));}
+ else if(s===7)L.innerHTML=JT_SCN('','<b>누룩</b>을 선물로 받았어요! 쌀 4개 + 누룩 1개로 <b>막걸리 6병</b>을 담갔어요. 🍶<br>막걸리 1병은 경영에서 4잔으로 나눠 팔아요. 꺼내지 않고 두면 12시간마다 한 단계씩 익어 <b>숙성 3단계</b>까지 올라가고, 잔당 점수가 커져요. (튜토리얼은 1단계로 바로 꺼냈어요)',nx(8,'다음'));
+ else if(s===8)L.innerHTML=JT_SCN('jm_tut_2','"이제 팔 곳만 있으면 돼!"<br>초가 <b>주막</b>을 지어요.',nx(9,'주막 짓기'));
+ else if(s===9){const b=jmB('jm_house');if(!J.name)return jmNameModal(true);L.innerHTML=JT_SCN('jm_tut_2','「'+esc(J.name)+'」 간판을 달았어요! 주막에서 일할 <b>직원</b>을 배치해요. 주 속성이 역할을 정해요 (화 요리 · 수 음료 · 목 서빙 · 금 치우기 · 토 계산 · 음양 만능).',vilPets().some(p=>!p.vb)?'<button class="btn teal" data-jmpick="'+b.u+':0">직원 배치하기</button>':nx(10,'넘어가기'));}
+ else if(s===10)L.innerHTML=JT_SCN('','<b>장부</b>에 주먹밥과 막걸리를 올리고, <b>선반</b>에 쌀을 올렸어요.<br>이제 손님 3명만 오는 <b>연습 경영</b>을 해 봐요. 쌀을 솥에 끌어 넣고(눌러도 돼요) 「조리」를 누르면 주먹밥이 돼요. 코인은 안 주고, 하루 횟수도 안 써요.',(JM_MOBILE()?nx(12,'경영은 PC에서 · 넘어가기'):nx(11,'연습 경영 시작')));
+ else if(s===12){L.innerHTML=JT_SCN('jm_tut_2','<b>"어떤 요리가 나올지는 직접 만들어 봐야 알 수 있어."</b><br>처음엔 모든 요리가 「? ? ?」예요. 손님 앞에서 직접 부딪혀 보며 레시피를 알아가요. 나머지 생산 건물(수렵터·과수원·가공소·훈연간·낚시터)은 건설 메뉴에서 직접 지어요.',nx(99,'주막 열기!'));}
+ else closeLayer();}
+function jmTutStep(n){const J=jmSt();if(n==='skip'){S.jmTutAsk=1;closeLayer();return;}n=+n;
+ if(n===2){jmFreeBuild('jm_gather');SFX.play('build');}
+ if(n===3&&J.tut<3){whAdd('rice',8);SFX.play('coins');}
+ if(n===6)jmFreeBuild('jm_brew');
+ if(n===7&&J.tut<7){whAdd('rice',4);whAdd('nuruk',1);whTake('rice',4);whTake('nuruk',1);btAdd('makgeolli',1,6);}
+ if(n===8&&J.tut<8){}
+ if(n===9){jmFreeBuild('jm_house');SFX.play('fanfare');}
+ if(n===10){J.menu=['jumeokbap'];J.drinks=[{k:'makgeolli',a:1}];if(!J.shelf.includes('rice'))J.shelf.unshift('rice');}
+ if(n===11){J.tut=11;commit();view='jm';S.jmStarting=1;closeLayer();render();setTimeout(()=>{S.jmStarting=0;jmGameStart(true);},30);return;}
+ if(n===99){J.dex.jumeokbap=1;J.tut=99;commit();closeLayer();SFX.play('fanfare');toast('선계주막이 열렸어요! 주막을 눌러 경영해 보세요.');return;}
+ J.tut=Math.max(J.tut||0,n);commit();if(n===9&&!J.name)return jmNameModal(true);jmTutGo();}
+/* 배치 단계 다음으로 */
+function jmTutAfterAssign(){const J=acc.jm;if(!J||!(J.tut>0&&J.tut<99))return false;if(J.tut===2){J.tut=3;whAdd('rice',8);save();jmTutGo();return true;}if(J.tut===6){J.tut=7;whAdd('nuruk',1);whTake('rice',Math.min(4,whN('rice')));whTake('nuruk',1);btAdd('makgeolli',1,6);save();jmTutGo();return true;}if(J.tut===9){J.tut=10;save();jmTutStep(10);return true;}return false;}
+function jmTutClick(ds){if(ds.jmt){jmTutStep(ds.jmt);return true;}return false;}
+/* 마을에 들어오면 한 번 안내 (나중에를 누르면 이번 접속 동안 안 떠요) · 연습 경영 뒤에는 마무리 */
+setInterval(()=>{if(!acc||MODE!=='player'||view!=='village'||document.querySelector('#layer .overlay'))return;const J=acc.jm;if(J&&J.tut===11){J.tut=12;jmTutGo();return;}if(jmTutReady()&&!S.jmTutAsk&&!(J&&J.tut>=2)){S.jmTutAsk=1;jmTutGo();}},3000);
+if(/[?&](test|mock)/.test(location.search))window.__JF={JF,jmFishOpen,jmfPress,jmFishLeft,jmFx,jmFishModal,jmTutGo,jmTutStep,jmTutAfterAssign,jmFreeBuild};
+/* ================= 선계 풍류각 · 핵심 계산 (v296) =================
+   - 화투 20장: id = (월-1)*2 + (a면 0, b면 1) · a/b 종류는 그림 프롬프트 표 그대로
+   - 족보: 38광땡 > 광땡(18 > 13) > 땡(장땡~삥땡) > 알리 > 독사 > 구삥 > 장삥 > 장사 > 세륙 > 끗(갑오~망통)
+   - 특수패: 땡잡이(3월 광+7월 열끗) 1~9땡을 이김(장땡 제외) · 암행어사(4월 열끗+7월 열끗) 13·18광땡을 이김 · 구사(4·9) 가장 높은 패가 알리 이하면 다시
+   - 섞기: SRA 교환 암호 (BigInt · crypto.getRandomValues) · 카드는 이차잉여로 바꿔서 숨겨요
+   - 환수 경주: 결과 = (출발 서버시각 ms + 방 번호) % 5 · 보안 규칙에서도 같은 계산으로 확인해요 */
+const PR_KIND=['광','띠','열끗','띠','광','띠','열끗','띠','열끗','띠','열끗','띠','열끗','띠','광','열끗','열끗','띠','열끗','띠'];
+const prMon=id=>Math.floor(id/2)+1,prAB=id=>id%2?'b':'a';
+const prCardImg=(id,mini)=>(mini?'pr_m':'pr_h')+String(prMon(id)).padStart(2,'0')+prAB(id);
+const PR_SP={'1,2':['알리',700],'1,4':['독사',690],'1,9':['구삥',680],'1,10':['장삥',670],'4,10':['장사',660],'4,6':['세륙',650]};
+const PR_KKN=['망통','1끗','2끗','3끗','4끗','5끗','6끗','7끗','8끗','갑오'];
+/* 패 평가: {v:순위값, n:이름, r:도장(gd·dd·sp·kk·x), sp:특수} */
+function prHand(c1,c2){const a=Math.min(c1,c2),b=Math.max(c1,c2),m1=prMon(a),m2=prMon(b);
+ if(a===4&&b===14)return{v:1000,n:'38광땡',r:'gd'};
+ if(a===0&&b===14)return{v:920,n:'18광땡',r:'gd'};if(a===0&&b===4)return{v:910,n:'13광땡',r:'gd'};
+ if(a===4&&b===12)return{v:600,n:'땡잡이',r:'x',sp:'ttj'};
+ if(a===6&&b===12)return{v:601,n:'암행어사',r:'x',sp:'amh'};
+ if(m1===m2)return{v:800+m1,n:(m1===10?'장땡':m1===1?'삥땡':m1+'땡'),r:'dd'};
+ const k=PR_SP[m1+','+m2];if(k)return{v:k[1],n:k[0],r:'sp'};
+ if(m1===4&&m2===9)return{v:603,n:'구사',r:'x',sp:'gusa'};
+ const kk=(m1+m2)%10;return{v:600+kk,n:PR_KKN[kk],r:'kk'};}
+/* 승자 판정: hands {uid:[c1,c2]} (다이 안 한 사람만) → {win:[uid…], redo:bool, best:{uid:hand}} */
+function prJudge(hands){const U=Object.keys(hands),H={};U.forEach(u=>{H[u]=prHand(hands[u][0],hands[u][1]);});
+ let top=Math.max(...U.map(u=>H[u].v));const bestU=U.filter(u=>H[u].v===top);
+ /* 땡잡이: 가장 높은 패가 1~9땡이면 이겨요 (장땡·광땡은 못 이겨요) */
+ const ttj=U.find(u=>H[u].sp==='ttj');if(ttj&&top>=801&&top<=809)return{win:[ttj],redo:false,best:H,why:'땡잡이'};
+ /* 암행어사: 가장 높은 패가 13·18광땡이면 이겨요 (38광땡은 못 이겨요) */
+ const amh=U.find(u=>H[u].sp==='amh');if(amh&&(top===910||top===920))return{win:[amh],redo:false,best:H,why:'암행어사'};
+ /* 구사: 구사를 든 사람 말고 가장 높은 패가 알리 이하면 다시 */
+ const gs=U.find(u=>H[u].sp==='gusa');if(gs){const others=U.filter(u=>u!==gs).map(u=>H[u].v);if(!others.length||Math.max(...others)<=700)return{win:[],redo:true,best:H,why:'구사'};}
+ return{win:bestU,redo:false,best:H,why:''};}
+/* ----- SRA 교환 암호 ----- */
+/* 1024비트 안전 소수 (RFC 2409 Oakley Group 2) · p-1 = 2q */
+const PR_P=BigInt('0x'+'FFFFFFFFFFFFFFFFC90FDAA22168C234C4C6628B80DC1CD129024E088A67CC74020BBEA63B139B22514A08798E3404DDEF9519B3CD3A431B302B0A6DF25F14374FE1356D6D51C245E485B576625E7EC6F44C42E9A637ED6B0BFF5CB6F406B7EDEE386BFB5A899FA5AE9F24117C4B1FE649286651ECE65381FFFFFFFFFFFFFFFF'),PR_P1=PR_P-1n,PR_Q=PR_P1/2n;
+function prPow(b,e,m){let r=1n;b%=m;while(e>0n){if(e&1n)r=r*b%m;e>>=1n;b=b*b%m;}return r;}
+function prRandBig(bytes){const a=new Uint8Array(bytes);crypto.getRandomValues(a);let h='0x';a.forEach(x=>{h+=x.toString(16).padStart(2,'0');});return BigInt(h);}
+function prEgcd(a,b){let [x0,x1,y0,y1]=[1n,0n,0n,1n];while(b){const q=a/b;[a,b]=[b,a%b];[x0,x1]=[x1,x0-q*x1];[y0,y1]=[y1,y0-q*y1];}return[a,x0,y0];}
+function prInv(a,m){const [g,x]=prEgcd(((a%m)+m)%m,m);if(g!==1n)return null;return((x%m)+m)%m;}
+/* 열쇠: e는 홀수이고 q의 배수가 아니면 p-1과 서로소 */
+function prKey(){for(;;){let e=prRandBig(64)|1n;if(e%PR_Q===0n||e<3n)continue;const d=prInv(e,PR_P1);if(d)return{e:e.toString(16),d:d.toString(16)};}}
+const prBig=h=>BigInt('0x'+h),prHex=b=>b.toString(16);
+/* 카드 → 이차잉여: (id+2)^2 mod p */
+const prEnc0=id=>prHex(prPow(BigInt(id+2),2n,PR_P));
+const PR_PLAIN=Array.from({length:20},(_,i)=>prEnc0(i));
+function prLock(list,eHex){const e=prBig(eHex);return list.map(h=>prHex(prPow(prBig(h),e,PR_P)));}
+function prUnlock(list,dHex){const d=prBig(dHex);return list.map(h=>prHex(prPow(prBig(h),d,PR_P)));}
+function prShuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const r=new Uint32Array(1);crypto.getRandomValues(r);const j=r[0]%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+const prCardOf=h=>PR_PLAIN.indexOf(h);
+/* 검증: 모든 열쇠로 마지막 덱을 풀면 20장이 모두 다른 카드여야 해요 + 단계마다 앞 덱을 잠근 것과 같은 묶음 */
+function prVerify(stages,keys){try{for(const u in keys){const e=prBig(keys[u].e),d=prBig(keys[u].d);if(e*d%PR_P1!==1n)return '열쇠가 맞지 않아요: '+u;}
+  for(let i=1;i<stages.length;i++){const u=stages[i].u,lk=prLock(stages[i-1].deck,keys[u].e).slice().sort().join(),cur=stages[i].deck.slice().sort().join();if(lk!==cur)return '섞기 '+i+'단계가 맞지 않아요';}
+  let D=stages[stages.length-1].deck;Object.keys(keys).forEach(u=>{D=prUnlock(D,keys[u].d);});const ids=D.map(prCardOf);if(ids.some(x=>x<0)||new Set(ids).size!==20)return '카드 묶음이 맞지 않아요';return null;}catch(e){return '검증 오류';}}
+/* ----- 환수 경주 ----- */
+const PR_RACE={max:10,horses:5,close:120000,run:20000,min:10,maxBet:1000};
+const prTs=v=>v==null?null:typeof v==='number'?v:v.toMillis?v.toMillis():v.seconds!=null?v.seconds*1000+Math.floor((v.nanoseconds||0)/1e6):+v;
+function prRaceWin(go,ridn){return (prTs(go)+ridn)%5;}
+/* 배당: 전체 판돈을 1등을 맞힌 사람이 건 비율대로 (소수점 아래는 버려요) · 아무도 못 맞히면 돌려받기 */
+function prRacePay(B,pot,win){const W=B.filter(x=>x.h===win),ws=W.reduce((a,x)=>a+x.a,0),R={};if(!ws){B.forEach(x=>{R[x.u]=x.a;});return{pay:R,refund:1};}W.forEach(x=>{R[x.u]=Math.floor(pot*x.a/ws);});return{pay:R,refund:0};}
+/* 한 사람만 들어오거나 모두 같은 환수에 걸면 판 취소 */
+function prRaceCancel(B){return B.length<2||new Set(B.map(x=>x.h)).size<2;}
+/* 경주 연출: 시드로 각 환수의 구간 속도를 정하고, 1등이 맨 먼저 들어오게 맞춰요 (확률은 모두 20%) */
+function prRaceTrack(go,ridn,win){let s=((prTs(go)>>>0)^(ridn>>>0)^0x9e3779b9)>>>0;const R=()=>{s=(Math.imul(s^(s>>>15),2246822507)+12345)>>>0;return s/4294967296;};
+ const K=PR_RACE.run/20000,T=[0,1,2,3,4].map(h=>{const fin=(h===win?17+R()*1.2:18.6+R()*1.3)*K;const k=[0,1,2,3,4,5].map(()=>.6+R()*.8);const tot=k.reduce((a,c)=>a+c,0);return{fin,seg:k.map(x=>x/tot)};});
+ return T;}
+function prRacePos(T,h,t){const H=T[h];if(t>=H.fin)return 1;const f=t/H.fin,n=H.seg.length;let acc=0;for(let i=0;i<n;i++){const s=1/n;if(f<=(i+1)*s){return acc+H.seg[i]*((f-i*s)/s);}acc+=H.seg[i];}return 1;}
+if(/[?&](test|mock)/.test(location.search))window.__PRC={prHand,prJudge,prKey,prLock,prUnlock,prShuffle,prVerify,prCardOf,PR_PLAIN,prRaceWin,prRacePay,prRaceCancel,prRaceTrack,prRacePos,prPow,PR_P,prEnc0};
+/* ================= 선계 풍류각 (v296) =================
+   - 위 메뉴 한 칸 (nav_pr) · 유저끼리 엽전을 걸고 노는 곳 (AI전 없음 · 무료 엽전 없음 · 운영자 몫 없음)
+   - 환전소: 1코인 = 10엽전 · 사기·팔기 각각 하루 100코인어치(오전 6시) · 수수료 없음 · 엽전 선물·거래 불가
+   - 엽전: yeop/{uid} 문서 · 환전은 계정 문서와 한 번에(batch), 베팅·정산은 방 문서와 한 번에(transaction) 바꿔요 → 보안 규칙 1~8
+   - 환수 경주: prrace/{rid} · 섯다: prsd/{rid} (+ d/{판번호}: 섞은 덱 · m/{uid}: 접속 표시) · 운영자 로그: prlog
+   - 그림: pr/ (없으면 임시 모양) · 섯다 배경에 딜러가 그려져 있으면 PR_BG_DEALER=1 로 바꾸면 딜러 그림을 안 겹쳐요 */
+const PR_BG_DEALER=0;
+const PR_EX={rate:10,day:100},PR_BASES=[10,50,100],PR_BIG=1000,PR_TURN=20000,PR_HANG=30000,PR_CONF=300000,PR_ON=12000,PR_OFF_MAX=3;
+const PRI=n=>'pr/'+n+'.png?'+IMG_V;
+const prImg=(n,emo,cls,ex)=>'<img class="px '+(cls||'')+'" src="'+PRI(n)+'" alt="" data-emo="'+(emo||'❔')+'" draggable="false"'+(ex||'')+'>';
+const PRV={tab:'lobby',Y:null,unY:null,list:null,listT:0,rid:null,kind:null,room:null,unR:null,unD:null,D:null,mem:{},unM:null,hb:0,tk:0,keys:{},hand:null,busy:0,hands:0,err:''};
+function prDef(){return{open:0};}
+function prCfg(){return Object.assign(prDef(),(cfg&&cfg.pr)||{});}
+function prOpen(){return !!(prCfg().open||(typeof TEST!=='undefined'&&TEST));}
+const prDn=()=>Math.floor((Date.now()+3*H)/86400000); /* 오전 6시(한국) 기준 날짜 번호 · 보안 규칙도 같은 식 */
+const prMe=()=>acc.uid,prNick=()=>acc.nick||acc.id;
+const prBal=()=>(PRV.Y&&PRV.Y.bal)||0;
+/* 위 메뉴에 한 칸 */
+NAV.splice(NAV.findIndex(n=>n[0]==='lotto')+1,0,['pr','풍류각','nav_pr']);
+/* ----- 엽전 문서 ----- */
+function prYdef(){return{uid:prMe(),bal:0,dn:prDn(),buy:0,sell:0,rooms:[],t:Date.now()};}
+function prYwatch(){if(PRV.unY||!db||!acc)return;PRV.unY=db.doc('yeop/'+prMe()).onSnapshot(s=>{PRV.Y=s.exists?s.data():null;if(view==='pr')prDraw();},()=>{});}
+function prYnow(Y){Y=Object.assign(prYdef(),Y||{});if(Y.dn!==prDn()){Y.dn=prDn();Y.buy=0;Y.sell=0;}return Y;}
+/* 오늘 벌점 (버티기·끊기기·맞지 않는 확인) */
+async function prOffN(){try{const q=await db.collection('prlog').where('u','==',prMe()).where('dn','==',prDn()).get();return q.docs.filter(d=>['hang','quit','mismatch'].includes(d.data().kind)).length;}catch(e){return 0;}}
+async function prLog(kind,o){try{await db.collection('prlog').add(Object.assign({kind,dn:prDn(),t:Date.now(),by:prMe()},o||{}));}catch(e){}}
+/* ----- 환전 ----- */
+async function prExchange(dir,n){n=Math.floor(+n);if(!(n>=1))return toast('1코인 이상 입력해 주세요.');if(PRV.busy)return;PRV.busy=1;
+ try{const s=await db.doc('yeop/'+prMe()).get(),Y=prYnow(s.exists?s.data():null),left=PR_EX.day-(dir==='buy'?Y.buy:Y.sell);
+  if(n>left){toast('오늘 '+(dir==='buy'?'살':'팔')+' 수 있는 건 '+left+'코인어치까지예요.');return;}
+  if(dir==='buy'){if(acc.coins<n){toast('환수코인이 부족해요.');return;}Y.bal+=n*PR_EX.rate;Y.buy+=n;acc.coins-=n;}
+  else{if(Y.bal<n*PR_EX.rate){toast('엽전이 부족해요.');return;}Y.bal-=n*PR_EX.rate;Y.sell+=n;acc.coins+=n;}
+  Y.t=Date.now();Y.room=null;acc.rev=(acc.rev||0)+1;
+  try{await db.batch([{p:'accounts/'+acc.uid,set:JSON.parse(JSON.stringify(acc))},{p:'yeop/'+prMe(),set:Y}]);}catch(e){if(dir==='buy')acc.coins+=n;else acc.coins-=n;toast('환전하지 못했어요: '+(e&&e.code||e));return;}
+  PRV.Y=Y;SFX.play('coins');toast(dir==='buy'?'환수코인 '+n+' → 엽전 '+n*PR_EX.rate:'엽전 '+n*PR_EX.rate+' → 환수코인 '+n);render();}
+ finally{PRV.busy=0;if(view==='pr')prDraw();}}
+function prExModal(){const Y=prYnow(PRV.Y),L=document.getElementById('layer');
+ L.innerHTML='<div class="overlay" data-close="1"><div class="prpanel prex" role="dialog" aria-label="환전소">'+prImg('pr_exchange_panel','💱','prpbg')+'<b class="serif prpt">환전소</b><div class="prpin">'+
+  '<div class="prbal">'+prImg('pr_coin','🪙','prc')+' 엽전 <b>'+fmt(Y.bal)+'</b> · 환수코인 <b>'+fmt(acc.coins)+'</b></div>'+
+  '<div class="prexr"><b>사기</b> 1코인 = 10엽전 · 오늘 남은 '+(PR_EX.day-Y.buy)+'코인어치<div class="prexi"><input id="prBuyN" type="number" min="1" max="'+(PR_EX.day-Y.buy)+'" value="'+Math.min(10,PR_EX.day-Y.buy)+'"><button class="btn teal sm" data-pr="buy" '+(Y.buy>=PR_EX.day?'disabled':'')+'>엽전 사기</button></div></div>'+
+  '<div class="prexr"><b>팔기</b> 10엽전 = 1코인 (10 단위) · 오늘 남은 '+(PR_EX.day-Y.sell)+'코인어치<div class="prexi"><input id="prSellN" type="number" min="1" max="'+Math.min(PR_EX.day-Y.sell,Math.floor(Y.bal/10))+'" value="'+Math.max(0,Math.min(10,PR_EX.day-Y.sell,Math.floor(Y.bal/10)))+'"><button class="btn sm" data-pr="sell" '+(Y.sell>=PR_EX.day||Y.bal<10?'disabled':'')+'>코인으로 팔기</button></div></div>'+
+  '<small>하루 한도는 오전 6시에 초기화 · 수수료 없음 · 엽전은 풍류각 내기로만 오가요 (선물·거래 불가)</small><button class="btn ghost sm" data-close="1">닫기</button></div></div></div>';}
+/* ================= 화면 ================= */
+function vPr(){if(!prOpen())return krClosed('선계 풍류각');prYwatch();
+ return '<section class="prwrap"><div id="prRoot" class="prroot"></div></section>';}
+let prDrawQ=0;function prDraw(){if(prDrawQ)return;prDrawQ=requestAnimationFrame(()=>{prDrawQ=0;const el=document.getElementById('prRoot');if(!el)return;el.innerHTML=PRV.rid?(PRV.kind==='race'?prRaceH():prSdH()):prLobbyH();prAfter();});}
+const _prRender=render;render=function(){_prRender();if(view==='pr')prDraw();else if(PRV.rid)prLeaveSilently();};
+/* 방을 떠난 뒤 끝난 판의 몫: 로비에 들어올 때 받아요 (30초마다) */
+async function prPending(){if(PRV.pendT&&Date.now()-PRV.pendT<30000)return;PRV.pendT=Date.now();const L=((PRV.Y&&PRV.Y.rooms)||[]).filter(r=>r!==PRV.rid);
+ for(const rid of L){try{const a=await db.doc('prrace/'+rid).get();if(a.exists){const R=a.data();if(prMyBet(R)&&!(R.paid||{})[prMe()]&&(R.st==='cancel'||R.st==='run'&&prTs(R.go)&&Date.now()>=prTs(R.go)+PR_RACE.run))await prRaceClaim(rid,R);continue;}
+  const b=await db.doc('prsd/'+rid).get();if(b.exists){const G=b.data().g;if(G&&(G.ph==='done'||G.ph==='void')&&G.seat.includes(prMe())&&(G.paid||{})[prMe()]==null)await prClaim(rid);}}catch(e){}}}
+function prLobbyH(){const Y=prYnow(PRV.Y);if(PRV.Y)prPending();
+ let h='<div class="prlob">'+prImg('pr_lobby','🏮','prbg')+'<div class="prtitle">'+prImg('pr_title','🎴','prtimg')+'<b class="serif">선계 풍류각</b></div>'+
+  '<div class="prtop"><span class="prbal">'+prImg('pr_coin_32','🪙','prc')+' 엽전 <b>'+fmt(Y.bal)+'</b></span><button class="prbtn" data-pr="ex">'+prImg('pr_btn','','prbtnbg')+'<b>환전소</b></button><button class="prbtn" data-pr="hands">'+prImg('pr_btn','','prbtnbg')+'<b>족보</b></button></div>'+
+  '<button class="prarch l" data-pr="tab:sd"><b class="serif">섯다</b><small>2~4명 친선전 · 판돈 10/50/100</small></button><button class="prarch r" data-pr="tab:race"><b class="serif">환수 경주</b><small>최대 10명 · 1등 맞히기</small></button></div>';
+ if(PRV.tab==='sd'||PRV.tab==='race'){if(!PRV.list||PRV.listKind!==PRV.tab||Date.now()-PRV.listT>8000)prLoadList(PRV.tab);const L=(PRV.list||[]);
+  h+='<div class="card prlist"><div class="prlh"><h2 class="serif">'+(PRV.tab==='sd'?'섯다 방':'환수 경주')+'</h2><button class="btn teal sm" data-pr="mk">'+(PRV.tab==='sd'?'방 만들기':'경주 열기')+'</button>'+(PRV.tab==='sd'?'<span class="prcode"><input id="prCode" placeholder="방 코드" maxlength="6"><button class="btn sm soft" data-pr="code">코드로 들어가기</button></span>':'')+'<button class="btn sm soft" data-pr="ref">새로고침</button></div>'+
+   (PRV.tab==='sd'?'<div class="prmk"><label>기본 판돈 <select id="prBase">'+PR_BASES.map(b=>'<option value="'+b+'">'+b+'엽전</option>').join('')+'</select></label><label>인원 <select id="prMax"><option>2</option><option>3</option><option selected>4</option></select></label><small>들어오려면 기본 판돈의 10배 이상 엽전이 있어야 해요</small></div>':'<small class="muted">경주를 열면 환수 5마리가 무작위로 나와요 · 마감까지 2분 · 10~1,000엽전 · 확률은 모두 20%</small>')+
+   (!PRV.list?'<p class="muted">불러오는 중…</p>':L.length?'<div class="prrooms">'+L.map(r=>PRV.tab==='sd'?'<button class="prroom" data-pr="join:'+r.rid+'"><b>'+esc(r.title||'섯다 한 판')+'</b><i>판돈 '+r.base+'</i><em>'+(r.mem||[]).length+' / '+r.max+'명 · 방장 '+esc((r.nick||{})[r.host]||'?')+(r.st==='play'?' · 진행 중':'')+'</em></button>':'<button class="prroom" data-pr="join:'+r.rid+'"><b>'+esc(r.title||'환수 경주')+'</b><i>판돈 '+fmt(r.pot||0)+'</i><em>'+(r.n||0)+' / '+PR_RACE.max+'명 · '+(r.st==='open'?'마감 '+Math.max(0,Math.ceil((r.t+PR_RACE.close-Date.now())/1000))+'초':'달리는 중')+'</em></button>').join('')+'</div>':'<p class="muted">열린 방이 없어요. 새로 만들어 보세요!</p>')+'</div>';}
+ return h;}
+async function prLoadList(kind){PRV.listT=Date.now();PRV.listKind=kind;const col=kind==='sd'?'prsd':'prrace';
+ try{const A=[];for(const st of kind==='sd'?['wait','play']:['open','run']){const q=await db.collection(col).where('st','==',st).get();q.docs.forEach(d=>A.push(d.data()));}const t=Date.now();PRV.list=A.filter(r=>r&&t-(r.t||0)<(kind==='sd'?6*H:10*MIN)).sort((a,b)=>b.t-a.t);}catch(e){PRV.list=[];}if(view==='pr')prDraw();}
+/* ----- 족보 판 ----- */
+const PR_HANDS=[['38광땡',[4,14],'gd'],['18광땡',[0,14],'gd'],['13광땡',[0,4],'gd'],['장땡',[18,19],'dd'],['9땡~삥땡',[16,17],'dd'],['알리',[0,2],'sp'],['독사',[0,6],'sp'],['구삥',[0,16],'sp'],['장삥',[0,18],'sp'],['장사',[6,18],'sp'],['세륙',[6,10],'sp'],['갑오 (9끗)',[2,14],'kk'],['망통 (0끗)',[4,15],'kk'],['땡잡이 · 1~9땡을 이겨요',[4,12],'x'],['암행어사 · 13·18광땡을 이겨요',[6,12],'x'],['구사 · 알리 이하면 다시',[6,16],'x']];
+const PR_RN={gd:'광땡',dd:'땡',sp:'특별',kk:'끗',x:'특수'};
+function prStamp(r,txt){return '<span class="prstamp">'+prImg('pr_rank_'+r,'🔖','')+'<b>'+esc(txt||PR_RN[r])+'</b></span>';}
+function prHandsModal(){const L=document.getElementById('layer');L.innerHTML='<div class="overlay" data-close="1"><div class="prpanel prhp" role="dialog" aria-label="족보">'+prImg('pr_hands_panel','📜','prpbg')+'<b class="serif prpt">족보</b><div class="prpin prhands">'+PR_HANDS.map(([n,c,r])=>'<div class="prhr">'+prImg(prCardImg(c[0],1),'🎴','prmini')+prImg(prCardImg(c[1],1),'🎴','prmini')+prStamp(r)+'<span>'+esc(n)+'</span></div>').join('')+'<small>위로 갈수록 강해요 · 끗은 두 월을 더한 일의 자리</small></div></div></div>';}
+/* ================= 방 공통 ================= */
+async function prJoin(rid){const kind=PRV.tab==='race'?'race':'sd';const col=kind==='sd'?'prsd':'prrace';
+ if(await prOffN()>PR_OFF_MAX)return toast('오늘은 풍류각에 들어갈 수 없어요 (버티기·끊기기 '+PR_OFF_MAX+'번 초과).');
+ if(acc.prBan)return toast('운영자가 풍류각 이용을 막았어요.');
+ try{let R=null;await db.tx(async T=>{const s=await T.get(col+'/'+rid);if(!s.exists)throw new Error('없는 방이에요.');R=s.data();
+   if(kind==='sd'&&!R.mem.includes(prMe())){if(R.st!=='wait')throw new Error('이미 시작한 방이에요.');if(R.mem.length>=R.max)throw new Error('방이 가득 찼어요.');if(prBal()<R.base*10)throw new Error('기본 판돈의 10배('+fmt(R.base*10)+'엽전) 이상 있어야 들어갈 수 있어요.');R.mem=R.mem.concat([prMe()]);R.nick=Object.assign({},R.nick,{[prMe()]:prNick()});T.set(col+'/'+rid,R);}});
+  prEnter(kind,rid);}catch(e){toast(e.message||'들어가지 못했어요.');}}
+function prEnter(kind,rid){prLeaveSilently();PRV.kind=kind;PRV.rid=rid;PRV.room=null;PRV.D=null;PRV.mem={};PRV.hand=null;PRV.err='';const col=kind==='sd'?'prsd':'prrace';
+ PRV.unR=db.doc(col+'/'+rid).onSnapshot(s=>{PRV.room=s.exists?s.data():null;if(!PRV.room){toast('방이 사라졌어요.');prLeave();return;}prOnRoom();},()=>{});
+ if(kind==='sd'){PRV.unM={};PRV.hb=setInterval(prBeat,4000);prBeat();}
+ PRV.tk=setInterval(prTick,1000);prDraw();}
+function prLeaveSilently(){if(PRV.unR)PRV.unR();if(PRV.unD)PRV.unD();Object.values(PRV.unM||{}).forEach(f=>f&&f());clearInterval(PRV.hb);clearInterval(PRV.tk);PRV.unR=PRV.unD=null;PRV.unM={};PRV.rid=null;PRV.room=null;PRV.D=null;}
+async function prLeave(){const R=PRV.room,rid=PRV.rid,kind=PRV.kind;prLeaveSilently();
+ if(kind==='sd'&&R&&R.st==='wait'){try{await db.tx(async T=>{const s=await T.get('prsd/'+rid);if(!s.exists)return;const X=s.data();if(X.st!=='wait')return;X.mem=X.mem.filter(u=>u!==prMe());delete X.ready[prMe()];if(!X.mem.length){T.delete('prsd/'+rid);return;}if(X.host===prMe())X.host=X.mem[0];T.set('prsd/'+rid,X);});}catch(e){}}
+ PRV.list=null;if(view==='pr')prDraw();}
+function prOnRoom(){if(PRV.kind==='race')prRaceOn();else{prBeatSub();prSdOn();}prDraw();}
+function prBeatSub(){const R=PRV.room;if(R&&PRV.rid)(R.mem||[]).forEach(u=>{if(!PRV.unM[u])PRV.unM[u]=db.doc('prsd/'+PRV.rid+'/m/'+u).onSnapshot(s=>{if(s.exists)PRV.mem[u]=s.data();},()=>{});});}
+function prTick(){if(view!=='pr'){return;}if(PRV.kind==='race')prRaceTick();else prSdTick();prDraw();}
+function prAfter(){if(PRV.kind==='race'&&PRV.rid)prRaceAnim();}
+/* ================= 환수 경주 ================= */
+function prRacePets(){const L=[];for(let no=1;no<NAMES.length&&L.length<400;no++)if(NAMES[no]&&FORMS[no]&&!isGuest(no))L.push(no);const out=[];while(out.length<5){const n=L[Math.floor(Math.random()*L.length)];if(!out.includes(n))out.push(n);}return out;}
+async function prRaceMake(){const rid=uid36('r').slice(-8),R={rid,ridn:1+Math.floor(Math.random()*1e9),host:prMe(),nick:{[prMe()]:prNick()},title:prNick()+'의 경주',t:Date.now(),ts:'__ST__',st:'open',pets:prRacePets(),Bm:{},T:[0,0,0,0,0],n:0,pot:0,go:null,paid:{}};
+ try{await db.batch([{p:'prrace/'+rid,set:R}]);}catch(e){return toast('경주를 열지 못했어요.');}prEnter('race',rid);}
+const prBets=R=>Object.keys(R.Bm||{}).map(u=>({u,h:R.Bm[u].h,a:R.Bm[u].a}));
+const prMyBet=R=>R&&R.Bm&&R.Bm[prMe()]?{u:prMe(),h:R.Bm[prMe()].h,a:R.Bm[prMe()].a}:null;
+async function prRaceBet(h,a){a=Math.floor(+a);if(!(a>=PR_RACE.min&&a<=PR_RACE.maxBet))return toast(PR_RACE.min+'~'+fmt(PR_RACE.maxBet)+'엽전을 걸 수 있어요.');if(PRV.busy)return;PRV.busy=1;
+ try{await db.tx(async T=>{const rs=await T.get('prrace/'+PRV.rid),ys=await T.get('yeop/'+prMe());const R=rs.data(),Y=prYnow(ys.exists?ys.data():null);
+   if(R.st!=='open'||Date.now()>=R.t+PR_RACE.close)throw new Error('마감됐어요.');if(prMyBet(R))throw new Error('이미 걸었어요.');if((R.n||0)>=PR_RACE.max)throw new Error('자리가 가득 찼어요 (최대 10명).');if(Y.bal<a)throw new Error('엽전이 부족해요.');
+   R.Bm=Object.assign({},R.Bm,{[prMe()]:{h,a}});R.T=R.T.map((x,i)=>i===h?x+a:x);R.n=(R.n||0)+1;R.pot+=a;R.nick=Object.assign({},R.nick,{[prMe()]:prNick()});Y.bal-=a;Y.room=PRV.rid;Y.rooms=(Y.rooms||[]).filter(x=>x!==PRV.rid).concat([PRV.rid]).slice(-20);Y.t=Date.now();
+   T.set('prrace/'+PRV.rid,R);T.set('yeop/'+prMe(),Y);});SFX.play('coins');toast('걸었어요!');}catch(e){toast(e.message||'걸지 못했어요.');}finally{PRV.busy=0;}}
+async function prRaceCancelBet(){if(PRV.busy)return;PRV.busy=1;try{await db.tx(async T=>{const rs=await T.get('prrace/'+PRV.rid),ys=await T.get('yeop/'+prMe());const R=rs.data(),Y=prYnow(ys.exists?ys.data():null),m=prMyBet(R);
+  if(!m||R.st!=='open'||Date.now()>=R.t+PR_RACE.close)throw new Error('취소할 수 없어요.');const Bm=Object.assign({},R.Bm);delete Bm[prMe()];R.Bm=Bm;R.T=R.T.map((x,i)=>i===m.h?x-m.a:x);R.n--;R.pot-=m.a;Y.bal+=m.a;Y.room=PRV.rid;Y.rooms=(Y.rooms||[]).filter(x=>x!==PRV.rid);Y.t=Date.now();T.set('prrace/'+PRV.rid,R);T.set('yeop/'+prMe(),Y);});toast('취소하고 돌려받았어요.');}catch(e){toast(e.message||'취소하지 못했어요.');}finally{PRV.busy=0;}}
+/* 마감: 아무 참가자 기기나 '출발'을 서버 시각으로 찍어요 (보안 규칙: 마감 시각 이후에만) */
+async function prRaceGo(){const R=PRV.room;if(!R||R.st!=='open'||Date.now()<R.t+PR_RACE.close+500||PRV.going)return;PRV.going=1;
+ try{await db.tx(async T=>{const s=await T.get('prrace/'+PRV.rid),X=s.data();if(X.st!=='open')return;X.st=prRaceCancel(prBets(X))?'cancel':'run';X.go='__ST__';T.set('prrace/'+PRV.rid,X);});
+  if(R.pot>=PR_BIG)prLog('big',{game:'race',rid:PRV.rid,pot:R.pot,u:R.host,mem:prBets(R).map(x=>x.u)});}catch(e){}finally{setTimeout(()=>{PRV.going=0;},3000);}}
+/* 정산: 각자 자기 몫을 받아요 (한 번만) */
+async function prRaceClaim(rid0,R0){const rid=rid0||PRV.rid,R=R0||PRV.room;if(!R||PRV.claiming)return;const m=prMyBet(R);if(!m||(R.paid||{})[prMe()])return;const go=prTs(R.go);if(R.st==='run'&&(!go||Date.now()<go+PR_RACE.run))return;if(R.st!=='run'&&R.st!=='cancel')return;PRV.claiming=1;
+ try{let got=0;await db.tx(async T=>{const rs=await T.get('prrace/'+rid),ys=await T.get('yeop/'+prMe());const X=rs.data(),Y=prYnow(ys.exists?ys.data():null);if((X.paid||{})[prMe()])return;
+   const me=prMyBet(X);if(!me)return;if(X.st==='cancel')got=me.a;else{const win=prRaceWin(X.go,X.ridn),P=prRacePay(prBets(X),X.pot,win);got=P.pay[prMe()]||0;}
+   X.paid=Object.assign({},X.paid,{[prMe()]:got});Y.bal+=got;Y.room=rid;Y.rooms=(Y.rooms||[]).filter(x=>x!==rid);Y.t=Date.now();T.set('prrace/'+rid,X);T.set('yeop/'+prMe(),Y);});
+  if(got)SFX.play('coins');if(rid0){if(got)toast('지난 환수 경주에서 엽전 '+fmt(got)+'을(를) 받았어요.');return;}{const X=PRV.room,w=X&&X.st==='run'?prRaceWin(X.go,X.ridn):-1,nob=X&&!prBets(X).some(x=>x.h===w);PRV.raceMsg=R.st==='cancel'?'판이 취소돼서 '+fmt(got)+'엽전을 돌려받았어요.':nob?'아무도 1등을 못 맞혀서 '+fmt(got)+'엽전을 돌려받았어요.':got?'맞혔어요! 엽전 '+fmt(got)+'을(를) 받았어요!':'아쉽게 못 맞혔어요.';}}catch(e){}finally{PRV.claiming=0;}}
+function prRaceOn(){const R=PRV.room;if(!R)return;if(R.st==='cancel'||(R.st==='run'&&prTs(R.go)&&Date.now()>=prTs(R.go)+PR_RACE.run))prRaceClaim();}
+function prRaceTick(){const R=PRV.room;if(!R)return;if(R.st==='open'&&Date.now()>=R.t+PR_RACE.close+500)prRaceGo();prRaceOn();}
+function prRaceH(){const R=PRV.room;if(!R)return '<p class="muted">불러오는 중…</p>';const t=Date.now(),go=prTs(R.go),run=R.st==='run'&&go,el=run?(t-go)/1000:0,win=run?prRaceWin(R.go,R.ridn):-1,fin=run&&el>=PR_RACE.run/1000,m=prMyBet(R);
+ const tot=R.T||[0,0,0,0,0],odd=h=>tot[h]?(R.pot/tot[h]).toFixed(2)+'배':'-';
+ let h='<div class="prrace" id="prRace"><div class="prstage">'+prImg('pr_race_bg','🏇','prbg')+prImg('pr_flag_start','🚩','prflag s')+prImg('pr_flag_goal','🏁','prflag g')+prImg(R.st==='open'&&R.t+PR_RACE.close-t<5000||run&&el<1.2?'pr_race_host_shout':'pr_race_host','🧑','prhost')+
+  '<div class="prrtop"><b class="serif">'+esc(R.title||'환수 경주')+'</b><span>'+(R.st==='open'?'마감까지 <b>'+Math.max(0,Math.ceil((R.t+PR_RACE.close-t)/1000))+'초</b>':R.st==='cancel'?'판 취소 (한 명만 걸었거나 모두 같은 환수)':fin?'경주 끝!':run?'달리는 중…':'출발 준비')+'</span><span>판돈 <b>'+fmt(R.pot)+'</b>엽전 · '+(R.n||0)+'/'+PR_RACE.max+'명</span><button class="btn sm ghost" data-pr="leave">나가기</button></div>';
+ [0,1,2,3,4].forEach(i=>{const y=PR_LANE[i];h+='<div class="prlane" style="top:'+y+'%">'+'<span class="prtag">'+prImg('pr_lane_tag','⭕','')+'<b>'+(i+1)+'</b></span><div class="prrunner" id="prRun'+i+'" style="left:'+(13+(run?prRacePos(PRV.track||(PRV.track=prRaceTrack(R.go,R.ridn,win)),i,el)*74:0))+'%"><img class="px" src="'+img(R.pets[i])+'" alt="">'+(run&&el<PR_RACE.run/1000?prImg('pr_dust_sheet','💨','prdust'):'')+'</div>'+(fin&&i===win?'<span class="prwin">'+prImg('pr_trophy','🏆','')+'</span>':'')+'</div>';});
+ if(fin&&win>=0)h+=prImg('pr_firework','🎆','prfw');
+ h+='</div><div class="prboard"><div class="prbimg">'+prImg('pr_bet_board','📋','prpbg')+'<b class="serif prbt">경주 베팅</b><div class="prbrows">'+[0,1,2,3,4].map(i=>'<div class="prbrow'+(m&&m.h===i?' me':'')+(fin&&i===win?' win':'')+'"><img class="px" src="'+img(R.pets[i])+'" alt=""><span><b>'+(i+1)+'. '+esc(NAMES[R.pets[i]]||'')+'</b><small>'+fmt(tot[i])+'엽전 · '+odd(i)+'</small></span>'+(R.st==='open'&&!m?'<button class="btn sm teal" data-pr="bet:'+i+'">걸기</button>':'')+'</div>').join('')+'</div></div><div class="prbctl">'+
+  (R.st==='open'&&!m?'<div class="prbin">'+prImg('pr_coin_32','🪙','prc')+'<input id="prBetA" type="number" min="10" max="1000" value="'+Math.min(100,Math.max(10,prBal()))+'"><small>가진 엽전 '+fmt(prBal())+'</small></div>':'')+
+  (m?'<div class="prbin"><small>내 베팅: '+(m.h+1)+'번에 '+fmt(m.a)+'엽전</small>'+(R.st==='open'?'<button class="btn sm ghost" data-pr="cancelbet">취소</button>':'')+'</div>':'')+(PRV.raceMsg&&(fin||R.st==='cancel')?'<div class="prmsg">'+esc(PRV.raceMsg)+'</div>':'')+'</div></div></div>';
+ return h;}
+const PR_LANE=[38,47.5,57.5,67.5,77.5];
+function prRaceAnim(){const R=PRV.room;if(!R||R.st!=='run'||!prTs(R.go))return;const el=(Date.now()-prTs(R.go))/1000;if(el>PR_RACE.run/1000+.5)return;const win=prRaceWin(R.go,R.ridn);PRV.track=PRV.track||prRaceTrack(R.go,R.ridn,win);
+ cancelAnimationFrame(PRV.raf);const step=()=>{if(!PRV.room||PRV.kind!=='race')return;const e=(Date.now()-prTs(PRV.room.go))/1000;for(let i=0;i<5;i++){const d=document.getElementById('prRun'+i);if(d)d.style.left=(13+prRacePos(PRV.track,i,e)*74)+'%';}if(e<PR_RACE.run/1000+.2)PRV.raf=requestAnimationFrame(step);};PRV.raf=requestAnimationFrame(step);}
+/* ================= 섯다 ================= */
+async function prSdMake(code){const base=+(document.getElementById('prBase')||{}).value||10,max=+(document.getElementById('prMax')||{}).value||4;if(prBal()<base*10)return toast('기본 판돈의 10배('+fmt(base*10)+'엽전) 이상 있어야 방을 만들 수 있어요.');
+ const rid=Math.random().toString(36).slice(2,8).toUpperCase(),R={rid,title:prNick()+'의 섯다',host:prMe(),base,max,mem:[prMe()],nick:{[prMe()]:prNick()},ready:{},st:'wait',t:Date.now(),carry:0,g:null,n:0};
+ try{await db.doc('prsd/'+rid).set(R);}catch(e){return toast('방을 만들지 못했어요.');}prEnter('sd',rid);}
+function prBeat(){if(!PRV.rid||PRV.kind!=='sd')return;try{db.doc('prsd/'+PRV.rid+'/m/'+prMe()).set(Object.assign({uid:prMe(),on:Date.now()},PRV.myConf?{conf:PRV.myConf}:{}));}catch(e){}prBeatSub();}
+const prOn=u=>u===prMe()||!!(PRV.mem[u]&&Date.now()-(PRV.mem[u].on||0)<PR_ON);
+/* 판 상태 g: {n, ph:'ante'|'shuf'|'unlock'|'bet'|'keys'|'conf'|'done'|'void', seat:[uid], stake:{}, pot, high, turn, raises, acted:{}, fold:{}, ts, keys:{}, conf:{}, res:{win,redo,why}, pay:{}, paid:{}, ref:{}} */
+const prG=()=>PRV.room&&PRV.room.g;
+const prSeatI=u=>prG()?prG().seat.indexOf(u):-1;
+/* 이 판의 내 열쇠 (이 기기에만 · 판이 끝나면 공개) */
+function prMyKey(n){const k=PRV.rid+':'+n;if(!PRV.keys[k]){try{const s=sessionStorage.getItem('prk:'+k);if(s)PRV.keys[k]=JSON.parse(s);}catch(e){}}if(!PRV.keys[k]){PRV.keys[k]=prKey();try{sessionStorage.setItem('prk:'+k,JSON.stringify(PRV.keys[k]));}catch(e){}}return PRV.keys[k];}
+async function prRoomTx(fn){if(PRV.busy)return;PRV.busy=1;try{await db.tx(async T=>{const s=await T.get('prsd/'+PRV.rid);if(!s.exists)throw new Error('방이 없어요.');const R=s.data();const r=await fn(R,T);if(r!==false)T.set('prsd/'+PRV.rid,R);});}catch(e){if(e&&e.message&&!/^-/.test(e.message))toast(e.message);}finally{PRV.busy=0;}}
+/* 준비 · 시작 */
+function prReady(){prRoomTx(R=>{if(R.st!=='wait')return false;R.ready=Object.assign({},R.ready,{[prMe()]:R.ready&&R.ready[prMe()]?0:1});});}
+function prStart(){prRoomTx(R=>{if(R.st!=='wait'&&!(R.g&&['done','void'].includes(R.g.ph)))return false;const M=R.mem.filter(u=>R.ready&&R.ready[u]&&prOn(u));if(M.length<2)throw new Error('준비한 사람이 2명 이상이어야 해요.');if(R.mem.length!==M.length&&R.st==='wait')throw new Error('모두 준비해야 시작할 수 있어요.');
+  R.n=(R.n||0)+1;R.st='play';const rot=R.n%M.length;const seat=M.slice(rot).concat(M.slice(0,rot));
+  R.g={n:R.n,ph:'ante',seat,stake:{},pot:R.carry||0,high:R.base,turn:0,raises:0,acted:{},fold:{},ts:Date.now(),keys:{},conf:{},res:null,pay:{},paid:{},ref:{},carry0:R.carry||0,sh:0,un:0};R.carry=0;});}
+/* 판돈 내기·베팅: 내 엽전과 판돈을 한 번에 */
+async function prPut(x,mut){if(PRV.busy)return;PRV.busy=1;try{await db.tx(async T=>{const rs=await T.get('prsd/'+PRV.rid),ys=await T.get('yeop/'+prMe());const R=rs.data(),Y=prYnow(ys.exists?ys.data():null),g=R.g;if(!g)throw new Error('판이 없어요.');
+  const amt=typeof x==='function'?x(R):x;if(amt<0)throw new Error('-');if(Y.bal<amt)throw new Error('엽전이 부족해요.');
+  if(mut(R,amt)===false)throw new Error('-');if(amt>0){g.stake=Object.assign({},g.stake,{[prMe()]:(g.stake[prMe()]||0)+amt});g.pot+=amt;Y.bal-=amt;}Y.room=PRV.rid;Y.rooms=(Y.rooms||[]).filter(r=>r!==PRV.rid).concat([PRV.rid]).slice(-20);Y.t=Date.now();
+  T.set('prsd/'+PRV.rid,R);T.set('yeop/'+prMe(),Y);});}catch(e){if(e&&e.message&&e.message!=='-')toast(e.message);}finally{PRV.busy=0;}}
+function prAnte(){prPut(R=>R.g.ph==='ante'&&!R.g.stake[prMe()]&&R.g.seat.includes(prMe())?R.base:-1,(R)=>{const g=R.g;if(g.seat.every(u=>u===prMe()||g.stake[u])){g.ph='shuf';g.sh=0;g.ts=Date.now();}else g.ts=Date.now();});}
+/* 섞기: 내 차례에 내 자물쇠를 20장 모두에 걸고 섞어요 */
+async function prShufMine(){const g=prG();if(!g||g.ph!=='shuf'||g.seat[g.sh]!==prMe()||PRV.busy)return;const n=g.n,K=prMyKey(n);PRV.busy=1;
+ try{await db.tx(async T=>{const rs=await T.get('prsd/'+PRV.rid),ds=await T.get('prsd/'+PRV.rid+'/d/'+n);const R=rs.data(),G=R.g;if(G.ph!=='shuf'||G.seat[G.sh]!==prMe())return;const D=ds.exists?ds.data():{n,st:[],un:[]};
+   const prev=D.st.length?D.st[D.st.length-1].deck:PR_PLAIN;if(D.st.some(x=>x.u===prMe()))return;D.st=D.st.concat([{u:prMe(),deck:prShuffle(prLock(prev,K.e))}]);G.sh++;G.ts=Date.now();if(G.sh>=G.seat.length){G.ph='unlock';G.un=0;}
+   T.set('prsd/'+PRV.rid+'/d/'+n,D);T.set('prsd/'+PRV.rid,R);});}catch(e){}finally{PRV.busy=0;}}
+/* 나눠 주기: 위에서부터 한 사람당 2장 · 내 차례에 남의 카드에서 내 자물쇠만 풀어요 */
+function prDealt(D,seat){const F=D.st[D.st.length-1].deck;const V=seat.map((u,i)=>[F[2*i],F[2*i+1]]);return V;}
+async function prUnlockMine(){const g=prG();if(!g||g.ph!=='unlock'||g.seat[g.un]!==prMe()||PRV.busy)return;const n=g.n,K=prMyKey(n);PRV.busy=1;
+ try{await db.tx(async T=>{const rs=await T.get('prsd/'+PRV.rid),ds=await T.get('prsd/'+PRV.rid+'/d/'+n);const R=rs.data(),G=R.g,D=ds.data();if(G.ph!=='unlock'||G.seat[G.un]!==prMe())return;
+   const cur=D.un.length?D.un[D.un.length-1].v:prDealt(D,G.seat).flat();const me=G.seat.indexOf(prMe());const nx=cur.map((h,i)=>Math.floor(i/2)===me?h:prUnlock([h],K.d)[0]);
+   D.un=D.un.concat([{u:prMe(),v:nx}]);G.un++;G.ts=Date.now();if(G.un>=G.seat.length){G.ph='bet';G.turn=0;G.high=R.base;G.raises=0;G.acted={};}
+   T.set('prsd/'+PRV.rid+'/d/'+n,D);T.set('prsd/'+PRV.rid,R);});}catch(e){}finally{PRV.busy=0;}}
+/* 내 패 보기: 다른 사람이 다 풀어 준 내 2장을 내 열쇠로 */
+function prMyHand(){const g=prG(),D=PRV.D;if(!g||!D||!D.un||D.un.length<g.seat.length)return null;const i=g.seat.indexOf(prMe());if(i<0)return null;const V=D.un[D.un.length-1].v,K=prMyKey(g.n);const c=prUnlock([V[2*i],V[2*i+1]],K.d).map(prCardOf);return c.some(x=>x<0)?null:c;}
+/* 베팅: 콜 · 하프(판돈 절반 더) · 따당(앞 사람의 두 배) · 다이 · 한 바퀴 올리기 최대 2번 */
+function prBetAmt(R,a){const g=R.g,my=g.stake[prMe()]||0;if(a==='call')return Math.max(0,g.high-my);if(a==='half')return Math.max(0,g.high+Math.floor(g.pot/2)-my);if(a==='dd')return Math.max(0,g.high*2-my);return 0;}
+function prBet(a){const g=prG();if(!g||g.ph!=='bet'||g.seat[g.turn]!==prMe())return;
+ prPut(R=>{const G=R.g;if(G.ph!=='bet'||G.seat[G.turn]!==prMe())return -1;if((a==='half'||a==='dd')&&G.raises>=2)return -1;return prBetAmt(R,a);},(R,amt)=>{const G=R.g;
+  if(a==='die')G.fold=Object.assign({},G.fold,{[prMe()]:1});else{const ns=(G.stake[prMe()]||0)+amt;if(a==='half'||a==='dd'){G.raises++;G.acted={};}if(ns>G.high)G.high=ns;}
+  G.acted=Object.assign({},G.acted,{[prMe()]:1});G.log=(G.log||[]).concat([prMe()+':'+a]).slice(-12);prNextTurn(R);});}
+function prNextTurn(R){const G=R.g,live=G.seat.filter(u=>!G.fold[u]);G.ts=Date.now();
+ if(live.length<=1){G.ph='done';G.res={win:live,redo:false,why:'다이'};prPayMap(R);return;}
+ const allDone=live.every(u=>G.acted[u]&&(G.stake[u]||0)>=G.high);if(allDone){G.ph='keys';return;}
+ for(let k=1;k<=G.seat.length;k++){const i=(G.turn+k)%G.seat.length;if(!G.fold[G.seat[i]]){G.turn=i;return;}}}
+/* 결과 → 받을 몫 (비기면 나누고, 나누고 남는 엽전은 다음 판으로) */
+function prPayMap(R){const G=R.g,W=G.res.win;G.pay={};if(G.res.redo||!W.length){R.carry=(R.carry||0)+G.pot;return;}const each=Math.floor(G.pot/W.length);W.forEach(u=>{G.pay[u]=each;});R.carry=(R.carry||0)+(G.pot-each*W.length);}
+/* 열쇠 공개 → 각자 검증 · 판정 → '확인' */
+function prKeysMine(){const g=prG();if(!g||g.ph!=='keys'||(g.keys||{})[prMe()])return;const K=prMyKey(g.n);prRoomTx(R=>{const G=R.g;if(G.ph!=='keys'||G.keys[prMe()])return false;G.keys=Object.assign({},G.keys,{[prMe()]:K});G.ts=Date.now();if(G.seat.every(u=>G.keys[u]))G.ph='conf';});}
+function prResult(){const g=prG(),D=PRV.D;if(!g||!D||!g.seat.every(u=>g.keys[u]))return null;const err=prVerify(D.st,g.keys);if(err)return{err};
+ let V=prDealt(D,g.seat).flat();g.seat.forEach(u=>{V=prUnlock(V,g.keys[u].d);});const ids=V.map(prCardOf),H={};g.seat.forEach((u,i)=>{if(!g.fold[u])H[u]=[ids[2*i],ids[2*i+1]];});const all={};g.seat.forEach((u,i)=>{all[u]=[ids[2*i],ids[2*i+1]];});
+ const J=prJudge(H);return{win:J.win.slice().sort(),redo:J.redo,why:J.why,best:J.best,all};}
+const prResKey=r=>r.err?'ERR':(r.redo?'redo':'win:'+r.win.join(','));
+async function prConfMine(){const g=prG();if(!g||g.ph!=='conf'||(g.conf||{})[prMe()]||PRV.confing)return;const r=prResult();if(!r)return;const k=prResKey(r);PRV.confing=1;
+ /* 내 확인 값은 나만 쓸 수 있는 m 문서에 먼저 (보안 규칙이 승자 확정 때 모두 대조) */
+ PRV.myConf={n:g.n,win:r.err?['ERR']:r.win,redo:!!r.redo};try{await db.doc('prsd/'+PRV.rid+'/m/'+prMe()).set({uid:prMe(),on:Date.now(),conf:PRV.myConf});}catch(e){}PRV.confing=0;
+ prRoomTx(R=>{const G=R.g;if(G.ph!=='conf'||G.conf[prMe()])return false;G.conf=Object.assign({},G.conf,{[prMe()]:k});G.ts=Date.now();
+  if(G.seat.every(u=>G.conf[u])){const ks=new Set(G.seat.map(u=>G.conf[u]));if(ks.size!==1||k==='ERR'){G.ph='void';G.why='확인 내용이 서로 달라요';prVoid(R,null);prLog('mismatch',{game:'sd',rid:PRV.rid,u:G.seat.join(','),n:G.n});}else{G.ph='done';G.res={win:r.win,redo:r.redo,why:r.why};prPayMap(R);}}});}
+/* 판 무효: 각자 건 만큼 돌려받기 · 끊긴 사람은 기본 판돈만 잃어요(나머지 사람에게 나눠요) */
+function prVoid(R,bad){const G=R.g;G.ref={};const others=G.seat.filter(u=>u!==bad);G.seat.forEach(u=>{G.ref[u]=G.stake[u]||0;});if(bad&&G.ref[bad]){const lose=Math.min(R.base,G.ref[bad]);G.ref[bad]-=lose;const each=Math.floor(lose/Math.max(1,others.length));others.forEach(u=>{G.ref[u]+=each;});R.carry=(R.carry||0)+(lose-each*others.length);}
+ R.carry=(R.carry||0)+(G.carry0||0);G.pay={};}
+/* 받기: 판돈(승자) 또는 돌려받기(무효) · 한 판에 한 번 */
+async function prClaim(rid0){const rid=rid0||PRV.rid,g=rid0?null:prG();if(!rid0&&(!g||(g.paid||{})[prMe()]!=null))return;const amt=g?(g.ph==='done'?((g.pay||{})[prMe()]||0):g.ph==='void'?((g.ref||{})[prMe()]||0):null):0;if(amt==null)return;if(PRV.claiming)return;PRV.claiming=1;
+ try{await db.tx(async T=>{const rs=await T.get('prsd/'+rid),ys=await T.get('yeop/'+prMe());if(!rs.exists)return;const R=rs.data(),G=R.g,Y=prYnow(ys.exists?ys.data():null);if(!G||!G.seat.includes(prMe())||G.paid[prMe()]!=null)return;const a=G.ph==='done'?(G.pay[prMe()]||0):G.ph==='void'?(G.ref[prMe()]||0):null;if(a==null)return;
+   G.paid=Object.assign({},G.paid,{[prMe()]:a});Y.bal+=a;Y.room=rid;Y.rooms=(Y.rooms||[]).filter(r=>r!==rid);Y.t=Date.now();if(G.seat.every(u=>G.paid[u]!=null)){R.st='wait';R.ready={};}
+   T.set('prsd/'+rid,R);T.set('yeop/'+prMe(),Y);});if(amt>0)SFX.play('coins');if(g&&g.ph==='done'&&g.pot>=PR_BIG&&g.res&&g.res.win[0]===prMe())prLog('big',{game:'sd',rid:PRV.rid,pot:g.pot,u:prMe(),mem:g.seat});}catch(e){}finally{PRV.claiming=0;}}
+/* 시간 지킴이: 차례 20초 → 자동 다이 · 섞기·풀기·열쇠 30초 → 판 무효 · 확인 5분 → 돌려받기 */
+function prSdTick(){const R=PRV.room,g=R&&R.g;if(!g)return;const t=Date.now();
+ if(g.ph==='ante'&&!g.stake[prMe()]&&g.seat.includes(prMe()))prAnte();
+ if(g.ph==='shuf'&&g.seat[g.sh]===prMe())prShufMine();
+ if(g.ph==='unlock'&&g.seat[g.un]===prMe())prUnlockMine();
+ if(g.ph==='keys'&&!g.keys[prMe()])prKeysMine();
+ if(g.ph==='conf'&&!g.conf[prMe()])prConfMine();
+ if((g.ph==='done'||g.ph==='void')&&(g.paid||{})[prMe()]==null&&g.seat.includes(prMe()))prClaim();
+ /* 기다리는 사람 처리는 가장 앞자리의 접속 중인 사람이 */
+ const boss=g.seat.find(u=>prOn(u)&&!(g.ph==='bet'&&g.fold[u]))||g.seat.find(prOn);if(boss!==prMe())return;
+ if(g.ph==='bet'&&t-g.ts>PR_TURN){const u=g.seat[g.turn];prRoomTx(X=>{const G=X.g;if(G.ph!=='bet'||G.seat[G.turn]!==u||Date.now()-G.ts<=PR_TURN)return false;G.fold=Object.assign({},G.fold,{[u]:1});G.acted=Object.assign({},G.acted,{[u]:1});G.log=(G.log||[]).concat([u+':auto']).slice(-12);prNextTurn(X);});}
+ if(['ante','shuf','unlock','keys'].includes(g.ph)&&t-g.ts>PR_HANG){const who=g.ph==='ante'?g.seat.find(u=>!g.stake[u]):g.ph==='shuf'?g.seat[g.sh]:g.ph==='unlock'?g.seat[g.un]:g.seat.find(u=>!g.keys[u]);
+  prRoomTx(X=>{const G=X.g;if(G.ph!==g.ph||Date.now()-G.ts<=PR_HANG)return false;G.ph='void';G.why=(X.nick[who]||'?')+'님이 응답하지 않아 판이 무효가 됐어요';prVoid(X,who);});prLog('hang',{game:'sd',rid:PRV.rid,u:who,ph:g.ph});}
+ if(g.ph==='conf'&&t-g.ts>PR_CONF){const who=g.seat.filter(u=>!g.conf[u]);prRoomTx(X=>{const G=X.g;if(G.ph!=='conf'||Date.now()-G.ts<=PR_CONF)return false;G.ph='void';G.why='확인을 누르지 않은 사람이 있어 판돈을 돌려줬어요';prVoid(X,null);});who.forEach(u=>prLog('hang',{game:'sd',rid:PRV.rid,u,ph:'conf'}));}}
+function prSdOn(){const R=PRV.room,g=R&&R.g;if(g&&(!PRV.D||PRV.D.n!==g.n)){if(PRV.unD)PRV.unD();PRV.D=null;PRV.unD=db.doc('prsd/'+PRV.rid+'/d/'+g.n).onSnapshot(s=>{PRV.D=s.exists?s.data():null;prSdTick();prDraw();},()=>{});}prSdTick();}
+/* 섯다 화면 */
+const PR_SEATPOS=[[50,86,'b'],[15,60,'l'],[50,33,'t'],[85,60,'r']];
+function prSdH(){const R=PRV.room;if(!R)return '<p class="muted">불러오는 중…</p>';const g=R.g,me=prMe(),t=Date.now();
+ const order=g?g.seat:R.mem,mi=Math.max(0,order.indexOf(me)),rot=u=>((order.indexOf(u)-mi)%order.length+order.length)%order.length,pos=u=>{const n=order.length,k=rot(u);return PR_SEATPOS[n===2?[0,2][k]:n===3?[0,1,3][k]:k];};
+ const hand=g&&['bet','keys','conf','done','void'].includes(g.ph)?prMyHand():null,res=g&&(g.ph==='conf'||g.ph==='done')?prResult():null;
+ const dealerF=!g?'pr_dealer_idle':g.ph==='shuf'?'pr_dealer_shuffle':g.ph==='unlock'?'pr_dealer_deal':'pr_dealer_idle';
+ const line=!g?'"자리에 앉으시오. 모두 준비하면 시작하겠소."':g.ph==='ante'?'"판돈 '+R.base+'엽전씩 걸어 주시오."':g.ph==='shuf'?'"패를 섞겠소." · '+esc(R.nick[g.seat[g.sh]]||'')+'님을 기다리는 중':g.ph==='unlock'?'"한 장씩 돌리겠소." · '+esc(R.nick[g.seat[g.un]]||'')+'님을 기다리는 중':g.ph==='bet'?'"패를 보시오." · '+esc(R.nick[g.seat[g.turn]]||'')+'님 차례':g.ph==='keys'||g.ph==='conf'?'"패를 펼치시오!"':g.ph==='void'?esc(g.why||'판이 무효가 됐어요'):g.res&&g.res.redo?'"'+esc(g.res.why||'')+'! 판을 다시 하겠소."':'"'+esc((g.res&&g.res.win||[]).map(u=>R.nick[u]).join(', '))+'님이 가져가시오!"';
+ let h='<div class="prsd">'+prImg('pr_sd_bg','🎴','prbg')+(PR_BG_DEALER?'':prImg(dealerF,'🧙','prdealer'))+'<div class="prline">'+line+'</div>'+
+  '<div class="prrtop"><b class="serif">'+esc(R.title)+'</b><span>방 코드 <b>'+esc(R.rid)+'</b> · 판돈 '+R.base+' · '+(R.mem||[]).length+'/'+R.max+'명</span><span>'+prImg('pr_coin_32','🪙','prc')+' 내 엽전 <b>'+fmt(prBal())+'</b></span><button class="prhbtn" data-pr="hands">'+prImg('pr_hands_btn','📜','')+'</button><button class="btn sm ghost" data-pr="leave" '+(R.st==='play'&&g&&g.seat.includes(me)&&!['done','void'].includes(g.ph)?'disabled title="판이 끝나면 나갈 수 있어요"':'')+'>나가기</button></div>';
+ /* 판 가운데: 판돈 · 카드 */
+ h+='<div class="prpot">'+prImg('pr_coin_pile','💰','prpile')+'<b>'+fmt(g?g.pot:R.carry||0)+'</b>엽전'+(R.carry&&(!g||g.ph==='done'||g.ph==='void')?'<small>다음 판으로 '+fmt(R.carry)+'</small>':'')+'</div>';
+ order.forEach(u=>{const [x,y]=pos(u),turn=g&&g.ph==='bet'&&g.seat[g.turn]===u,fd=g&&g.fold[u],st=g?(g.stake[u]||0):0,on=prOn(u),cards=res&&res.all?res.all[u]:null,hv=cards&&res.best&&res.best[u];
+  h+='<div class="prseat s'+pos(u)[2]+(turn?' turn':'')+(fd?' fold':'')+(u===me?' me':'')+'" style="left:'+x+'%;top:'+y+'%">'+prImg(turn?'pr_seat_turn':'pr_seat','🪑','prseatbg')+'<b>'+esc(R.nick[u]||'?')+(u===R.host?' 👑':'')+'</b><small>'+(on?'':'(연결 끊김) ')+(g?'건 엽전 '+fmt(st)+(fd?' · 다이':''):R.ready&&R.ready[u]?'준비!':'대기')+'</small>'+
+   (turn?'<span class="prtimer">'+prImg('pr_timer','⏳','')+'<i style="--p:'+Math.max(0,Math.min(1,1-(t-g.ts)/PR_TURN))+'"></i></span>':'')+
+   '<div class="prcards">'+(u===me&&hand?hand.map(c=>prImg(prCardImg(c),'🎴','prcard')).join(''):cards?cards.map(c=>prImg(prCardImg(c),'🎴','prcard'+(res.win.includes(u)?' win':''))).join(''):g&&['bet','keys','conf'].includes(g.ph)?prImg('pr_hback','🂠','prcard')+prImg('pr_hback','🂠','prcard'):'')+(cards&&res.win.includes(u)?prImg('pr_card_glow','','prglow'):'')+'</div>'+(hv?prStamp(hv.r,hv.n):u===me&&hand?prStamp(prHand(hand[0],hand[1]).r,prHand(hand[0],hand[1]).n):'')+'</div>';});
+ /* 버튼 */
+ if(!g||g.ph==='done'||g.ph==='void'){const rd=R.ready&&R.ready[me];h+='<div class="prbtns">'+(R.st==='wait'?'<button class="btn teal" data-pr="ready">'+(rd?'준비 취소':'준비')+'</button>'+(R.host===me?'<button class="btn" data-pr="start">시작</button>':''):'<small class="muted">판 정산 중…</small>')+'</div>';}
+ else if(g.ph==='bet'&&g.seat[g.turn]===me&&!g.fold[me]){const can=a=>prBal()>=prBetAmt(R,a)&&(a!=='half'&&a!=='dd'||g.raises<2);
+  h+='<div class="prbtns">'+[['call','콜','pr_bet_call'],['half','하프','pr_bet_half'],['dd','따당','pr_bet_double'],['die','다이','pr_bet_die']].map(([a,n,im])=>'<button class="prbet" data-pr="bet:'+a+'" '+(can(a)?'':'disabled')+'>'+prImg(im,'','prbetbg')+'<b>'+n+'</b><small>'+(a==='die'?'포기':'+'+fmt(prBetAmt(R,a)))+'</small></button>').join('')+'</div>';}
+ if(g&&g.log&&g.log.length)h+='<div class="prlog">'+g.log.slice(-4).map(x=>{const [u,a]=x.split(':');return esc(R.nick[u]||'?')+' '+({call:'콜',half:'하프',dd:'따당',die:'다이',auto:'시간 초과 · 다이'}[a]||a);}).join(' · ')+'</div>';
+ if(res&&res.err)h+='<div class="prmsg warn">'+esc(res.err)+'</div>';
+ return h+'</div>';}
+/* ----- 클릭 ----- */
+function prClick(ds){const a=ds.pr;if(!a)return false;const [k,v]=a.split(':');
+ if(k==='ex'){prExModal();return true;}
+ if(k==='buy'){prExchange('buy',(document.getElementById('prBuyN')||{}).value).then(()=>prExModal());return true;}
+ if(k==='sell'){prExchange('sell',(document.getElementById('prSellN')||{}).value).then(()=>prExModal());return true;}
+ if(k==='hands'){prHandsModal();return true;}
+ if(k==='tab'){PRV.tab=PRV.tab===v?'lobby':v;PRV.list=null;prDraw();return true;}
+ if(k==='ref'){PRV.list=null;prDraw();return true;}
+ if(k==='mk'){if(PRV.tab==='race')prRaceMake();else prSdMake();return true;}
+ if(k==='code'){const c=String((document.getElementById('prCode')||{}).value||'').trim().toUpperCase();if(c){PRV.tab='sd';prJoin(c);}return true;}
+ if(k==='join'){if(PRV.tab==='race')prEnter('race',v);else prJoin(v);return true;}
+ if(k==='leave'){prLeave();return true;}
+ if(k==='bet'&&PRV.kind==='race'){prRaceBet(+v,(document.getElementById('prBetA')||{}).value);return true;}
+ if(k==='cancelbet'){prRaceCancelBet();return true;}
+ if(k==='ready'){prReady();return true;}
+ if(k==='start'){prStart();return true;}
+ if(k==='bet'){prBet(v);return true;}
+ return false;}
+/* 운영자: 풍류각 로그 · 열기/닫기 */
+async function prAdmLoad(){try{const q=await db.collection('prlog').orderBy('t','desc').limit(200).get();PRV.adm=q.docs.map(d=>d.data());}catch(e){PRV.adm=[];}if(MODE==='admin')render();}
+function prAdmH(){if(!PRV.adm)prAdmLoad();const L=PRV.adm||[],pair={};L.filter(x=>x.mem&&x.mem.length===2).forEach(x=>{const k=x.mem.slice().sort().join('~');pair[k]=(pair[k]||0)+1;});
+ const KN={big:'큰 판(1,000엽전 이상)',hang:'버티기·끊기기',mismatch:'확인 내용 다름',quit:'이탈'};
+ return '<div class="card adm"><h2>선계 풍류각</h2>'+admOpenRow('pr',prCfg().open)+'<p class="muted">유저 이용 막기: 계정 문서에 prBan=true · 하루 벌점 '+PR_OFF_MAX+'번 넘으면 그날 자동 입장 불가</p>'+
+  (Object.keys(pair).filter(k=>pair[k]>=3).length?'<p class="warn">같은 두 사람이 자주 만나요: '+Object.keys(pair).filter(k=>pair[k]>=3).map(k=>esc(k)+' ×'+pair[k]).join(' · ')+'</p>':'')+
+  '<table class="admtbl"><tr><th>시각</th><th>종류</th><th>게임</th><th>유저</th><th>판돈</th></tr>'+L.map(x=>'<tr><td>'+new Date(x.t).toLocaleString('ko-KR')+'</td><td>'+(KN[x.kind]||esc(x.kind))+'</td><td>'+esc(x.game||'')+'</td><td>'+esc(x.u||'')+(x.mem?' ('+esc(x.mem.join(','))+')':'')+'</td><td>'+(x.pot?fmt(x.pot):'')+'</td></tr>').join('')+'</table><button class="btn soft sm" data-x="prlog">새로고침</button></div>';}
+if(/[?&](test|mock)/.test(location.search))window.__PR={PRV,PR_RACE,prExchange,prRaceMake,prRaceBet,prRaceGo,prRaceClaim,prSdMake,prJoin,prEnter,prReady,prStart,prBet,prAnte,prMyHand,prResult,prLeave,prDraw,prYnow,prDn,prVoid,prPayMap,prSdTick,prMyKey,prAdmH};
+/* 운영자 메뉴: 콘텐츠 → 선계 풍류각 · 선계주막 */
+try{const g=ADM_GROUPS.find(x=>x[0]==='cont');g[3].push(['prcfg','선계 풍류각'],['jmcfg','선계주막']);}catch(e){}
+if(typeof AD!=='undefined'){AD.prlog=()=>{PRV.adm=null;prAdmLoad();};AD.jmfind=async()=>{const id=String((document.getElementById('jmFindId')||{}).value||'').trim();if(!id)return;try{const q=await db.collection('accounts').where('id','==',id).get();PRV.jmU=q.docs.map(d=>d.data())[0]||null;if(!PRV.jmU)toast('없는 아이디예요.');}catch(e){toast('찾지 못했어요.');}render();};
+ AD.jmreset=async()=>{const U=PRV.jmU;if(!U||!U.jm)return;if(!confirm('「'+U.jm.name+'」 주막 이름을 초기화할까요? (유저가 다음에 주막을 열 때 새로 지어요)'))return;try{const d=await db.doc('accounts/'+U.uid).get();const a=d.data();a.jm=a.jm||{};const old=a.jm.name;a.jm.name='';a.jm.nameAt=0;a.rev=(a.rev||0)+1;await db.doc('accounts/'+U.uid).set(a);await db.doc('jmreset/'+U.uid).set({uid:U.uid,t:Date.now(),by:acc.id});await db.collection('adminlogs').add({t:Date.now(),by:acc.id,kind:'jm_name_reset',target:U.id,old});PRV.jmU=a;toast('초기화했어요.');}catch(e){toast('실패: '+(e&&e.message||e));}render();};}
+function jmAdmH(){const U=PRV.jmU;return '<div class="card adm"><h2>선계주막</h2><p class="muted">부적절한 주막 이름 초기화 · 경영 점수가 맞지 않으면 「변경 기록」에 jm_invalid 로 남아요</p><div class="row"><input id="jmFindId" type="text" placeholder="유저 아이디"><button class="btn sm" data-x="jmfind">찾기</button></div>'+(U?'<p>'+esc(U.nick||U.id)+' · 주막 이름: <b>'+esc((U.jm&&U.jm.name)||'(없음)')+'</b> · 명성 '+((U.jm&&U.jm.rep)||0)+'</p>'+(U.jm&&U.jm.name?'<button class="btn sm red" data-x="jmreset">이름 초기화</button>':''):'')+'</div>';}
+/* ================= 코인 변동 기록 (v296) =================
+   - 유저 저장이 성공할 때마다 직전 저장 대비 환수코인이 바뀌었으면 기록해요: coinlog/{uid}_{날짜} 문서 (하루 1문서, 최대 400건)
+   - 한 번에 ±1,000 이상 바뀌면 coinbig 에도 따로 남겨요 (운영자 화면 '큰 변동' 목록)
+   - 기록하는 쪽이 유저 브라우저라서, 콘솔로 서버 문서를 직접 고치면 기록이 안 남아요
+     → 운영자 화면에서 '지금 코인'과 '기록의 마지막 코인'이 다르면 ⚠ 표시 (기록 밖에서 코인이 바뀐 것)
+   - 화면 이름(v)은 코인이 바뀐 시점에 보고 있던 화면이에요 (어디서 얻었는지 짐작용) */
+const CL_BIG=1000,CL_MAX=400,CLV={uid:null,day:null,L:null,busy:Promise.resolve()};
+const CL_VN={village:'마을',home:'성장',train:'수련',gear:'장비',bag:'가방',shop:'상점',code:'코드',dex:'도감',pvp:'대전',boss:'월드보스',tower:'구천탑',mail:'우편',dgn:'도깨비 야행',kr:'근두운 질주',lotto:'복권',sj:'삼재여의주',team:'단체전',kb:'깐부대전',gm:'귀문방어전',oc:'원카드',rj:'환수장단',jp:'별구름 너머',yg:'요계원정대',pr:'풍류각',jm:'선계주막',support:'후원',visit:'방문'};
+function clAfterSave(snap){try{if(MODE!=='player'||!snap||!snap.uid||typeof snap.coins!=='number')return;
+ if(S.clU!==snap.uid){S.clU=snap.uid;S.clC=snap.coins;return;}
+ if(S.clC==null){S.clC=snap.coins;return;}const d=snap.coins-S.clC;if(!d)return;S.clC=snap.coins;
+ const e={t:Date.now(),d,c:snap.coins,v:String(snap.seenV||view||'')};CLV.busy=CLV.busy.then(()=>clWrite(snap,e)).catch(()=>{});}catch(x){}}
+async function clWrite(snap,e){const day=dayKey(e.t),id=snap.uid+'_'+day;
+ if(CLV.uid!==snap.uid||CLV.day!==day||!CLV.L){CLV.uid=snap.uid;CLV.day=day;try{const o=await db.doc('coinlog/'+id).get();CLV.L=o.exists&&Array.isArray(o.data().L)?o.data().L:[];}catch(x){CLV.L=[];}}
+ CLV.L.push(e);if(CLV.L.length>CL_MAX)CLV.L=CLV.L.slice(-CL_MAX);
+ try{await db.doc('coinlog/'+id).set({uid:snap.uid,id:snap.id||'',nick:snap.nick||'',day,t:e.t,c:e.c,L:CLV.L});}catch(x){}
+ if(Math.abs(e.d)>=CL_BIG){try{await db.collection('coinbig').add({uid:snap.uid,id:snap.id||'',nick:snap.nick||'',t:e.t,d:e.d,c:e.c,v:e.v});}catch(x){}}}
+/* ---------- 운영자 화면 ---------- */
+const CLA={big:null,q:'',days:3,user:null,err:''};
+const clVn=v=>CL_VN[v]||v||'-';
+function aCoinLog(){if(!CLA.big)setTimeout(()=>AD.clBig(),0);
+ let h='<div class="card adm"><h2>코인 변동 기록</h2><p class="muted" style="margin:0 0 8px">저장할 때마다 환수코인이 바뀐 만큼 남겨요 (화면 = 그때 보던 화면). 유저 브라우저가 남기는 기록이라, <b>지금 코인과 기록의 마지막 코인이 다르면 ⚠</b> — 기록 밖(콘솔 등)에서 코인이 바뀐 거예요.</p>'+
+  '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="f">아이디<input id="clId" value="'+esc(CLA.q)+'" style="width:160px"></label><label class="f">기간<select id="clDays">'+[1,3,7,14].map(n=>'<option value="'+n+'"'+(n===CLA.days?' selected':'')+'>'+n+'일</option>').join('')+'</select></label><button class="btn sm" data-x="clFind">유저 기록 보기</button></div>'+(CLA.err?'<p class="muted">'+esc(CLA.err)+'</p>':'');
+ const U=CLA.user;if(U){const last=U.L.length?U.L[U.L.length-1].c:null,bad=last!=null&&last!==U.now;let gain=0,spend=0;U.L.forEach(x=>{if(x.d>0)gain+=x.d;else spend-=x.d;});
+  const by={};U.L.forEach(x=>{const k=clVn(x.v);by[k]=(by[k]||0)+x.d;});
+  h+='<div style="margin-top:12px"><b>'+esc(U.id)+'</b> <span class="muted">('+esc(U.nick)+')</span> · 지금 코인 <b>'+fmt(U.now)+'</b>'+(last!=null?' · 기록의 마지막 코인 <b>'+fmt(last)+'</b>':'')+(bad?' <b style="color:#e0533d">⚠ 기록 밖에서 '+(U.now-last>0?'+':'')+fmt(U.now-last)+' 바뀜</b>':'')+
+   '<br><span class="muted">'+CLA.days+'일 합계: 얻음 +'+fmt(gain)+' · 씀 -'+fmt(spend)+' · 화면별 '+Object.keys(by).sort((a,b)=>by[b]-by[a]).map(k=>esc(k)+' '+(by[k]>0?'+':'')+fmt(by[k])).join(' · ')+'</span></div>'+
+   '<div style="overflow-x:auto;max-height:420px;overflow-y:auto"><table class="t" style="margin-top:8px"><tr><th>시각</th><th>변동</th><th>잔액</th><th>화면</th></tr>'+(U.L.slice().reverse().map(x=>'<tr'+(Math.abs(x.d)>=CL_BIG?' style="background:rgba(224,83,61,.12)"':'')+'><td>'+new Date(x.t).toLocaleString('ko-KR')+'</td><td style="color:'+(x.d>0?'#2f9a5a':'#c0503a')+'">'+(x.d>0?'+':'')+fmt(x.d)+'</td><td>'+fmt(x.c)+'</td><td>'+esc(clVn(x.v))+'</td></tr>').join('')||'<tr><td colspan="4" class="muted">기록이 없어요</td></tr>')+'</table></div>';}
+ const B=CLA.big||[];h+='<h3 style="margin:16px 0 6px">큰 변동 (한 번에 ±'+fmt(CL_BIG)+' 이상 · 최근 200건) <button class="btn soft sm" data-x="clBig">새로고침</button></h3>'+
+  (!CLA.big?'<p class="muted">불러오는 중…</p>':!B.length?'<p class="muted">아직 없어요.</p>':'<div style="overflow-x:auto;max-height:420px;overflow-y:auto"><table class="t"><tr><th>시각</th><th>아이디</th><th>변동</th><th>잔액</th><th>화면</th></tr>'+B.map(x=>'<tr><td>'+new Date(x.t).toLocaleString('ko-KR')+'</td><td><button class="btn soft sm" data-x="clPick" data-id="'+esc(x.id)+'">'+esc(x.id)+'</button></td><td style="color:'+(x.d>0?'#2f9a5a':'#c0503a')+'">'+(x.d>0?'+':'')+fmt(x.d)+'</td><td>'+fmt(x.c)+'</td><td>'+esc(clVn(x.v))+'</td></tr>').join('')+'</table></div>');
+ return h+'</div>';}
+async function clLoadUser(id){CLA.q=id;CLA.err='';CLA.user=null;
+ try{const q=await db.collection('accounts').where('id','==',id).limit(1).get();if(!q.docs.length){CLA.err='그 아이디를 찾지 못했어요.';render();return;}const a=q.docs[0].data(),uid=a.uid||q.docs[0].id;
+  let L=[];for(let i=CLA.days-1;i>=0;i--){const day=dayKey(Date.now()-i*86400000);try{const o=await db.doc('coinlog/'+uid+'_'+day).get();if(o.exists&&Array.isArray(o.data().L))L=L.concat(o.data().L);}catch(x){}}
+  L.sort((x,y)=>x.t-y.t);CLA.user={id:a.id||id,nick:a.nick||'',now:a.coins||0,L};}catch(x){CLA.err='불러오지 못했어요: '+(x&&x.message||x);}render();}
+if(typeof AD!=='undefined'){
+ AD.clBig=async()=>{try{const q=await db.collection('coinbig').orderBy('t','desc').limit(200).get();CLA.big=q.docs.map(d=>d.data());}catch(x){CLA.big=[];}render();};
+ AD.clFind=async()=>{const id=String((document.getElementById('clId')||{}).value||'').trim();CLA.days=+((document.getElementById('clDays')||{}).value||3);if(!id)return toast('아이디를 넣어 주세요.');await clLoadUser(id);};
+ AD.clPick=async t=>{const id=t&&t.dataset?t.dataset.id:'';if(id)await clLoadUser(id);};}
 /* ================= 이벤트 ================= */
 document.addEventListener('submit',async ev=>{const f=ev.target;ev.preventDefault();const fd=new FormData(f),k=f.dataset.form;if(busy)return;busy=true;try{
  if(k==='login'){const id=String(fd.get('id')).trim();if(!/^[A-Za-z0-9_-]{1,40}$/.test(id)){S.loginMsg='아이디 또는 비밀번호가 틀렸어요.';return render();}
@@ -8053,6 +9216,9 @@ if(ds.usevil){vilInit();if(vilCap()>=VIL_CAPMAX)return toast('마을 한도가 �
  if(ds.copy){try{await navigator.clipboard.writeText(ds.copy);toast('복사했어요!');}catch(e){toast('복사하지 못했어요. 길게 눌러 직접 복사해 주세요.');}return;}
  if(rlClick(ds))return;
  if(jpClick(ds))return;
+ if(typeof ogClick==='function'&&ogClick(ds))return;
+ if(typeof jmClick==='function'&&jmClick(ds))return;
+ if(typeof prClick==='function'&&prClick(ds))return;
  if(ds.dextab){S.dex=ds.dextab;return render();}
  if(ds.colclaim)return colClaim(ds.colclaim);
  if(ds.wishgo)return doWish();
@@ -8124,8 +9290,13 @@ async function makeFirebase(){
  const snap=s=>({id:s.id,exists:s.exists(),data:()=>s.exists()?s.data():undefined,metadata:s.metadata});
  function dref(path){const r=F.doc(fs,path);return{path,id:r.id,get:async()=>snap(await F.getDoc(r)),set:d=>F.setDoc(r,clean(d)),pushMail:m=>F.updateDoc(r,{mail:F.arrayUnion(clean(m)),rev:F.increment(1)}),update:d=>F.updateDoc(r,clean(d)),incr:(k,n)=>F.updateDoc(r,{[k]:F.increment(n)}),delete:()=>F.deleteDoc(r),onSnapshot:(n,e)=>F.onSnapshot(r,s=>n(snap(s)),e)};}
  function q(path,cons){const c=F.collection(fs,path);return{orderBy:(f,d)=>q(path,cons.concat(F.orderBy(f,d||'asc'))),limit:n=>q(path,cons.concat(F.limit(n))),where:(f,o,v)=>q(path,cons.concat(F.where(f,o,v))),get:async()=>{const r=await F.getDocs(F.query(c,...cons));return{docs:r.docs.map(snap),size:r.size,empty:r.empty};},doc:id=>dref(path+'/'+id),add:d=>F.addDoc(c,clean(d))};}
+ /* v296 풍류각: 여러 문서를 한 번에 (batch) · 읽고 쓰기를 한 번에 (transaction) · '__ST__' = 서버 시각 */
+ const stv=d=>{if(d==='__ST__')return F.serverTimestamp();if(Array.isArray(d))return d.map(stv);if(d&&typeof d==='object'&&!(d instanceof F.Timestamp)){const o={};for(const k in d)o[k]=stv(d[k]);return o;}return d;};
+ const prep=d=>stv(JSON.parse(JSON.stringify(d,(k,v)=>v&&v instanceof F.Timestamp?'__TS__'+v.toMillis():v),(k,v)=>typeof v==='string'&&v.startsWith('__TS__')?F.Timestamp.fromMillis(+v.slice(6)):v));
+ const batch=async ops=>{const b=F.writeBatch(fs);ops.forEach(o=>{const r=F.doc(fs,o.p);if(o.del)b.delete(r);else if(o.upd)b.update(r,prep(o.upd));else b.set(r,prep(o.set));});await b.commit();};
+ const tx=fn=>F.runTransaction(fs,async t=>fn({get:async p=>snap(await t.get(F.doc(fs,p))),set:(p,d)=>{t.set(F.doc(fs,p),prep(d));},update:(p,d)=>{t.update(F.doc(fs,p),prep(d));},delete:p=>{t.delete(F.doc(fs,p));}}));
  let second=null;
- return{db:{doc:dref,collection:p=>q(p,[])},
+ return{db:{doc:dref,collection:p=>q(p,[]),batch,tx},
   signIn:async(id,pw)=>(await A.signInWithEmailAndPassword(auth,emailOf(id),pw)).user.uid,
   signOut:()=>A.signOut(auth),
   register:async(id,pw)=>(await A.createUserWithEmailAndPassword(auth,emailOf(id),pw)).user.uid,
@@ -8136,17 +9307,21 @@ async function makeFirebase(){
 const TEST=MODE==='player'&&/[?&]test\b/.test(location.search);
 function makeMock(){
  const K=TEST?'hs_test_v1':'hs_mock_v1';let st={docs:{},users:{}};try{st=JSON.parse(localStorage.getItem(K))||st;}catch(e){}
- const persist=()=>{try{localStorage.setItem(K,JSON.stringify(st));}catch(e){}};
+ const persist=path=>{try{if(path==null){localStorage.setItem(K,JSON.stringify(st));return;}/* v296: 바뀐 문서만 합쳐 쓰기 (여러 탭 테스트에서 서로 덮어쓰지 않게) */const cur=JSON.parse(localStorage.getItem(K))||{docs:{},users:{}};cur.users=Object.assign(cur.users||{},st.users);if(st.docs[path]===undefined)delete cur.docs[path];else cur.docs[path]=st.docs[path];st=cur;localStorage.setItem(K,JSON.stringify(cur));}catch(e){}};
  const sync=()=>{try{st=JSON.parse(localStorage.getItem(K))||st;}catch(e){}};
  let cur=null,listeners=[];const subs={};
  const snap=(path,d)=>({id:path.split('/').pop(),exists:d!==undefined,data:()=>d===undefined?undefined:clean(d),metadata:{hasPendingWrites:false,fromCache:false}});
  const fire=path=>(subs[path]||[]).forEach(f=>f(snap(path,st.docs[path])));
  addEventListener('storage',e=>{if(e.key!==K)return;sync();Object.keys(subs).forEach(fire);});
  const hasNest=(v,inA)=>Array.isArray(v)?(inA||v.some(x=>hasNest(x,true))):(v&&typeof v==='object'?Object.values(v).some(x=>hasNest(x,false)):false);
- function dref(path){return{path,id:path.split('/').pop(),get:async()=>{sync();return snap(path,st.docs[path]);},set:async d=>{if(hasNest(d,false))throw new Error('Nested arrays are not supported (mock: '+path+')');sync();st.docs[path]=clean(d);persist();setTimeout(()=>fire(path),0);},incr:async(k,n)=>{sync();const o=st.docs[path];if(!o)throw new Error('not-found');o[k]=(o[k]||0)+n;persist();setTimeout(()=>fire(path),0);},update:async d=>{sync();const o=st.docs[path];if(!o)throw new Error('not-found');Object.assign(o,clean(d));persist();setTimeout(()=>fire(path),0);},pushMail:async m=>{sync();const d=st.docs[path];if(!d)throw new Error('not-found');d.mail=(d.mail||[]).concat([clean(m)]);d.rev=(d.rev||0)+1;persist();setTimeout(()=>fire(path),0);},delete:async()=>{sync();delete st.docs[path];persist();},onSnapshot:(n)=>{(subs[path]=subs[path]||[]).push(n);setTimeout(()=>{sync();n(snap(path,st.docs[path]));},0);return()=>{subs[path]=subs[path].filter(x=>x!==n);};}};}
+ function dref(path){return{path,id:path.split('/').pop(),get:async()=>{sync();return snap(path,st.docs[path]);},set:async d=>{if(hasNest(d,false))throw new Error('Nested arrays are not supported (mock: '+path+')');sync();st.docs[path]=clean(d);persist(path);setTimeout(()=>fire(path),0);},incr:async(k,n)=>{sync();const o=st.docs[path];if(!o)throw new Error('not-found');o[k]=(o[k]||0)+n;persist(path);setTimeout(()=>fire(path),0);},update:async d=>{sync();const o=st.docs[path];if(!o)throw new Error('not-found');Object.assign(o,clean(d));persist(path);setTimeout(()=>fire(path),0);},pushMail:async m=>{sync();const d=st.docs[path];if(!d)throw new Error('not-found');d.mail=(d.mail||[]).concat([clean(m)]);d.rev=(d.rev||0)+1;persist(path);setTimeout(()=>fire(path),0);},delete:async()=>{sync();delete st.docs[path];persist(path);},onSnapshot:(n)=>{(subs[path]=subs[path]||[]).push(n);setTimeout(()=>{sync();n(snap(path,st.docs[path]));},0);return()=>{subs[path]=subs[path].filter(x=>x!==n);};}};}
  function q(col,f,ord,lim){return{where:(a,o,v)=>q(col,(f||[]).concat([[a,v]]),ord,lim),orderBy:(a,d)=>q(col,f,[a,d],lim),limit:n=>q(col,f,ord,n),get:async()=>{sync();let ks=Object.keys(st.docs).filter(k=>k.startsWith(col+'/')&&k.split('/').length===col.split('/').length+1);let ds=ks.map(k=>snap(k,st.docs[k]));if(f)ds=ds.filter(s=>f.every(([a,v])=>s.data()[a]===v));if(ord)ds.sort((a,b)=>(a.data()[ord[0]]-b.data()[ord[0]])*(ord[1]==='desc'?-1:1));if(lim)ds=ds.slice(0,lim);return{docs:ds,size:ds.length,empty:!ds.length};},doc:id=>dref(col+'/'+id),add:async d=>{const r=dref(col+'/'+Math.random().toString(36).slice(2));await r.set(d);return r;}};}
  const err=c=>{const e=new Error(c);e.code=c;return e;};
- return{db:{doc:dref,collection:c=>q(c)},
+ const stm=d=>{if(d==='__ST__')return Date.now();if(Array.isArray(d))return d.map(stm);if(d&&typeof d==='object'){const o={};for(const k in d)o[k]=stm(d[k]);return o;}return d;};
+ const batch=async ops=>{for(const o of ops){const r=dref(o.p);if(o.del)await r.delete();else if(o.upd)await r.update(stm(o.upd));else await r.set(stm(o.set));}};
+ let txq=Promise.resolve();
+ const tx=fn=>{const run=txq.then(async()=>{const W=[];const T={get:async p=>dref(p).get(),set:(p,d)=>W.push({p,set:d}),update:(p,d)=>W.push({p,upd:d}),delete:p=>W.push({p,del:1})};const r=await fn(T);await batch(W);return r;});txq=run.catch(()=>{});return run;};
+ return{db:{doc:dref,collection:c=>q(c),batch,tx},
   signIn:async(id,pw)=>{sync();const u=st.users[emailOf(id)];if(!u||u.pw!==pw)throw err('auth/invalid-credential');cur=u.uid;return cur;},
   signOut:async()=>{cur=null;},
   register:async(id,pw)=>{sync();const e=emailOf(id);if(st.users[e])throw err('auth/email-already-in-use');const uid='u'+Math.random().toString(36).slice(2,10);st.users[e]={uid,pw};persist();cur=uid;return uid;},
