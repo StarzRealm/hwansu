@@ -354,7 +354,7 @@ const TR_SKN={585:[['진·서낭 강림','vine','wood']],587:[['진·강림 명�
 TR_SP.forEach(([no,nm,b,t])=>{NAMES[no]=nm;FORMS[no]={st:12,parent:null,cond:null,tr:t,base:b};ELOF[no]=ELOF[b];GRADE_N[no]=TAL_TRB.includes(b)?25:12+t;TRAIT[no]=TRAIT[b];if(TR_SKN[b])DK_SK[no]=TR_SKN[b][t-1];});
 const CHILD={};Object.keys(FORMS).forEach(k=>CHILD[k]=[]);Object.keys(FORMS).forEach(k=>{const p=FORMS[k].parent;if(p!=null)CHILD[p].push(+k);});
 Object.entries(POOL).forEach(([p,ks])=>ks.forEach(k=>{if(!CHILD[p].includes(k))CHILD[p].push(k);}));
-const isFinalNo=no=>isGuest(no)&&!isBd(no)?isGFinal(no):!CHILD[no].length;
+const isFinalNo=no=>isGuest(no)&&!isBd(no)?isGFinal(no):!(CHILD[no]||[]).length;
 const EGG_NO={egg_n:0,egg_yy:146,egg_x:221,egg_dk:282,egg_zd:409,egg_sj:483,egg_tal:545};
 const isDk=no=>no>=DK_FIRST&&no<=DK_LAST;
 const ZD_FIRST=409,ZD_LAST=482,SJ_FIRST=483,SJ_LAST=544,TAL_FIRST=545,TAL_LAST=599,TR_FIRST=700,TR_LAST=715;
@@ -412,7 +412,7 @@ const ST_START=[];{let s=Object.assign({},BASE);for(let i=0;i<12;i++){ST_START[i
 const GRADE_PCT=[0,.04,.08,.12,.16],GRADE_RATE=[0,4,8,12,16];
 const EL_STAT={cheon:['crit','atk'],ji:['def','hp'],in:['pen','atk'],yang:['crit','atk'],yin:['pen','eva'],wood:['hp','eva'],fire:['atk','crit'],earth:['def','hp'],metal:['pen','crit'],water:['eva','hp']};
 const STAT_N={hp:'체력',atk:'공격력',def:'방어력',eva:'회피',pen:'직격',crit:'치명'};
-const STAR_MAX=no=>{if(isGuest(no)||!isFinalNo(no))return 0;const s=FORMS[no].st;return s>=12?5:s>=9?3:s>=6?1:0;};
+const STAR_MAX=no=>{if(isGuest(no)||(typeof isYs==='function'&&isYs(no))||!isFinalNo(no))return 0;const s=FORMS[no].st;return s>=12?5:s>=9?3:s>=6?1:0;};
 const STAR_COST=[60,100,160,240,360];
 const HEART_T=[20,40,60,80,100], HEART_BON=[0,2,4,6,8,10];
 /* ===== 오행 게이지 ===== */
@@ -3608,7 +3608,7 @@ function dgZones(G,dt){const p=G.p;
  if(G.PZ&&G.PZ.length){for(const z of G.PZ){z.life-=dt;if((p.x-z.x)**2+(p.y-z.y)**2<(z.r+8)**2)dgHurt(G,6*z.d*dgDGrow(G.t)*(G.C.dmg/100)*dt*1.6);}G.PZ=G.PZ.filter(z=>z.life>0);}
  if(!G.Z||!G.Z.length)return;for(const z of G.Z){z.w-=dt;if(z.w<=0){z.done=1;G.FX.push({k:'boom',x:z.x,y:z.y,t:0,life:.45,r:z.r});if((p.x-z.x)**2+(p.y-z.y)**2<(z.r+10)**2)dgHurt(G,6*z.d*dgDGrow(G.t)*(G.C.dmg/100));}}G.Z=G.Z.filter(z=>!z.done);}
 // 보스 제한시간(초): 대왕은 판이 끝날 때까지(최소 기본값의 1.5배)
-function dgBossLim(G,e){const b=G.C.bossT||0;return (e.k==='h5'&&G.df===3)?Math.round(b*1.5):(e.k==='bx'||e.k==='h5'||e.k==='g5'||e.k==='k5'||e.k==='x5')?Math.max(b*1.5,DG_DUR-(e.bt||0)):(e.k==='b3'||e.k==='b4')?Math.round(b*1.25):b;}
+function dgBossLim(G,e){const b=G.C.bossT||0;/* 백귀 25분 강철이 ×1.25 (쉽게) · 흑월 25분 흑월 대왕 ×1 (어렵게) */if(e.k==='h4'&&G.df===2)return Math.round(b*1.25);return (e.k==='h5'&&G.df===3)?b:(e.k==='bx'||e.k==='h5'||e.k==='g5'||e.k==='k5'||e.k==='x5')?Math.max(b*1.5,DG_DUR-(e.bt||0)):(e.k==='b3'||e.k==='b4')?Math.round(b*1.25):b;}
 function dgHurt(G,v){if(G.p.inv>0)return;v*=Math.max(.3,1-.07*(G.P.arm||0));G.p.hp-=v;if(G.p.hp<=0){G.p.hp=0;G.dead=1;G.ev.push({k:'end'});}}
 
 /* --- 무기 --- */
