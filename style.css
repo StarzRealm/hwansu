@@ -3888,3 +3888,4 @@ img.tkcor{filter:grayscale(.6) brightness(.8) sepia(.3) hue-rotate(230deg) satur
 .ywi.hascf b{color:#fff4dc!important;-webkit-text-fill-color:#fff4dc;background:none!important;text-shadow:0 1px 0 #000,0 0 4px #000}
 .ywi.hascf b.c6{text-shadow:0 0 6px #e8d0ff,0 1px 0 #000}.ywi.hascf b.c5{text-shadow:0 0 6px #ff6a6a,0 1px 0 #000}.ywi.hascf b.c4{text-shadow:0 0 6px #ffb040,0 1px 0 #000}.ywi.hascf b.c3{text-shadow:0 0 6px #c08aff,0 1px 0 #000}.ywi.hascf b.c2{text-shadow:0 0 6px #5aa8ff,0 1px 0 #000}.ywi.hascf b.c1{text-shadow:0 0 6px #5ad08a,0 1px 0 #000}
 @media (max-width:640px){.ywl{grid-template-columns:repeat(3,1fr)}.ywi.hascf .ywcrop{width:44px!important;height:44px!important}.ywi.hascf b{font-size:10.5px}.ywi.hascf small{font-size:10px}.ywrole{width:14px;height:14px}}
+#tkfog.nb>i{display:none}
