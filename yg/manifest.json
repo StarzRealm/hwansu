@@ -7784,6 +7784,195 @@
 "d": null,
 "grp": "배경"
 },
+"tab_stage": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI 추가"
+},
+"tab_form": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI 추가"
+},
+"tab_ys": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI 추가"
+},
+"tab_wing": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI 추가"
+},
+"tab_shop": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI 추가"
+},
+"ico_record": {
+"dir": "ui",
+"kind": "still",
+"w": 32,
+"h": 32,
+"n": null,
+"d": null,
+"grp": "UI 추가"
+},
+"ico_yosu": {
+"dir": "ui",
+"kind": "still",
+"w": 32,
+"h": 32,
+"n": null,
+"d": null,
+"grp": "UI 추가"
+},
+"form_board": {
+"dir": "ui",
+"kind": "bg",
+"w": 960,
+"h": 540,
+"n": null,
+"d": null,
+"grp": "UI 추가"
+},
+"card_ys_1": {
+"dir": "ui",
+"kind": "still",
+"w": 480,
+"h": 160,
+"n": null,
+"d": null,
+"grp": "UI 추가"
+},
+"card_ys_2": {
+"dir": "ui",
+"kind": "still",
+"w": 480,
+"h": 160,
+"n": null,
+"d": null,
+"grp": "UI 추가"
+},
+"card_ys_3": {
+"dir": "ui",
+"kind": "still",
+"w": 480,
+"h": 160,
+"n": null,
+"d": null,
+"grp": "UI 추가"
+},
+"card_wing_0": {
+"dir": "ui",
+"kind": "still",
+"w": 128,
+"h": 160,
+"n": null,
+"d": null,
+"grp": "UI 추가"
+},
+"card_wing_1": {
+"dir": "ui",
+"kind": "still",
+"w": 128,
+"h": 160,
+"n": null,
+"d": null,
+"grp": "UI 추가"
+},
+"card_wing_2": {
+"dir": "ui",
+"kind": "still",
+"w": 128,
+"h": 160,
+"n": null,
+"d": null,
+"grp": "UI 추가"
+},
+"card_wing_3": {
+"dir": "ui",
+"kind": "still",
+"w": 128,
+"h": 160,
+"n": null,
+"d": null,
+"grp": "UI 추가"
+},
+"card_wing_4": {
+"dir": "ui",
+"kind": "still",
+"w": 128,
+"h": 160,
+"n": null,
+"d": null,
+"grp": "UI 추가"
+},
+"card_wing_5": {
+"dir": "ui",
+"kind": "still",
+"w": 128,
+"h": 160,
+"n": null,
+"d": null,
+"grp": "UI 추가"
+},
+"card_wing_6": {
+"dir": "ui",
+"kind": "still",
+"w": 128,
+"h": 160,
+"n": null,
+"d": null,
+"grp": "UI 추가"
+},
+"shop_cap": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI 추가"
+},
+"shop_party": {
+"dir": "ui",
+"kind": "still",
+"w": 64,
+"h": 64,
+"n": null,
+"d": null,
+"grp": "UI 추가"
+},
+"result_panel": {
+"dir": "ui",
+"kind": "still",
+"w": 640,
+"h": 400,
+"n": null,
+"d": null,
+"grp": "UI 추가"
+},
 "guide_smile": {
 "dir": "ui",
 "kind": "still",

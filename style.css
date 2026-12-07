@@ -3773,3 +3773,118 @@ img.tkcor{filter:grayscale(.6) brightness(.8) sepia(.3) hue-rotate(230deg) satur
 .tkimg-tal .tkb.n2{min-width:15cqw!important}.tkimg-tal .tkb.n3{min-width:20cqw!important;border-color:var(--c)}
 .tkimg-tal .tkb em{background-size:auto 125%}
 #tkfog>i.c{opacity:.9}
+/* ===== 요계원정대 UI 그림 연결 ===== */
+@keyframes ygsp{from{background-position:0 0}to{background-position:100% 0}}
+.ygspr{display:inline-block;background-repeat:no-repeat;image-rendering:pixelated;vertical-align:middle;flex:none}
+.ygic{width:20px;height:20px;vertical-align:-5px;margin-right:3px;image-rendering:pixelated}
+.yghead{position:relative;border-radius:16px;background:#1a1024 center 60%/cover no-repeat;padding:14px 10px 10px;margin-bottom:10px;box-shadow:inset 0 -60px 60px -20px rgba(10,4,18,.75)}
+.yglogo{position:relative;width:min(440px,92%);margin:0 auto;aspect-ratio:960/400}
+.yglogo img{width:100%;height:100%;display:block;image-rendering:pixelated}
+/* 빈 칸 x132~828(13.75%~86.25%) · y127~278(31.75%~69.5%) */
+.yglogo b{position:absolute;left:13.75%;width:72.5%;top:31.75%;height:37.75%;display:flex;align-items:center;justify-content:center;font-size:min(9.2vw,40px);color:#7a1f1a;letter-spacing:.06em;padding-left:.06em;box-sizing:border-box;text-shadow:0 2px 0 #f6e4c0;white-space:nowrap;line-height:1}
+.yghead .ygtop{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.ygchip{display:inline-flex;align-items:center;gap:4px;background:rgba(20,10,30,.78);color:#f5e6c8;border:1px solid #b08a4a;border-radius:999px;padding:4px 12px;font-size:13px}
+.ygchip b{color:#ffd36e}
+.ygtabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.ygtab{display:inline-flex;align-items:center;gap:6px;border:2px solid #b08a4a;background:linear-gradient(#3a1f2c,#22121c);color:#f0dcb8;border-radius:12px;padding:4px 12px 4px 6px;font-weight:700;cursor:pointer;min-height:40px}
+.ygtab img{width:32px;height:32px;image-rendering:pixelated}.ygtab.on{background:linear-gradient(#6a2a32,#3a1420);border-color:#ffd36e;color:#fff4d8;box-shadow:0 0 10px rgba(255,211,110,.45)}
+.ygmap{position:relative;width:100%;aspect-ratio:16/9;background:center/cover no-repeat;border-radius:14px;border:3px solid #5a3a24;box-shadow:inset 0 0 30px rgba(0,0,0,.45);margin-bottom:10px;overflow:hidden}
+.ygmk{position:absolute;transform:translate(-50%,-62%);display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer;z-index:1}
+.ygmk span{margin-top:-2px;font-size:12px;font-weight:700;color:#fff6e0;background:rgba(20,8,28,.82);border:1px solid #b08a4a;border-radius:8px;padding:1px 6px;white-space:nowrap}
+.ygmk.on span{background:#7a2a32;border-color:#ffd36e}.ygmk.on .ygspr{filter:drop-shadow(0 0 6px #ffe28a)}
+.ygmk.lock{cursor:default}.ygmk.lock span{color:#b9a9c8}
+.ygst2{border-radius:14px;padding:10px;background:#1a1024 center/cover no-repeat;margin-bottom:10px}
+.ygsth{color:#ffe7b0;font-size:18px;text-align:center;margin-bottom:8px;text-shadow:0 2px 0 #000}
+.ygst2 .ygst{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.ygnode2{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:12px;border:2px solid rgba(255,220,150,.35);background:rgba(20,10,30,.72);color:#f5e6c8;cursor:pointer}
+.ygnode2 b{font-size:15px;color:#fff}.ygnode2 small{font-size:11px;line-height:1.2;text-align:center}.ygnode2 .ygrp{color:#ffd36e}
+.ygnode2.on{border-color:#ffd36e;background:rgba(110,40,50,.85);box-shadow:0 0 10px rgba(255,211,110,.6)}
+.ygnode2.lock{opacity:.55;cursor:default}.ygnode2.boss{border-color:#e05a5a}
+.ygty{position:absolute;right:2px;top:2px;width:22px;height:22px}
+.ygpanel{position:relative;color:#f5e6c8;text-align:center;padding:22px 22px 18px;border:28px solid transparent;border-image:url(yg/ui/panel_stage.webp) 56 round;background:#2c121c;background-clip:padding-box;border-radius:6px;image-rendering:pixelated}
+.ygpanel p{margin:4px 0}.ygpt{font-size:18px;color:#ffe7b0;margin-bottom:4px}.ygpt em{font-style:normal;font-size:12px;background:#a02a2a;border-radius:6px;padding:1px 6px;margin-left:4px}
+.ygpanel .ygtrd{font-size:12px;color:#d8c8b0}.ygpanel .ygrw{font-size:13px;color:#ffe2a0}
+.ygboard{position:relative;border-radius:14px;padding:10px;background:linear-gradient(#3a2a1c,#2a1c12) center/cover no-repeat;border:3px solid #5a3a24;margin:8px auto;max-width:420px}
+.ygcolh{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;color:#ffe7b0;font-size:12px;font-weight:700;margin-bottom:4px;text-shadow:0 1px 0 #000}
+.ygform2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ygcell2{position:relative;aspect-ratio:1;border:0;background:center/100% 100% no-repeat;image-rendering:pixelated;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:4px}
+.ygcell2 img.px{width:62%;height:62%;object-fit:contain}.ygcell2 small{font-size:11px;font-weight:700;text-shadow:0 1px 0 #000,0 0 3px #000}
+.ygcell2.on{filter:drop-shadow(0 0 6px #ffe28a)}
+.ygrole{position:absolute;left:4px;top:4px;width:22px;height:22px;image-rendering:pixelated}
+.ygp{position:relative}.ygrole2{position:absolute;left:34px;top:30px;width:18px;height:18px}.ygp.pl{opacity:.7}.ygp em{font-style:normal;color:#2a8b5a}
+.ygp.big{position:relative}.ygp.big .ygrole{left:6px;top:6px}
+.ygp.big.t0{border-color:#b08a4a}.ygp.big.t1{border-color:#7a6ad8;box-shadow:0 0 0 1px #7a6ad8 inset}.ygp.big.t2{border-color:#e0b040;box-shadow:0 0 10px rgba(224,176,64,.45)}
+.ywi .ywimg{margin:-6px auto -4px}.ywi.hascf{background-size:100% 100%;background-repeat:no-repeat;border-color:transparent}
+.ywbig{position:relative;display:flex;justify-content:center;margin-bottom:4px}.ywbig .ygrole{left:auto;right:calc(50% - 74px);top:0}
+.ygban{position:relative;border-radius:12px;overflow:hidden;margin-bottom:8px;aspect-ratio:960/320}
+.ygban img{width:100%;height:100%;display:block}
+/* 왼쪽 빈 칸 x9~434 · y24~291 위에 글씨 (깨진 회색 얼룩도 덮음) */
+.ygbant{position:absolute;left:.94%;top:7.5%;width:44.27%;height:83.4%;background:#0d0618;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;color:#f5e6c8;padding:4px}
+.ygbant b{font-size:min(5vw,28px);color:#ffe7b0}.ygbant small{font-size:min(2.6vw,12px);line-height:1.35}.ygbant small b{font-size:inherit}
+.ygsic{width:48px;height:48px;image-rendering:pixelated;flex:none}
+.ybb.hasfr{width:76px;height:76px;border:0;background:center/100% 100% no-repeat;image-rendering:pixelated;border-radius:6px}
+.ybb.hasfr .ybic{width:46px;height:46px;margin-top:2px}.ybb.hasfr small{font-size:10px;text-shadow:0 1px 0 #000}
+.ybb .ybbd{position:absolute;left:3px;top:3px;width:18px;height:18px;image-rendering:pixelated}
+.ybb.ult.hasfr{box-shadow:0 0 14px #b07fe0}
+.ybrc.hasfx{padding-top:0}.ybvfx{display:block;margin:-30px auto -40px}.ybchest{display:block;margin:0 auto -6px}
+.ybmats span{display:inline-flex;align-items:center;margin:0 6px}
+.ygpop{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:60;pointer-events:none}
+@media (max-width:640px){.ygst2 .ygst{grid-template-columns:repeat(4,1fr)}.ygmk span{font-size:10px;padding:0 4px}.ygmk .ygspr{width:30px!important;height:30px!important}.ygpanel{border-width:20px;padding:12px 8px}.ygtab{padding:3px 8px 3px 4px;font-size:13px}.ygtab img{width:26px;height:26px}.ybb.hasfr{width:64px;height:64px}.ybb.hasfr .ybic{width:38px;height:38px}}
+.v-yg .card.yg,.card.yg{width:100%;box-sizing:border-box}
+.yghead{max-width:980px;margin-left:auto;margin-right:auto}
+.ygp img.ygic,.ygpanel img.ygic,.ygp.big img.ygic{width:20px;height:20px}
+.ygp img.ygrole,.ygp.big img.ygrole{width:22px;height:22px}
+.ygp img.ygrole2{width:18px;height:18px}
+.ygpanel .ygtr span{background:rgba(255,230,180,.14);color:#ffe7b0;border:1px solid rgba(255,220,150,.35)}
+.ywcrop{display:block;overflow:hidden;margin:0 auto;flex:none}
+.ywcrop .ywimg{margin:0}
+.ywi .ywcrop{margin:-2px auto 2px}
+.ywcrop{background:radial-gradient(circle at 50% 55%,#3a2a4e,#160c22 72%);border-radius:12px;box-shadow:inset 0 0 0 1px rgba(255,220,150,.25)}
+.ywbig .ywcrop{border-radius:16px}
+.ybres{position:fixed;inset:0;z-index:55;background:rgba(8,4,14,.72);padding:12px}
+.ybrc{background:#2a121c;color:#f5e6c8;border:3px solid #b08a4a;box-shadow:0 0 0 2px #4a1f24,0 10px 30px #000a;max-height:92vh;overflow:auto;width:min(460px,94vw);box-sizing:border-box}
+.ybrc h2{color:#ffe7b0;margin:4px 0}.ybrc .muted{color:#cbb9a0}.ybrc .ywget p{margin:2px 0}
+.ybvfx{margin:-24px auto -34px}
+.ybvfx{margin:0 auto -18px!important}.ybrc h2{position:relative;z-index:1;text-shadow:0 2px 0 #000,0 0 8px #000}.ybrc.hasfx{padding-top:8px}
+.ygban{aspect-ratio:auto;overflow:visible;position:relative}
+.ygbimg{position:relative;aspect-ratio:960/320;border-radius:12px;overflow:hidden}
+.ygbimg img{width:100%;height:100%;display:block}
+.ygbcov{position:absolute;left:.94%;top:7.5%;width:44.27%;height:83.4%;background:#0d0618;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.ygbcov b{display:none;font-size:min(7vw,30px);color:#ffe7b0}
+.ygban .ygbant{position:absolute;left:.94%;top:0;width:44.27%;height:auto;aspect-ratio:auto;inset:7.5% auto 9.1% .94%;background:transparent}
+@media (max-width:640px){.ygbcov b{display:block}.ygban .ygbant{position:static;width:auto;background:#1a0f26;border:1px solid #6a4a8a;border-radius:10px;margin-top:6px;padding:8px}.ygban .ygbant>b{display:none}.ygbant small{font-size:12px}}
+/* 요수 카드 (card_ys 480x160 · 초상 16~143 · 글씨 164~452 x 13~147) */
+.ygysl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.ygysc{background:#1c0f22;border-radius:10px;overflow:hidden;color:#efe0c6;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.ygysh{position:relative;aspect-ratio:480/160;background:0 0/100% 100% no-repeat;image-rendering:pixelated}
+.ygysp{position:absolute;left:3.333%;top:10%;width:26.667%;height:80%;display:flex;align-items:center;justify-content:center}
+.ygysp img.px{width:92%;height:92%;object-fit:contain}.ygysp .ygrole{left:2px;top:2px;width:20px;height:20px}
+.ygyst{position:absolute;left:34.2%;top:8.1%;width:60%;height:83.8%;display:flex;flex-direction:column;justify-content:center;gap:1px;padding-left:4px;box-sizing:border-box;line-height:1.25}
+.ygyst b{font-size:clamp(15px,4.2vw,20px);color:#ffe7b0}.ygyst span{font-size:clamp(11px,3vw,13px)}.ygysw b{color:#ffd36e;font-size:inherit}
+.ygysd{padding:8px 12px 10px;font-size:12.5px;line-height:1.5}.ygysd p{margin:2px 0}.ygysd .muted{color:#b8a890}.ygysd .yg3{color:#ffcf7a;font-style:normal}
+.ygbd{width:16px;height:16px;vertical-align:-3px;margin:0 2px;image-rendering:pixelated}
+/* 날개 카드 (card_wing 128x160 · 안쪽 13~114 x 16~144) */
+.ywl{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.ywi.hascf{position:relative;aspect-ratio:128/160;padding:12% 12% 10%;background:0 0/100% 100% no-repeat;image-rendering:pixelated;border:0;color:#efe0c6;justify-content:center;gap:2px;box-sizing:border-box}
+.ywi.hascf b{font-size:12px;text-shadow:0 1px 0 #000}.ywi.hascf small{font-size:11px;color:#d8c8b0}
+.ywi.hascf .ywcrop{background:none;box-shadow:none;width:58px!important;height:58px!important}
+.ywi.hascf.on{filter:drop-shadow(0 0 6px #ffe28a)}
+.ywrole{position:absolute;right:13%;top:12%;width:18px;height:18px;image-rendering:pixelated}
+/* 결과 창 (result_panel 640x400 · 제목 136~503 x 61~113 · 내용 73~566 x 126~335) */
+.ybrc.haspn{background:none;border:0;box-shadow:none;padding:0;width:min(480px,96vw);overflow:visible}
+.ybpn{position:relative;aspect-ratio:640/400;background:0 0/100% 100% no-repeat;image-rendering:pixelated}
+.ybpn h2{position:absolute;left:21.25%;top:15.25%;width:57.34%;height:13%;margin:0;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,5vw,26px);color:#ffe7b0;white-space:nowrap;line-height:1}
+.ybpc{position:absolute;left:11.4%;top:31.5%;width:77%;height:52.25%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:clamp(11px,3.2vw,14px);overflow:hidden}
+.ybpc p{margin:1px 0}.ybpc .ywget{display:flex;flex-direction:column;align-items:center}.ybpc .ybchest{margin:0 auto -4px}
+.ybrc.haspn .ybvfx{margin:0 auto -36px!important;position:relative;z-index:2}
+.ybrc.haspn .ybbtns{margin-top:6px}
+/* 새 요수알 배너 (왼쪽 빈 칸 11~438 x 20~290 · 깨끗해서 덮개 없이 씀) */
+.ygbcov{left:1.15%;top:6.25%;width:44.5%;height:84.4%;background:transparent}
+.ygban .ygbant{inset:6.25% auto 9.4% 1.15%;width:44.5%}
+/* 편성 보드 그림: 비율 유지(cover)하고 가운데 흙바닥에 칸 */
+.ygboard{background-size:cover!important;background-position:center!important;padding:9% 15% 7%;max-width:560px;border:0}
+.ygboard .ygcolh{color:#ffe7b0}
+.ygyst{padding-left:10px}
+.ywi.hascf b{color:#fff4dc!important;-webkit-text-fill-color:#fff4dc;background:none!important;text-shadow:0 1px 0 #000,0 0 4px #000}
+.ywi.hascf b.c6{text-shadow:0 0 6px #e8d0ff,0 1px 0 #000}.ywi.hascf b.c5{text-shadow:0 0 6px #ff6a6a,0 1px 0 #000}.ywi.hascf b.c4{text-shadow:0 0 6px #ffb040,0 1px 0 #000}.ywi.hascf b.c3{text-shadow:0 0 6px #c08aff,0 1px 0 #000}.ywi.hascf b.c2{text-shadow:0 0 6px #5aa8ff,0 1px 0 #000}.ywi.hascf b.c1{text-shadow:0 0 6px #5ad08a,0 1px 0 #000}
+@media (max-width:640px){.ywl{grid-template-columns:repeat(3,1fr)}.ywi.hascf .ywcrop{width:44px!important;height:44px!important}.ywi.hascf b{font-size:10.5px}.ywi.hascf small{font-size:10px}.ywrole{width:14px;height:14px}}
