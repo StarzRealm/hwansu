@@ -4298,3 +4298,4 @@ img.tkcor{filter:grayscale(.6) brightness(.8) sepia(.3) hue-rotate(230deg) satur
 @media (max-width:760px){.prboard{width:min(340px,94vw)}}
 .prmybal{display:inline-flex;align-items:center;gap:.3em;white-space:nowrap}.prmybal b{color:#ffd36e}
 .prbctl .prbin{flex-direction:column}
+.bmp.lk{opacity:.85;cursor:not-allowed}.bmp.lk span{color:#ffd36e}
