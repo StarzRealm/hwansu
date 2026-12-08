@@ -7361,8 +7361,9 @@ function ygAcc(){const Y=acc.yg=acc.yg||{};Y.clr=Y.clr||0;Y.form=Y.form||{};Y.w=
  const dk=dayKey(now());if(!Y.tk||Y.tk.d!==dk)Y.tk={d:dk,n:0};const wk=weekKey(now());if(!Y.eg||Y.eg.w!==wk)Y.eg={w:wk,n:0};Y.firsts=Y.firsts||{};return Y;}
 const ygTkLeft=()=>{const Y=ygAcc();return Math.max(0,YG_DAY_TK-Y.tk.n)+(acc.inv.yg_tk||0);};
 function ygTkUse(){const Y=ygAcc();if(Y.tk.n<YG_DAY_TK){Y.tk.n++;return true;}if((acc.inv.yg_tk||0)>0){acc.inv.yg_tk--;return true;}return false;}
-const ysPets=()=>acc.slots.filter(p=>p&&isYs(p.no));
-const ysCount=()=>ysPets().length+((typeof vilPets==='function'?vilPets():[])||[]).filter(p=>p&&isYs(p.no)).length+(acc.inv.egg_ys||0);
+/* 성장 슬롯 + 마을에 있는 요수 모두 (마을 요수도 편성 가능) */
+const ysPets=()=>acc.slots.filter(p=>p&&isYs(p.no)).concat(((typeof vilPets==='function'?vilPets():[])||[]).filter(p=>p&&isYs(p.no)));
+const ysCount=()=>ysPets().length+(acc.inv.egg_ys||0);
 /* ---- 스탯 ---- */
 const YST={hp:'명기',atk:'조아',df:'인갑',mag:'요력',res:'영막',heal:'감로',spd:'질풍',rage:'폭주',crit:'급소',eva:'환영',pur:'정화'},YST_P={spd:1,rage:1,crit:1,eva:1,pur:1};
 const YS_BASE=[{hp:12000,atk:300,df:600,mag:0,res:500,heal:150,crit:5,eva:3},{hp:7000,atk:200,df:250,mag:350,res:350,heal:600,crit:5,eva:5},{hp:6000,atk:150,df:200,mag:800,res:300,heal:100,crit:5,eva:5},
@@ -7768,6 +7769,7 @@ function ysDexV(){const L=Object.keys(YS_ID).map(Number).sort((a,b)=>a-b),own=L.
  return '<p class="muted pgdesc" style="margin:4px 0 8px">요계 출신 요수 도감이에요. 얻기만 하면 불이 들어와요 · '+own+' / '+L.length+'</p><div class="dex dexnum">'+L.map(i=>{const d=acc.dex[i],no=dexNo(i),inf=ysInfo(i);
   if(!d)return '<div class="dc no" data-tip="?'+i+'"><span class="dno">'+no+'</span><b class="q">?</b><span class="n">???</span></div>';
   return '<div class="dc lit" data-tip="'+i+'"><span class="dno">'+no+'</span><img class="px" src="'+img(i)+'" alt=""><span class="n" title="'+esc(inf.r>=0?YS_RN[inf.r]+(inf.sp!=null?' · '+YS_TIERN[inf.t]:''):'')+'">'+esc(NAMES[i])+'</span>'+'</div>';}).join('')+'</div>';}
+if(/[?&](test|mock)/.test(location.search))window.__YG={ysPets,ysCount,ygAcc,ygTeamPow,isYs,YGV,get ygFormV(){return ygFormV;}};
 /* ===================== 요계원정대 UI 그림 연결 =====================
    받은 UI 그림(지도·로비·로고·노드·패널·역할 아이콘·블록 틀·배지·게이지·상태 아이콘·상태 오버레이·컷인·상자·연출·재료 아이콘·배치 칸)을 화면에 붙여요.
    그림이 없으면 예전 화면 그대로. 모든 그림은 원래 비율 그대로 써요(늘리지 않음). */
