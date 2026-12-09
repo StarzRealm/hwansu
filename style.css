@@ -4321,10 +4321,10 @@ img.tkcor{filter:grayscale(.6) brightness(.8) sepia(.3) hue-rotate(230deg) satur
 /* 칠전사 기운 — 작은 그림은 이미지 뒤 배경으로 (흔들림·쓰러짐 애니메이션 중엔 잠깐 멈춤) */
 img.aura7i{background-repeat:no-repeat;background-size:1200% 100%;background-position:0 0}
 img.aura7i:not(.shake):not(.faint){animation:aura7 1.3s steps(12,jump-none) infinite}
-img.a7-jujak{background-image:url(i/aura/aura_jujak_f.png),url(i/aura/aura_jujak_circle.png),url(i/aura/aura_jujak_b.png)}
-img.a7-cheong{background-image:url(i/aura/aura_cheong_f.png),url(i/aura/aura_cheong_circle.png),url(i/aura/aura_cheong_b.png)}
-img.a7-hyeon{background-image:url(i/aura/aura_hyeon_f.png),url(i/aura/aura_hyeon_circle.png),url(i/aura/aura_hyeon_b.png)}
-img.a7-baek{background-image:url(i/aura/aura_baek_f.png),url(i/aura/aura_baek_circle.png),url(i/aura/aura_baek_b.png)}
+img.a7-jujak{background-image:url(i/aura/aura_jujak_f.png?a2),url(i/aura/aura_jujak_circle.png?a2),url(i/aura/aura_jujak_b.png?a2)}
+img.a7-cheong{background-image:url(i/aura/aura_cheong_f.png?a2),url(i/aura/aura_cheong_circle.png?a2),url(i/aura/aura_cheong_b.png?a2)}
+img.a7-hyeon{background-image:url(i/aura/aura_hyeon_f.png?a2),url(i/aura/aura_hyeon_circle.png?a2),url(i/aura/aura_hyeon_b.png?a2)}
+img.a7-baek{background-image:url(i/aura/aura_baek_f.png?a2),url(i/aura/aura_baek_circle.png?a2),url(i/aura/aura_baek_b.png?a2)}
 
 /* v310 칠전사 아우라: 빛기둥(뒤) · 발밑 마법진(앞) */
 .stagebox .aura7.p{width:440px;height:440px;margin-left:-220px;bottom:-6px;z-index:1;opacity:.85}
