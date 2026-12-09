@@ -4300,3 +4300,11 @@ img.tkcor{filter:grayscale(.6) brightness(.8) sepia(.3) hue-rotate(230deg) satur
 .prbctl .prbin{flex-direction:column}
 .bmp.lk{opacity:.85;cursor:not-allowed}.bmp.lk span{color:#ffd36e}
 .dc .n.nlong{font-size:10px;letter-spacing:-.3px}
+/* 요계원정대 전투: 창 전체를 쓰는 고정 화면 (창 크기가 바뀌어도 들어가는 최대 크기로) */
+.ybwrap{position:fixed!important;inset:0;z-index:38;max-width:none!important;margin:0!important;background:#0e0b16;display:flex;flex-direction:column;align-items:center;padding:8px 8px 4px;overflow-y:auto}
+.ybwrap .ybtop{width:min(calc(100vw - 16px),calc((100vh - 176px)*960/540));color:#f3e6c8;margin:0 0 6px;flex:none}
+.ybwrap .ybtop b{color:#f3e6c8}
+.ybwrap .ybcvw{aspect-ratio:960/540;width:min(calc(100vw - 16px),calc((100vh - 176px)*960/540));flex:none}
+.ybwrap .ybbar{width:min(calc(100vw - 16px),calc((100vh - 176px)*960/540));box-sizing:border-box;flex:none}
+.ybwrap .ybtip{margin:4px 0 0;flex:none}
+.ybwrap .ytut{width:min(calc(100vw - 16px),calc((100vh - 176px)*960/540))}
