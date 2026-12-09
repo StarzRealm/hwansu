@@ -4308,3 +4308,5 @@ img.tkcor{filter:grayscale(.6) brightness(.8) sepia(.3) hue-rotate(230deg) satur
 .ybwrap .ybbar{width:min(calc(100vw - 16px),calc((100vh - 176px)*960/540));box-sizing:border-box;flex:none}
 .ybwrap .ybtip{margin:4px 0 0;flex:none}
 .ybwrap .ytut{width:min(calc(100vw - 16px),calc((100vh - 176px)*960/540))}
+/* 튜토리얼 대화창: 전투판 위쪽(하늘 부분)에 겹쳐서 항상 화면 안에 보이게 */
+.ybwrap .ytut{position:absolute!important;top:52px!important;left:50%;transform:translateX(-50%);width:min(calc(100vw - 40px),calc((100vh - 176px)*960/540 - 32px),720px)!important;margin:0!important;z-index:6}
