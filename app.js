@@ -8956,7 +8956,7 @@ const prG=()=>PRV.room&&PRV.room.g;
 const prSeatI=u=>prG()?prG().seat.indexOf(u):-1;
 /* 이 판의 내 열쇠 (이 기기에만 · 판이 끝나면 공개) */
 function prMyKey(n){const k=PRV.rid+':'+n;if(!PRV.keys[k]){try{const s=sessionStorage.getItem('prk:'+k);if(s)PRV.keys[k]=JSON.parse(s);}catch(e){}}if(!PRV.keys[k]){PRV.keys[k]=prKey();try{sessionStorage.setItem('prk:'+k,JSON.stringify(PRV.keys[k]));}catch(e){}}return PRV.keys[k];}
-async function prRoomTx(fn){if(PRV.busy)return false;PRV.busy=1;let ok=false;try{await db.tx(async T=>{ok=false;const s=await T.get('prsd/'+PRV.rid);if(!s.exists)throw new Error('방이 없어요.');const R=s.data();const r=await fn(R,T);if(r!==false){T.set('prsd/'+PRV.rid,R);ok=true;}});}catch(e){ok=false;if(e&&e.message&&!/^-/.test(e.message))toast(prErrMsg(e));}finally{PRV.busy=0;}return ok;}
+async function prRoomTx(fn){if(PRV.busy)return false;PRV.busy=1;let ok=false;try{await db.tx(async T=>{ok=false;const s=await T.get('prsd/'+PRV.rid);if(!s.exists)throw new Error('방이 없어요.');const R=s.data();const r=await fn(R,T);if(r!==false){T.set('prsd/'+PRV.rid,R);ok=true;}});}catch(e){ok=false;const m=String(e&&(e.code||e.message)||'');if(/permission|insufficient/i.test(m)){/* 보안 규칙 확인 대기(다른 사람 확인 전 등) — 조용히 다시 시도 · 1분에 한 번만 안내 */if(Date.now()-(PRV.permT||0)>60000){PRV.permT=Date.now();toast('다른 사람 확인을 기다리는 중이에요. 잠시 뒤 자동으로 이어져요.');}}else if(e&&e.message&&!/^-/.test(e.message))toast(prErrMsg(e));}finally{PRV.busy=0;}return ok;}
 /* v297: 서버 한도 초과 같은 오류를 알아보기 쉽게 */
 function prErrMsg(e){const m=String(e&&(e.code||e.message)||e);return /quota|resource-exhausted/i.test(m)?'서버 하루 사용량이 다 찼어요. 오후 5시쯤 다시 열려요.':(e.message||m);}
 /* 준비 · 시작 */
@@ -9023,6 +9023,8 @@ function prSdTick(){const R=PRV.room,g=R&&R.g;if(!g)return;const t=Date.now();
  if(g.ph==='unlock'&&g.seat[g.un]===prMe())tr('un'+g.un,prUnlockMine);
  if(g.ph==='keys'&&!g.keys[prMe()])tr('keys',prKeysMine);
  if(g.ph==='conf'&&!g.conf[prMe()])tr('conf',prConfMine);
+ /* 새로고침 등으로 내 확인 값을 잃었으면 다시 계산해서 m 문서에 다시 써요 (안 그러면 승자 확정이 보안 규칙에 막혀요) */
+ if(g.ph==='conf'&&g.conf[prMe()]&&(!PRV.myConf||PRV.myConf.n!==g.n))tr('reconf',()=>{const r=prResult();if(!r)return;PRV.myConf={n:g.n,win:r.err?['ERR']:r.win,redo:!!r.redo};db.doc('prsd/'+PRV.rid+'/m/'+prMe()).set({uid:prMe(),on:Date.now(),conf:PRV.myConf}).catch(()=>{});});
  if((g.ph==='done'||g.ph==='void')&&(g.paid||{})[prMe()]==null&&g.seat.includes(prMe()))tr('claim',prClaim);
  /* 기다리는 사람 처리는 가장 앞자리의 접속 중인 사람이 */
  const boss=g.seat.find(u=>prOn(u)&&!(g.ph==='bet'&&g.fold[u]))||g.seat.find(prOn);if(boss!==prMe())return;if(Date.now()-(PRV.bossT||0)<3500)return;PRV.bossT=Date.now();
