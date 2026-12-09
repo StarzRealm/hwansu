@@ -3459,7 +3459,7 @@ const DG_EVO={yeoui:{n:'여의봉',a:'bat',b:'orb',d:'주위를 크게 도는 �
  baekho:{n:'백호 삼격',a:'metal',b:'fan',d:'백호 모양 기운을 세 방향으로 날려요',el:1},jisin:{n:'지신 결계',a:'earth',b:'geumjul',d:'몇 초 동안 주위 넓은 땅을 묶어 느리게 하고 깎아요',el:1},
  sinmok:{n:'벼락 신목',a:'wood',b:'thunder',d:'벼락 맞은 나무가 자라나 가까운 적에게 연쇄 번개를 쏴요',el:1},honbul:{n:'혼불 저주',a:'yin',b:'dfire',d:'맞은 적에게 도깨비불이 붙어 계속 타요',el:1},
  haeullim:{n:'해울림',a:'yang',b:'bell',d:'빛의 고리가 음파처럼 퍼져 나가요',el:1}};
-const dgWName=k=>k==='dfire'?DG_CW.fire[0]:DG_CW[k]?DG_CW[k][0]:DG_EL[k]?DG_ELN[k]+' · '+DG_EL[k]:k;
+const dgWName=k=>k==='dfire'?DG_CW.fire[0]:DG_EL[k]?DG_ELN[k]+' · '+DG_EL[k]:DG_CW[k]?DG_CW[k][0]:k; /* v306: 'fire'는 화 속성 기본 탄막(화염회오리) — 도깨비불은 dfire */
 function dgEvoReady(G){return Object.keys(DG_EVO).filter(id=>!G.W['ev_'+id]&&(G.W[DG_EVO[id].a]||0)>=DG_WMAX&&(G.W[DG_EVO[id].b]||0)>=DG_WMAX);}
 function dgCardRank(G,c){return c.t==='e'?3:c.k===G.el?2:c.t==='w'?1:0;}
 const DG_PS={spd:['이동 속도','+8%'],mag:['영혼 흡수 범위','+25%'],heal:['체력 회복','초당 +0.4%'],cd:['쿨타임','-7%'],size:['탄 크기','+10%'],crit:['치명타','+6%'],hp:['최대 체력','+15%'],arm:['방어','받는 피해 -7%']};
