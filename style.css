@@ -4310,3 +4310,18 @@ img.tkcor{filter:grayscale(.6) brightness(.8) sepia(.3) hue-rotate(230deg) satur
 .ybwrap .ytut{width:min(calc(100vw - 16px),calc((100vh - 176px)*960/540))}
 /* 튜토리얼 대화창: 전투판 위쪽(하늘 부분)에 겹쳐서 항상 화면 안에 보이게 */
 .ybwrap .ytut{position:absolute!important;top:52px!important;left:50%;transform:translateX(-50%);width:min(calc(100vw - 40px),calc((100vh - 176px)*960/540 - 32px),720px)!important;margin:0!important;z-index:6}
+/* v309 칠전사 휘몰아치는 기운 */
+.stagebox .aura7{position:absolute;left:50%;bottom:40px;width:300px;height:300px;margin-left:-150px;background-size:1200% 100%;background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none;animation:aura7 1.3s steps(12,jump-none) infinite}
+.stagebox .aura7.b{z-index:1}
+.stagebox .aura7.f{z-index:2;opacity:.85}
+.stagebox.explore .aura7.f{z-index:3}
+.stagebox.sleep .aura7{animation-duration:3s;opacity:.5}
+@keyframes aura7{from{background-position:0 0}to{background-position:100% 0}}
+@media (max-width:640px){.stagebox .aura7{width:232px;height:232px;margin-left:-116px;bottom:32px}}
+/* 칠전사 기운 — 작은 그림은 이미지 뒤 배경으로 (흔들림·쓰러짐 애니메이션 중엔 잠깐 멈춤) */
+img.aura7i{background-repeat:no-repeat;background-size:1200% 100%;background-position:0 0}
+img.aura7i:not(.shake):not(.faint){animation:aura7 1.3s steps(12,jump-none) infinite}
+img.a7-jujak{background-image:url(i/aura/aura_jujak_f.png),url(i/aura/aura_jujak_b.png)}
+img.a7-cheong{background-image:url(i/aura/aura_cheong_f.png),url(i/aura/aura_cheong_b.png)}
+img.a7-hyeon{background-image:url(i/aura/aura_hyeon_f.png),url(i/aura/aura_hyeon_b.png)}
+img.a7-baek{background-image:url(i/aura/aura_baek_f.png),url(i/aura/aura_baek_b.png)}
