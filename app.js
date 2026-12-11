@@ -574,10 +574,26 @@ function save(){if(MODE==='player'&&S.kicked)return saveChain.then(()=>false);
  saveChain=saveChain.then(async()=>{if(chk){const d=await db.doc('accounts/'+snap.uid).get();if(d.exists){const r=d.data();
    if(r.sess&&r.sess!==SESS){S.kicked=true;acc=normAcc(r);acc.uid=snap.uid;vilInit();render();kickModal();return false;}
    if((r.rev||0)>base){acc=normAcc(r);acc.uid=snap.uid;S.clC=acc.coins;vilInit();tickAll();render();toast('다른 곳에서 바뀐 최신 기록을 불러왔어요.');return false;}}}
-  await db.doc('accounts/'+snap.uid).set(snap);lastSaveOK=Date.now();if(typeof clAfterSave==='function')clAfterSave(snap);return true;}).catch(e=>{toast('저장 실패: '+(e&&e.message||e));return false;});return saveChain;}
+  await saveDoc(snap);lastSaveOK=Date.now();if(typeof clAfterSave==='function')clAfterSave(snap);return true;}).catch(e=>{toast('저장 실패: '+(e&&e.message||e));return false;});return saveChain;}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)S.needCheck=true;});
 addEventListener('online',()=>{S.needCheck=true;});
 addEventListener('pageshow',e=>{if(e.persisted)S.needCheck=true;});
+/* v313 우편 보호: 저장할 때 우편함(mail)은 통째로 덮어쓰지 않는다.
+   - 평소 저장: mail 칸을 빼고 update → 그 사이 운영자가 보낸 우편이 지워지지 않음
+   - 받은(지운) 우편·내가 새로 만든 우편이 있을 때만: 서버 우편함을 읽어 합친 뒤 저장 (transaction)
+   S.msrv = 서버에 있다고 알고 있는 우편 id 목록 */
+function mailIds(L){return new Set((L||[]).map(m=>m&&m.id));}
+function mailTake(nw){if(!nw.length||!acc)return;const have=mailIds(acc.mail);const add=nw.filter(m=>m&&!have.has(m.id));if(!add.length)return;acc.mail=(acc.mail||[]).concat(add);
+ try{render();}catch(e){}try{SFX.play('egg');}catch(e){}toast('우편이 도착했어요! 우편함을 확인해 주세요.');}
+function mailSnap(list){if(!acc||!S.msrv)return;const known=new Set([...S.msrv,...mailIds(acc.mail)]);const nw=(list||[]).filter(m=>m&&!known.has(m.id));S.msrv=mailIds(list);mailTake(nw);}
+async function saveDoc(snap){const ref=db.doc('accounts/'+snap.uid),body=Object.assign({},snap);delete body.mail;
+ if(!S.msrv||!db.tx||!ref.update){await ref.set(snap);S.msrv=mailIds(snap.mail);return;}
+ const loc=snap.mail||[],lid=mailIds(loc),adds=loc.filter(m=>m&&!S.msrv.has(m.id)),rm=new Set([...S.msrv].filter(i=>!lid.has(i)));
+ if(!adds.length&&!rm.size){try{await ref.update(body);}catch(e){const c=String(e&&(e.code||e.message)||'');if(/not-found|no document/i.test(c)){await ref.set(snap);S.msrv=lid;}else throw e;}return;}
+ const known=new Set([...S.msrv,...lid]);let srv=null;
+ await db.tx(async T=>{const d=await T.get(ref.path);const cur=(d.exists&&d.data().mail)||[];const keep=cur.filter(m=>m&&!rm.has(m.id)),kid=mailIds(keep);
+  srv=keep.concat(adds.filter(m=>!kid.has(m.id)));T.update(ref.path,Object.assign({},body,{mail:srv}));});
+ S.msrv=mailIds(srv);mailTake(srv.filter(m=>m&&!known.has(m.id)));}
 async function log(msg){try{await db.collection('adminlogs').add({t:Date.now(),by:acc.id,msg});}catch(e){}}
 
 /* ================= 환수 계산 ================= */
@@ -2485,7 +2501,7 @@ const SFX=(()=>{
 })();
 document.addEventListener('pointerdown',()=>{if(MODE==='player')SFX.init();},{capture:true});
 let HS=null, unsubMe=null;
-function normAcc(d){const a=gMigrate(JSON.parse(JSON.stringify(d)));a.notice=a.notice||[null,null,null];a.gear=a.gear||[];a.inv=a.inv||{};a.dex=a.dex||{};a.slots=a.slots||[null,null,null];a.mail=a.mail||[];delete a.bench;
+function normAcc(d){const a=gMigrate(JSON.parse(JSON.stringify(d)));a.notice=a.notice||[null,null,null];a.gear=a.gear||[];a.inv=a.inv||{};a.dex=a.dex||{};a.slots=a.slots||[null,null,null];a.mail=a.mail||[];S.msrv=new Set(a.mail.map(m=>m&&m.id));delete a.bench;
  {const seen=new Set();a.gear=a.gear.filter(g=>g&&g.t&&TN[g.t]);a.gear.forEach(g=>{if(!g.u||seen.has(g.u))g.u=uid36('g');seen.add(g.u);if(g.g==null)g.g=0;if(g.p==null)g.p=0;if(g.t==='n'){if(!NG_OPT[g.o])g.o='def';if(g.r==null)g.r=Math.random();ngFill(g);}if(g.t==='b'){if(!BELL[g.k])g.k='prod';if(g.r==null)g.r=Math.random();}});}
  a.gsp=a.gsp||{};a.gsp.s1=a.gsp.s1||[];a.gsp.s2=a.gsp.s2||[];a.vil=a.vil||null;
  a.slots.concat(a.gsp.s1,a.gsp.s2,(a.vil&&a.vil.pets)||[]).forEach(p=>{if(!p)return;p.eq=Object.assign({w:null,a:null,s:null,n:null,b:null},p.eq||{});if(!p.g){p.g=newGauge();p.gT=newGauge();}p.gT=p.gT||newGauge();p.star=p.star||0;p.acc=p.acc||{roll:0,low:0};if(p.aff==null)p.aff=10;delete p.el;delete p.elT;delete p.lock;if(!FORMS[p.no]){p.no=0;p.st=1;}});
@@ -2532,7 +2548,7 @@ async function loadAccount(uid){
  if(MODE==='player'){tickAll();try{dgSettle();}catch(e){}render();save();
   arenaKey=null;PV.list=null;PV.logs=null;PV.loaded=false;syncArena();
   {const st=attCheck();if(st){save();render();attModal(true);}passLoad();}
-  try{if(typeof giftStart==='function'&&MODE==='player')giftStart();}catch(e){}try{if(typeof gmFeedListen==='function')setTimeout(gmFeedListen,3000);}catch(e){}if(unsubMe)unsubMe();unsubMe=db.doc('accounts/'+uid).onSnapshot(s=>{if(!s.exists||!acc||s.metadata&&s.metadata.hasPendingWrites)return;const r=s.data();if(MODE==='player'&&r.sess&&r.sess!==SESS){if(!S.kicked){S.kicked=true;acc=normAcc(r);acc.uid=uid;vilInit();render();kickModal();}return;}if((r.rev||0)>(acc.rev||0)){if(r.banned){toast('정지된 계정이에요.');return logout();}const before=(acc.mail||[]).length;acc=normAcc(r);acc.uid=uid;vilInit();tickAll();render();if(acc.mail.length>before){SFX.play('egg');toast('우편이 도착했어요! 우편함을 확인해 주세요.');}else toast('계정 정보가 새로 바뀌었어요.');}},()=>{});}
+  try{if(typeof giftStart==='function'&&MODE==='player')giftStart();}catch(e){}try{if(typeof gmFeedListen==='function')setTimeout(gmFeedListen,3000);}catch(e){}if(unsubMe)unsubMe();unsubMe=db.doc('accounts/'+uid).onSnapshot(s=>{if(!s.exists||!acc||s.metadata&&s.metadata.hasPendingWrites)return;const r=s.data();if(MODE==='player'&&r.sess&&r.sess!==SESS){if(!S.kicked){S.kicked=true;acc=normAcc(r);acc.uid=uid;vilInit();render();kickModal();}return;}if((r.rev||0)>(acc.rev||0)){if(r.banned){toast('정지된 계정이에요.');return logout();}const before=(acc.mail||[]).length;acc=normAcc(r);acc.uid=uid;vilInit();tickAll();render();if(acc.mail.length>before){SFX.play('egg');toast('우편이 도착했어요! 우편함을 확인해 주세요.');}else toast('계정 정보가 새로 바뀌었어요.');}else if(MODE==='player')mailSnap(r.mail||[]);},()=>{});}
  else{render();if(isAdmin()){AD.loadList();setTimeout(spAuto,2000);setTimeout(()=>{try{rjSettle();}catch(e){}},4000);setTimeout(()=>{try{jpSettle();}catch(e){}},6000);}}
 }
 async function logout(){if(unsubMe){unsubMe();unsubMe=null;}acc=null;AS.tgt=null;AS.list=null;try{await HS.signOut();}catch(e){}render();}
@@ -3126,7 +3142,7 @@ const AD={
  medalSet(){return AD.medalSave(+document.getElementById('xMedal').value||0,'설정');},
  medalReset(){return AD.medalSave(100,'초기화');},
 
- async sendOne(){const m=readMail('mU');if(!m.title)return toast('제목을 적어 주세요.');const mm=stampMail(Object.assign(m,{from:'운영자'}));await db.doc('accounts/'+AS.tgt.uid).pushMail(mm);log(AS.tgt.id+': 우편 "'+m.title+'" '+(mailParts(m).join(', ')||'(보상 없음)'));toast('우편을 보냈어요.');await AD.loadList();},
+ async sendOne(){const m=readMail('mU');if(!m.title)return toast('제목을 적어 주세요.');const mm=stampMail(Object.assign(m,{from:'운영자'}));const T0=AS.tgt;let wn='';try{await db.doc('accounts/'+T0.uid).pushMail(mm);}catch(e){return toast('우편을 못 보냈어요: '+(e&&(e.code||e.message)||e));}try{const ck=await db.doc('accounts/'+T0.uid).get(),L=(ck.exists&&ck.data().mail)||[];if(!L.some(x=>x&&x.id===mm.id))wn=('⚠ 보냈는데 우편함에서 확인이 안 돼요. 유저가 동시에 저장했을 수 있어요. 다시 보내 주세요.');}catch(e){}const dup=(AS.list||[]).filter(a=>String(a.id||'').toLowerCase()===String(T0.id||'').toLowerCase());if(dup.length>1)wn=('⚠ 아이디 「'+T0.id+'」 계정 문서가 '+dup.length+'개 있어요. 유저가 쓰는 쪽(uid)에 보냈는지 확인해 주세요.');log(AS.tgt.id+': 우편 "'+m.title+'" '+(mailParts(m).join(', ')||'(보상 없음)'));toast(wn||'우편을 보냈어요.');await AD.loadList();},
  sendAll(){const m=readMail('mA');if(!m.title)return toast('제목을 적어 주세요.');const adm=document.getElementById('mAadm').checked;
   confirmBox('전체 우편','"'+m.title+'" — '+(mailParts(m).join(', ')||'보상 없음')+'\n모든 '+(adm?'계정':'플레이어')+'에게 보낼까요?',async()=>{if(!AS.list)await AD.loadList();const tg=AS.list.filter(a=>!a.banned&&(adm||a.role==='player'));let ok=0,fail=0;
    for(const a of tg){try{await db.doc('accounts/'+a.uid).pushMail(stampMail(Object.assign({},m,{from:'운영자'})));ok++;}catch(e){fail++;}}
