@@ -9306,7 +9306,7 @@ const IS_LINES={
 const IS_HELLO=['안녕, {나}!','어, {나} 왔구나!','{나}, 좋은 하루!'];
 /* 주머니 아이템 (아이콘 시트 · 칸 번호) */
 const IS_ITEM={weed:{n:'잡초',s:'is_icon_mat2',i:0},branch:{n:'나뭇가지',s:'is_icon_mat1',i:3},clam:{n:'바지락 껍데기',s:'is_icon_mat2',i:2},conch:{n:'소라 껍데기',s:'is_icon_mat2',i:3},scallop:{n:'가리비 껍데기',s:'is_icon_mat2',i:4}};
-function isleOpen(){return MODE==='player'&&!!acc&&(TEST||(typeof centerLv==='function'&&centerLv()>=(typeof isCfg==='function'?isCfg().open:3)));}
+function isleOpen(){return MODE==='player'&&!!acc&&(TEST||((isCfg().on||acc.role==='main'||acc.role==='sub')&&(typeof centerLv==='function'&&centerLv()>=(typeof isCfg==='function'?isCfg().open:3))));}
 function isleResN(){const c=typeof centerLv==='function'?centerLv():3;return c>=6?10:c>=5?6:c>=4?4:2;}
 function isHash(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
 function isRng(seed){let a=seed>>>0||1;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -9327,6 +9327,7 @@ const isPun=p=>{p=Math.max(0,Math.floor(p||0));const n=Math.floor(p/100),j=Math.
 const isleName=()=>{const d=ISLE.doc;return d&&d.name?d.name+d.suf:'이름 없는 섬';};
 /* ----- 화면 ----- */
 function vIsle(){
+ if(!isleOpen()&&!TEST&&!isCfg().on&&!(acc&&(acc.role==='main'||acc.role==='sub')))return '<section class="card"><h2>아랫마을 섬살이</h2><p class="muted">아직 준비 중이에요. 곧 열려요!</p></section>';
  if(!isleOpen())return '<section class="card"><h2>아랫마을 섬살이</h2><p class="muted">마을 중심부를 3단계로 올리면 섬으로 건너갈 수 있어요.</p><button class="btn" data-view="village">마을로</button></section>';
  if(JM_MOBILE())return '<section class="card"><h2>아랫마을 섬살이</h2><p class="warn">섬살이는 PC 웹에서만 할 수 있어요. 키보드로 걸어 다니는 3D 화면이라 모바일은 아직 지원하지 않아요.</p><button class="btn" data-view="village">마을로</button></section>';
  if(!ISLE.open&&!ISLE.err)setTimeout(isleEnter,0);
@@ -10213,7 +10214,7 @@ function isGiftPanel(v){const d=ISLE.doc,K=Object.keys(d.pk).filter(k=>{const it
 try{const g=ADM_GROUPS.find(x=>x[0]==='cont');g[3].push(['islecfg','아랫마을 섬살이']);}catch(e){}
 const ISA={uid:'',doc:null,busy:0};
 function isleAdmH(){const c=isCfg(),L=(AS.list||[]).slice().sort((a,b)=>String(a.nick||a.id).localeCompare(String(b.nick||b.id)));let h='<div class="card adm"><h2>아랫마을 섬살이</h2><p class="muted">섬 기록은 accounts와 따로 isle/{uid} 문서에 있어요. 섬에서 받은 환수코인은 코인 기록에 화면 이름 「섬살이」로 남아요.</p>';
- h+='<h3>설정</h3><div class="row" style="flex-wrap:wrap;gap:8px">'+[['rate','환전: 환수코인 1개 = 엽전 (푼, 10000푼=100냥)',c.rate],['cap','하루 환전 최대 코인',c.cap],['pk0','천도복숭아 최소 코인',c.pk[0]],['pk1','천도복숭아 최대 코인',c.pk[1]],['gl0','빛나는 땅 최소 코인',c.gl[0]],['gl1','빛나는 땅 최대 코인',c.gl[1]],['open','입장 중심부 단계',c.open]].map(([k,n,v])=>'<label class="f" style="flex:1 1 200px">'+n+'<input type="number" id="isa_'+k+'" value="'+v+'"'+(isMain()?'':' disabled')+'></label>').join('')+'</div>'+
+ h+='<h3>설정</h3><label class="f" style="display:flex;align-items:center;gap:8px;flex-direction:row;margin:4px 0 8px"><input type="checkbox" id="isa_on"'+(c.on?' checked':'')+(isMain()?'':' disabled')+'> <b>유저에게 열기</b> <small class="muted">(끄면 운영자 계정만 들어갈 수 있어요 · 저장 버튼을 눌러야 반영)</small></label><div class="row" style="flex-wrap:wrap;gap:8px">'+[['rate','환전: 환수코인 1개 = 엽전 (푼, 10000푼=100냥)',c.rate],['cap','하루 환전 최대 코인',c.cap],['pk0','천도복숭아 최소 코인',c.pk[0]],['pk1','천도복숭아 최대 코인',c.pk[1]],['gl0','빛나는 땅 최소 코인',c.gl[0]],['gl1','빛나는 땅 최대 코인',c.gl[1]],['open','입장 중심부 단계',c.open]].map(([k,n,v])=>'<label class="f" style="flex:1 1 200px">'+n+'<input type="number" id="isa_'+k+'" value="'+v+'"'+(isMain()?'':' disabled')+'></label>').join('')+'</div>'+
   (isMain()?'<button class="btn sm" data-isa="cfg">설정 저장</button> <span class="muted">천도복숭아를 3~10으로 두면 3~5개 60% · 6~8개 30% · 9~10개 10%로 나와요.</span>':'<p class="muted">설정은 메인 운영자만 바꿀 수 있어요.</p>');
  h+='<h3>섬 보기</h3><div class="row" style="gap:8px;flex-wrap:wrap"><select id="isa_uid">'+L.map(a=>'<option value="'+a.uid+'"'+(a.uid===ISA.uid?' selected':'')+'>'+esc(a.nick||a.id)+' ('+esc(a.id||'')+')</option>').join('')+'</select><button class="btn sm" data-isa="load">섬 불러오기</button></div>';
  const d=ISA.doc;if(ISA.uid&&ISA.busy)h+='<p class="muted">불러오는 중…</p>';
@@ -10236,7 +10237,7 @@ function isleAdmH(){const c=isCfg(),L=(AS.list||[]).slice().sort((a,b)=>String(a
  h+=isCosAdmH();setTimeout(isCosAdmDraw,0);
  return h+'</div>';}
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-isa]');if(!b||MODE!=='admin')return;const k=b.dataset.isa,v=id=>(document.getElementById('isa_'+id)||{}).value;
- if(k==='cfg'){if(!isMain())return;const n=x=>Math.max(0,Math.floor(+v(x)||0));cfg.isle=Object.assign({},cfg.isle||{},{rate:Math.max(100,n('rate')),cap:n('cap'),pk:[n('pk0'),Math.max(n('pk0'),n('pk1'))],gl:[n('gl0'),Math.max(n('gl0'),n('gl1'))],open:Math.max(1,Math.min(6,n('open')||3))});await saveGlobal('섬살이 설정 변경');render();}
+ if(k==='cfg'){if(!isMain())return;const n=x=>Math.max(0,Math.floor(+v(x)||0));cfg.isle=Object.assign({},cfg.isle||{},{rate:Math.max(100,n('rate')),cap:n('cap'),pk:[n('pk0'),Math.max(n('pk0'),n('pk1'))],gl:[n('gl0'),Math.max(n('gl0'),n('gl1'))],open:Math.max(1,Math.min(6,n('open')||3)),on:!!(document.getElementById('isa_on')||{}).checked});await saveGlobal('섬살이 '+(cfg.isle.on?'열림':'닫힘')+' · 설정 변경');render();}
  if(k==='bk'&&ISA.uid){const L=[];for(let i=0;i<7;i++){try{const s=await db.doc('islebk/'+ISA.uid+'_'+i).get();if(s.exists)L.push(s.data());}catch(e){}}ISA.bk=L.sort((a,b)=>b.t-a.t);render();}
  if(k==='bkr'&&ISA.bk&&isMain()){const B=ISA.bk[+b.dataset.i],uid=ISA.uid;if(!B)return;confirmBox('섬 되돌리기',B.day+' 백업으로 되돌릴까요? 그 뒤에 한 것은 사라져요. 유저가 섬 밖에 있을 때 해 주세요.',async()=>{try{const d=JSON.parse(B.data);d.sess=null;await db.doc('isle/'+uid).set(d);log('섬살이 백업 복구 '+uid+' '+B.day);ISA.doc=d;toast('되돌렸어요.');}catch(err){toast('실패: '+(err.message||err));}render();});}
  if(k==='load'){ISA.uid=v('uid');ISA.doc=null;ISA.bk=null;ISA.busy=1;render();try{const s=await db.doc('isle/'+ISA.uid).get();ISA.doc=s.exists?s.data():null;}catch(err){toast('불러오지 못했어요: '+(err.message||err));}ISA.busy=0;render();}
