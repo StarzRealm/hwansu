@@ -4331,3 +4331,7 @@ img.a7-baek{background-image:url(i/aura/aura_baek_f.png?a2),url(i/aura/aura_baek
 .stagebox .aura7.c{width:300px;height:300px;margin-left:-150px;bottom:40px;z-index:2;opacity:.9}
 .stagebox.explore .aura7.c{z-index:3}
 @media (max-width:640px){.stagebox .aura7.p{width:340px;height:340px;margin-left:-170px;bottom:-4px}.stagebox .aura7.c{width:232px;height:232px;margin-left:-116px;bottom:30px}}
+
+/* v320 마을 안 섬살이 입구 */
+.vtool .btn.visle{background:linear-gradient(#3f7fa3,#25536f);color:#fff8e6;border-color:#c9a76a}
+.vtool .btn.visle:hover{filter:brightness(1.1)}
