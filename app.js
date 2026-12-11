@@ -478,19 +478,19 @@ const ITEMS={
  sec_tower:{n:'탑재도전비서',p:20,img:'i/sec_tower.gif',cat:'성장',d:'구천탑 도전 기회 +1 (주 1회 구매)',weekly:1},
  sec_pvp:{n:'대전재도전비서',p:10,img:'i/sec_pvp.gif',cat:'성장',d:'대전 1회 추가 도전',daily:2},
  sec_boss:{n:'토벌재도전비서',p:15,img:'i/sec_boss.gif',cat:'성장',d:'오늘 월드보스 공격 횟수 +1',daily:1},
- egg_n:{n:'환수 알',p:0,img:'h/00.gif',cat:'알',d:'빈 슬롯이 생기면 부화시킬 수 있어요'},
- egg_g1:{n:'우주비행사알',p:0,img:'h/s1-00.gif',cat:'알',d:'스타즈렐름 등급 알. 휴먼·컴패니언 유체 중 하나로 깨어나요'},
- egg_g2:{n:'치이카와알',p:0,img:'h/s2-00.gif',cat:'알',d:'스타즈렐름 등급 알. 치이카와유체로 깨어나요'},
- egg_g5:{n:'북두성알',p:0,img:'h/s05-00.gif',cat:'알',d:'손님 등급 북두칠성 시리즈 알. 별빛유체로 깨어나 주속성에 따라 일곱 별 중 하나가 돼요'},
- egg_g6:{n:'아케이드알',p:0,img:'h/s06-00.gif',cat:'알',d:'스타즈렐름 등급 렐름 아케이드 시리즈 알. 히어로·악당 유체 중 하나로 깨어나 오락실 속 렐름원이 돼요'},
- egg_g4:{n:'타로환수알',p:0,img:'h/s04-00.gif',cat:'알',d:'스타즈렐름 등급 타로 시리즈 알. 별빛타로냥으로 깨어나 타로 카드 속 환수 중 하나가 돼요'},
- egg_g3:{n:'구름알',p:0,img:'h/s03-00.gif',cat:'알',d:'팔괘운 등급 알. 팔괘구름유체로 깨어나 여덟 괘의 구름 환수 중 하나가 돼요'},
- egg_x:{n:'성탄알',p:0,img:'h/221.gif',cat:'알',d:'크리스마스 한정 알'},
- egg_yy:{n:'음양알',p:0,img:'h/146.gif',cat:'알',d:'상위 알'},
+ egg_n:{n:'환수 알',p:0,img:'h/00.webp',cat:'알',d:'빈 슬롯이 생기면 부화시킬 수 있어요'},
+ egg_g1:{n:'우주비행사알',p:0,img:'h/s1-00.webp',cat:'알',d:'스타즈렐름 등급 알. 휴먼·컴패니언 유체 중 하나로 깨어나요'},
+ egg_g2:{n:'치이카와알',p:0,img:'h/s2-00.webp',cat:'알',d:'스타즈렐름 등급 알. 치이카와유체로 깨어나요'},
+ egg_g5:{n:'북두성알',p:0,img:'h/s05-00.webp',cat:'알',d:'손님 등급 북두칠성 시리즈 알. 별빛유체로 깨어나 주속성에 따라 일곱 별 중 하나가 돼요'},
+ egg_g6:{n:'아케이드알',p:0,img:'h/s06-00.webp',cat:'알',d:'스타즈렐름 등급 렐름 아케이드 시리즈 알. 히어로·악당 유체 중 하나로 깨어나 오락실 속 렐름원이 돼요'},
+ egg_g4:{n:'타로환수알',p:0,img:'h/s04-00.webp',cat:'알',d:'스타즈렐름 등급 타로 시리즈 알. 별빛타로냥으로 깨어나 타로 카드 속 환수 중 하나가 돼요'},
+ egg_g3:{n:'구름알',p:0,img:'h/s03-00.webp',cat:'알',d:'팔괘운 등급 알. 팔괘구름유체로 깨어나 여덟 괘의 구름 환수 중 하나가 돼요'},
+ egg_x:{n:'성탄알',p:0,img:'h/221.webp',cat:'알',d:'크리스마스 한정 알'},
+ egg_yy:{n:'음양알',p:0,img:'h/146.webp',cat:'알',d:'상위 알'},
  egg_dk:{n:'도깨비알',p:0,img:'h/282.png',cat:'알',d:'도깨비 계통 환수가 깨어나는 알 (도깨비 야행에서 얻어요)'},
- egg_zd:{n:'십이지수비대알',p:0,img:'h/409.gif',cat:'알',d:'십이지 수비대가 깨어나는 알 · 3단계로 갈 때 12띠 중 하나가 정해져요'},
- egg_tal:{n:'탈알',p:0,img:'h/545.gif',cat:'알',d:'조선의 탈과 무속 환수가 깨어나는 알 (주간 알 뽑기)'},
- egg_sj:{n:'삼재알',p:0,img:'h/483.gif',cat:'알',d:'천·지·인 삼재 환수가 깨어나는 알 (마인크래프트 콘텐츠 보상)'},
+ egg_zd:{n:'십이지수비대알',p:0,img:'h/409.webp',cat:'알',d:'십이지 수비대가 깨어나는 알 · 3단계로 갈 때 12띠 중 하나가 정해져요'},
+ egg_tal:{n:'탈알',p:0,img:'h/545.webp',cat:'알',d:'조선의 탈과 무속 환수가 깨어나는 알 (주간 알 뽑기)'},
+ egg_sj:{n:'삼재알',p:0,img:'h/483.webp',cat:'알',d:'천·지·인 삼재 환수가 깨어나는 알 (마인크래프트 콘텐츠 보상)'},
  trial_tix:{n:'시련 입장권',p:0,img:'t/trial/ui_trial_ticket.png',cat:'기타',d:'시련의탑 입장권 (시련 상점에서 환수코인으로 사요)'},
  trial_tok:{n:'시련의 증표',p:0,img:'t/trial/ui_trial_token.png',cat:'보상',d:'시련의탑 특별 보상 · 시련 상점에서 십이지수비대알로 바꿔요'},
  tr_ess:{n:'신수의 정수',p:0,img:'i/sinsu_essence.png',cat:'보상',d:'극·멸 신수 초월 재료 (중심부 6단계 제작소에서 만들 수 있어요 · 준비 중)',admin:1},
@@ -551,7 +551,10 @@ const now=()=>Date.now()+((acc&&acc.offset)||0);
 const dayKey=t=>new Date(t+9*H-6*H).toISOString().slice(0,10);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Math.round(n).toLocaleString('ko-KR');
-const img=no=>isYs(no)?'yg/ys/'+YS_ID[no]+'.png?'+IMG_V:isGuest(no)?'h/'+gidOf(no)+'.gif?'+IMG_V:isDk(no)?'h/'+no+'.png?'+IMG_V:isTr(no)?'h/'+dexNo(no)+'.gif?'+IMG_V:(isZd(no)||isSj(no)||isTal(no))?'h/'+no+'.gif?'+IMG_V:'h/'+String(no).padStart(2,'0')+'.gif';
+/* v317 용량 줄이기: 큰 배경 그림은 WebP로 바꿨어요. WP()는 바뀐 그림이면 주소 끝을 .webp로 바꿔 줘요 (목록에 없으면 그대로) */
+const WPS=new Set(["bg", "i/dg/dg_banner", "i/dg/dg_bs_g5", "i/dg/dg_bs_k5", "i/dg/dg_bs_m15", "i/dg/dg_bs_m17", "i/dg/dg_bs_m18", "i/dg/dg_bs_m19", "i/dg/dg_bs_m20", "i/dg/dg_bs_x5", "i/dg/dg_cw_buk", "i/dg/dg_cw_ev_cheongeun", "i/dg/dg_cw_ev_hwago", "i/dg/dg_cw_ev_ilwol", "i/dg/dg_cw_ev_meokgu", "i/dg/dg_cw_ev_samul", "i/dg/dg_cw_ev_sumuk", "i/dg/dg_cw_ev_taesan", "i/dg/dg_cw_hori", "i/dg/dg_enter_bg", "i/dg/dg_g5", "i/dg/dg_h1", "i/dg/dg_k5", "i/dg/dg_logo", "i/dg/dg_m15", "i/dg/dg_m17", "i/dg/dg_m18", "i/dg/dg_m19", "i/dg/dg_m20", "i/dg/dg_x5", "i/fx_fail", "i/fx_transcend", "i/gm/ui/pb_gm", "i/gsp_s03", "i/gsp_s04", "i/gsp_s05", "i/gsp_s06", "i/gsp_s1", "i/gsp_s2", "i/gsp_sx", "i/hd/podium_1", "i/hd/podium_2", "i/hd/podium_3", "i/kb/kb_banner", "i/kb/kb_bg1", "i/kb/kb_bg2", "i/kr/kr_bg1", "i/kr/kr_bg2", "i/kr/kr_bg3", "i/kr/kr_bg4", "i/kr/kr_bg5", "i/kr/kr_enter_bg", "i/lt/lt_banner", "i/sj/bg_l", "i/sj/bg_p", "i/sj/panel", "i/sky/sky_bg_m", "i/sky/sky_pop", "i/sup/coins_l", "i/sup/coins_m", "i/sup/coins_s", "i/sup/egg_yy", "i/sup/pass", "i/sup/set_challenge", "i/sup/set_errand", "i/sup/set_forge", "i/sup/set_grow", "i/sup/starter", "i/tag_guest", "i/yb_bg", "jm/jm_bg", "jm/jm_fish_bg", "jm/jm_garden_bg", "jm/jm_gift_panel", "jm/jm_onsen_bg1", "jm/jm_onsen_bg2", "jm/jm_tut_1", "jm/jm_tut_2", "pr/pr_bet_board", "pr/pr_exchange_panel", "pr/pr_lobby", "pr/pr_race_bg", "pr/pr_sd_bg", "t/trial/trial_card_earth", "t/trial/trial_card_fire", "t/trial/trial_card_metal", "t/trial/trial_card_water", "t/trial/trial_card_wood", "t/trial/trial_card_yang", "t/trial/trial_card_yin", "t/trial/ui_trial_banner", "t/trial/ui_trial_board", "t/trial/ui_trial_plaque", "t/trial/ui_trial_shop", "t/tw_bg04", "t/tw_bg09", "t/tw_bg10", "t/ui_tw_banner", "title", "tk/tk_fog_a", "tk/tk_fog_b", "tk/tk_frame", "x/deco_aurora", "x/deco_wreath_9slice", "x/x_banner", "x/x_bg1", "x/x_bg4"]);
+function WP(u){const m=/^([^?]+)\.(png|jpg)(\?.*)?$/.exec(u||'');return m&&WPS.has(m[1])?m[1]+'.webp'+(m[3]||''):u;}
+const img=no=>isYs(no)?'yg/ys/'+YS_ID[no]+'.png?'+IMG_V:isGuest(no)?'h/'+gidOf(no)+'.webp?'+IMG_V:isDk(no)?'h/'+no+'.png?'+IMG_V:isTr(no)?'h/'+dexNo(no)+'.webp?'+IMG_V:(isZd(no)||isSj(no)||isTal(no))?'h/'+no+'.webp?'+IMG_V:'h/'+String(no).padStart(2,'0')+'.webp';
 const isAdmin=()=>acc&&(acc.role==='main'||acc.role==='sub');
 const isMain=()=>acc&&acc.role==='main';
 function toast(m){if(typeof SFX!=='undefined'&&/(없어요|부족|아니에요|이미 |할 수 없|다 했|다 썼|수련 중이|자는 중|아직|불러요|못했|아프지|없는|더 살 수|형식이)/.test(m))SFX.nopeMaybe();const l=document.createElement('div');l.className='toast';l.textContent=m;document.body.appendChild(l);setTimeout(()=>l.remove(),2600);}
@@ -636,7 +639,7 @@ function enNow(p){return p&&p.restAt?restEn(p):(p?p.en:0);}
 function enUse(p,n){if(p.restAt){p.en=Math.max(0,restEn(p)-n);p.enAt=now();}else p.en-=n;}
 function restOut(p,regen){const d=Math.max(0,now()-(p.restAt||now()));if(regen)p.en=restEn(p);['ts','sleep','fix','fixS','sick','lastPat'].forEach(k=>{if(typeof p[k]==='number'&&p[k])p[k]+=d;});delete p.restAt;delete p.enAt;}
 function moveBlock(p){if(!p)return '';if(p.train)return '수련 중인 환수는 옮길 수 없어요.';if(p.errand)return '심부름 중인 환수는 옮길 수 없어요.';if(p.result||p.errandResult)return '먼저 결과를 확인해 주세요.';if(p.sick!=null)return '아픈 환수는 옮길 수 없어요. 먼저 치료해 주세요.';return '';}
-const GSP_MAX=30,GSP={s1:{no:'01',n:'우주비행사 정거장',bg:'i/gsp_s1.jpg',c:'#2a4a9a'},s2:{no:'02',n:'말랑 친구들의 방',bg:'i/gsp_s2.jpg',c:'#d0608a'},s03:{no:'03',n:'팔괘운 구름정원',bg:'i/gsp_s03.jpg',c:'#5a8ab0'},s04:{no:'04',n:'타로 별빛 살롱',bg:'i/gsp_s04.jpg',c:'#4a2a6a'},s05:{no:'05',n:'북두칠성 별의 정원',bg:'i/gsp_s05.jpg',c:'#26306a'},s06:{no:'06',n:'렐름 아케이드 오락실',bg:'i/gsp_s06.jpg',c:'#4a2a7a'},sx:{no:'🎄',n:'선계 성탄 마을',bg:'i/gsp_sx.jpg',c:'#1e5a3a',ev:1}};
+const GSP_MAX=30,GSP={s1:{no:'01',n:'우주비행사 정거장',bg:'i/gsp_s1.webp',c:'#2a4a9a'},s2:{no:'02',n:'말랑 친구들의 방',bg:'i/gsp_s2.webp',c:'#d0608a'},s03:{no:'03',n:'팔괘운 구름정원',bg:'i/gsp_s03.webp',c:'#5a8ab0'},s04:{no:'04',n:'타로 별빛 살롱',bg:'i/gsp_s04.webp',c:'#4a2a6a'},s05:{no:'05',n:'북두칠성 별의 정원',bg:'i/gsp_s05.webp',c:'#26306a'},s06:{no:'06',n:'렐름 아케이드 오락실',bg:'i/gsp_s06.webp',c:'#4a2a7a'},sx:{no:'🎄',n:'선계 성탄 마을',bg:'i/gsp_sx.webp',c:'#1e5a3a',ev:1}};
 function curePet(p){p.sick=null;['hu','th','cl'].forEach(k=>{p[k]=Math.max(p[k]||0,30);});p.aff=Math.max(p.aff,10);}
 function slotPrice(){return SLOT_PRICE[acc.slots.length]||0;}
 function addSlot(){if(acc.slots.length>=MAX_SLOTS)return false;acc.slots.push(null);acc.notice=acc.notice||[];while(acc.notice.length<acc.slots.length)acc.notice.push(null);return true;}
@@ -842,7 +845,7 @@ function hasGuest(){return Object.keys(acc.dex||{}).some(k=>isGuest(+k)||isXmasN
 function vGuest(){const sr=S.gsr||'s1',G=GSP[sr],L=gspOf(sr);
  const inSlot=acc.slots.map((q,i)=>q&&spSer(q.no)===sr?'<div class="gsl"><img class="px" src="'+img(q.no)+'" alt=""><span><b>'+esc(NAMES[q.no])+'</b><small>슬롯 '+(i+1)+' · '+stN(q)+' · Lv '+q.lv+'</small></span><button class="btn sm teal" data-gsend="'+i+'" '+(L.length>=GSP_MAX?'disabled':'')+'>'+(L.length>=GSP_MAX?'공간이 가득 찼어요':'공간으로 보내기')+'</button></div>':'').join('');
  return '<div class="tmode">'+Object.keys(GSP).map(k=>'<button class="'+(sr===k?'on':'')+'" data-gsr="'+k+'"><b class="gspno">'+GSP[k].no+'</b>'+GSP[k].n+' ('+gspOf(k).length+'/'+GSP_MAX+')</button>').join('')+'</div>'+
-  '<div class="groom gr-'+sr+(S.gArr||L.some(q=>q.gx!=null)?' gfree':'')+'" style="background-image:url('+G.bg+'?'+IMG_V+')"><div class="grh">'+(sr==='sx'?'<span class="xtag">EVENT</span>':'<img src="i/tag_'+(sr==='s03'?'palgwae':sr==='s05'?'bukdu':'starz')+'.png?'+IMG_V+'" alt="GUEST" class="guestb" onerror="'+(sr==='s03'?"this.onerror=null;this.src='i/tag_guest.png'":GTAG_FB)+'">')+'<b class="serif"><span class="gspno2">'+G.no+'</span>'+G.n+'</b><span class="chip">'+L.length+' / '+GSP_MAX+'</span>'+(sr==='sx'&&typeof decoOwn==='function'&&(decoOwn('fr_wreath')||decoOwn('fx_snow'))?'<button class="btn sm soft grdeco" data-decoopen="1">꾸미기</button>':'')+(L.length?'<button class="btn sm '+(S.gArr?'teal':'soft')+' grarr" data-garr="1">'+(S.gArr?'✔ 배치 완료':'✥ 자리 옮기기')+'</button>'+(S.gArr&&L.some(q=>q.gx!=null)?'<button class="btn sm soft" data-greset="'+sr+'">자리 초기화</button>':''):'')+'<small>'+(S.gArr?'환수를 끌어서 원하는 곳에 놓아 주세요 · 다 옮기면 [배치 완료]':(sr==='sx'?'성탄알 환수 전용 공간':(sr==='s03'?'팔괘운':sr==='s05'?'북두칠성':'스타즈렐름')+' 환수 전용 공간')+' · 상태가 줄지 않아요 · 눌러서 성장 슬롯으로 데려가기')+'</small></div><div class="grpets'+(S.gArr?' arr':'')+(L.some(q=>q.gx!=null)?' hasfree':'')+'">'+
+  '<div class="groom gr-'+sr+(S.gArr||L.some(q=>q.gx!=null)?' gfree':'')+'" style="background-image:url('+G.bg+'?'+IMG_V+')"><div class="grh">'+(sr==='sx'?'<span class="xtag">EVENT</span>':'<img src="i/tag_'+(sr==='s03'?'palgwae':sr==='s05'?'bukdu':'starz')+'.png?'+IMG_V+'" alt="GUEST" class="guestb" onerror="'+(sr==='s03'?"this.onerror=null;this.src='i/tag_guest.webp'":GTAG_FB)+'">')+'<b class="serif"><span class="gspno2">'+G.no+'</span>'+G.n+'</b><span class="chip">'+L.length+' / '+GSP_MAX+'</span>'+(sr==='sx'&&typeof decoOwn==='function'&&(decoOwn('fr_wreath')||decoOwn('fx_snow'))?'<button class="btn sm soft grdeco" data-decoopen="1">꾸미기</button>':'')+(L.length?'<button class="btn sm '+(S.gArr?'teal':'soft')+' grarr" data-garr="1">'+(S.gArr?'✔ 배치 완료':'✥ 자리 옮기기')+'</button>'+(S.gArr&&L.some(q=>q.gx!=null)?'<button class="btn sm soft" data-greset="'+sr+'">자리 초기화</button>':''):'')+'<small>'+(S.gArr?'환수를 끌어서 원하는 곳에 놓아 주세요 · 다 옮기면 [배치 완료]':(sr==='sx'?'성탄알 환수 전용 공간':(sr==='s03'?'팔괘운':sr==='s05'?'북두칠성':'스타즈렐름')+' 환수 전용 공간')+' · 상태가 줄지 않아요 · 눌러서 성장 슬롯으로 데려가기')+'</small></div><div class="grpets'+(S.gArr?' arr':'')+(L.some(q=>q.gx!=null)?' hasfree':'')+'">'+
   (L.length?(L.some(q=>q.gx!=null)&&L.forEach((q,k)=>{if(q.gx==null){q.gx=12+(k%7)*12.6;q.gy=72+Math.floor(k/7)%2*14;}}),L).map((q,k)=>'<button class="grp'+(q.gx!=null?' free':'')+'" data-gsp="'+sr+':'+k+'" style="animation-delay:-'+(k*0.37%3).toFixed(2)+'s'+(q.gx!=null?';left:'+q.gx+'%;top:'+q.gy+'%;z-index:'+(10+Math.round(q.gy)):'')+'"><img class="px" src="'+img(q.no)+'" alt=""><span class="bn">'+esc(NAMES[q.no])+'<small>'+stN(q)+' · Lv '+q.lv+'</small></span></button>').join(''):'<p class="grempty">아직 이 공간에 있는 환수가 없어요.</p>')+'</div></div>'+
   '<div class="card"><h2>성장 슬롯의 '+G.n+' 환수</h2>'+(inSlot||'<p class="muted">성장 슬롯에 '+(sr==='sx'?'성탄알 환수가':'이 시리즈의 스타즈렐름 환수가')+' 없어요.</p>')+'</div>'+(sr==='sx'?xmShowcase():'');}
 /* 선계 성탄 마을: 성탄알 도감 진열장 (획득하면 불이 들어와요) */
@@ -1004,12 +1007,12 @@ function susMenu(){const L=document.getElementById('layer');L.innerHTML='<div cl
 
 /* ================= 우편함 ================= */
 function mailParts(m){const a=[];if(m.coins)a.push('환수코인 '+fmt(m.coins));if(m.evc)a.push('이벤트 코인 '+fmt(m.evc));if(m.eggs)a.push('환수 알 ×'+m.eggs);if(m.yyEggs)a.push('음양알 ×'+m.yyEggs);Object.entries(m.items||{}).forEach(([k,n])=>{if(ITEMS[k]&&n>0)a.push(ITEMS[k].n+' ×'+n);});(m.gear||[]).forEach(g=>a.push(GN[g.g]+' '+(g.t==='n'?(g.o&&NG_OPT[g.o]?NG_OPT[g.o].n+'의 ':'')+'노리개':TN[g.t])+' +'+g.p));(m.pets||[]).forEach(pt=>{if(NAMES[pt.no])a.push('환수 '+NAMES[pt.no]+' Lv.'+pt.lv);});return a;}
-function mailIcons(m){let h='';if(m.coins)h+='<span class="mchip"><img class="px" src="i/ui/icon_coin.png" alt="">'+fmt(m.coins)+'</span>';if(m.evc)h+='<span class="mchip"><img class="px" src="i/ev_coin.png" alt="">이벤트 코인 '+fmt(m.evc)+'</span>';if(m.eggs)h+='<span class="mchip"><img class="px" src="h/00.gif" alt="">환수 알 ×'+m.eggs+'</span>';if(m.yyEggs)h+='<span class="mchip"><img class="px" src="h/146.gif" alt="">음양알 ×'+m.yyEggs+'</span>';Object.entries(m.items||{}).forEach(([k,n])=>{if(ITEMS[k]&&n>0)h+='<span class="mchip"><img class="px" src="'+ITEMS[k].img+'" alt="">'+esc(ITEMS[k].n)+' ×'+n+'</span>';});(m.gear||[]).forEach(g=>{h+='<span class="mchip"><img class="px" src="'+(g.t==='n'?(g.o&&NG_OPT[g.o]?gearImg(g):'eq/n.gif'):gearImg(g))+'" alt=""><b class="c'+g.g+'">'+GN[g.g]+' '+(g.t==='n'?(g.o&&NG_OPT[g.o]?NG_OPT[g.o].n+'의 ':'')+'노리개':TN[g.t])+' +'+g.p+'</b></span>';});(m.pets||[]).forEach(pt=>{if(NAMES[pt.no])h+='<span class="mchip mpet"><img class="px" src="'+img(pt.no)+'" alt=""><b>'+esc(NAMES[pt.no])+'</b> Lv.'+pt.lv+'</span>';});return h;}
+function mailIcons(m){let h='';if(m.coins)h+='<span class="mchip"><img class="px" src="i/ui/icon_coin.png" alt="">'+fmt(m.coins)+'</span>';if(m.evc)h+='<span class="mchip"><img class="px" src="i/ev_coin.png" alt="">이벤트 코인 '+fmt(m.evc)+'</span>';if(m.eggs)h+='<span class="mchip"><img class="px" src="h/00.webp" alt="">환수 알 ×'+m.eggs+'</span>';if(m.yyEggs)h+='<span class="mchip"><img class="px" src="h/146.webp" alt="">음양알 ×'+m.yyEggs+'</span>';Object.entries(m.items||{}).forEach(([k,n])=>{if(ITEMS[k]&&n>0)h+='<span class="mchip"><img class="px" src="'+ITEMS[k].img+'" alt="">'+esc(ITEMS[k].n)+' ×'+n+'</span>';});(m.gear||[]).forEach(g=>{h+='<span class="mchip"><img class="px" src="'+(g.t==='n'?(g.o&&NG_OPT[g.o]?gearImg(g):'eq/n.gif'):gearImg(g))+'" alt=""><b class="c'+g.g+'">'+GN[g.g]+' '+(g.t==='n'?(g.o&&NG_OPT[g.o]?NG_OPT[g.o].n+'의 ':'')+'노리개':TN[g.t])+' +'+g.p+'</b></span>';});(m.pets||[]).forEach(pt=>{if(NAMES[pt.no])h+='<span class="mchip mpet"><img class="px" src="'+img(pt.no)+'" alt=""><b>'+esc(NAMES[pt.no])+'</b> Lv.'+pt.lv+'</span>';});return h;}
 function newMailId(){return 'm'+Date.now().toString(36)+Math.floor(rnd()*1e6).toString(36);}
 
 /* ================= 출석부 ================= */
 const ATT=[{k:'sus_s'},{k:'sec_bless'},{k:'sec_active'},{k:'tal_time'},{k:'sus_m'},{k:'sus_l'},{egg:1}];
-function attReward(r){return r.egg?{n:'환수 알',img:'h/00.gif'}:{n:ITEMS[r.k].n,img:ITEMS[r.k].img};}
+function attReward(r){return r.egg?{n:'환수 알',img:'h/00.webp'}:{n:ITEMS[r.k].n,img:ITEMS[r.k].img};}
 function attCheck(){if(MODE!=='player'||!acc)return 0;const t=dayKey(now()),y=dayKey(now()-24*H),a=acc.att||{last:null,streak:0};if(a.last===t)return 0;
  const AL=attList(),st=a.last===y&&a.streak<AL.length?a.streak+1:1;acc.att={last:t,streak:st};rwGive(AL[st-1]);S.rlAtt=relicAtt();
  return st;}
@@ -1131,9 +1134,9 @@ const DECO_SHOP_N=()=>TILES.map((t,n)=>t.free?null:{k:'tile:'+n,n:t.n,p:t.p,img:
 function vShop(){const ad=accDaily(),tab=S.shop||'item';
  let h='<div class="pgtitle t-shop serif">상점</div><div class="tmode">'+[['item','아이템']].concat(rlOn()?[['relic','<img class="px rltabi" src="i/ui/nav_relic.png" alt="" onerror="this.remove()">유물']]:[],[['expand','확장'],['deco','꾸미기'],['ex','기운 교환소']]).map(([k,n])=>'<button class="'+(tab===k?'on':'')+'" data-shop="'+k+'">'+n+'</button>').join('')+'</div>';
  if(tab==='item'){const eggOn=SHOPX.egg>0&&SHOPX.eggWeek>0,cats=SHOP_CATS.map(([c,cn])=>[c,cn,Object.entries(ITEMS).filter(([k,v])=>v.cat===c&&v.p>0)]).filter(([c,cn,l])=>l.length||(c==='알'&&(eggOn||gcCfg().on)));if(!cats.some(x=>x[0]===S.shopCat))S.shopCat=cats.length?cats[0][0]:null;
-  h+='<div class="catwrap">'+catBar(cats.map(([c,cn,l])=>[c,cn,l.length+(c==='알'&&eggOn?1:0)+(c==='알'&&gcCfg().on?1:0),l[0]?l[0][1].img:'h/00.gif']),S.shopCat,'shopcat')+'<div class="catbody">';
+  h+='<div class="catwrap">'+catBar(cats.map(([c,cn,l])=>[c,cn,l.length+(c==='알'&&eggOn?1:0)+(c==='알'&&gcCfg().on?1:0),l[0]?l[0][1].img:'h/00.webp']),S.shopCat,'shopcat')+'<div class="catbody">';
   h+=cats.filter(([c])=>c===S.shopCat).map(([c,cn,its])=>{if(!its.length)return '';return '<div class="card catcard"><h2>'+cn+'</h2><div class="items">'+its.map(([k,v])=>{const lim=v.daily?(ad[k]||0)+'/'+v.daily:'',wl=v.weekly?(accWeekly()[k]||0)+'/'+v.weekly:'';return '<div class="item"><img class="px" src="'+v.img+'" alt=""><div class="t"><b>'+v.n+'</b><small>'+v.d+'</small><small>'+v.p+'환수코인 · 보유 '+(acc.inv[k]||0)+(lim?' · 오늘 '+lim:'')+(wl?' · 이번 주 '+wl:'')+'</small></div><div style="display:flex;flex-direction:column;gap:4px"><button class="btn sm" data-buy="'+k+'" data-n="1">1개</button>'+(v.daily||v.weekly?'':'<button class="btn soft sm" data-buy="'+k+'" data-n="10">10개</button>')+'</div></div>';}).join('')+'</div></div>';}).join('');
-  if(S.shopCat==='알')h+=gcCard();const wk=accWeekly(),left=SHOPX.eggWeek-wk.egg;if(eggOn&&S.shopCat==='알')h+='<div class="card catcard"><h2>환수 알</h2><div class="items"><div class="item"><img class="px" src="h/00.gif" alt=""><div class="t"><b>환수 알</b><small>가방에 들어가요. 매주 일요일 오전 6시에 초기화</small><small>'+SHOPX.egg+'환수코인 · 이번 주 '+wk.egg+'/'+SHOPX.eggWeek+'</small></div><button class="btn sm" data-buyegg="1" '+(left<=0?'disabled':'')+'>'+(left<=0?'이번 주 완료':'구매')+'</button></div></div></div>';h+='</div></div>';}
+  if(S.shopCat==='알')h+=gcCard();const wk=accWeekly(),left=SHOPX.eggWeek-wk.egg;if(eggOn&&S.shopCat==='알')h+='<div class="card catcard"><h2>환수 알</h2><div class="items"><div class="item"><img class="px" src="h/00.webp" alt=""><div class="t"><b>환수 알</b><small>가방에 들어가요. 매주 일요일 오전 6시에 초기화</small><small>'+SHOPX.egg+'환수코인 · 이번 주 '+wk.egg+'/'+SHOPX.eggWeek+'</small></div><button class="btn sm" data-buyegg="1" '+(left<=0?'disabled':'')+'>'+(left<=0?'이번 주 완료':'구매')+'</button></div></div></div>';h+='</div></div>';}
  if(tab==='relic'&&rlOn())h+=rlShopHtml();
  if(tab==='expand'){const n=acc.slots.length,full=n>=MAX_SLOTS,pr=slotPrice(),vc=vilCap(),vk=Math.round((vc-VIL_CAP0)/5),vfull=vc>=VIL_CAPMAX;
   const xc=(im,nm,d,info,cur,btn)=>'<div class="xcard"><img class="px xim" src="'+im+'" alt=""><div class="xt"><b class="serif">'+nm+'</b><small>'+d+'</small><span class="xinfo">'+info+'</span><span class="xcur">'+cur+'</span></div><div class="xbtn">'+btn+'</div></div>';
@@ -1185,7 +1188,7 @@ function vGear(){const sa=S.synA&&gearOf(S.synA);if(S.synA&&!sa)S.synA=null;cons
  const pp=P(),eqp=pp?'<div class="geqwrap"><div class="geqhead"><img class="px" src="'+img(pp.no)+'" alt=""><div><b class="serif">'+esc(NAMES[pp.no])+'</b><small>장착 중인 장비 · 칸을 누르면 자세히 볼 수 있어요</small></div></div><div class="geqpan">'+GT.map(t=>{const u=pp.eq&&pp.eq[t],g=u&&gearOf(u);return '<button class="geslot'+(g?' on g'+g.g:'')+'" '+(g?'data-gpick="'+g.u+'" title="'+esc(gearName(g)+' +'+g.p+'\n'+gearShort(g))+'"':'disabled title="'+TN[t]+' 비어 있음"')+'>'+(g?'<img class="px" src="'+gearImg(g)+'" alt=""><b>+'+g.p+'</b>':'<img class="px" src="i/ui3/gear_slot_'+t+'.png" alt="'+TN[t]+'">')+'<small>'+TN[t]+'</small></button>';}).join('')+'</div></div>':'';
  return '<div class="pgtitle t-gear serif">장비</div>'+slotsBar()+banner+eqp+'<div class="row"><section class="grow"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><h2 style="margin:0">보유 장비 ('+acc.gear.length+')</h2><div class="tmode" style="margin:0">'+[['all','전체']].concat(GT.map(t=>[t,TN[t]])).map(([k,n])=>'<button class="'+(ft===k?'on':'')+'" data-gft="'+k+'">'+n+'</button>').join('')+'</div></div><div class="gearlist">'+(list.length?list.map(g=>{const e=equippedBy(g.u),on=e!=null&&petAt(e);return '<div class="gwrap">'+gearCard(g,on?NAMES[petAt(e).no]+(e>=1000?' (전용 공간)':e>=500?' (마을)':'')+' 장착 중':'')+(on&&!S.synA?'<button class="btn soft sm gun" data-unequip="'+g.u+'">해제</button>':'')+'</div>';}).join(''):'<p class="muted">장비가 없어요. 심부름·수련 인카운트·월드보스에서 얻을 수 있어요.</p>')+'</div></div></section><aside class="side"><div class="card"><h2>장비 안내</h2><p class="muted" style="margin:0">· <b>무기</b>: 공격력·직격 · <b>방어구</b>: 방어력·체력·생활 수치 감소 완화<br>· <b>보조무기</b>: 치명·회피·행동력 회복·경험치<br>· <b>노리개</b>: 방어/치명/회피/직격 중 주 옵션 + 희귀부터 추가 옵션<br>· <b>방울</b>: 생산·심부름·수련 중 하나의 시간 감소<br>· 강화 1단계마다 무기·방어구 +10%, 나머지 +5%<br>· <b class="c6">신물·신기</b>: 같은 부위 신화 +9강 2개 합성 (방울 제외)<br>· 지금 선택한 환수: <b>'+(P()?NAMES[P().no]:'없음')+'</b>'+(P()&&(P().train||P().errand)?'<br><b style="color:#c8281e">이 환수는 '+(P().train?'수련':'심부름')+' 중이라 장비를 바꿀 수 없어요.</b>':'')+'</p></div></aside></div>';}
 function vCode(){return '<div class="pgtitle t-code serif">코드</div><div class="row"><div class="card" style="flex:1 1 360px"><h2>환수 코드 (게임 → 웹)</h2><p class="muted">게임에서 <b>/trigger hwansu</b>로 받은 [환수 코드]를 입력하세요. 금화 2개 = 환수코인 1개예요. 하루 첫 교환 때는 보너스 코인 '+COIN_DAY_BONUS+'개를 더 드려요'+(acc.coinDay===dayKey(now())?' (오늘은 받았어요)':'')+'.</p><form data-form="coin" style="display:flex;gap:8px;flex-wrap:wrap"><label class="f" style="flex:1">환수 코드<input type="text" name="code" placeholder="3-7-10-4821" required></label><button class="btn teal" style="align-self:flex-end">입력</button></form><p class="muted">연결된 플레이어 번호: '+(acc.playerNo||'아직 없음 (첫 코드로 연결돼요)')+'</p></div><div class="card" style="flex:1 1 360px"><h2>알 코드</h2><form data-form="egg" style="display:flex;gap:8px;flex-wrap:wrap"><label class="f" style="flex:1">알 코드<input type="text" name="code" placeholder="EGG-XXXX-XXXX" required></label><button class="btn teal" style="align-self:flex-end">알 받기</button></form><p class="muted">가방에 알이 들어와요.</p></div><div class="card" style="flex:1 1 360px"><h2>인게임 코드 (웹 → 게임)</h2><p class="muted">동패·은패 같은 인게임 아이템은 가방의 [코드화]에서 코드로 바꿔요.</p><button class="btn teal" data-view="bag" data-bagtab2="ig">코드화 열기</button></div>'+giftCard()+'</div>';}
-function gradeTag(no,cls){const g=gradeOf(no),k=GRADE_KEY[g],fb=GTAG_NEW[k];return '<img class="gtag'+(cls?' '+cls:'')+'" src="i/tag_'+k+'.png?'+IMG_V+'" alt="'+g+'" title="'+g+' 등급"'+(g==='팔괘운'?' onerror="this.onerror=null;this.src=\'i/tag_guest.png\'"':fb?' onerror="this.onerror=null;this.src=\'i/tag_'+fb+'.png\'"':'')+'>';}
+function gradeTag(no,cls){const g=gradeOf(no),k=GRADE_KEY[g],fb=GTAG_NEW[k];return '<img class="gtag'+(cls?' '+cls:'')+'" src="i/tag_'+k+'.png?'+IMG_V+'" alt="'+g+'" title="'+g+' 등급"'+(g==='팔괘운'?' onerror="this.onerror=null;this.src=\'i/tag_guest.webp\'"':fb?' onerror="this.onerror=null;this.src=\''+WP('i/tag_'+fb+'.png')+'\'"':'')+'>';}
 function elName(el){return String(el).split('|').map(x=>ELK[x]).join('·');}
 function elTag(el){if(el&&String(el).indexOf('|')>=0)return String(el).split('|').map(elTag).join('');if(!ELK[el])return '';return '<span class="eltag" style="background:'+ELBG[el]+';color:'+ELC[el]+';border-color:'+ELC[el]+'">'+(el==='neutral'?'':'<img src="i/'+el+'.svg" alt="">')+ELK[el]+'</span>';}
 
@@ -2046,7 +2049,7 @@ function vArena(){if(!PV.loaded)setTimeout(loadArena,0);if(SO.users==null)setTim
  return h+'</div></div></div>';}
 /* ===== 스킬 스프라이트 (fx/fx_NNN.png, 한 줄 8칸) — 없으면 코드 이펙트로 ===== */
 const FXOK={};
-function fxUrl(no){return 'fx/fx_'+(isGuest(no)||isTr(no)?dexNo(no):String(no).padStart(3,'0'))+'.png?'+IMG_V;}
+function fxUrl(no){return 'fx/fx_'+(isGuest(no)||isTr(no)?dexNo(no):String(no).padStart(3,'0'))+'.webp?'+IMG_V;}
 function fxPreload(nos){nos.forEach(no=>{if(no==null||FXOK[no]!==undefined)return;FXOK[no]=null;const im=new Image();im.onload=()=>{FXOK[no]=true;};im.onerror=()=>{FXOK[no]=false;};im.src=fxUrl(no);});}
 function fxSprite(P,sk,box,from,to){if(P.boss||FXOK[P.no]!==true)return null;
  const B=box.getBoundingClientRect(),fa=from.getBoundingClientRect(),ta=to.getBoundingClientRect();
@@ -2397,7 +2400,7 @@ function pgEnd(p,win,txt){const ad=accDaily(),$=id=>document.getElementById(id);
  const pe=$('ypet');if(pe&&win)pe.classList.add('happy');save();if($('ybtn')){$('ybtn').innerHTML='<button class="btn" id="ybOk" style="background:#f0c75e;margin-top:8px">확인</button>';$('ybOk').onclick=()=>{closeLayer();commit();};}}
 /* 떡 받기: 20초 동안 떨어지는 먹이를 바구니로 받기 (12개 이상이면 성공, 돌은 -2) */
 function pgCatch(p){const L=document.getElementById('layer'),GOAL=12,TIME=20000,goods=['food_1','food_2','food_3','food_4','food_5'].filter(k=>ITEMS[k]).map(k=>ITEMS[k].img);if(!goods.length)goods.push('i/act_feed.png');
- L.innerHTML='<div class="overlay"><div class="ybox">'+pgHead('catch')+'<div class="pgst cst" id="cst"><img class="px pgbg" src="i/play/catch_bg.png?'+IMG_V+'" alt="" onerror="this.src=\'i/yb_bg.png\'"><img class="px ypet cpet" id="ypet" src="'+img(p.no)+'" alt=""><img class="px cbask" id="cbask" src="i/play/catch_basket.png?'+IMG_V+'" alt="" onerror="this.src=\'i/bag1.png\'"><div class="chud"><span>받은 개수 <b id="csc">0</b> / '+GOAL+'</span><span>남은 시간 <b id="ctm">20</b>초</span></div></div><div class="ymsg" id="ymsg">'+esc(NAMES[p.no])+'이(가) 떡을 던져 줘요! 바구니를 좌우로 움직여 받으세요 (마우스·손가락·←→)</div><div id="ybtn"></div></div></div>';
+ L.innerHTML='<div class="overlay"><div class="ybox">'+pgHead('catch')+'<div class="pgst cst" id="cst"><img class="px pgbg" src="i/play/catch_bg.png?'+IMG_V+'" alt="" onerror="this.src=\'i/yb_bg.webp\'"><img class="px ypet cpet" id="ypet" src="'+img(p.no)+'" alt=""><img class="px cbask" id="cbask" src="i/play/catch_basket.png?'+IMG_V+'" alt="" onerror="this.src=\'i/bag1.png\'"><div class="chud"><span>받은 개수 <b id="csc">0</b> / '+GOAL+'</span><span>남은 시간 <b id="ctm">20</b>초</span></div></div><div class="ymsg" id="ymsg">'+esc(NAMES[p.no])+'이(가) 떡을 던져 줘요! 바구니를 좌우로 움직여 받으세요 (마우스·손가락·←→)</div><div id="ybtn"></div></div></div>';
  const st=document.getElementById('cst'),bk=document.getElementById('cbask');let bx=50,score=0,items=[],t0=performance.now()+1500,last=t0,spawnT=t0,done=false;
  const setX=x=>{bx=Math.max(8,Math.min(92,x));bk.style.left=bx+'%';};setX(50);
  st.onpointermove=e=>{const r=st.getBoundingClientRect();setX((e.clientX-r.left)/r.width*100);};st.onpointerdown=st.onpointermove;
@@ -2421,7 +2424,7 @@ function pgMem(p){const L=document.getElementById('layer'),pool=['ki_fire','ki_w
   else{miss++;document.getElementById('mmis').textContent=Math.max(0,MAXM-miss);lock=true;setTimeout(()=>{a.classList.remove('fl');b.classList.remove('fl');lock=false;if(miss>=MAXM&&!done){done=true;cards.forEach(c=>c.classList.add('fl'));pgEnd(p,false,'실수를 다 썼어요…');}},650);}};}
 /* 오행 따라하기: 환수가 보여 주는 순서를 그대로 누르기 (3→4→5개) */
 function pgSimon(p){const L=document.getElementById('layer'),EL5=['fire','water','wood','earth','metal'].filter(e=>ITEMS[KI[e]]);
- L.innerHTML='<div class="overlay"><div class="ybox">'+pgHead('simon')+'<div class="pgst sst"><img class="px pgbg" src="i/play/simon_bg.png?'+IMG_V+'" alt="" onerror="this.src=\'i/yb_bg.png\'"><img class="px ypet spet" id="ypet" src="'+img(p.no)+'" alt=""><div class="srow" id="srow">'+EL5.map(e=>'<button class="sbtn" data-se="'+e+'" disabled><img class="px" src="'+ITEMS[KI[e]].img+'" alt=""><small>'+ELK[e]+'</small></button>').join('')+'</div></div><div class="ymsg" id="ymsg">'+esc(NAMES[p.no])+'이(가) 오행 순서를 보여 줘요. 잘 보고 따라 눌러 주세요!</div><div id="ybtn"></div></div></div>';
+ L.innerHTML='<div class="overlay"><div class="ybox">'+pgHead('simon')+'<div class="pgst sst"><img class="px pgbg" src="i/play/simon_bg.png?'+IMG_V+'" alt="" onerror="this.src=\'i/yb_bg.webp\'"><img class="px ypet spet" id="ypet" src="'+img(p.no)+'" alt=""><div class="srow" id="srow">'+EL5.map(e=>'<button class="sbtn" data-se="'+e+'" disabled><img class="px" src="'+ITEMS[KI[e]].img+'" alt=""><small>'+ELK[e]+'</small></button>').join('')+'</div></div><div class="ymsg" id="ymsg">'+esc(NAMES[p.no])+'이(가) 오행 순서를 보여 줘요. 잘 보고 따라 눌러 주세요!</div><div id="ybtn"></div></div></div>';
  const seq=[];let inp=0,round=0,done=false;const bt=e=>document.querySelector('.sbtn[data-se="'+e+'"]'),all=()=>[...document.querySelectorAll('.sbtn')];
  const flash=(e,ms)=>{const b=bt(e);if(!b)return;b.classList.add('lit');SFX.play('tap');setTimeout(()=>b.classList.remove('lit'),ms);};
  function next(){if(!document.getElementById('srow'))return;round++;const want=round+2;while(seq.length<want)seq.push(EL5[Math.floor(rnd()*EL5.length)]);inp=0;all().forEach(b=>b.disabled=true);document.getElementById('ymsg').textContent=round+'단계 · 잘 보세요! ('+want+'개)';
@@ -2537,7 +2540,7 @@ function render(){if(TEST)setTimeout(testBar,0);
 }
 function loginView(msg){
  const boot=MODE==='admin'&&S.needBoot;
- return '<header class="sky" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px"><div style="display:flex;flex-direction:column;gap:14px;width:min(460px,100%)"><form data-form="login" class="card" style="display:flex;flex-direction:column;gap:12px;border:2px solid var(--gold)"><div style="text-align:center"><h1 style="margin:0"><img src="title.png" alt="starz realm 환수키우기" style="width:100%;height:auto;display:block"></h1>'+(MODE==='admin'?'<p class="serif" style="margin:6px 0 0;font-size:18px;font-weight:700;color:#2b5a5e">운영자 사이트</p>':'')+'</div><label class="f">아이디<input type="text" name="id" autocomplete="username" required></label><label class="f">비밀번호<input type="password" name="pw" autocomplete="current-password" required></label><button class="btn teal" style="min-height:48px">들어가기</button>'+(msg?'<p class="warn" style="margin:0">'+esc(msg)+'</p>':'')+'<p class="muted" style="margin:0">계정은 운영자가 발급해요.</p></form>'+
+ return '<header class="sky" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px"><div style="display:flex;flex-direction:column;gap:14px;width:min(460px,100%)"><form data-form="login" class="card" style="display:flex;flex-direction:column;gap:12px;border:2px solid var(--gold)"><div style="text-align:center"><h1 style="margin:0"><img src="title.webp" alt="starz realm 환수키우기" style="width:100%;height:auto;display:block"></h1>'+(MODE==='admin'?'<p class="serif" style="margin:6px 0 0;font-size:18px;font-weight:700;color:#2b5a5e">운영자 사이트</p>':'')+'</div><label class="f">아이디<input type="text" name="id" autocomplete="username" required></label><label class="f">비밀번호<input type="password" name="pw" autocomplete="current-password" required></label><button class="btn teal" style="min-height:48px">들어가기</button>'+(msg?'<p class="warn" style="margin:0">'+esc(msg)+'</p>':'')+'<p class="muted" style="margin:0">계정은 운영자가 발급해요.</p></form>'+
  (boot?'<form data-form="boot" class="card adm" style="display:flex;flex-direction:column;gap:10px"><b class="serif" style="font-size:18px">첫 메인 운영자 만들기</b><p class="muted" style="margin:0">아직 운영자가 없어요. 처음 한 번만 나오는 화면이에요. 여기서 만든 계정이 메인 운영자가 돼요.</p><label class="f">아이디 (영문·숫자 3~20자)<input type="text" name="id" required></label><label class="f">비밀번호 (6자 이상)<input type="password" name="pw" minlength="6" required></label><label class="f">마크 닉네임<input type="text" name="nick"></label><button class="btn">메인 운영자 만들기</button></form>':'')+'</div></header>';}
 function kickModal(){const L=document.getElementById('layer');L.innerHTML='<div class="overlay"><div class="modal" role="dialog" aria-label="다른 기기 접속"><b class="serif" style="font-size:22px;color:#ffd36e">다른 기기에서 접속했어요</b><p style="margin:0">같은 계정이 다른 기기(PC·모바일)에서 열렸어요. 기록이 서로 덮어써지지 않도록 이 화면은 저장을 멈췄어요.</p><p class="muted" style="color:#c9d8d5;margin:0">이 기기에서 계속하면 다른 기기의 화면이 멈추고, 지금 서버에 있는 최신 기록으로 이어서 해요.</p><button class="btn teal" id="kickGo">이 기기에서 계속하기</button></div></div>';document.getElementById('kickGo').onclick=async()=>{try{const d=await db.doc('accounts/'+acc.uid).get();if(d.exists){const uid=acc.uid;acc=normAcc(d.data());acc.uid=uid;vilInit();}}catch(e){}S.kicked=false;closeLayer();tickAll();await save();render();toast('이 기기에서 이어서 해요.');};}
 async function loadAccount(uid){
@@ -2588,7 +2591,7 @@ const TW_SHADOW=[7,13,21,27,33,36,46,51,58,61,66,70,75,87,92,96,107,112,115,123,
 const TW_RANDEL=['fire','water','wood','earth','metal','yang','yin'];
 // 받은 그림 파일 표시 (그림이 들어오면 키를 추가)
 const TW_ART={m02d:1,m03d:1,m04d:1,m05d:1,m06d:1,m07d:1,m08d:1,m10c:1,b30x:1,b60x:1,b100x:1,tw_bg10x:1,c_atk_m:1,b10:1,b100:1,b20:1,b30:1,b40:1,b50:1,b60:1,b70:1,b80:1,b90a:1,b90b:1,b90c:1,b90d:1,c_atk_s:1,c_bet:1,c_coin_m:1,c_coin_s:1,c_def_s:1,c_drain:1,c_elem:1,c_first:1,c_fox:1,c_heal_all:1,c_heal_l:1,c_heal_s:1,c_revive:1,c_toad:1,m01a:1,m01b:1,m01c:1,m02a:1,m02b:1,m02c:1,m03a:1,m03b:1,m03c:1,m04a:1,m04b:1,m04c:1,m05a:1,m05b:1,m05c:1,m06a:1,m06b:1,m06c:1,m07a:1,m07b:1,m07c:1,m08a:1,m08b:1,m08c:1,m10a:1,m10b:1,tw_bg01:1,tw_bg02:1,tw_bg03:1,tw_bg04:1,tw_bg05:1,tw_bg06:1,tw_bg07:1,tw_bg08:1,tw_bg09:1,tw_bg10:1,ui_boss_cut:1,ui_card_l:1,ui_card_n:1,ui_card_r:1,ui_fall:1,ui_floor:1,ui_hall:1,ui_hpbar:1,ui_medal1:1,ui_medal2:1,ui_medal3:1,ui_rank:1,ui_ticket:1,ui_tw_banner:1};
-function twImg(k,fb){return TW_ART[k]?'t/'+k+'.png?'+IMG_V:fb;}
+function twImg(k,fb){return TW_ART[k]?WP('t/'+k+'.png?'+IMG_V):fb;}
 function twSeason(t){return dayKey(t||now()).slice(0,7);}
 function twPrevSeason(){const [y,m]=twSeason().split('-').map(Number);return m===1?(y-1)+'-12':y+'-'+String(m-1).padStart(2,'0');}
 // 2026-12 시즌: 출전 인원 제한이 풀렸던 기록을 지우고 다시 시작 (rv 표시가 있는 기록만 순위에 반영)
@@ -2652,7 +2655,7 @@ const TWC={
  coin_m:{n:'큰 환수코인 주머니',r:1,w:2,d:'환수코인 +3',fb:'i/bag2.png'},
  sus_m:{n:'수상한 기운 (중)',r:1,w:3,d:'수상한 기운(중) 1개',fb:null},
  revive:{n:'부활초',r:2,w:5,v:.3,d:'쓰러진 환수 1마리를 체력 30%로 부활 (없으면 전원 20% 회복)',fb:'i/act_return.png'},
- fox:{n:'구미호의 구슬',r:2,w:5,d:'이번 등반 공격력 +15%, 받는 피해 +10%',fb:'h/08.gif',bf:{atk:.15,taken:.1}},
+ fox:{n:'구미호의 구슬',r:2,w:5,d:'이번 등반 공격력 +15%, 받는 피해 +10%',fb:'h/08.webp',bf:{atk:.15,taken:.1}},
  toad:{n:'황금 두꺼비',r:2,w:2,d:'환수코인 +6',fb:'i/bag3.png'},
  t60:{n:'시간단축비서 (1시간)',r:2,w:3,d:'시간단축비서(1시간) 1개',fb:null},
  bet:{n:'도깨비 내기',r:3,w:1,d:'50%: 환수코인 +4 / 50%: 방금 싸운 환수 체력 -25%',fb:'i/yb_cup.png'}};
@@ -2707,7 +2710,7 @@ async function twFight(i){if(TV.busy)return;const t=twState(),run=t.run,q=fpArr(
   else{run.hp[key]=0;run.down.push(key);}
   if(!twUsable(run).length||t.best>=TW_TOP){if(!(res.win&&run.choice)){t.run=null;ended=true;}}
   await save();if(res.win)twSync();
-  const bz=twBg(f);battleAnim({kind:'tower',t:Date.now(),a:{nick:acc.nick||acc.id,pet:A},d:{nick:'',pet:D},hpA:res.hpA,hpA0:res.hpA0,hpD:res.hpD,hpD0:res.hpD0,logS:JSON.stringify(res.log),win:res.win,floor:f,lbl:'구천탑 '+f+'층',wtxt:f+'층 돌파!',rlbl:'첫 돌파 보상',cut:f===TW_TOP?'최종 보스':f+'층 수문장',bgUrl:TW_ART[bz]?'t/'+bz+'.png?'+IMG_V:'',reward:rw?twRewardTxt(rw):'',ended,endTxt:ended?(f>=TW_TOP&&res.win?'구천탑 정복!':'출전할 환수가 없어 등반이 끝났어요.'):'',left:twUsable(run).length},'atk');
+  const bz=twBg(f);battleAnim({kind:'tower',t:Date.now(),a:{nick:acc.nick||acc.id,pet:A},d:{nick:'',pet:D},hpA:res.hpA,hpA0:res.hpA0,hpD:res.hpD,hpD0:res.hpD0,logS:JSON.stringify(res.log),win:res.win,floor:f,lbl:'구천탑 '+f+'층',wtxt:f+'층 돌파!',rlbl:'첫 돌파 보상',cut:f===TW_TOP?'최종 보스':f+'층 수문장',bgUrl:TW_ART[bz]?WP('t/'+bz+'.png?'+IMG_V):'',reward:rw?twRewardTxt(rw):'',ended,endTxt:ended?(f>=TW_TOP&&res.win?'구천탑 정복!':'출전할 환수가 없어 등반이 끝났어요.'):'',left:twUsable(run).length},'atk');
  }catch(e){toast('전투에 실패했어요: '+(e&&e.message||e));}finally{TV.busy=false;}}
 async function loadTower(){TV.loaded=true;await twClawRemote();try{const s=twSeason(),p=twPrevSeason();
   const getT=async()=>{const a=await db.collection('tower').where('season','==',s).get();return a.docs.map(d=>gFixDoc(d.data())).filter(r=>r.best>0&&twRvOk(r)).sort((x,y)=>y.best-x.best||x.t-y.t);};let L=await getT();{const t=twState(),me=L.find(r=>r.uid===acc.uid);if(t.best>0&&(!me||me.best<t.best)){if(await twSync())L=await getT();}}TV.rank=L;
@@ -2717,7 +2720,7 @@ async function loadTower(){TV.loaded=true;await twClawRemote();try{const s=twSea
 function twMonHp(run,k,D){if(!run||!run.mhp||run.mhp.k!==k)return '';const mx=twStat(D).hp,v=run.mhp.hp/mx;return '<div class="twmhp"><small>남은 체력 '+fmt(run.mhp.hp)+' / '+fmt(mx)+' · 다음 환수가 이어서 싸워요</small>'+twHpBar(v)+'</div>';}
 function twHpBar(v){const w=Math.max(0,Math.min(100,v*100));return '<div class="twhp'+(TW_ART.ui_hpbar?' fr':'')+'"><i style="width:'+w+'%;background:'+(w>50?'#4caf50':w>20?'#f0b429':'#e5484d')+'"></i></div>';}
 function vTower(){if(!TV.loaded)setTimeout(loadTower,0);const t=twState(),run=t.run,k=twTickets(),f=t.best+1,done=t.best>=TW_TOP;
- const banner=TW_ART.ui_tw_banner?'background-image:linear-gradient(90deg,rgba(20,14,30,.72),rgba(20,14,30,.05) 45%,rgba(20,14,30,.05) 55%,rgba(20,14,30,.72)),url(t/ui_tw_banner.png?'+IMG_V+')':'';
+ const banner=TW_ART.ui_tw_banner?'background-image:linear-gradient(90deg,rgba(20,14,30,.72),rgba(20,14,30,.05) 45%,rgba(20,14,30,.05) 55%,rgba(20,14,30,.72)),url(t/ui_tw_banner.webp?'+IMG_V+')':'';
  let h='<div class="twtop" style="'+banner+'"><div><div class="serif twttl">구천탑</div>'+(trlOpen()?'<button class="btn sm trlgo" data-view="trial">시련의탑 ▸ '+esc(TR_T[trlAcc().el].n)+'</button>':'')+'<div class="twsub">'+t.season.replace('-','년 ')+'월 시즌 · 매달 1일 오전 6시 초기화</div></div><div class="twstat"><span>최고 층<b>'+t.best+'</b></span><span>남은 도전<b>'+(TW_ART.ui_ticket?'<img class="px twtk" src="t/ui_ticket.png?'+IMG_V+'" alt="">':'')+k.left+' / '+TW_CAP+'</b></span>'+((acc.inv.sec_tower||0)>0?'<button class="btn sm" data-twticket="1"><img class="px" src="'+ITEMS.sec_tower.img+'" alt="" style="width:22px;height:22px;vertical-align:-6px"> 탑재도전비서 ('+acc.inv.sec_tower+')</button>':'')+'</div></div>';
  if(t.claw&&!t.claw.seen){const C=t.claw,L=[];if(C.c)L.push('환수코인 '+fmt(C.c));Object.entries(C.it).forEach(([k2,n])=>L.push(ITEMS[k2].n+' ×'+n));if(C.g)L.push('장비 '+C.g+'개');
   h+='<div class="card twclaw"><b>⚠️ 12월 구천탑 기록 초기화 안내</b><p>12월 구천탑은 난이도를 올려 처음부터 다시 시작해요. 공정한 진행을 위해 초기화 전에 받은 첫 돌파 보상('+((C.fl||[C.best]).map(x=>'1~'+x+'층').join(' + '))+')을 회수했어요.</p><p class="twclawl">회수: '+(L.length?L.join(' · '):'회수할 보상 없음 (이미 사용함)')+'</p><p class="muted">이미 사용한 보상은 마이너스(-)로 표시되고, 다음에 얻는 만큼 자동으로 채워져요. 다시 올라가면 첫 돌파 보상을 그대로 받을 수 있어요.</p><button class="btn sm" data-twclawok="1">확인</button></div>';}
@@ -2758,7 +2761,7 @@ const XM_MON=[['x_m1','눈뭉치 요괴',1,'눈뭉치 던지기','ball','water']
  ['x_m7','서리 늑대',63,'서리 이빨','bite','metal'],['x_m8','눈보라 정령',106,'칼바람','wave','water']];
 const XM_GATE=[.8,.9,1,1.1,1.3],XM_SHARE=[.15,.15,.15,.15,.4];
 const XM_ART={deco_wreath9:1,deco_snow:1,deco_aurora:1,x_b1:1,x_b2:1,x_b3:1,x_b4:1,x_banner:1,x_bg1:1,x_bg2:1,x_bg3:1,x_bg4:1,x_m1:1,x_m2:1,x_m3:1,x_m4:1,x_m5:1,x_m6:1,x_m7:1,x_m8:1,x_tier1:1,x_tier2:1,x_tier3:1,x_tier4:1,x_tier5:1};
-function xmImg(k,fb){return XM_ART[k]?'x/'+k+'.png?'+IMG_V:fb;}
+function xmImg(k,fb){return XM_ART[k]?WP('x/'+k+'.png?'+IMG_V):fb;}
 function xmOn(){if(TEST)return true;const c=cfg.xm;if(!c||!c.s||!c.e)return false;const d=dayKey(now());return d>=c.s&&d<=c.e;}
 function xmState(){if(!acc.xm||acc.xm.id!==XM_ID)acc.xm={id:XM_ID,free:'',run:null,clr:{},eb:0};return acc.xm;}
 function xmFree(){return xmState().free!==dayKey(now());}
@@ -2803,7 +2806,7 @@ async function xmFight(i){if(TV.busy)return;const x=xmState(),run=x.run,q=fpArr(
   else{run.hp[key]=0;run.down.push(key);if(!xmUsable(run).length){x.run=null;ended=true;}}
   await save();
   const bgk=T.bg;battleAnim({kind:'xmas',t:Date.now(),a:{nick:acc.nick||acc.id,pet:A},d:{nick:'',pet:D},hpA:res.hpA,hpA0:res.hpA0,hpD:res.hpD,hpD0:res.hpD0,logS:JSON.stringify(res.log),win:res.win,
-   lbl:'설화 던전 · '+T.n+' '+(g+1)+'관문',wtxt:cleared?T.n+' 클리어!':(g+1)+'관문 돌파!',rlbl:'획득',reward:res.win?(T.endless&&!got?'환수코인 한도 도달 · 순위 기록만 올라가요':'이벤트 코인 +'+got)+(first?' · 첫 클리어 환수코인 +'+first+(T.title?' · 칭호 「'+T.title+'」':''):''):'',cut:T.endless?(g+1)+'관문 강적':T.n+' 보스',bgUrl:XM_ART[bgk]?'x/'+bgk+'.png?'+IMG_V:'',
+   lbl:'설화 던전 · '+T.n+' '+(g+1)+'관문',wtxt:cleared?T.n+' 클리어!':(g+1)+'관문 돌파!',rlbl:'획득',reward:res.win?(T.endless&&!got?'환수코인 한도 도달 · 순위 기록만 올라가요':'이벤트 코인 +'+got)+(first?' · 첫 클리어 환수코인 +'+first+(T.title?' · 칭호 「'+T.title+'」':''):''):'',cut:T.endless?(g+1)+'관문 강적':T.n+' 보스',bgUrl:XM_ART[bgk]?WP('x/'+bgk+'.png?'+IMG_V):'',
    ended,endTxt:cleared?'이번 입장에서 이벤트 코인 '+run.earned+'개를 모았어요.':ended?'출전할 환수가 없어 이번 입장이 끝났어요. 모은 이벤트 코인 '+run.earned+'개':'',left:xmUsable(run).length},'atk');
  }catch(e){toast('전투에 실패했어요: '+(e&&e.message||e));}finally{TV.busy=false;}}
 async function xmSync(){if(!db||!acc||MODE!=='player')return false;const x=xmState();if(!x.eb)return false;try{await db.doc('xmrank/'+acc.uid).set({gm:1,uid:acc.uid,id:acc.id||'',nick:acc.nick||acc.id||'',ev:XM_ID,best:x.eb,t:x.ebT||Date.now(),title:acc.title||null,no:(()=>{const r=repPet(),q=r?r.p:fpArr().find(q=>q);return q?q.no:null;})()});XV.err=null;return true;}catch(e){XV.err=(e&&(e.code||e.message))||'error';console.warn('xmSync',e);return false;}}
@@ -2813,7 +2816,7 @@ async function xmLoadRank(){const get=async()=>{const a=await db.collection('xmr
   await Promise.all(L.slice(0,3).filter(r=>r.no==null).map(async r=>{try{const d=await db.doc('arena/'+r.uid).get();if(d.exists&&d.data().pet)r.no=d.data().pet.no;}catch(e){}}));XV.rank=L;}catch(e){XV.rank=XV.rank||[];XV.err=(e&&(e.code||e.message))||'error';}if(view==='xmas'&&!document.getElementById('layer').innerHTML)render();}
 // 이벤트 상점
 const XM_SHOP=[
- {k:'egg',n:'성탄알',p:100,img:'h/221.gif',d:'크리스마스 한정 환수 알',ready:()=>XM_EGG_READY},
+ {k:'egg',n:'성탄알',p:100,img:'h/221.webp',d:'크리스마스 한정 환수 알',ready:()=>XM_EGG_READY},
  {k:'seal',n:'크리스마스 씰',p:50,img:'i/ev_seal.png',d:'진행 중인 수련·심부름 남은 시간 50% 감소, 수련 경험치 1.5배 (하루 3개)',daily:3},
  {k:'bg_aurora',n:'오로라 선계 설경 배경',p:200,img:'x/ev_bg_icon.png',d:'환수 창 배경 · 한 번 사면 영구 보관',deco:'bg'},
  {k:'fr_wreath',n:'크리스마스 리스 테두리',p:200,img:'x/ev_fr_icon.png',d:'전구가 반짝이는 환수 창 테두리 · 영구 보관',deco:'frame'},
@@ -2831,7 +2834,7 @@ function xmBuy(k){if(!xmOn())return toast('이벤트 상점은 이벤트 기간�
   if(it.deco){acc.decoOwn=acc.decoOwn||{};acc.decoOwn[k]=1;acc.deco=acc.deco||{};acc.deco[it.deco]=k;}
   SFX.play(it.deco||it.skin?'fanfare':'buy');toast(it.n+' 구매!'+(it.deco?' 바로 적용했어요. 성장 화면의 꾸미기에서 바꿀 수 있어요.':it.skin?' 마을에 바로 적용했어요. 마을의 [스킨]에서 바꿀 수 있어요.':''));commit();});}
 function xmTop(){const x=xmState(),free=xmFree(),ad=accDaily();
- const ban=XM_ART.x_banner?'background-image:linear-gradient(90deg,rgba(10,20,40,.72),rgba(10,20,40,.05) 45%,rgba(10,20,40,.05) 55%,rgba(10,20,40,.72)),url(x/x_banner.png?'+IMG_V+')':'';
+ const ban=XM_ART.x_banner?'background-image:linear-gradient(90deg,rgba(10,20,40,.72),rgba(10,20,40,.05) 45%,rgba(10,20,40,.05) 55%,rgba(10,20,40,.72)),url(x/x_banner.webp?'+IMG_V+')':'';
  return '<div class="twtop xmtop" style="'+ban+'"><div><div class="serif twttl">동지 설화 던전</div><div class="twsub">'+(TEST?'테스트 모드 · 기간 무관':cfg.xm?cfg.xm.s.replace(/-/g,'.')+' ~ '+cfg.xm.e.replace(/-/g,'.'):'')+' · 크리스마스 한정</div></div><div class="twstat"><span>이벤트 코인<b><img class="px xmc" src="i/ev_coin.png" alt="">'+fmt(acc.evc||0)+'</b></span><span>무료 입장<b>'+(free?'1':'0')+'</b></span><span>입장권<b>'+(acc.inv.ev_ticket||0)+'</b></span><button class="btn sm" data-xmbuy="1"><img class="px" src="i/ev_ticket.png" alt="" style="width:22px;height:22px;vertical-align:-6px"> 입장권 '+XM_TK_PRICE+'환수코인 ('+(ad.evt||0)+'/'+XM_TK_DAILY+')</button></div></div>'+
  '<div class="tmode"><button class="'+(XV.tab==='dun'?'on':'')+'" data-xmtab="dun">던전</button><button class="'+(XV.tab==='shop'?'on':'')+'" data-xmtab="shop">이벤트 상점</button><button class="'+(XV.tab==='rank'?'on':'')+'" data-xmtab="rank">끝없는 겨울밤 순위</button></div>';}
 function vXmas(){if(!xmOn())return '<div class="card"><h2>동지 설화 던전</h2><p class="muted">지금은 이벤트 기간이 아니에요.</p></div>';
@@ -3352,7 +3355,7 @@ function msaveModal(){const L=document.getElementById('layer'),ms=acc.msave||{},
 /* 보상 한 칸: {k:아이템키, n:수량, c:환수코인, egg:환수 알} */
 function rwNorm(r){r=r||{};return{k:r.k||'',n:Math.max(1,+r.n||1),c:Math.max(0,+r.c||0),egg:r.egg?1:0};}
 function rwParts(r){r=rwNorm(r);const a=[];if(r.egg)a.push('환수 알');if(r.k&&ITEMS[r.k])a.push(ITEMS[r.k].n+(r.n>1?' ×'+r.n:''));if(r.c)a.push('환수코인 '+fmt(r.c));return a;}
-function rwInfo(r){r=rwNorm(r);const img=r.egg?'h/00.gif':r.k&&ITEMS[r.k]?ITEMS[r.k].img:r.c?'i/ui/icon_coin.png':'i/q.png';return{n:rwParts(r).join(' · ')||'없음',img};}
+function rwInfo(r){r=rwNorm(r);const img=r.egg?'h/00.webp':r.k&&ITEMS[r.k]?ITEMS[r.k].img:r.c?'i/ui/icon_coin.png':'i/q.png';return{n:rwParts(r).join(' · ')||'없음',img};}
 function rwGive(r){r=rwNorm(r);if(r.egg){if(giveEgg(0)<0)acc.attEggBag=true;}if(r.k&&ITEMS[r.k])acc.inv[r.k]=(acc.inv[r.k]||0)+r.n;if(r.c)acc.coins=(acc.coins||0)+r.c;}
 
 /* 출석 보상 (운영자 설정 · 기본 7일) */
@@ -3372,19 +3375,19 @@ setInterval(()=>{if(MODE==='player'&&acc&&!document.hidden)passLoad();},10*60*10
 function passCheck(){if(MODE!=='player'||!acc||!S.pass)return null;const t=dayKey(now()),d=passDay(S.pass,t);if(!d||acc.passLast===t)return null;const r=passDays()[d-1];rwGive(r);acc.passLast=t;return{d,r};}
 
 /* ----- 플레이어: 후원 탭 ----- */
-const SUP_DEF={intro:'스타즈 렐름을 응원해 주셔서 감사해요! 후원금은 서버 운영에 쓰여요.',how:'구매는 디스코드에서 운영자에게 DM으로 문의해 주세요. 확인 후 운영자가 직접 지급해요.',items:[{n:'월정액',d:'30일 동안 매일 접속하면 그날의 보상을 받아요.',won:0,rp:9900,img:'i/sup/pass.png',pass:1}]};
+const SUP_DEF={intro:'스타즈 렐름을 응원해 주셔서 감사해요! 후원금은 서버 운영에 쓰여요.',how:'구매는 디스코드에서 운영자에게 DM으로 문의해 주세요. 확인 후 운영자가 직접 지급해요.',items:[{n:'월정액',d:'30일 동안 매일 접속하면 그날의 보상을 받아요.',won:0,rp:9900,img:'i/sup/pass.webp',pass:1}]};
 /* 운영자 [추천 상품 불러오기] 용 기본 구성 (가격은 제안값 · 자유 수정) */
 const SUP_PRESET=[
- {n:'월정액',d:'30일 동안 매일 접속하면 그날의 보상을 받아요.',won:0,rp:9900,img:'i/sup/pass.png',pass:1},
- {n:'첫 구매 패키지',d:'음양알 1 · 환수코인 300 · 성장 비서 세트 (1회 한정)',won:0,rp:5000,img:'i/sup/starter.png',pass:0},
- {n:'환수코인 300',d:'환수코인 300',won:0,rp:3000,img:'i/sup/coins_s.png',pass:0},
- {n:'환수코인 550',d:'환수코인 500 + 보너스 50',won:0,rp:5000,img:'i/sup/coins_m.png',pass:0},
- {n:'환수코인 1,200',d:'환수코인 1,000 + 보너스 200',won:0,rp:10000,img:'i/sup/coins_l.png',pass:0},
- {n:'음양알',d:'음양알 1개 (주 1개 한정)',won:0,rp:3000,img:'i/sup/egg_yy.png',pass:0},
- {n:'성장 비서 세트',d:'시간단축 30분×5 · 행동력 회복×3 · 생활수치고정×3',won:0,rp:1000,img:'i/sup/set_grow.png',pass:0},
- {n:'심부름 세트',d:'심부름충전비서×3',won:0,rp:2000,img:'i/sup/set_errand.png',pass:0},
- {n:'도전 비서 세트',d:'탑재도전×3 · 대전재도전×3 · 토벌재도전×3',won:0,rp:1500,img:'i/sup/set_challenge.png',pass:0},
- {n:'강화 세트',d:'강화축복×3 · 파괴방지×1',won:0,rp:3000,img:'i/sup/set_forge.png',pass:0}];
+ {n:'월정액',d:'30일 동안 매일 접속하면 그날의 보상을 받아요.',won:0,rp:9900,img:'i/sup/pass.webp',pass:1},
+ {n:'첫 구매 패키지',d:'음양알 1 · 환수코인 300 · 성장 비서 세트 (1회 한정)',won:0,rp:5000,img:'i/sup/starter.webp',pass:0},
+ {n:'환수코인 300',d:'환수코인 300',won:0,rp:3000,img:'i/sup/coins_s.webp',pass:0},
+ {n:'환수코인 550',d:'환수코인 500 + 보너스 50',won:0,rp:5000,img:'i/sup/coins_m.webp',pass:0},
+ {n:'환수코인 1,200',d:'환수코인 1,000 + 보너스 200',won:0,rp:10000,img:'i/sup/coins_l.webp',pass:0},
+ {n:'음양알',d:'음양알 1개 (주 1개 한정)',won:0,rp:3000,img:'i/sup/egg_yy.webp',pass:0},
+ {n:'성장 비서 세트',d:'시간단축 30분×5 · 행동력 회복×3 · 생활수치고정×3',won:0,rp:1000,img:'i/sup/set_grow.webp',pass:0},
+ {n:'심부름 세트',d:'심부름충전비서×3',won:0,rp:2000,img:'i/sup/set_errand.webp',pass:0},
+ {n:'도전 비서 세트',d:'탑재도전×3 · 대전재도전×3 · 토벌재도전×3',won:0,rp:1500,img:'i/sup/set_challenge.webp',pass:0},
+ {n:'강화 세트',d:'강화축복×3 · 파괴방지×1',won:0,rp:3000,img:'i/sup/set_forge.webp',pass:0}];
 function supCfg(){const s=cfg&&cfg.sup;return s&&s.items?s:SUP_DEF;}
 function vSupport(){const S_=supCfg(),me=S.pass,left=passLeft(me),dNow=passDay(me),days=passDays();
  let h='<div class="pgtitle t-sup serif">후원</div><div class="card supintro"><p class="pgdesc" style="margin:0">'+esc(S_.intro||'')+'</p></div>';
@@ -3429,7 +3432,7 @@ function aSup(){if(!AS.sup){AS.sup=JSON.parse(JSON.stringify(supCfg()));let mv=0
  return (AS.supMv?'<div class="card adm"><p class="warn" style="margin:0">원으로 적혀 있던 가격 '+AS.supMv+'개를 RP 칸으로 옮겨 두었어요. 아래 [저장]을 눌러야 유저 화면에 적용돼요.</p></div>':'')+'<div class="card adm"><h2>후원 페이지</h2><p class="muted">플레이어 [후원] 탭에 보이는 내용이에요. 가격은 현금(원)·렐름포인트(RP) 중 쓰는 것만 적으면 돼요 (0이면 안 보여요).</p>'+
   '<label class="f" style="display:block">소개 문구<textarea id="sIntro" rows="2" style="width:100%">'+esc(S_.intro||'')+'</textarea></label>'+
   '<label class="f" style="display:block;margin-top:6px">구매 방법<textarea id="sHow" rows="3" style="width:100%">'+esc(S_.how||'')+'</textarea></label>'+
-  '<h3 class="serif" style="margin:14px 0 6px">상품</h3>'+(S_.items||[]).map((it,i)=>'<div class="rcpe"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="f">상품 이름<input type="text" id="si'+i+'n" value="'+esc(it.n||'')+'" style="width:140px"></label><label class="f">현금 (원)<input type="number" id="si'+i+'w" value="'+(+it.won||0)+'" min="0" style="width:90px"></label><label class="f">렐름포인트 (RP)<input type="number" id="si'+i+'r" value="'+(+it.rp||0)+'" min="0" style="width:90px"></label><label class="f">그림 경로<input type="text" id="si'+i+'i" value="'+esc(it.img||'')+'" placeholder="i/sup/pass.png" style="width:140px"></label><label class="f gmchk" style="color:inherit"><input type="checkbox" id="si'+i+'p"'+(it.pass?' checked':'')+'>월정액 상품 (30일 보상표 표시)</label>'+(main?'<button class="btn red sm" data-xsupdel="'+i+'">삭제</button>':'')+'</div><label class="f" style="display:block;margin-top:6px">설명<input type="text" id="si'+i+'d" value="'+esc(it.d||'')+'" style="width:100%"></label></div>').join('')+
+  '<h3 class="serif" style="margin:14px 0 6px">상품</h3>'+(S_.items||[]).map((it,i)=>'<div class="rcpe"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="f">상품 이름<input type="text" id="si'+i+'n" value="'+esc(it.n||'')+'" style="width:140px"></label><label class="f">현금 (원)<input type="number" id="si'+i+'w" value="'+(+it.won||0)+'" min="0" style="width:90px"></label><label class="f">렐름포인트 (RP)<input type="number" id="si'+i+'r" value="'+(+it.rp||0)+'" min="0" style="width:90px"></label><label class="f">그림 경로<input type="text" id="si'+i+'i" value="'+esc(it.img||'')+'" placeholder="i/sup/pass.webp" style="width:140px"></label><label class="f gmchk" style="color:inherit"><input type="checkbox" id="si'+i+'p"'+(it.pass?' checked':'')+'>월정액 상품 (30일 보상표 표시)</label>'+(main?'<button class="btn red sm" data-xsupdel="'+i+'">삭제</button>':'')+'</div><label class="f" style="display:block;margin-top:6px">설명<input type="text" id="si'+i+'d" value="'+esc(it.d||'')+'" style="width:100%"></label></div>').join('')+
   (main?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn soft sm" data-x="supAdd">상품 추가</button><button class="btn soft sm" data-x="supPreset">추천 상품 불러오기</button><button class="btn teal sm" data-x="supSave">저장</button></div>':'<p class="muted">보조 운영자는 볼 수만 있어요.</p>')+'</div>';}
 function supRead(){const S_=AS.sup,v=id=>document.getElementById(id);if(!v('sIntro'))return;S_.intro=v('sIntro').value;S_.how=v('sHow').value;S_.items=(S_.items||[]).map((it,i)=>v('si'+i+'n')?{n:v('si'+i+'n').value.trim(),d:v('si'+i+'d').value.trim(),won:Math.max(0,+v('si'+i+'w').value||0),rp:Math.max(0,+v('si'+i+'r').value||0),img:v('si'+i+'i').value.trim(),pass:v('si'+i+'p').checked?1:0}:it);}
 
@@ -3929,7 +3932,7 @@ const DGI={};
 function dgSpr(k,sz){const im=dgI(k);if(!im)return null;const b=Math.max(16,Math.ceil(sz/16)*16)*(Math.min(2,devicePixelRatio||1)),key=k+'@'+b;let c=DGI[key];if(!c){c=DGI[key]=document.createElement('canvas');c.width=c.height=b;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,0,0,b,b);}return c;}
 /* 새 그림이 아직 없으면 비슷한 기존 그림으로 대신 (그림 오면 자동으로 바뀜) */
 const DG_IFB={m15:'m4',m16:'m8',m17:'m7',m18:'m13',m19:'m14',m20:'m7',g5:'b4',k5:'bx',x5:'h5',m21:'pk_soul3',bs_m15:'bs_m9',bs_m17:'bs_b4',bs_m18:'bs_h1',bs_m19:'bs_b2',bs_m20:'bs_m9',bs_g5:'bs_b4',bs_k5:'bs_bx',bs_x5:'bs_h5'};
-function dgI(k){let o=DGI[k];if(!o){o=DGI[k]={im:new Image(),ok:0};o.im.onload=()=>{o.ok=1;};o.im.onerror=()=>{if(DG_IFB[k]&&!o.fb){o.fb=1;o.im.src='i/dg/dg_'+DG_IFB[k]+'.png?'+IMG_V;}else o.ok=-1;};o.im.src='i/dg/dg_'+k+'.png?'+IMG_V;}return o.ok===1?o.im:null;}
+function dgI(k){let o=DGI[k];if(!o){o=DGI[k]={im:new Image(),ok:0};o.im.onload=()=>{o.ok=1;};o.im.onerror=()=>{if(DG_IFB[k]&&!o.fb){o.fb=1;o.im.src=WP('i/dg/dg_'+DG_IFB[k]+'.png?'+IMG_V);}else o.ok=-1;};o.im.src=WP('i/dg/dg_'+k+'.png?'+IMG_V);}return o.ok===1?o.im:null;}
 function dgCfg(){const c=Object.assign(dgDef(),(cfg&&cfg.dg)||{});['daily','en','hp','dmg','spawn','cMin','cClear','cMax','k5','kRank','kMax'].forEach(k=>{c[k]=Math.max(0,+c[k]||0);});c.hp=c.hp||100;c.dmg=c.dmg||100;c.spawn=c.spawn||100;if(c.cMax===40&&!(cfg&&cfg.dg&&cfg.dg.cMaxV2))c.cMax=100;return c;}
 /* 입장 이용권: 최대 3장 보관, 화·목·토·일 오전 6시에 1장씩 충전 (이벤트·충전비서 입장은 그날만) */
 const DG_TK_MAX=3,DG_TK_WD=[0,2,4,6];
@@ -4136,7 +4139,7 @@ function dgLvUp(){const G=DGV.G;G.FX.push({k:'lvup',x:G.p.x,y:G.p.y,t:0,life:.8}
  const wn=Object.keys(G.W).length,pn=Object.keys(G.P).filter(k=>G.P[k]>0).length;dgOv('<h3 class="serif">레벨 '+G.lv+'! 강화를 하나 고르세요</h3><p class="dgslots">탄막 '+wn+' / '+(DG_CWMAX+1)+' · 보조 능력 '+pn+' / '+DG_PCMAX+'</p><div class="dgcards">'+DGV.cards.map((c,i)=>{const f=dgCardInfo(c);return '<button class="dgcd'+(f.evo?' evo':f.nw||f.el?' rare':'')+'" data-dg="card" data-i="'+i+'">'+dgIcon(f.ic,DG_FB[c.k]||'🍡')+'<span class="dgct"><b>'+esc(f.n)+'</b><small>'+esc(f.d)+'</small></span></button>';}).join('')+'</div>','lv');}
 function dgChestOpen(ch){const G=DGV.G,i=G.chests.indexOf(ch);if(i>=0)G.chests.splice(i,1);DGV.pause=1;DGV.ov='chest';const r=dgChestRoll(G,ch);acc.dg.run=dgSnap(G);save();SFX.play('fanfare');
  const nm={wood:'일반 상자',gold:'황금 상자',myth:'신비 상자'}[ch];
- const rw=r.out.map(([k,v])=>k==='coins'?'<li><img class="px" src="i/ui/icon_coin.png" alt="">환수코인 +'+v+'</li>':k==='ki'?'<li><img class="px" src="i/ui/icon_ki_fire.png" alt="">기운세트 +'+v+'</li>':k==='gear'?'<li><img class="px" src="eq/'+v+'_w.gif" alt="">장비 ('+GN[v]+') 1개</li>':'<li><img class="px" src="'+(ITEMS[v]?ITEMS[v].img:'h/00.gif')+'" alt="">'+esc(ITEMS[v]?ITEMS[v].n:v)+'</li>').join('');
+ const rw=r.out.map(([k,v])=>k==='coins'?'<li><img class="px" src="i/ui/icon_coin.png" alt="">환수코인 +'+v+'</li>':k==='ki'?'<li><img class="px" src="i/ui/icon_ki_fire.png" alt="">기운세트 +'+v+'</li>':k==='gear'?'<li><img class="px" src="eq/'+v+'_w.gif" alt="">장비 ('+GN[v]+') 1개</li>':'<li><img class="px" src="'+(ITEMS[v]?ITEMS[v].img:'h/00.webp')+'" alt="">'+esc(ITEMS[v]?ITEMS[v].n:v)+'</li>').join('');
  dgOv('<div class="dgchest"><i class="dgsh dgchfx"></i><span class="dgch">'+dgImgTag('chest_'+ch,'')+'<span class="fb">🎁</span></span><h3 class="serif">'+nm+'를 열었어요!</h3><ul class="dgrw">'+rw+'</ul><p class="dglab">던전 강화 '+r.up.length+'개를 바로 받았어요</p><ul class="dgup">'+r.up.map(c=>'<li>'+esc(dgCardInfo(c).n)+'</li>').join('')+'</ul><button class="btn teal" data-dg="resume">계속하기</button></div>','chest');
  dgI('chest_'+ch+'_o');setTimeout(()=>{const im=document.querySelector('.dgch img'),o=dgI('chest_'+ch+'_o');if(im&&o)im.src=o.src;},650);}
 function dgPauseMenu(){if(!DGV.G||DGV.done||DGV.ov)return;DGV.pause=1;DGV.ov='pause';DGV.stick=null;DGV.keys={};
@@ -4168,10 +4171,10 @@ function dgGrant(r){if(acc.dg)acc.dg.run=null;acc.coins=(acc.coins||0)+r.coins;f
 function dgFinish(){const G=DGV.G;if(!G||DGV.done)return;DGV.done=1;DGV.pause=1;DGV.ov='end';const r=dgReward(G);dgGrant(r);SFX.play(G.clear?'fanfare':'sad');
  const dfn=G.df?DG_DF[G.df].n+' · ':'',ttl=dfn+(G.clear?'완주했어요!':G.quit?'포기했어요':G.tout?'보스를 제때 잡지 못했어요…':'쓰러졌어요…'),gs=r.gearObj||[];
  const L=[];gs.forEach(g=>L.push('<li><img class="px" src="'+gearImg(g)+'" alt="">'+GN[g.g]+' '+TN[g.t]+'</li>'));
- r.eggs.forEach(k=>L.push('<li><img class="px" src="'+(ITEMS[k]?ITEMS[k].img:'h/00.gif')+'" alt="">'+esc(ITEMS[k]?ITEMS[k].n:k)+'</li>'));
+ r.eggs.forEach(k=>L.push('<li><img class="px" src="'+(ITEMS[k]?ITEMS[k].img:'h/00.webp')+'" alt="">'+esc(ITEMS[k]?ITEMS[k].n:k)+'</li>'));
  if(r.ki)L.unshift('<li><img class="px" src="i/ui/icon_ki_fire.png" alt="">기운세트 +'+r.ki+' <small class="muted">· 6가지 각 '+r.ki+'개</small></li>');L.unshift('<li><img class="px" src="i/ui/icon_coin.png" alt="">환수코인 +'+r.coins+'</li>');
  const sl=(src,t)=>'<span class="dgslot">'+(src?'<img class="px" src="'+src+'" alt="">'+t:'')+'</span>';
- const slots=sl('i/ui/icon_coin.png','+'+r.coins)+sl(r.ki?'i/ui/icon_ki_fire.png':'','+'+r.ki)+sl(gs.length?gearImg(gs[0]):'','×'+gs.length)+sl(r.eggs.length?(ITEMS[r.eggs[0]]?ITEMS[r.eggs[0]].img:'h/00.gif'):'','×'+r.eggs.length);
+ const slots=sl('i/ui/icon_coin.png','+'+r.coins)+sl(r.ki?'i/ui/icon_ki_fire.png':'','+'+r.ki)+sl(gs.length?gearImg(gs[0]):'','×'+gs.length)+sl(r.eggs.length?(ITEMS[r.eggs[0]]?ITEMS[r.eggs[0]].img:'h/00.webp'):'','×'+r.eggs.length);
  dgOv('<div class="dgres">'+dgImgTag('result','','dgbg')+(G.clear?'<i class="dgsh dgclr"></i>':'')+'<div class="dgrt"><h3 class="serif">'+ttl+'</h3>'+(r.unlock?'<p class="dgunl">새 난이도 「'+r.unlock+'」'+((r.unlock.charCodeAt(r.unlock.length-1)-44032)%28?'이':'가')+' 열렸어요!</p>':'')+'</div><div class="dgstat"><span>버틴 시간<b>'+dgClock(r.t)+'</b></span><span>경지<b>'+DG_RANKS[r.rk]+'</b></span><span>레벨<b>'+r.lv+'</b></span><span>처치<b>'+fmt(r.kills)+'</b></span></div><ul class="dgrw">'+L.join('')+'</ul><div class="dgslots">'+slots+'</div><button class="btn teal" data-dg="close">확인</button></div>','end');}
 
 /* --- 운영자 설정 + 시뮬레이터 --- */
@@ -4436,7 +4439,7 @@ function krSim(cp,st,cfg,o){o=o||{};const G=krNew(Object.assign({cp,st,cfg},o));
 /* ===== 근두운 질주 · 화면 (그림: i/kr/) ===== */
 const KRV={G:null,raf:0,pause:0,ov:'',hold:0,last:0,hudT:0,done:0,rank:{},rankT:{},banT:0,ban:'',tab:'tree'};
 const KRI={};
-function krI(k){let o=KRI[k];if(!o){o=KRI[k]={im:new Image(),ok:0};o.im.onload=()=>{o.ok=1;};o.im.onerror=()=>{o.ok=-1;};o.im.src='i/kr/kr_'+k+'.png?'+IMG_V;}return o.ok===1?o.im:null;}
+function krI(k){let o=KRI[k];if(!o){o=KRI[k]={im:new Image(),ok:0};o.im.onload=()=>{o.ok=1;};o.im.onerror=()=>{o.ok=-1;};o.im.src=WP('i/kr/kr_'+k+'.png?'+IMG_V);}return o.ok===1?o.im:null;}
 function krSpr(k,w,h){const im=krI(k);if(!im)return null;const d=Math.min(2,devicePixelRatio||1),bw=Math.max(8,Math.ceil(w*d/8)*8),bh=Math.max(8,Math.ceil((h||w*im.height/im.width)*d/8)*8),key=k+'@'+bw+'x'+bh;let c=KRI[key];
  if(!c){c=KRI[key]=document.createElement('canvas');c.width=bw;c.height=bh;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,bw,bh);}return c;}
 function krCfg(){const c=Object.assign(krDef(),(cfg&&cfg.kr)||{});['daily','perStage','dailyCap','rushT','drain','obst','wreset','carry'].forEach(k=>{c[k]=Math.max(0,+c[k]||0);});c.rushT=c.rushT||25;c.drain=c.drain||100;c.obst=c.obst||100;
@@ -4861,7 +4864,7 @@ function ltI(k,cls){return '<img class="px '+(cls||'')+'" src="i/lt/lt_'+k+'.png
 
 /* --- 화면 --- */
 function vLotto(){if(!ltOpen())return krClosed('복권');const tab=LTV.tab;
- return '<section class="card ltcard"><div class="lthero">'+'<img class="px ltbn" src="i/lt/lt_banner.jpg?'+IMG_V+'" alt="">'+'<div class="lthero-t"><h2 class="serif">선계 복권</h2><p>일일 복권으로 줄을 맞히고, 주간 복권으로 큰 꿈을 꿔 보세요</p></div>'+ltI('vendor','ltvd')+'</div>'+
+ return '<section class="card ltcard"><div class="lthero">'+'<img class="px ltbn" src="i/lt/lt_banner.webp?'+IMG_V+'" alt="">'+'<div class="lthero-t"><h2 class="serif">선계 복권</h2><p>일일 복권으로 줄을 맞히고, 주간 복권으로 큰 꿈을 꿔 보세요</p></div>'+ltI('vendor','ltvd')+'</div>'+
  '<div class="krtabs lttabs">'+[['d','일일 복권'],['w','주간 복권']].map(([k,n])=>'<button class="krtab'+(tab===k?' on':'')+'" data-lt="tab" data-t="'+k+'">'+n+'</button>').join('')+'</div>'+
  (tab==='d'?ltDaily():ltWeekly())+'</section>';}
 function ltDaily(){const C=ltCfg(),L=ltAcc(),cur=L.cur,left=ltLeft();let board='',ctrl='';
@@ -5056,7 +5059,7 @@ async function sjRankLoad(wk,force){if(!force&&SJR.t[wk]&&Date.now()-SJR.t[wk]<6
  try{const r=await db.collection('sjweek/'+wk+'/s').orderBy('score','desc').limit(50).get();SJR.rank[wk]={list:r.docs.map(d=>d.data())};}catch(e){SJR.rank[wk]={list:[],err:1};}
  if(MODE==='player'&&view==='sj'&&!SJV.G)render();if(MODE==='admin'&&AS.tab==='sjcfg')render();}
 function sjScoreOk(sc,t){return t>=1&&t<=7200&&sc<=t*80+1000;}
-function sjSrc(k){return 'i/sj/'+k+'.'+(k.startsWith('bg')?'jpg':'png')+'?'+IMG_V;}
+function sjSrc(k){return WP('i/sj/'+k+'.'+(k.startsWith('bg')?'jpg':'png')+'?'+IMG_V);}
 function sjI(k){let o=SJV.ims[k];if(!o){o=SJV.ims[k]={im:new Image(),ok:0};o.im.onload=()=>{o.ok=1;};o.im.onerror=()=>{o.ok=-1;};o.im.src=sjSrc(k);}return o.ok===1?o.im:null;}
 function sjOrb(t){return 's'+String(t+1).padStart(2,'0');}
 function sjImg(k,cls){return '<img class="px '+(cls||'')+'" src="'+sjSrc(k)+'" alt="" draggable="false">';}
@@ -5398,7 +5401,7 @@ async function kbHostStep(){const R=KB.room,P=KB.pair,me=kbMe(),o=kbOther();if(!
 async function kbNextRound(){const R=KB.room,run=R.run,r=(run.r||0)+1,rr=seeded(run.seed+r*101),E=[kbEnemy(r,rr),kbEnemy(r,rr)],res=kbSim({line:run.line,hp:run.hp,idx:run.idx,buf:run.buf},E,run.seed+r);
  await kbRoomSet({bt:{key:run.id+'_'+r,r,E,logS:JSON.stringify(res.log),res,at:Date.now()+1200,done:0}});}
 /* --- 화면 --- */
-function kbIm(k,ext){return 'i/kb/'+k+'.'+(ext||'png')+'?'+IMG_V;}
+function kbIm(k,ext){return WP('i/kb/'+k+'.'+(ext||'png')+'?'+IMG_V);}
 function kbIc(k,emo,cls){return '<img class="px '+(cls||'')+'" src="'+kbIm(k)+'" alt="" onerror="this.outerHTML=\'<span class=&quot;kbemo '+(cls||'')+'&quot;>'+emo+'</span>\'">';}
 function kbDraw(){const el=document.getElementById('kbin');if(!el)return;const R=KB.room,P=KB.pair||[],me=kbMe(),o=kbOther();
  if(KB.play&&R&&R.state==='battle'&&R.bt&&KB.play.key===R.bt.key&&!KB.play.done)return;
@@ -5898,7 +5901,7 @@ function gmCanPlay(s){const K=gmAcc(),T=typeof TEST!=='undefined'&&TEST;return s
 function gmKnobs(){const k=gmCfg().k||{};const B={hp:1,ki0:150,kiM:2,boss:35};const o={};for(const n in B)o[n]=isFinite(+k[n])&&+k[n]>0?+k[n]:B[n];return o;}
 /* 이미지 */
 const GM_TI={K:0,L:1,I:2,T:3,F:4,P:5,S:6,R:7,W:8};
-function gmSrc(k){return 'i/gm/'+k+(k.startsWith('map/bg_')?'.jpg':'.png')+'?'+IMG_V;}
+function gmSrc(k){return WP('i/gm/'+k+(k.startsWith('map/bg_')?'.jpg':'.png')+'?'+IMG_V);}
 function gmI(k){let o=GMV.ims[k];if(!o){o=GMV.ims[k]={im:new Image(),ok:0};o.im.onload=()=>{o.ok=1;if(MODE==='player'&&view==='gm'&&!GMV.G)gmLater();};o.im.onerror=()=>{o.ok=-1;};o.im.src=gmSrc(k);}return o.ok===1?o.im:null;}
 let gmLT=0;function gmLater(){clearTimeout(gmLT);gmLT=setTimeout(()=>{if(view==='gm'&&!GMV.G)render();},150);}
 function gmIco(k,cols,rows,i,alt){const im=gmI(k);if(!im)return '<span class="gmico txt" data-ik="'+k+'|'+cols+'|'+rows+'|'+i+'">'+(alt||'')+'</span>';const c=i%cols,r=Math.floor(i/cols),ar=+((im.height/rows)/(im.width/cols)).toFixed(4);
@@ -6982,7 +6985,9 @@ function trShow(p,to){const from=p.no,L=document.getElementById('layer');p.no=to
 function nlEvolve(p,e){if(e.fuse){sjFuseModal(p,e.list[0]);return true;}if(e.guess){sjGuessModal(p,e);return true;}return false;}
 /* 아직 그림이 없는 신규 환수·명패는 대신 그림으로 (그림을 올리면 자동으로 바뀌어요) */
 try{document.addEventListener('error',ev=>{const el=ev.target;if(!el||el.tagName!=='IMG'||el.dataset.nlfb)return;const s=el.getAttribute('src')||'';
- if(/(^|\/)h\/(4(09|[1-9]\d)|5\d\d|\d\d\d?-0[123]|s05-\d\d)\.gif/.test(s)){el.dataset.nlfb=1;el.src='i/nl_wait.png?'+IMG_V;}
+  /* v317: 옛 주소(.gif·.png·.jpg)를 부르다 실패하면 같은 이름의 .webp로, .webp가 없으면 원래 확장자로 한 번 더 시도 */
+  if(!el.dataset.wpfb){const m=/^(.*?)\.(gif|png|jpg|webp)(\?.*)?$/.exec(s);if(m&&/^(h|fx|i|jm|pr|t|x|tk)\//.test(m[1].replace(/^\.?\//,''))){const alt=m[2]==='webp'?(/(^|\/)h\//.test(m[1])?'gif':'png'):'webp';el.dataset.wpfb=1;el.src=m[1]+'.'+alt+(m[3]||'');ev.stopImmediatePropagation();return;}}
+ if(/(^|\/)h\/(4(09|[1-9]\d)|5\d\d|\d\d\d?-0[123]|s05-\d\d)\.(gif|webp)/.test(s)){el.dataset.nlfb=1;el.src='i/nl_wait.png?'+IMG_V;}
  else if(/(^|\/)t\/trial\/[a-z]+_\d[abcx]\.png/.test(s)){el.dataset.nlfb=1;el.src='i/nl_wait.png?'+IMG_V;}
  else if(/t\/trial\/ui_trial_ticket/.test(s)){el.dataset.nlfb=1;el.src='t/ui_ticket.png';}
  else if(/t\/trial\/ui_trial_token/.test(s)){el.dataset.nlfb=1;el.src='i/q.png';}},true);}catch(e){}
@@ -7002,7 +7007,7 @@ function trlStat(f,boss,esc49){const q=trlQ(f)*(esc49?.85:1),r={};for(const k in
  if(boss){r.hp=Math.round(r.hp*1.8);r.atk=Math.round(r.atk*1.2);r.def=Math.round(r.def*1.1);}return r;}
 const TRL_SUB=['yang','yin'],TRL_SUB5=['wood','fire','earth','metal','water'],TRL_BSUB={35:'in',42:'ji',49:'cheon'};
 function trlMonEl(el,f,boss,j){if(f<35)return el;if(boss)return relOn('sj')&&TRL_BSUB[f]?el+'|'+TRL_BSUB[f]:el;const P=(el==='yang'||el==='yin')?TRL_SUB5:TRL_SUB.filter(x=>x!==el);return el+'|'+P[trlHash(f*31+j)%P.length];}
-function trlImg(el,z,k){return 't/trial/'+el+'_'+z+k+'.png?'+IMG_V;}
+function trlImg(el,z,k){return WP('t/trial/'+el+'_'+z+k+'.png?'+IMG_V);}
 function trlMons(f,el){el=el||trlAcc().el;const T=TR_T[el],z=Math.ceil(f/7),Z=T.z[z-1],boss=f%7===0,s=z-1,L=[],n=boss?TRL_NB[s]:TRL_NC[s];
  for(let j=0;j<n;j++){const m=(f+j)%3;L.push({boss:true,tw:1,big:false,key:el+'_'+z+'abc'[m],name:Z[1][m],img:trlImg(el,z,'abc'[m]),el:trlMonEl(el,f,false,j),lv:f,bs:trlStat(f,false,f===49),tag:f+'층',sub:T.n+' · '+Z[0],skill:{n:SKILL[el]||'일격',fx:'burst',pal:el}});}
  if(boss)L.push({boss:true,tw:1,big:true,key:el+'_'+z+'x',name:Z[2],img:trlImg(el,z,'x'),el:trlMonEl(el,f,true,9),lv:f,bs:trlStat(f,true),tag:f===49?'최종 보스':f+'층 수문장',sub:T.n+' · '+Z[0],skill:{n:Z[2]+'의 일격',fx:'pillar',pal:el}});
@@ -7016,7 +7021,7 @@ function trlPet(){const T=trlAcc();if(T.pet==null)return null;return acc.slots.c
 const TLV={busy:0,rank:null,rankT:0};
 async function trlRankLoad(force){if(!db)return;if(!force&&TLV.rank&&Date.now()-TLV.rankT<60000)return;try{const q=await db.collection('trialweek/'+trlWk()+'/s').orderBy('best','desc').limit(100).get();TLV.rank=q.docs.map(d=>d.data()).sort((a,b)=>b.best-a.best||a.at-b.at).slice(0,50);TLV.rankT=Date.now();}catch(e){TLV.rank=TLV.rank||[];}if(view==='trial'&&!document.getElementById('layer').innerHTML)render();}
 function trlSync(){try{if(!db||MODE!=='player')return;const T=trlAcc(),p=trlPet();db.doc('trialweek/'+T.wk+'/s/'+acc.uid).set({uid:acc.uid,nick:acc.nick||acc.id,best:T.best,el:T.el,no:p?p.no:null,at:Date.now()}).then(()=>{TLV.rankT=0;}).catch(()=>{});}catch(e){}}
-const TRU=k=>'t/trial/'+k+'.png?'+IMG_V;
+const TRU=k=>WP('t/trial/'+k+'.png?'+IMG_V);
 function trlChests(T){return '<div class="trlchest">'+Object.keys(TRL_SP).map(Number).map(f=>{const got=T.best>=f,next=!got&&T.best+1<=f&&f-T.best<=7;return '<div class="trlc'+(got?' got':next?' nx':'')+'" title="'+f+'층 특별 보상: '+esc(trlRwTxt({it:Object.assign({trial_tok:TRL_SP[f].tok},TRL_SP[f].it),title:TRL_SP[f].title}))+'"><img class="px" src="'+TRU(got?'ui_trial_chest_open':'ui_trial_chest')+'" alt="">'+(!got&&!next?'<img class="px lk" src="'+TRU('ui_trial_lock')+'" alt="">':'')+'<b>'+f+'층</b></div>';}).join('')+'</div>';}
 function vTrial(){if(!trlOpen())return '<div class="card"><h2>시련의탑</h2><p class="muted">아직 열리지 않았어요.</p></div>';if(!TLV.rank)setTimeout(()=>trlRankLoad(),0);
  const T=trlAcc(),C=trlCfg(),tn=TR_T[T.el],p=trlPet(),f=T.best+1,done=T.best>=TRL_TOP,tix=acc.inv.trial_tix||0,tok=acc.inv.trial_tok||0,D=accDaily(),dl=C.dayMax?Math.max(0,C.dayMax-(D.trlBuy||0)):99;
@@ -7048,7 +7053,7 @@ async function trlFight(){if(TLV.busy)return;const T=trlAcc(),q=trlPet();if(!T.r
   if(win){T.best=f;if(!T.got[f]){T.got[f]=1;rw=trlReward(f,T.el);Object.entries(rw.it).forEach(([k,n])=>{acc.inv[k]=(acc.inv[k]||0)+n;});if(rw.title){acc.trialWin=1;try{titleCheck();}catch(e){}}}if(f>=TRL_TOP)T.run=0;}else T.run=0;
   await save();if(win)trlSync();
   const b={kind:'tower',showAll:1,t:Date.now(),a:{nick:acc.nick||acc.id,pet:A,line:[A]},d:{nick:'',pet:M[0],line:M},hpAL:res.hpA,hpDL:res.hpD,hpA:res.hpA[0],hpD:res.hpD[0],segS:JSON.stringify(res.seg),win,floor:f,lbl:'시련의탑 '+f+'층',wtxt:f+'층 돌파!',rlbl:'첫 돌파 보상',cut:f===TRL_TOP?'최종 보스':f+'층 수문장',
-   bgUrl:'t/trial/trial_bg_'+T.el+(f<=28?1:2)+'.png?'+IMG_V,reward:rw?trlRwTxt(rw):'',ended:!win||f>=TRL_TOP,endTxt:win?(f>=TRL_TOP?'시련의탑 정복!':''):(res.win?'시간 안에 다 쓰러뜨리지 못했어요. 입장권으로 다시 도전해요.':'쓰러졌어요. 입장권으로 '+f+'층부터 다시 도전해요.'),left:win&&f<TRL_TOP?1:0};
+   bgUrl:WP('t/trial/trial_bg_'+T.el+(f<=28?1:2)+'.png?'+IMG_V),reward:rw?trlRwTxt(rw):'',ended:!win||f>=TRL_TOP,endTxt:win?(f>=TRL_TOP?'시련의탑 정복!':''):(res.win?'시간 안에 다 쓰러뜨리지 못했어요. 입장권으로 다시 도전해요.':'쓰러졌어요. 입장권으로 '+f+'층부터 다시 도전해요.'),left:win&&f<TRL_TOP?1:0};
   pvAnim(b,'atk');}catch(e){toast('전투에 실패했어요: '+(e&&e.message||e));}finally{TLV.busy=0;}}
 if(/[?&](test|mock)/.test(location.search))window.__TRL={rate:(q,f,N)=>{const A=petSnap(q);let w=0;for(let i=0;i<N;i++){const M=trlMons(f,'earth'),r=simChain([A],M,(i*7919+f)>>>0);if(r.win&&r.seg.every(s=>s.ko==='a'||(s.log.length&&s.log[s.log.length-1][6]<=0)))w++;}return w/N;},trlMons,trlStat,trlReward,trlAcc,trlEl,TR_T,trlFight,trlAct,trlQ};
 /* ================= 유물 도감 (v274 · 운영자 '신규 콘텐츠 공개 → 유물'을 켜야 보여요) =================
@@ -7422,7 +7427,7 @@ function jpTrim(n){if(JP_TRIM[n]!==undefined)return JP_TRIM[n];const im=jpI(n);i
   JP_TRIM[n]=x1>x0?{im,sx:x0,sy:y0,sw:x1-x0+2,sh:y1-y0+2}:{im,sx:0,sy:0,sw:im.width,sh:im.height};}catch(e){JP_TRIM[n]={im,sx:0,sy:0,sw:im.width,sh:im.height};}return JP_TRIM[n];}
 /* GIF는 캔버스에서 움직이지 않아서 DOM 이미지로 겹쳐 그려요 */
 function jpSprites(G,sx,sy,s,cam,vh){const box=document.getElementById('jpsp');if(!box)return;const want=[];const M=G.M,J=jpAcc();
- const rp=jpRep();want.push({k:'me',src:rp?img(rp.no):'h/00.gif',x:sx(G.x+G.w/2),y:sy(G.y),sz:52*s,flip:G.face<0});
+ const rp=jpRep();want.push({k:'me',src:rp?img(rp.no):'h/00.webp',x:sx(G.x+G.w/2),y:sy(G.y),sz:52*s,flip:G.face<0});
  const mx=sx(G.x+G.w/2),my=sy(G.y+G.h/2),fogOut=(X,Y)=>G.fogR&&(X-mx)*(X-mx)+(Y-my)*(Y-my)>G.fogR*G.fogR;
  for(const o of M.obs){if(o.y<cam-60||o.y>cam+vh+60)continue;if(fogOut(sx(o.t==='s'?o.x+24:o.x),sy(o.y)))continue;if(o.t==='s')want.push({k:'o'+o.pid,src:img(o.no),x:sx(o.x+24),y:sy(o.y-10),sz:38*s,flip:o.side>0});else if(o.t==='r'){const q=jpPfPos(M.pf[o.pid],G.t);want.push({k:'o'+o.pid,src:img(o.no),x:sx(q.x-14),y:sy(q.y),sz:32*s,flip:false});}else want.push({k:'o'+o.pid,src:img(o.no),x:sx(o.x+(o.x<JP_W/2?-44:44)),y:sy(o.y-14),sz:36*s,flip:o.x<JP_W/2});}
  for(const c of M.sc){if(J.sc[c.i]&&c.y>cam-60&&c.y<cam+vh+60)want.push({k:'s'+c.i,src:img(JP_SC[c.i].no),x:sx(c.x),y:sy(c.y-28),sz:56*s,flip:false});}
@@ -8099,7 +8104,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tk],[data-
  if(a==='pure'){const q=tkPet();if(!q)return;const T=tkAcc();T.pp=1;acc.inv.ki_yy=(acc.inv.ki_yy||0)+3;SFX.play('fanfare');toast(NAMES[q.no]+'의 탁기를 걷어냈어요! 음양의 기운 3개를 받았어요.');commit();}},true);
 document.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-tkb]');if(!t)return;e.preventDefault();tkTap(+t.dataset.tkb);},true);
 /* 그림이 들어오면 대체 글자 숨김 */
-(()=>{const chk=(src,cls)=>{const im=new Image();im.onload=()=>document.documentElement.classList.add(cls);im.src=src;};chk('tk/tk_cell_fire.png','tkimg-cell');chk('tk/tk_tal_fire.png','tkimg-tal');chk('tk/tk_frame.png','tkimg-frame');chk('tk/tk_fx_purify.gif','tkimg-fx');})();
+(()=>{const chk=(src,cls)=>{const im=new Image();im.onload=()=>document.documentElement.classList.add(cls);im.src=src;};chk('tk/tk_cell_fire.png','tkimg-cell');chk('tk/tk_tal_fire.png','tkimg-tal');chk('tk/tk_frame.webp','tkimg-frame');chk('tk/tk_fx_purify.gif','tkimg-fx');})();
 /* ================= 선계온천 · 선계화원 (v296) =================
    - 중심부 4단계: 선계온천(노천 바위탕) · 선계화원 / 중심부 6단계: 선계 정자온천 (따로 한 채 더)
    - 온천: 마을 환수 1마리를 담가 두면 활동력 회복 2배(정자 2.5배) · 꺼낼 때까지 시간 제한 없음 · 담근 동안 청결이 천천히 차요
@@ -8107,10 +8112,10 @@ document.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-tkb]
            심는 순간 등급이 정해지고, 8시간마다 물 · 물이 떨어지고 30분 뒤: 성장 멈춤 + 등급 1단계 하락(물 줄 때까지 1번)
    - 꽃 30종(6갈래 × 5등급) · 환수 1마리당 하루 1번 선물 · 선물하면 호감도 +1
    - 그림: jm/ 폴더 (없으면 색 상자·이모지로 대신 보여요 → 파일을 올리면 코드 수정 없이 바로 바뀌어요) */
-const OGI=n=>'jm/'+n+'.png?'+IMG_V;
+const OGI=n=>WP('jm/'+n+'.png?'+IMG_V);
 /* ----- 그림 대신 보이는 임시 모양 (jm/ · pr/ 공통) ----- */
 function phSrc(emo,w,h){w=w||64;h=h||64;const s=Math.min(w,h);return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><rect x="2" y="2" width="'+(w-4)+'" height="'+(h-4)+'" rx="'+Math.round(s/8)+'" fill="#3b2a1c" fill-opacity=".55" stroke="#d8b46a" stroke-width="2" stroke-dasharray="6 4"/><text x="50%" y="54%" font-size="'+Math.round(s*.5)+'" text-anchor="middle" dominant-baseline="middle">'+(emo||'?')+'</text></svg>');}
-document.addEventListener('error',ev=>{const t=ev.target;if(t&&t.tagName==='IMG'&&!t.dataset.ph&&/\/(jm|pr)\/|i\/ui\/nav_pr/.test(t.src||'')){t.dataset.ph='1';t.src=phSrc(t.dataset.emo||'❔',t.naturalWidth||+t.getAttribute('width')||64,+t.getAttribute('height')||64);}},true);
+document.addEventListener('error',ev=>{const t=ev.target;if(t&&t.tagName==='IMG'&&!t.dataset.ph&&/\/(jm|pr)\/|i\/ui\/nav_pr/.test(t.src||'')){if(!t.dataset.wpfb&&/\/(jm|pr)\/[^?]+\.png(\?|$)/.test(t.src||'')){t.dataset.wpfb='1';t.src=t.src.replace(/\.png(\?|$)/,'.webp$1');return;}t.dataset.ph='1';t.src=phSrc(t.dataset.emo||'❔',t.naturalWidth||+t.getAttribute('width')||64,+t.getAttribute('height')||64);}},true);
 const ogImg=(n,emo,cls,extra)=>'<img class="px '+(cls||'')+'" src="'+OGI(n)+'" alt="" data-emo="'+(emo||'❔')+'" draggable="false"'+(extra||'')+'>';
 
 /* ----- 건물 ----- */
@@ -8383,7 +8388,7 @@ const JM_MOBILE=()=>{try{return matchMedia('(pointer:coarse)').matches&&Math.min
 const JM_SIGN=[50,57.9,58,11.5]; /* 간판 칸 (그림 기준 %: 가운데 x, 가운데 y, 너비, 높이) */
 Object.assign(BLD,{
  jm_house:{n:'선계주막',img:'jm_house',get src(){return 'jm/jm_house_'+(1+jmRank())+'.png';},fix:4,un:5,bt:12*H,cost:{c:3000,ki:{fire:100,water:100,wood:100,metal:100,earth:100}},jm:'house',d:'주막을 열어 하루 한 번 경영해요. 직원을 배치하고 장부에 메뉴를 올려요.',modal:u=>jmHouseModal(u),bub:o=>jmBubHouse(o)}});
-Object.keys(JM_PB).forEach(k=>{const P=JM_PB[k];BLD['jm_'+k]={n:P.n,img:'jm_'+k,src:'jm/'+P.img+'.png',fix:2,un:5,bt:k==='fish'?4*H:8*H,cost:k==='fish'?{c:300,ki:{water:50}}:{c:500,ki:P.el==='yin'||P.el==='yang'?{yy:100}:{[P.el]:100}},jm:k,d:k==='fish'?'선계 연못에서 하루 15번 줄을 던져 물고기를 낚아요. 남는 물고기는 교환소에서 바꿔요.':'담당 속성 '+JM_ELN[P.el]+' · 칸마다 환수 1마리를 배치해요.',modal:u=>k==='fish'?jmFishModal(u):jmPbModal(u),bub:o=>jmBubPb(o)};});
+Object.keys(JM_PB).forEach(k=>{const P=JM_PB[k];BLD['jm_'+k]={n:P.n,img:'jm_'+k,src:WP('jm/'+P.img+'.png'),fix:2,un:5,bt:k==='fish'?4*H:8*H,cost:k==='fish'?{c:300,ki:{water:50}}:{c:500,ki:P.el==='yin'||P.el==='yang'?{yy:100}:{[P.el]:100}},jm:k,d:k==='fish'?'선계 연못에서 하루 15번 줄을 던져 물고기를 낚아요. 남는 물고기는 교환소에서 바꿔요.':'담당 속성 '+JM_ELN[P.el]+' · 칸마다 환수 1마리를 배치해요.',modal:u=>k==='fish'?jmFishModal(u):jmPbModal(u),bub:o=>jmBubPb(o)};});
 const JM_BLDS=['jm_house','jm_gather','jm_hunt','jm_orchard','jm_process','jm_brew','jm_smoke','jm_fish'];
 BLD_ORDER.push(...JM_BLDS);
 Object.assign(SPR,{"jm_house_1":[128,173,64,140,38,112]});JM_BLDS.slice(1).forEach(k=>{SPR[BLD[k].img+'_1']=[64,86,32,69,2,56];});
@@ -8940,7 +8945,7 @@ if(/[?&](test|mock)/.test(location.search))window.__PRC={prHand,prJudge,prKey,pr
    - 그림: pr/ (없으면 임시 모양) · 섯다 배경에 딜러가 그려져 있으면 PR_BG_DEALER=1 로 바꾸면 딜러 그림을 안 겹쳐요 */
 const PR_BG_DEALER=0;
 const PR_EX={rate:10,day:100},PR_BASES=[10,50,100],PR_BIG=1000,PR_TURN=20000,PR_HANG=30000,PR_CONF=300000,PR_ON=70000,PR_OFF_MAX=3;
-const PRI=n=>'pr/'+n+'.png?'+IMG_V;
+const PRI=n=>WP('pr/'+n+'.png?'+IMG_V);
 const prImg=(n,emo,cls,ex)=>'<img class="px '+(cls||'')+'" src="'+PRI(n)+'" alt="" data-emo="'+(emo||'❔')+'" draggable="false"'+(ex||'')+'>';
 const PRV={tab:'lobby',Y:null,unY:null,list:null,listT:0,rid:null,kind:null,room:null,unR:null,unD:null,D:null,mem:{},unM:null,hb:0,tk:0,keys:{},hand:null,busy:0,hands:0,err:''};
 function prDef(){return{open:0};}
@@ -10886,7 +10891,7 @@ document.addEventListener('submit',async ev=>{const f=ev.target;ev.preventDefaul
   giveEgg(e.kind==='yy'?146:0);SFX.play('egg');toast('알을 받았어요! 가방에 보관했어요. 가방에서 원하는 슬롯에 부화시켜 주세요.');await commit();}
  if(k==='coin'){const m=String(fd.get('code')).trim().match(/^(\d+)-(\d+)-(\d+)-(\d+)$/);if(!m)return toast('코드 형식이 아니에요. 예: 3-7-10-4821');const [id,n,c,chk]=m.slice(1).map(Number);if((id*37+n*53+c*71+1234)%9973!==chk)return toast('잘못된 코드예요.');if(acc.playerNo&&acc.playerNo!==id)return toast('본인 플레이어 번호의 코드가 아니에요.');if(n<=(acc.lastNonce||0))return toast('이미 사용한 코드예요.');acc.playerNo=id;acc.lastNonce=n;acc.coins+=c;const dk=dayKey(now()),bo=acc.coinDay!==dk?COIN_DAY_BONUS:0;if(bo){acc.coinDay=dk;acc.coins+=bo;}SFX.play('coins');toast('환수코인 '+c+'개가 들어왔어요!'+(bo?' (오늘 첫 교환 보너스 +'+bo+')':''));await commit();}
 }finally{busy=false;}});
-document.addEventListener('error',ev=>{const t=ev.target;if(t&&t.tagName==='IMG'&&!t.dataset.fb&&/\/(h|b)\//.test(t.src)){t.dataset.fb='1';t.src='i/q.png';}},true);
+document.addEventListener('error',ev=>{const t=ev.target;if(t&&t.tagName==='IMG'&&!t.dataset.fb&&/\/(h|b)\//.test(t.src)){if(!t.dataset.wpfb&&/\/h\/[^?]+\.gif(\?|$)/.test(t.src)){t.dataset.wpfb='1';t.src=t.src.replace(/\.gif(\?|$)/,'.webp$1');return;}t.dataset.fb='1';t.src='i/q.png';}},true);
 document.addEventListener('change',ev=>{if(ev.target&&ev.target.dataset&&ev.target.dataset.deco&&MODE==='player'&&acc){acc.deco=acc.deco||{};acc.deco[ev.target.dataset.deco]=ev.target.value;commit();setTimeout(decoMount,0);return;}if(ev.target&&ev.target.id==='bNo'&&MODE==='admin'){AS.bossNo=+ev.target.value;render();}});
 document.addEventListener('click',async ev=>{const t=ev.target.closest('button,[data-close],input[type=checkbox],[data-vo],[data-vpet]');if(!t)return;const ds=t.dataset;if(t.tagName==='BUTTON'&&!ds.a2)SFX.play('tap');
  if(ds.close&&ev.target===t)return closeLayer();
