@@ -9570,7 +9570,7 @@ function isCanTex(cv){const X=IS3.T,t=new X.CanvasTexture(cv);t.magFilter=t.minF
 /* 빌보드: 그림 한 칸(n칸 중 f번째)을 바닥 가운데 기준으로 세워요 */
 function isSpr(S,tex,x,z,o){o=o||{};if(!tex||!tex.image)return null;const X=IS3.T,n=o.n||1,w=tex.image.width/n,h=tex.image.height,s=(o.s||1)/64,y=o.y!=null?o.y:isGroundY(S.G,x,z);
  const map=n>1?isFrame(tex,n,o.f||0):tex,geo=new X.PlaneGeometry(w*s,h*s);geo.translate(0,h*s/2,0);
- const mat=new X.MeshBasicMaterial({map,alphaTest:.5,side:X.DoubleSide,color:S.tint?S.tint.clone():0xffffff,transparent:!!o.ghost,opacity:o.ghost?.55:1});const m=new X.Mesh(geo,mat);m.position.set(x,y+(o.dy||0),z);m.quaternion.copy(IS3.W.tilt);
+ const mat=new X.MeshBasicMaterial({map,alphaTest:.5,side:X.DoubleSide,color:S.tint?S.tint.clone():0xffffff,transparent:!!o.ghost,opacity:o.ghost?.55:1});const m=new X.Mesh(geo,mat);m.renderOrder=o.ro!=null?o.ro:2;m.position.set(x,y+(o.dy||0),z);m.quaternion.copy(IS3.W.tilt);
  if(o.flip)m.scale.x=-1;if(o.shadow!==false&&!o.ghost){m.castShadow=true;m.customDepthMaterial=new X.MeshDepthMaterial({map,alphaTest:.5,depthPacking:X.RGBADepthPacking});}
  S.scene.add(m);S.bills.push(m);if(o.blob){const b=new X.Mesh(new X.CircleGeometry(w*s*.26,16),new X.MeshBasicMaterial({color:0,transparent:true,opacity:.28,depthWrite:false}));b.rotation.x=-Math.PI/2;b.scale.y=.55;b.position.set(x,y+.02,z);S.scene.add(b);m.userData.blob=b;}return m;}
 function isUnspr(S,m){if(!m)return;S.scene.remove(m);if(m.userData.blob)S.scene.remove(m.userData.blob);const i=S.bills.indexOf(m);if(i>=0)S.bills.splice(i,1);try{m.geometry.dispose();m.material.dispose();}catch(e){}}
@@ -9597,13 +9597,13 @@ async function isBuildOut(doc){const X=IS3.T,W=IS3.W,day=isleDay(),G=isleGen(doc
  /* 물 */
  const wtex=(k,rx,ry)=>{const t=isCanvasFrame(X,TX[k],4,0);if(t)t.repeat.set(rx,ry);return t;};
  const seaT=wtex('is_t_sea',260,260),seaM=new X.Mesh(new X.PlaneGeometry(260,260),new X.MeshLambertMaterial({map:seaT,color:seaT?0xffffff:0x2f5f8a}));seaM.rotation.x=-Math.PI/2;seaM.position.set(40,.55,32);seaM.receiveShadow=true;S.scene.add(seaM);
- const rivT=isCanvasFrame(X,TX.is_t_river,4,0),rivM=new X.MeshLambertMaterial({map:rivT,color:rivT?0xffffff:0x3f8fa8,transparent:true,opacity:.95}),plane=new X.PlaneGeometry(1,1),rivList=[];
+ const rivT=isCanvasFrame(X,TX.is_t_river,4,0),rivM=new X.MeshLambertMaterial({map:rivT,color:rivT?0xffffff:0x3f8fa8}),plane=new X.PlaneGeometry(1,1),rivList=[];
  for(let i=0;i<G.W*G.D;i++)if(G.ty[i]===IST.RIVER||G.ty[i]===IST.BRIDGE)rivList.push(i);
  {const im=new X.InstancedMesh(plane,rivM,rivList.length),q=new X.Quaternion().setFromEuler(new X.Euler(-Math.PI/2,0,0)),s=new X.Vector3(1,1,1);rivList.forEach((i,n)=>{const x=i%G.W,z=(i-x)/G.W;m4.compose(new X.Vector3(x,G.lv[i]-.22,z),q,s);im.setMatrixAt(n,m4);});im.receiveShadow=true;S.scene.add(im);}
  const fallT=isCanvasFrame(X,TX.is_t_waterfall,4,0),fallM=new X.MeshLambertMaterial({map:fallT,color:fallT?0xffffff:0xbfe6ff});G.falls=[];
  for(const i of rivList){const x=i%G.W,z=(i-x)/G.W;if(z+1<G.D&&G.lv[i]===2&&G.lv[i+G.W]===1){const f=new X.Mesh(new X.PlaneGeometry(1,1),fallM);f.position.set(x,1.28,z+.5);S.scene.add(f);G.falls.push([x,z]);}}
  const shoreT=isCanvasFrame(X,TX.is_t_shore,4,0);
- if(shoreT){const sm=new X.MeshBasicMaterial({map:shoreT,transparent:true,alphaTest:.4,color:0xfff8ee}),L=[];
+ if(shoreT){const sm=new X.MeshBasicMaterial({map:shoreT,alphaTest:.4,color:0xfff8ee}),L=[];
   for(let z=1;z<G.D-1;z++)for(let x=1;x<G.W-1;x++){const i=z*G.W+x;if(G.lv[i])continue;[[0,-1,0],[0,1,Math.PI],[-1,0,Math.PI/2],[1,0,-Math.PI/2]].forEach(([dx,dz,ry])=>{const j=(z+dz)*G.W+x+dx;if(G.lv[j]&&G.ty[j]===IST.SAND)L.push([x,z,ry]);});}
   const im=new X.InstancedMesh(plane,sm,L.length),s=new X.Vector3(1,1,1);L.forEach((p,n)=>{m4.compose(new X.Vector3(p[0],.57,p[1]),new X.Quaternion().setFromEuler(new X.Euler(-Math.PI/2,p[2],0,'YXZ')),s);im.setMatrixAt(n,m4);});S.scene.add(im);}
  S.anim=dt=>{if(seaT)seaT.offset.x=(seaT.offset.x+dt*.004)%1;if(rivT)rivT.offset.y=(rivT.offset.y-dt*.25)%1;if(fallT)fallT.offset.y=(fallT.offset.y+dt*.8)%1;};
@@ -9624,7 +9624,7 @@ async function isBuildOut(doc){const X=IS3.T,W=IS3.W,day=isleDay(),G=isleGen(doc
    if(K.road)K.road.L.forEach(m=>{m.material.map=K.road.F[f%4];});if(K.boat){IS3.W.setMap({m:K.boat.m},K.boat.F[Math.floor(f/2)%4]);K.boat.m.position.y=K.boat.y+Math.sin(at*1.5)*.06;}
    if(K.sagong){const talk=typeof ISP!=='undefined'&&ISP.sgTalk;IS3.W.setMap({m:K.sagong.m},K.sagong.F[talk?3+(f%3):Math.floor(f/3)%3]);}};}
  /* 꽃 (장식) · 다리 */
- G.bridges.forEach(b=>isSpr(S,TX.is_bridge_wood_h,b.x+.5,b.z+1.45,{y:.55,shadow:false}));
+ G.bridges.forEach(b=>isBridgeSpr(S,'wood_h',b.x+.5,b.z+1.45,{y:.55,shadow:false}));
  G.objs.forEach(o=>{if(o.t==='flower')isSpr(S,TX['is_flower_'+o.k],o.x,o.z,{n:3,f:o.c,s:.8,shadow:false});});
  return S;}
 /* ----- 집 안 만들기: 방 n×n · 뒷벽·옆벽 · 문은 앞 가운데 ----- */
@@ -9837,8 +9837,8 @@ function isBridgesInit(S,doc,dd){const X=IS3.T,G=S.G,TX=IS3.TX;doc.bb=(doc.bb||[
  for(const s of doc.bb){const f=s.split(','),[kind,type]=f,x=+f[2],z=+f[3],dx=+f[4],dz=+f[5],n=+f[6],ready=f[7]<dd.day;
   if(!ready){isSpr(S,TX.is_obj_sign,x+.5,z+.4,{s:1});continue;}
   if(kind==='b'){const L=[];for(let k=0;k<n;k++)for(const w of [0,1]){const xx=x+dx*k+(dz?w:0),zz=z+dz*k+(dx?w:0),i=zz*G.W+xx;if(G.ty[i]===IST.RIVER){G.ty[i]=IST.BRIDGE;L.push([xx,zz]);}}
-   const lv=G.lv[z*G.W+x]||1;if(dx){const cx=x+dx*(n-1)/2;isSpr(S,TX['is_bridge_'+type+'_h'],cx,z+1.45,{y:lv-.45,s:(n+2)*64/320,shadow:false});}
-   else{const zn=dz>0?z:z+dz*(n-1),zf=dz>0?z+n-1:z;isSpr(S,TX['is_bridge_'+type+'_v'],x+.5,Math.max(zn,zf)+1.2,{y:lv-.45,s:(n+2)/3.1,shadow:false});}}
+   const lv=G.lv[z*G.W+x]||1;if(dx){const cx=x+dx*(n-1)/2;isBridgeSpr(S,type+'_h',cx,z+1.45,{y:lv-.45,s:(n+2)*64/320,shadow:false});}
+   else{const zn=dz>0?z:z+dz*(n-1),zf=dz>0?z+n-1:z;isBridgeSpr(S,type+'_v',x+.5,Math.max(zn,zf)+1.2,{y:lv-.45,s:(n+2)/3.1,shadow:false});}}
   else{const tex=TX['is_slope_'+type+'_tex']||TX['is_t_path_'+({natural:'dirt',log:'wood',stone:'stone',terrace:'brick'}[type])],m=new X.Mesh(new X.PlaneGeometry(2,Math.SQRT2),new X.MeshLambertMaterial({map:tex||null,color:tex?0xffffff:0x9a7a5a}));m.rotation.x=-Math.PI/4;m.position.set(x+.5,1.5,z);m.receiveShadow=true;S.scene.add(m);
    for(const w of [0,1])G.ty[z*G.W+x+w]=IST.RAMP;}}}
 /* 지을 곳 고르기: 다리는 강가에서 강 쪽을 보고 · 비탈은 절벽 아래에서 위(북쪽)를 보고 */
@@ -10345,7 +10345,7 @@ function isCosDetach(){const S=COS3.S;if(S){for(const s in COS3.m){const o=COS3.
   COS3.boost.forEach(m=>m.material&&S.tint&&m.material.color.copy(S.tint));if(S.cosLight)S.cosLight.intensity=0;}
  COS3.m={};COS3.boost.clear();COS3.S=null;COS3.kp=null;}
 function isCosMesh(S,cv,c,glow){const X=IS3.T,t=isCanTex(cv),w=cv.width/64,h=cv.height/64,geo=new X.PlaneGeometry(w,h);geo.translate(-w*(c.pv[0]-.5),-h*(.5-c.pv[1]),0);
- const m=new X.Mesh(geo,new X.MeshBasicMaterial({map:t,alphaTest:.5,side:X.DoubleSide,color:glow||!S.tint?0xffffff:S.tint.clone()}));S.scene.add(m);if(!glow)S.bills.push(m);return m;}
+ const m=new X.Mesh(geo,new X.MeshBasicMaterial({map:t,alphaTest:.5,side:X.DoubleSide,color:glow||!S.tint?0xffffff:S.tint.clone()}));m.renderOrder=2;S.scene.add(m);if(!glow)S.bills.push(m);return m;}
 async function isCosAttach(S){const W=IS3.W;if(!W)return;S=S||W.S;if(!S)return;isCosDetach();const tok=++COS3.tok,X=IS3.T,eq=(ISLE.doc&&ISLE.doc.ceq)||{};
  if(S===W.out&&!S.cosLight){S.cosLight=new X.PointLight(0xffae5a,0,7,1.4);S.scene.add(S.cosLight);}
  const L=[];for(const [s] of IS_COSSLOT){const c=isCos(eq[s]);if(c&&c.s===s&&isOwnCos(c.k))L.push([s,c,await isCosCv(c)]);}
@@ -11406,3 +11406,15 @@ function isCrTick(dt){const d=ISLE.doc;if(!d)return;ISP.crT=(ISP.crT||0)+dt;if(I
  '#isleOv .skb{width:44px;height:44px;background:url('+isImg('is_icon_skill')+') no-repeat -132px 0/176px 44px;display:flex;align-items:center;justify-content:center;flex:none;image-rendering:pixelated}#isleOv .skb b{color:#5a3a10;font-size:16px;margin-top:6px;text-shadow:0 1px 0 #fff6d0}'+
  '#isleOv .skt{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}#isleOv .skx{height:10px;background:#3b2a1a;border:1px solid #c8a35a;border-radius:5px;overflow:hidden}#isleOv .skx i{display:block;height:100%;background:linear-gradient(#e8d070,#9cc050)}';
  document.head.appendChild(st);})();
+/* ================= v323: 다리 두 겹 =================
+   다리 그림을 뒤(뒷난간·바닥)와 앞(앞난간·앞기둥)으로 잘라 그려요.
+   뒤 겹은 깊이를 쓰지 않고 먼저 그려서(renderOrder 1) 다리 위 캐릭터가 바닥 위에 보이고, 앞 겹만 캐릭터 앞을 가려요.
+   자르는 기준은 is/ 다리 그림 픽셀 좌표 (가로 다리 320px 폭) · 세로 다리는 아래쪽 양 끝 기둥만 앞 겹 */
+const IS_BRF={log_h:(x,y)=>(x<52||x>268)&&y>=63,wood_h:(x,y)=>y>=95||((x<38||x>282)&&y>=56),stone_h:()=>false,arch_h:(x,y)=>((x<40||x>280)&&y>=113)||y>=103+30*((x-160)/160)**2};
+const IS_BRC={};
+function isBridgeTex(key,tex){if(IS_BRC[key])return IS_BRC[key];const im=tex.image,w=im.width,h=im.height,f=IS_BRF[key]||((x,y)=>(x<w*.25||x>w*.75)&&y>=h*.72);
+ const mk=front=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,w,h),a=d.data;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!!f(x,y)!==front)a[(y*w+x)*4+3]=0;g.putImageData(d,0,0);return isCanTex(c);};
+ return IS_BRC[key]={b:mk(false),f:mk(true)};}
+function isBridgeSpr(S,key,x,z,o){const tex=IS3.TX['is_bridge_'+key];if(!tex||!tex.image)return;let T;try{T=isBridgeTex(key,tex);}catch(e){return isSpr(S,tex,x,z,o);}
+ const b=isSpr(S,T.b,x,z,Object.assign({},o,{ro:1}));if(b)b.material.depthWrite=false;isSpr(S,T.f,x,z,o);}
