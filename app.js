@@ -1045,7 +1045,7 @@ function claimMail(id){const list=acc.mail||[];const want=id==='*'?list.slice().
 /* ================= 화면: 상단 · 성장 슬롯 · 탐험 ================= */
 // 메뉴 묶음: 성장(성장·수련·심부름) · 대전(개인전·단체전·깐부대전) · 미니게임(도깨비 야행·근두운 질주·삼재여의주)
 const NAV_G={grow:{n:'성장',ic:'nav_grow',m:[['home','성장'],['train','수련','train'],['train','심부름','errand']]},pvp:{n:'대전',ic:'nav_pvp',m:[['pvp','개인전'],['team','단체전'],['kb','깐부대전']]},mg:{n:'미니게임',ic:'../mg/nav_mg',m:[['dgn','도깨비 야행'],['kr','근두운 질주'],['sj','삼재여의주'],['gm','귀문방어전'],['oc','원카드'],['rj','환수장단'],['jp','별구름 너머']]}};
-const NAV=[['village','마을','nav_village'],['isle','섬살이','nav_village'],['g_grow'],['gear','장비','nav_gear'],['bag','가방','nav_bag'],['shop','상점','nav_shop'],['dex','도감','nav_dex'],['g_pvp'],['boss','토벌','nav_boss'],['tower','구천탑','nav_tower'],['yg','원정대','nav_yg'],['g_mg'],['lotto','복권','nav_lotto']];
+const NAV=[['village','마을','nav_village'],['g_grow'],['gear','장비','nav_gear'],['bag','가방','nav_bag'],['shop','상점','nav_shop'],['dex','도감','nav_dex'],['g_pvp'],['boss','토벌','nav_boss'],['tower','구천탑','nav_tower'],['yg','원정대','nav_yg'],['g_mg'],['lotto','복권','nav_lotto']];
 const NAV_FB={nav_support:'nav_shop',nav_dgn:'nav_boss',nav_kr:'nav_tower','../kb/nav_kb':'nav_team','../mg/nav_mg':'nav_dgn'};
 function navOk(k){return !(k==='isle'&&!(typeof isleOpen==='function'&&isleOpen()))&&!(k==='dgn'&&!dgOpen())&&!(k==='kr'&&!krOpen())&&!(k==='lotto'&&!ltOpen())&&!(k==='sj'&&!sjOpen())&&!(k==='team'&&!tmOpen())&&!(k==='kb'&&!kbOpen())&&!(k==='gm'&&!gmOpen())&&!(k==='oc'&&!ocOpen())&&!(k==='rj'&&!rjOpen())&&!(k==='jp'&&!jpOpen())&&!(k==='yg'&&!ygOpen())&&!(k==='pr'&&typeof prOpen==='function'&&!prOpen());}
 function navGrp(v){for(const g in NAV_G)if(NAV_G[g].m.some(x=>x[0]===v))return g;return null;}
@@ -1530,7 +1530,7 @@ function vVillage(){const v=vilInit();vilTick();GEO=null;v.isls=v.isls||[];const
    (pl.ghost?'<button class="btn teal sm" data-vbuildgo="1">여기에 건설</button>':'<button class="btn soft sm" data-vstore="1">보관함</button>'+(pl.sel&&!String(pl.sel).startsWith('p')&&!bOf(pl.sel)?'<button class="btn soft sm" data-vput="1">보관함에 넣기</button><button class="btn soft sm" data-vdel="1">삭제</button>':''))+
    '<button class="btn sm" data-vdone="1">완료</button><button class="btn ghost sm" data-vcancel="1">취소</button></div>'
   :'<div class="vtool">'+tabs+'<span class="vstat">'+(main?'환수 '+vilCount()+'/'+vilCap()+' · 섬 '+mainStage()+'단계'+(bld?' · 건설 중: '+esc(BLD[bld.k].n)+' '+fmtDur(bld.bt.e-now()):''):'구경 온 환수 '+vilPets().filter(p=>p.isl===k).length+'마리')+'</span>'+
-   (main?'<button class="btn sm" data-vharvall="1" '+(harv?'':'disabled')+'><img src="i/ui/ui_collect.png" alt="" class="vic"> 한 번에 수확</button><button class="btn teal sm" data-vbuildmenu="1"><img src="i/ui/ui_build.png" alt="" class="vic"> 건설</button>':'<button class="btn teal sm" data-vroam="1">환수 구경 보내기</button>')+
+   (main?'<button class="btn sm" data-vharvall="1" '+(harv?'':'disabled')+'><img src="i/ui/ui_collect.png" alt="" class="vic"> 한 번에 수확</button><button class="btn teal sm" data-vbuildmenu="1"><img src="i/ui/ui_build.png" alt="" class="vic"> 건설</button>'+(typeof isleOpen==='function'&&isleOpen()?'<button class="btn teal sm" data-view="isle">섬살이</button>':''):'<button class="btn teal sm" data-vroam="1">환수 구경 보내기</button>')+
    '<button class="btn soft sm" data-vplace="1">배치 모드</button>'+(main?'<button class="btn soft sm" data-vskin="1">스킨</button>':'<button class="btn soft sm" data-vbgm="1">'+(acc.bgmOff?'🔇':'🔊')+'</button>')+(main?'<button class="btn soft sm" data-vshow="1">⭐ 대표 환수</button>':'')+'<button class="btn soft sm" data-vtitle="1"><img src="i/ui2/icon_title.png" alt="" class="vic"> 칭호</button>'+(main?'<button class="btn soft sm" data-vgb="1"><img src="i/ui2/icon_guestbook.png" alt="" class="vic"> 방명록</button>':'')+'<button class="btn soft sm" data-vzoom="-1" aria-label="축소">－</button><button class="btn soft sm" data-vzoom="1" aria-label="확대">＋</button></div>';
  return '<div class="vwrap isl-'+k+(pl?' placing':'')+'">'+bar+'<div class="vview" id="vview" style="background:'+skyBg()+'"><div class="vsize" style="width:'+VMW*z+'px;height:'+VMH*z+'px"><div class="vmap skin-'+(v.skin||'base')+'" id="vmap" style="transform:scale('+z+')">'+skyHtml()+islImgTag(G)+(pl?gridSvg()+vFootprints():'')+objs+pets+skyFront()+'</div></div></div><canvas id="vwx" class="vwx"'+wxAttr()+'></canvas></div>';}
 function vZmin(){const el=document.getElementById('vview');if(!el)return .3;return Math.max(.3,el.clientWidth/VMW,el.clientHeight/VMH);}
@@ -9327,8 +9327,8 @@ async function isleLoad(){if(ISLE.doc)return ISLE.doc;if(!db||!acc)throw new Err
 async function isleSave(force){const d=ISLE.doc;if(!d||!db||MODE!=='player'||ISLE.lost||(typeof S!=='undefined'&&S.kicked))return;
  if(!ISLE.dirty)return;if(!force&&Date.now()-ISLE.saveAt<5*MIN)return;
  ISLE.dirty=0;ISLE.saveAt=Date.now();d.t=Date.now();
- try{await db.doc('isle/'+acc.uid).set(JSON.parse(JSON.stringify(d)));ISLE.err=null;}catch(e){ISLE.dirty=1;ISLE.err=(e&&(e.code||e.message))||'error';console.warn('isleSave',e);}}
-const isPun=p=>{p=Math.max(0,Math.floor(p||0));const n=Math.floor(p/100),j=Math.floor(p%100/10),u=p%10;return (n?n.toLocaleString('ko-KR')+'냥 ':'')+(j?j+'전 ':'')+(u||(!n&&!j)?u+'푼':'').trim();};
+ try{const np=isNestPath(d);if(np)throw{code:'저장할 수 없는 데이터 모양('+np+')'};await db.doc('isle/'+acc.uid).set(JSON.parse(JSON.stringify(d)));ISLE.err=null;}catch(e){ISLE.dirty=1;ISLE.err=(e&&(e.code||e.message))||'error';console.warn('isleSave',e);}}
+const isPun=p=>{p=Math.max(0,Math.floor(p||0));const n=Math.floor(p/100),j=Math.floor(p%100/10),u=p%10;return ((n?n.toLocaleString('ko-KR')+'냥 ':'')+(j?j+'전 ':'')+(u||(!n&&!j)?u+'푼':'')).trim();};
 const isleName=()=>{const d=ISLE.doc;return d&&d.name?d.name+d.suf:'이름 없는 섬';};
 /* ----- 화면 ----- */
 function vIsle(){
@@ -11178,7 +11178,7 @@ function isMatBuy(ds){const d=ISLE.doc,it=IS_MATBUY.find(x=>x[0]===ds.k);if(!it)
    - 숙련도 3가지(농사·낚시·가공) · 레벨 1~10 · 경험치는 누적(d.sk)
    - 기초제작대(오누이 상점 지을 때 1개 · 더는 제작 · 섬에 최대 3개): 판자·철괴·미끼·가구
    - 가공 가구: 작은 장독 1칸 · 큰 장독 2칸 · 장독대 4칸(시간 −15%) · 연자방아 2칸(잡초 → 씨앗) · 물항아리/우물(하루 물)
-   - 가공 시간은 실제 시간(서버 시간 now()) · d.mc["o|i:x,z"] = [[레시피, 끝나는 시각]]
+   - 가공 시간은 실제 시간(서버 시간 now()) · d.mc["o|i:x,z"] = ["레시피|끝나는 시각", …] (Firestore는 배열 안 배열을 못 담아서 문자열로)
    - 보관함: 집 안 수납 가구 칸을 모두 합친 창고 하나(d.st) · 최대 200칸
    - 관목 10종(d.bush "id,종류,x,z,심은날,딴날") · 허수아비 · 물대롱(스프링클러) · 넓은 밭
    - 낚시: 힘겨루기 · 미끼(끼워 두면 던질 때 1개) · 떡밥(B) · 새 어종 8종(낚시 5레벨) · 토요일 낚시 대회(5분)
@@ -11215,7 +11215,7 @@ const IS_FRUITK=['persimmon','pear','apple','cherry','plum'];
 function isCrItem(k){
  const P=IS_PROC.findIndex(p=>p[0]===k);if(P>=0){const p=IS_PROC[P];return{n:p[1],ic:['is_icon_mat3',P,10],pr:Math.round(p[2]*(P<4?isCraftP():1)),cat:k.startsWith('bt_')?'bait':'proc'};}
  if(k.startsWith('be_')){const i=IS_BUSH.findIndex(b=>b[0]===k.slice(3));if(i<0)return null;const b=IS_BUSH[i];return{n:b[1],ic:['is_icon_berry',i,10],pr:b[4],cat:'berry'};}
- if(k.startsWith('bs_')){const b=IS_BUSH.find(q=>q[0]===k.slice(3));return b?{n:b[1]+' 관목',ic:['is_bush_'+b[0],0,3],pr:Math.floor(b[3]/4),cat:'bsap'}:null;}
+ if(k.startsWith('bs_')){const b=IS_BUSH.find(q=>q[0]===k.slice(3));return b?{n:b[1]+' 관목',ic:['is_bush_'+b[0],1,3],pr:Math.floor(b[3]/4),cat:'bsap'}:null;}
  if(k.startsWith('sul_')){const i=IS_SUL.findIndex(s=>s[0]===k.slice(4));if(i<0)return null;const s=IS_SUL[i];return{n:s[1],ic:['is_icon_sul',i,19],pr:Math.round(s[2]*isCraftP()),cat:'sul'};}
  if(k==='seedrand')return{n:'제철 씨앗(무작위)',ic:['is_icon_seeds',0,10],pr:0,cat:'x'};
  return null;}
@@ -11261,6 +11261,8 @@ function isRcTxt(req){const d=ISLE.doc;return Object.entries(req).map(([k,n])=>I
 const isMin=m=>m<60?m+'분':Math.floor(m/60)+'시간'+(m%60?' '+(m%60)+'분':'');
 function isLeft(ms){const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?h+'시간 '+m+'분':m?m+'분 '+x+'초':x+'초';}
 /* ----- 가구 앞에서 Space ----- */
+const isMcGet=key=>((ISLE.doc.mc||{})[key]||[]).map(j=>{if(Array.isArray(j))return[j[0],+j[1]];const a=String(j).split('|');return[a[0],+a[1]];});
+function isMcSet(key,L){const d=ISLE.doc;d.mc=d.mc||{};if(L.length)d.mc[key]=L.map(j=>j[0]+'|'+j[1]);else delete d.mc[key];ISLE.dirty=1;}
 const isMcKey=e=>(e.S===IS3.W.in?'i':'o')+':'+e.x+','+e.z;
 const isFurN=k=>{const u=IS_FUR.find(q=>q.k===k);return u?u.n:k;};
 function isCrFurNear(S){const W=IS3.W,PL=W.PL,fr=W.front(),inside=S===W.in,ok=e=>IS_STA[e.k]||IS_WSRC[e.k]||e.k==='scarecrow'||e.k==='muldaerong'||(inside&&IS_STOR[e.k]);
@@ -11268,11 +11270,11 @@ function isCrFurNear(S){const W=IS3.W,PL=W.PL,fr=W.front(),inside=S===W.in,ok=e=
 function isCrFurUse(e){if(IS_STA[e.k])return isMcPanel(e);if(IS_WSRC[e.k])return isWaterPanel(e);if(IS_STOR[e.k]&&e.S===IS3.W.in)return isStorPanel();
  if(e.k==='scarecrow')return isleToast('허수아비 둘레 2칸 안의 밭은 거둘 때 +1개 확률이 15% 올라요.');
  if(e.k==='muldaerong')return isleToast('물대롱: 매일 아침 둘레 '+(isSkLv('farm')>=8?'5×5':'3×3')+' 밭에 물을 줘요.');}
-function isCrPickBlock(e,S){const W=IS3.W,d=ISLE.doc;if(IS_STA[e.k]){const L=(d.mc||{})[isMcKey(e)];if(L&&L.length){isleToast('가공 중인 물건이 있어요. 다 꺼낸 뒤에 넣어 주세요.');return true;}}
+function isCrPickBlock(e,S){const W=IS3.W,d=ISLE.doc;if(IS_STA[e.k]){const L=isMcGet(isMcKey(e));if(L.length){isleToast('가공 중인 물건이 있어요. 다 꺼낸 뒤에 넣어 주세요.');return true;}}
  if(S===W.in&&IS_STOR[e.k]){const used=Object.keys(d.st||{}).filter(k=>d.st[k]>0).length;if(used>isStorCap()-IS_STOR[e.k]){isleToast('창고 칸이 모자라져요. 보관함에서 물건을 먼저 꺼내 주세요.');return true;}}return false;}
 /* ----- 가공 창 ----- */
-function isWbCount(){const d=ISLE.doc,n=s=>s.split(',')[0]==='workbench';let c=(d.pk.u_workbench||0)+(d.obj||[]).filter(n).length+(d.room||[]).filter(n).length;Object.values(d.mc||{}).forEach(L=>L.forEach(j=>{if(j[0]==='f_workbench')c++;}));return c;}
-function isMcPanel(e){const d=ISLE.doc,st=IS_STA[e.k],key=isMcKey(e),L=(d.mc||{})[key]||[],t=now();clearInterval(ISP.mcIv);
+function isWbCount(){const d=ISLE.doc,n=s=>s.split(',')[0]==='workbench';let c=(d.pk.u_workbench||0)+(d.obj||[]).filter(n).length+(d.room||[]).filter(n).length;Object.keys(d.mc||{}).forEach(k=>isMcGet(k).forEach(j=>{if(j[0]==='f_workbench')c++;}));return c;}
+function isMcPanel(e){const d=ISLE.doc,st=IS_STA[e.k],key=isMcKey(e),L=isMcGet(key),t=now();clearInterval(ISP.mcIv);
  let h='<p class="muted">'+(st.t==='jd'?'술은 장독에 넣어 두면 실제 시간으로 익어요. 섬을 나가 있어도 흘러가요.':st.t==='yj'?'잡초 10개를 갈면 지금 계절에 심을 수 있는 씨앗이 하나 나와요.':'판자·철괴·미끼·가구를 만들어요. 넣어 두면 실제 시간으로 만들어져요.')+' 칸 '+st.n+'개'+(st.m?' · 시간 −15%':'')+'</p><div class="mcs">';
  for(let i=0;i<st.n;i++){const j=L[i];if(!j){h+='<div class="mc empty">빈 칸</div>';continue;}const r=isRc(j[0]),done=t>=j[1];
   h+='<div class="mc'+(done?' done':'')+'">'+isIcon(r.out[0],40)+'<small>'+esc(r.n)+(r.out[1]>1?' ×'+r.out[1]:'')+'</small>'+(done?'<button class="ib on" data-p="take" data-i="'+i+'">꺼내기</button>':'<small class="muted" data-end="'+j[1]+'">'+isLeft(j[1]-t)+'</small>')+'</div>';}
@@ -11284,12 +11286,12 @@ function isMcPanel(e){const d=ISLE.doc,st=IS_STA[e.k],key=isMcKey(e),L=(d.mc||{}
   if(p==='mk'){isMcMake(e,ds.k);return isMcPanel(e);}
   if(p==='take'){isMcTake(e,+ds.i);return isMcPanel(e);}});
  ISP.mcIv=setInterval(()=>{const L2=document.querySelectorAll('#isleOv .pan [data-end]');if(!document.querySelector('#isleOv .pan .mcs')){clearInterval(ISP.mcIv);return;}let re=0;L2.forEach(x=>{const r=+x.dataset.end-now();if(r<=0)re=1;else x.textContent=isLeft(r);});if(re)isMcPanel(e);},1000);}
-function isMcMake(e,id){const d=ISLE.doc,st=IS_STA[e.k],key=isMcKey(e),r=isRc(id);d.mc=d.mc||{};const L=d.mc[key]=d.mc[key]||[];if(!r||L.length>=st.n)return;if(isSkLv(r.lk)<r.lv)return;
- if(r.id==='f_workbench'&&isWbCount()>=3)return isleToast('기초제작대는 섬에 3개까지예요.');const plan=isRcPlan(r.in);if(!plan){if(!L.length)delete d.mc[key];return isleToast('재료가 모자라요.');}
- plan.forEach(([k,n])=>isBag(k,-n));L.push([r.id,now()+Math.round(r.t*60000*isCraftT()*(st.m||1))]);ISLE.dirty=1;isSfx('sfx_place',.5);isleToast(r.n+'을(를) 넣었어요. '+isMin(Math.max(1,Math.round(r.t*isCraftT()*(st.m||1))))+' 뒤에 다 돼요.');}
-function isMcTake(e,i){const d=ISLE.doc,key=isMcKey(e),L=(d.mc||{})[key]||[],j=L[i];if(!j||now()<j[1])return;const r=isRc(j[0]);if(!r){L.splice(i,1);return;}
+function isMcMake(e,id){const d=ISLE.doc,st=IS_STA[e.k],key=isMcKey(e),r=isRc(id),L=isMcGet(key);if(!r||L.length>=st.n)return;if(isSkLv(r.lk)<r.lv)return;
+ if(r.id==='f_workbench'&&isWbCount()>=3)return isleToast('기초제작대는 섬에 3개까지예요.');const plan=isRcPlan(r.in);if(!plan)return isleToast('재료가 모자라요.');
+ plan.forEach(([k,n])=>isBag(k,-n));L.push([r.id,now()+Math.round(r.t*60000*isCraftT()*(st.m||1))]);isMcSet(key,L);isSfx('sfx_place',.5);isleToast(r.n+'을(를) 넣었어요. '+isMin(Math.max(1,Math.round(r.t*isCraftT()*(st.m||1))))+' 뒤에 다 돼요.');}
+function isMcTake(e,i){const d=ISLE.doc,key=isMcKey(e),L=isMcGet(key),j=L[i];if(!j||now()<j[1])return;const r=isRc(j[0]);if(!r){L.splice(i,1);isMcSet(key,L);return;}
  let k=r.out[0];const q=r.out[1];if(k==='seedrand'){const C=IS_CROP.filter(c=>isMonthIn(c.mo,isMonth()));k='s_'+(C[Math.floor(Math.random()*C.length)]||IS_CROP[0]).k;}
- if((d.pk[k]||0)+q>999)return isleToast('가방이 가득 찼어요.');L.splice(i,1);if(!L.length)delete d.mc[key];isBag(k,q);isSkAdd(r.sk,r.xp);ISLE.dirty=1;isSfx('sfx_pickup',.6);
+ if((d.pk[k]||0)+q>999)return isleToast('가방이 가득 찼어요.');L.splice(i,1);isMcSet(key,L);isBag(k,q);isSkAdd(r.sk,r.xp);ISLE.dirty=1;isSfx('sfx_pickup',.6);
  isleToast(isItem(k).n+(q>1?' '+q+'개':'')+'을(를) 꺼냈어요. '+IS_SKN[r.sk]+' 경험치 +'+r.xp);if(k==='u_jangdok_s')isJmTrigger();}
 /* ----- 물 뜨기 ----- */
 function isWaterPanel(e){const dd=isDD(),d=ISLE.doc,key=isMcKey(e),cap=IS_WSRC[e.k];dd.wt=dd.wt||{};const n=dd.wt[key]||0;
@@ -11299,7 +11301,7 @@ function isWaterPanel(e){const dd=isDD(),d=ISLE.doc,key=isMcKey(e),cap=IS_WSRC[e
 function isStorCap(){const d=ISLE.doc;return Math.min(200,(d.room||[]).reduce((a,s)=>a+(IS_STOR[s.split(',')[0]]||0),0));}
 function isStorPanel(){const d=ISLE.doc,st=d.st=d.st||{},cap=isStorCap(),K=Object.keys(st).filter(k=>st[k]>0&&isItem(k)),B=Object.keys(d.pk).filter(k=>d.pk[k]>0&&isItem(k));
  const cell=(k,n,p)=>'<button class="bi" data-p="'+p+'" data-k="'+k+'" title="'+esc(isItem(k).n)+'">'+isIcon(k,40)+'<i>'+n+'</i></button>';
- const h='<p class="muted">집 안 보관함은 모두 이어진 창고 하나예요. 칸 <b>'+K.length+' / '+cap+'</b> · 한 칸에 한 종류 999개까지 · 누르면 전부 옮겨요.</p><div class="stc"><div><b>창고</b><div class="bag">'+(K.length?K.map(k=>cell(k,st[k],'out')).join(''):'<p class="muted">비어 있어요.</p>')+'</div></div><div><b>가방</b><div class="bag">'+(B.length?B.map(k=>cell(k,d.pk[k],'in')).join(''):'<p class="muted">가방이 비어 있어요.</p>')+'</div></div></div>';
+ const h='<p class="muted">집 안 보관함은 모두 이어진 창고 하나예요. 칸 <b>'+K.length+' / '+cap+'</b> · 한 칸에 한 종류 999개까지 · 누르면 전부 옮겨요.</p><div class="stc"><div><b>창고</b>'+(K.length?'<div class="bag">'+K.map(k=>cell(k,st[k],'out')).join('')+'</div>':'<p class="muted">비어 있어요.</p>')+'</div><div><b>가방</b>'+(B.length?'<div class="bag">'+B.map(k=>cell(k,d.pk[k],'in')).join('')+'</div>':'<p class="muted">가방이 비어 있어요.</p>')+'</div></div>';
  isPanel('보관함',h,(p,ds)=>{const k=ds.k;if(p==='in'){if(!st[k]&&K.length>=cap)return isleToast('창고 칸이 꽉 찼어요. 보관함 가구를 더 놓으면 늘어나요.');const n=Math.min(d.pk[k]||0,999-(st[k]||0));if(n<=0)return isleToast('창고에 999개까지만 들어가요.');isBag(k,-n);st[k]=(st[k]||0)+n;ISLE.dirty=1;return isStorPanel();}
   if(p==='out'){const n=Math.min(st[k]||0,999-(d.pk[k]||0));if(n<=0)return isleToast('가방에 999개까지만 들어가요.');st[k]-=n;if(!st[k])delete st[k];isBag(k,n);ISLE.dirty=1;return isStorPanel();}});}
 /* ----- 관목 ----- */
@@ -11307,8 +11309,10 @@ function isBushEnt(S,s){const f=s.split(','),id=f[0],k=f[1],x=+f[2],z=+f[3],B=IS
  const e={t:'bush',id,k,x,z,s,B,ready:age>=3};e.has=e.ready&&f[5]!==dd.day;e.fr=!e.ready?0:e.has?2:1;S.G.blk[z*S.G.W+x]=1;e.m=isSpr(S,t,x,z+.25,{n:3,f:e.fr,s:.8,flip:isHash(id)%2===1});ISP.ents.push(e);return e;}
 async function isCrInit(S,doc){const L=doc.bush||[];await isNeed([...new Set(L.map(s=>'is_bush_'+s.split(',')[1]))]);L.forEach(s=>isBushEnt(S,s));
  if(doc.shopSt>=1&&!doc.wbG){doc.wbG=1;isBag('u_workbench',1);ISLE.dirty=1;setTimeout(()=>isleToast('해님이 「기초제작대」를 선물했어요! 가방(I)에서 꺼내 놓아요.'),1500);}}
+/* 관목 상태는 그때그때 다시 계산해요 (섬에 머문 채로 아침 6시가 지나도 맞게) */
+function isBushSt(e){const f=e.s.split(','),day=isDD().day,ready=isDaysBetween(f[4],day)>=3,has=ready&&f[5]!==day,fr=!ready?0:has?2:1;e.ready=ready;e.has=has;if(fr!==e.fr){e.fr=fr;IS3.W.setMap({m:e.m},isFrame(IS3.TX['is_bush_'+e.k],3,fr));}return e;}
 const isBushNear=()=>isNear(ISP.ents.filter(e=>e.t==='bush'),1.4,true);
-function isBushPick(e){const d=ISLE.doc,dd=isDD(),W=IS3.W;if(!e.ready)return isleToast(e.B[1]+' 관목이 자라는 중이에요. 심고 3일 뒤부터 열매가 열려요.');if(!e.has)return isleToast('오늘 열매는 다 땄어요. 내일 또 열려요.');
+function isBushPick(e){const d=ISLE.doc,dd=isDD(),W=IS3.W;isBushSt(e);if(!e.ready)return isleToast(e.B[1]+' 관목이 자라는 중이에요. 심고 3일 뒤부터 열매가 열려요.');if(!e.has)return isleToast('오늘 열매는 다 땄어요. 내일 또 열려요.');
  const n=2+(Math.random()<.5?1:0);if((d.pk['be_'+e.k]||0)+n>999)return isleToast('가방이 가득 찼어요.');W.act('farm',1,.45);isBag('be_'+e.k,n);isSkAdd('farm',n);isTask('fruit');isFx('is_fx_leaves',e.x,e.z+.2,.8);
  const f=e.s.split(',');f[5]=dd.day;const ns=f.join(',');d.bush=(d.bush||[]).map(q=>q===e.s?ns:q);e.s=ns;e.has=false;e.fr=1;W.setMap({m:e.m},isFrame(IS3.TX['is_bush_'+e.k],3,1));ISLE.dirty=1;isleToast(e.B[1]+' '+n+'개를 땄어요.');}
 function isBushPlant(){const W=IS3.W,d=ISLE.doc,k=ISP.bsm.k,fr=W.front(),B=IS_BUSH.find(b=>b[0]===k);if(W.S!==W.out)return isleToast('관목은 섬 밖에 심어요.');
@@ -11373,12 +11377,13 @@ function isJmBuild(){const d=ISLE.doc;if(d.jumak!==1||d.build)return;if((d.pun||
  d.pun-=IS_JMPR;Object.entries(IS_JMNEED).forEach(([k,n])=>isBag(k,-n));d.jmP=sp;d.jumak=2;d.build={k:'jumak',day:isDay()};ISLE.dirty=1;isleSave(true);isleHud();isleToast('나루 주막 공사를 맡겼어요. 내일 문을 열어요!');return isOffice('work');}
 function isCrBld(G,doc){if(doc.jmP&&doc.jumak>=2&&!G.blds.some(b=>b.k==='jumak'))G.blds.push({k:'jumak',x:doc.jmP[0],z:doc.jmP[1],w:5,s:1.1});}
 const IS_CRNEED=doc=>['is_icon_mat3','is_icon_berry','is_icon_sul',...(doc.jumak>=2?['is_b_jumak','is_b_museum_tent']:[])];
-function isJmOrders(){const dd=isDD();if(!dd.jo){const lv=Math.max(2,isSkLv('craft')),L=IS_SUL.filter(s=>s[5]<=lv),r=isRng(isHash('jumak'+dd.day+(ISLE.doc.seed||0))),o=[];for(let i=0;i<3;i++){const s=L[Math.floor(r()*L.length)];o.push([s[0],1+Math.floor(r()*2),0]);}dd.jo=o;ISLE.dirty=1;}return dd.jo;}
+function isJmOrders(){const dd=isDD();if(!dd.jo){const lv=Math.max(2,isSkLv('craft')),L=IS_SUL.filter(s=>s[5]<=lv),r=isRng(isHash('jumak'+dd.day+(ISLE.doc.seed||0))),o=[];for(let i=0;i<3;i++){const s=L[Math.floor(r()*L.length)];o.push(s[0]+'|'+(1+Math.floor(r()*2))+'|0');}dd.jo=o;ISLE.dirty=1;}return dd.jo.map(j=>{if(Array.isArray(j))return[j[0],+j[1],+j[2]];const a=String(j).split('|');return[a[0],+a[1],+a[2]];});}
+function isJmDone(i){const dd=isDD(),O=isJmOrders();O[i][2]=1;dd.jo=O.map(o=>o.join('|'));ISLE.dirty=1;}
 function isJumak(){const d=ISLE.doc;if(!(d.jumak>=3))return isleToast('주막 공사 중이에요. 내일 문을 열어요.');const O=isJmOrders();
  let h=isNpcLine('is_npc_jumo_face','주모','어서 오게! 오늘 손님들이 찾는 술이라네. 가져다주면 시세보다 후하게 쳐 줌세.')+'<div class="rows">'+O.map((o,i)=>{const s=IS_SUL.find(x=>x[0]===o[0]),k='sul_'+o[0],have=d.pk[k]||0,pay=Math.round(s[2]*isCraftP()*1.5)*o[1];
   return '<div class="rw'+(o[2]?' ok':'')+'">'+isIcon(k,32)+'<span class="nm2">'+s[1]+' '+o[1]+'병 <small>(가방 '+have+')</small><br><small>'+isPun(pay)+' · 가공 경험치 +'+s[4]*2*o[1]+'</small></span>'+(o[2]?'<span>✔ 납품함</span>':have>=o[1]?'<button class="ib on" data-p="give" data-i="'+i+'">납품</button>':'<span class="muted">모자라요</span>')+'</div>';}).join('')+'</div><p class="muted">주문은 날마다 3개씩 바뀌어요. 가공 레벨로 빚을 수 있는 술만 주문해요. 남는 술은 오누이 상점에서도 팔 수 있어요.</p>';
  isPanel('나루 주막',h,(p,ds)=>{if(p!=='give')return;const o=O[+ds.i];if(!o||o[2])return;const s=IS_SUL.find(x=>x[0]===o[0]),k='sul_'+o[0];if((d.pk[k]||0)<o[1])return;const pay=Math.round(s[2]*isCraftP()*1.5)*o[1];
-  o[2]=1;isBag(k,-o[1]);d.pun=(d.pun||0)+pay;isSkAdd('craft',s[4]*2*o[1]);isTask('sell',o[1]);ISLE.dirty=1;isleHud();isSfx('sfx_coins',.6);isleToast(s[1]+'을(를) 납품했어요. '+isPun(pay)+'을 받았어요!');isJumak();});}
+  isJmDone(+ds.i);isBag(k,-o[1]);d.pun=(d.pun||0)+pay;isSkAdd('craft',s[4]*2*o[1]);isTask('sell',o[1]);ISLE.dirty=1;isleHud();isSfx('sfx_coins',.6);isleToast(s[1]+'을(를) 납품했어요. '+isPun(pay)+'을 받았어요!');isJumak();});}
 /* ----- 숙련도 창 (K) ----- */
 function isSkPanel(){let h='<div class="skl">';for(const k of ['farm','fish','craft']){const lv=isSkLv(k),x=isSk(k),a=IS_SKXP[lv-1],b=IS_SKXP[lv]||a,p=lv>=10?1:(x-a)/Math.max(1,b-a);
   h+='<div class="skr"><span class="ski" style="background-position:-'+(IS_SKI[k]*48)+'px 0"></span><span class="skb"><b>'+lv+'</b></span><div class="skt"><b>'+IS_SKN[k]+' 숙련도 · '+lv+'레벨</b><div class="skx"><i style="width:'+Math.round(p*100)+'%"></i></div><small>'+(lv>=10?'최고 레벨이에요':'경험치 '+x.toLocaleString()+' / '+b.toLocaleString())+'</small><small class="muted">'+(lv<10?'다음 '+(lv+1)+'레벨: '+IS_SKUL[k][lv+1]:'모두 열었어요')+(k==='craft'?' · 지금 가공 시간 −'+Math.round((1-isCraftT())*100)+'% · 가공품 값 +'+Math.round((isCraftP()-1)*100)+'%':'')+'</small></div></div>';}
@@ -11387,9 +11392,9 @@ function isSkPanel(){let h='<div class="skl">';for(const k of ['farm','fish','cr
 function isCrHint(){const W=IS3.W,PL=W.PL;if(ISP.F&&ISP.F.ph==='fight')return 'Space 누르고 있기 → 초록 칸 오른쪽 · 떼기 → 왼쪽';if(ISP.bsm)return (IS_BUSH.find(b=>b[0]===ISP.bsm.k)||[0,'관목'])[1]+' 관목 심기 [Space] · Esc 그만두기';
  if(ISP.talk||ISP.ghost||ISP.pmode||ISP.bmode||ISP.hmode||ISP.F)return '';const inside=W.S===W.in;
  if(!inside){if(ISP.tool!==0)return '';if(isNear(ISP.vil.filter(q=>!q.sleep),1.7)||isNear(ISP.ents.filter(e=>e.t==='pick'),1.1)||isNear(ISP.ents.filter(e=>e.t==='bld'),1.4))return '';
-  const b=isBushNear();if(b)return b.B[1]+' 관목 · '+(!b.ready?'자라는 중':b.has?'열매 따기 [Space]':'내일 또 열려요');}
+  const b=isBushNear();if(b&&isBushSt(b))return b.B[1]+' 관목 · '+(!b.ready?'자라는 중':b.has?'열매 따기 [Space]':'내일 또 열려요');}
  else if(Math.hypot(PL.x-1.5,PL.z-2)<1.3)return '';
- const fu=isCrFurNear(W.S);if(fu){const L=(ISLE.doc.mc||{})[isMcKey(fu)]||[],dn=L.filter(j=>now()>=j[1]).length;return isFurN(fu.k)+(IS_STA[fu.k]?' · 가공 '+L.length+'/'+IS_STA[fu.k].n+(dn?' · 다 된 것 '+dn+'개':''):IS_STOR[fu.k]&&inside?' · 창고':'')+' [Space]';}return '';}
+ const fu=isCrFurNear(W.S);if(fu){const L=isMcGet(isMcKey(fu)),dn=L.filter(j=>now()>=j[1]).length;return isFurN(fu.k)+(IS_STA[fu.k]?' · 가공 '+L.length+'/'+IS_STA[fu.k].n+(dn?' · 다 된 것 '+dn+'개':''):IS_STOR[fu.k]&&inside?' · 창고':'')+' [Space]';}return '';}
 function isCrTick(dt){const d=ISLE.doc;if(!d)return;ISP.crT=(ISP.crT||0)+dt;if(ISP.crT<.5)return;ISP.crT=0;const ov=document.getElementById('isleOv');if(!ov)return;let e=ov.querySelector('.ftimer');
  if(d.ft&&d.ft.day===isDay()&&!d.ft.done){if(now()>=d.ft.end){if(e)e.remove();if(!ISP.F||ISP.F.ph!=='fight')isFtEnd();return;}if(!e){e=document.createElement('div');e.className='ui ftimer';ov.appendChild(e);}e.textContent='🎣 낚시 대회 · 남은 시간 '+isLeft(d.ft.end-now())+' · '+d.ft.sc+'점';}else if(e)e.remove();}
 /* ----- 화면 꾸밈 ----- */
@@ -11400,12 +11405,16 @@ function isCrTick(dt){const d=ISLE.doc;if(!d)return;ISP.crT=(ISP.crT||0)+dt;if(I
  '#isleOv .ftimer{position:absolute;top:64px;left:50%;transform:translateX(-50%);background:rgba(24,18,12,.82);color:#ffe08a;padding:5px 14px;border-radius:10px;font-weight:700;z-index:30;pointer-events:none;white-space:nowrap}'+
  '#isleOv .mcs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}#isleOv .mc{width:104px;min-height:100px;border:2px solid #b08a4a;border-radius:8px;background:rgba(255,250,235,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;text-align:center;padding:4px}'+
  '#isleOv .mc.empty{color:#9a8a70;border-style:dashed}#isleOv .mc.done{border-color:#5a9a3a;background:rgba(220,255,200,.7)}#isleOv .rw.lock{opacity:.55}#isleOv .rw .ok{color:#3c7a2a}#isleOv .rw .no{color:#b0432a}#isleOv .rw button[disabled]{opacity:.45;cursor:default}'+
+ '#isleOv .bi i{z-index:2;font-weight:700;text-shadow:0 0 2px #fffaf0,0 0 2px #fffaf0,0 0 3px #fffaf0}'+
  '#isleOv .stc{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:720px){#isleOv .stc{grid-template-columns:1fr}}'+
  '#isleOv .skl{display:flex;flex-direction:column;gap:10px}#isleOv .skr{display:flex;align-items:center;gap:10px;padding:4px 6px;border:16px solid transparent;border-image:url('+isImg('is_ui_skill')+') 16 fill stretch;image-rendering:pixelated}'+
  '#isleOv .ski{width:48px;height:48px;background:url('+isImg('is_icon_skill')+') no-repeat;background-size:192px 48px;image-rendering:pixelated;flex:none}'+
- '#isleOv .skb{width:44px;height:44px;background:url('+isImg('is_icon_skill')+') no-repeat -132px 0/176px 44px;display:flex;align-items:center;justify-content:center;flex:none;image-rendering:pixelated}#isleOv .skb b{color:#5a3a10;font-size:16px;margin-top:6px;text-shadow:0 1px 0 #fff6d0}'+
+ '#isleOv .skb{position:relative;width:44px;height:44px;background:url('+isImg('is_icon_skill')+') no-repeat -132px 0/176px 44px;flex:none;image-rendering:pixelated}#isleOv .skb b{position:absolute;left:49.2%;top:51.5%;transform:translate(-50%,-50%);line-height:1;color:#5a3a10;font-size:16px;text-shadow:0 1px 0 #fff6d0}'+
  '#isleOv .skt{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}#isleOv .skx{height:10px;background:#3b2a1a;border:1px solid #c8a35a;border-radius:5px;overflow:hidden}#isleOv .skx i{display:block;height:100%;background:linear-gradient(#e8d070,#9cc050)}';
  document.head.appendChild(st);})();
+
+/* 저장 전 검사: Firestore는 배열 안에 배열을 못 담아요 → 문제 위치를 알려 줘요 */
+function isNestPath(o,p){p=p||'doc';if(Array.isArray(o)){for(let i=0;i<o.length;i++){if(Array.isArray(o[i]))return p+'['+i+']';const r=isNestPath(o[i],p+'['+i+']');if(r)return r;}}else if(o&&typeof o==='object'){for(const k in o){const r=isNestPath(o[k],p+'.'+k);if(r)return r;}}return '';}
 /* ================= v323: 다리 두 겹 =================
    다리 그림을 뒤(뒷난간·바닥)와 앞(앞난간·앞기둥)으로 잘라 그려요.
    뒤 겹은 깊이를 쓰지 않고 먼저 그려서(renderOrder 1) 다리 위 캐릭터가 바닥 위에 보이고, 앞 겹만 캐릭터 앞을 가려요.
