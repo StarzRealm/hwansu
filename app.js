@@ -11331,13 +11331,16 @@ function isCrCastBait(F){const d=ISLE.doc,k=d.baitK;if(!k)return;if(!(d.pk[k]>0)
 function isCrBaitPick(F){if(F.bait!=='bt_scal'&&F.bait!=='bt_conch')return;const s=F.s,W=IS3.W,nf=isFishPick(s.loc);if(!nf||nf===s.f)return;s.f=nf;const m=isShadowMesh(nf.sz);m.position.copy(s.m.position);m.rotation.copy(s.m.rotation);W.out.scene.remove(s.m);s.m=m;W.out.scene.add(m);}
 function isTtbThrow(){const W=IS3.W,d=ISLE.doc;let pt=null;for(const dist of [2,1,3]){const f=W.front(dist);if(isWloc(W.out.G,f.x,f.z)){pt=f;break;}}if(!pt)return isleToast('물 쪽을 보고 뿌려 주세요.');
  isBag('ttb',-1);isFx('is_fx_splash',pt.x,pt.z);let n=0;for(let i=0;i<12&&n<3;i++){const x=pt.x+Math.round((Math.random()-.5)*3),z=pt.z+Math.round((Math.random()-.5)*3);if(isWloc(W.out.G,x,z)&&isShadowSpawn(x,z))n++;}isleToast('떡밥을 뿌렸어요. 물고기가 몰려와요!');}
-function isFightStart(){const F=ISP.F,f=F.s.f,ov=document.getElementById('isleOv');F.ph='fight';F.t=0;F.p=.3;const z=isFishZone();F.zx=.5-z/2;F.zv=0;F.mx=.5;F.mg=.5;F.mt=0;
- F.sp=(f.leg?1.25:.35+f.sz*.08)*(isSkLv('fish')>=8&&f.sz>=4?.85:1);isFx('is_fx_splash',F.bx,F.bz,1.2);
- const e=document.createElement('div');e.className='ui fight';e.innerHTML='<b>힘겨루기!</b><div class="fb"><i class="fz"></i><img class="fm" src="'+isImg('is_fish_'+f.k)+'" alt=""></div><div class="fp"><i></i></div><small>Space를 누르고 있으면 초록 칸이 오른쪽으로, 떼면 왼쪽으로 가요. 물고기를 칸 안에 붙잡아 두세요!</small>';if(ov)ov.appendChild(e);F.el=e;}
-function isFightTick(dt){const F=ISP.F,W=IS3.W,z=isFishZone();if(!F||!F.el)return;dt=Math.min(dt,.1);const hold=!!(W.K&&W.K[' ']);
- F.zv=Math.max(-.95,Math.min(.95,F.zv+(hold?2.2:-2.2)*dt));F.zx+=F.zv*dt;if(F.zx<0){F.zx=0;F.zv=Math.max(0,F.zv)*.3;}if(F.zx>1-z){F.zx=1-z;F.zv=Math.min(0,F.zv)*.3;}
+/* 힘겨루기 등급: 흔함(1냥 미만)·보통(5냥 미만)은 바로 낚아요 · 귀함(5냥 이상)은 보통 난이도 · 전설은 어렵게 */
+const isFishGrade=f=>f.leg?3:f.pr>=500?2:f.pr>=100?1:0,IS_FGN=['흔함','보통','귀함','전설'];
+function isFightStart(){const F=ISP.F,f=F.s.f,ov=document.getElementById('isleOv'),g=isFishGrade(f);if(g<2)return isFishCatch(F.s);
+ F.ph='fight';F.t=0;F.p=.4;F.zm=g===3?.8:1;const z=isFishZone()*F.zm;F.zx=.5-z/2;F.zv=0;F.mx=.5;F.mg=.5;F.mt=0;
+ F.sp=(g===3?1.05:.5)*(isSkLv('fish')>=8&&f.sz>=4?.85:1);isFx('is_fx_splash',F.bx,F.bz,1.2);
+ const e=document.createElement('div');e.className='ui fight';e.innerHTML='<b>힘겨루기! <span class="fg g'+g+'">'+IS_FGN[g]+'</span></b><div class="fb"><i class="fz"></i><img class="fm" src="'+isImg('is_fish_'+f.k)+'" alt=""></div><div class="fp"><i></i></div><small>Space를 누르고 있으면 초록 칸이 오른쪽으로, 떼면 왼쪽으로 가요. 물고기를 칸 안에 붙잡아 두세요!</small>';if(ov)ov.appendChild(e);F.el=e;}
+function isFightTick(dt){const F=ISP.F,W=IS3.W;if(!F||!F.el)return;const z=isFishZone()*(F.zm||1);dt=Math.min(dt,.1);const hold=!!(W.K&&W.K[' ']);
+ F.zv=Math.max(-.7,Math.min(.7,F.zv+(hold?1.6:-1.6)*dt));F.zx+=F.zv*dt;if(F.zx<0){F.zx=0;F.zv=0;}if(F.zx>1-z){F.zx=1-z;F.zv=0;}
  F.mt-=dt;if(F.mt<=0){F.mt=.35+Math.random()*1.2/(1+F.sp);F.mg=Math.random();}F.mx+=(F.mg-F.mx)*Math.min(1,dt*F.sp*2.6);
- const inZ=F.mx>=F.zx&&F.mx<=F.zx+z;F.p+=(inZ?.3:-.2)*dt;
+ const inZ=F.mx>=F.zx&&F.mx<=F.zx+z;F.p+=(inZ?.3:-.13)*dt;
  F.el.querySelector('.fz').style.cssText='left:'+(F.zx*100).toFixed(1)+'%;width:'+(z*100).toFixed(1)+'%;'+(inZ?'':'background:rgba(230,150,90,.6)');F.el.querySelector('.fm').style.left='calc('+(F.mx*100).toFixed(1)+'% - 20px)';F.el.querySelector('.fp i').style.width=(Math.max(0,Math.min(1,F.p))*100).toFixed(1)+'%';
  if(F.p>=1)isFishCatch(F.s);else if(F.p<=0){const s=F.s;W.out.scene.remove(s.m);ISP.sh.splice(ISP.sh.indexOf(s),1);isFishEnd('놓쳤어요… 힘겨루기에서 졌어요.');}}
 function isCrCatch(f,first){isSkAdd('fish',(f.pr>=200?8:3)+(first?10:0));const d=ISLE.doc;
@@ -11393,7 +11396,7 @@ function isCrTick(dt){const d=ISLE.doc;if(!d)return;ISP.crT=(ISP.crT||0)+dt;if(I
 (function(){if(typeof document==='undefined')return;const st=document.createElement('style');st.textContent=
  '#isleOv .fight{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);width:min(460px,84vw);background:rgba(24,18,12,.88);color:#fff;padding:10px 16px;border-radius:12px;text-align:center;z-index:40;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.4)}'+
  '#isleOv .fight .fb{position:relative;height:40px;background:#2b4060;border:2px solid #c8a35a;border-radius:8px;margin:8px 0;overflow:hidden}#isleOv .fight .fz{position:absolute;top:0;bottom:0;background:rgba(120,220,110,.6)}'+
- '#isleOv .fight .fm{position:absolute;top:0;width:40px;height:40px;object-fit:contain;image-rendering:pixelated}#isleOv .fight .fp{height:10px;background:#444;border-radius:5px;overflow:hidden;margin-bottom:6px}#isleOv .fight .fp i{display:block;height:100%;background:#f0c040}#isleOv .fight small{opacity:.85}'+
+ '#isleOv .fight .fm{position:absolute;top:0;width:40px;height:40px;object-fit:contain;image-rendering:pixelated}#isleOv .fight .fp{height:10px;background:#444;border-radius:5px;overflow:hidden;margin-bottom:6px}#isleOv .fight .fp i{display:block;height:100%;background:#f0c040}#isleOv .fight small{opacity:.85}#isleOv .fight .fg{font-size:12px;padding:1px 8px;border-radius:8px;margin-left:6px;vertical-align:2px}#isleOv .fight .g2{background:#3a6ab0}#isleOv .fight .g3{background:#b0782a}'+
  '#isleOv .ftimer{position:absolute;top:64px;left:50%;transform:translateX(-50%);background:rgba(24,18,12,.82);color:#ffe08a;padding:5px 14px;border-radius:10px;font-weight:700;z-index:30;pointer-events:none;white-space:nowrap}'+
  '#isleOv .mcs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}#isleOv .mc{width:104px;min-height:100px;border:2px solid #b08a4a;border-radius:8px;background:rgba(255,250,235,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;text-align:center;padding:4px}'+
  '#isleOv .mc.empty{color:#9a8a70;border-style:dashed}#isleOv .mc.done{border-color:#5a9a3a;background:rgba(220,255,200,.7)}#isleOv .rw.lock{opacity:.55}#isleOv .rw .ok{color:#3c7a2a}#isleOv .rw .no{color:#b0432a}#isleOv .rw button[disabled]{opacity:.45;cursor:default}'+
