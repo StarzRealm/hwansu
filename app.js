@@ -9375,7 +9375,7 @@ function isleHud(){const d=ISLE.doc;if(!d)return;const m=document.querySelector(
 function isleClock(){const e=document.querySelector('#isleOv .clk');if(!e)return;const t=new Date(now()+9*H),h=t.getUTCHours(),mi=t.getUTCMinutes(),W='일월화수목금토'[t.getUTCDay()];
  e.innerHTML=(t.getUTCMonth()+1)+'월 '+t.getUTCDate()+'일 ('+W+') · '+esc(isleName())+'<br><b>'+(h<12?'오전 ':'오후 ')+((h+11)%12+1)+':'+String(mi).padStart(2,'0')+'</b><small>'+['봄','여름','가을','겨울'][typeof isSeason==='function'?isSeason():0]+'</small>';}
 let IS_TT=0;function isleToast(m){const e=document.querySelector('#isleOv .toast');if(!e)return;e.textContent=m;e.style.opacity=1;clearTimeout(IS_TT);IS_TT=setTimeout(()=>{e.style.opacity=0;},1800);}
-async function isleEnter(){if(ISLE.open||view!=='isle')return;ISLE.open=1;ISLE.err=null;isleCss();
+async function isleEnter(){if(ISLE.open||view!=='isle')return;ISLE.open=1;ISLE.err=null;ISLE.panel=0;ISLE.ward=0;isleCss();
  const ov=document.createElement('div');ov.id='isleOv';ov.innerHTML='<canvas class="cv" tabindex="0"></canvas><div class="ui clk"></div><div class="ui mon"><span class="coin"></span><span class="monv">0푼</span><br><small class="merv"></small><div class="btns"><button class="ib" data-is="photo">사진</button><button class="ib" data-is="bag">가방</button><button class="ib" data-is="ward">옷장</button><button class="ib" data-is="lamp" hidden>불 끄기</button><button class="ib" data-is="bgm">♪ 소리</button><button class="ib" data-is="exit">나가기</button></div></div><div class="ui tb"></div><div class="ui mm"><canvas width="80" height="64"></canvas></div><div class="ui hint"></div><div class="ui talk" hidden></div><div class="ui toast" style="opacity:0"></div><div class="phb"><button class="ib" data-is="snap">사진 저장</button><button class="ib" data-is="photox">닫기</button></div><div class="ui load">섬으로 건너가는 중…<small>처음엔 그림을 불러오느라 조금 걸려요</small></div>';
  document.body.appendChild(ov);ov.addEventListener('click',isleClick);ISLE.bgmOver='title';isleBgm();
  try{await isleLoad();isleClock();isleHud();if(!ISLE.doc.name||!ISLE.doc.pl){ov.querySelector('.load').hidden=true;await isleSetup();}
@@ -9412,7 +9412,7 @@ function isleClick(e){const mo=e.target.closest('[data-mo]'),cv=e.target.closest
  if(k==='tool'){ISP.tool=+b.dataset.i;if(ISP.tool===6&&!ISP.seed)isSeedNext();isleHud();return;}
  if(k==='bgm'){if(typeof SFX!=='undefined')SFX.toggle('bgm');if(typeof SFX!=='undefined')SFX.bgmHold(1);isleBgm();isleToast(typeof SFX==='undefined'||SFX.st.bgm?'배경음을 켰어요.':'배경음을 껐어요.');}}
 function isleExit(quiet){if(!ISLE.open)return;ISLE.open=0;if(ISLE.unsub){try{ISLE.unsub();}catch(e){}ISLE.unsub=null;}clearInterval(ISLE.timer);document.removeEventListener('visibilitychange',isleVis);removeEventListener('beforeunload',isleVis);
- try{IS3.stop();}catch(e){}if(ISLE.lost){ISLE.doc=null;ISLE.dirty=0;}else isleSave(true);if(IBG){IBG.a.pause();IBG=null;}if(typeof SFX!=='undefined')SFX.bgmHold(0);const ov=document.getElementById('isleOv');if(ov)ov.remove();if(!quiet&&typeof islBgm==='function')setTimeout(islBgm,0);}
+ try{IS3.stop();}catch(e){}if(ISLE.lost){ISLE.doc=null;ISLE.dirty=0;}else isleSave(true);if(IBG){IBG.a.pause();IBG=null;}if(typeof SFX!=='undefined')SFX.bgmHold(0);const ov=document.getElementById('isleOv');if(ov)ov.remove();ISLE.panel=0;ISLE.ward=0;if(typeof ISP!=='undefined')clearInterval(ISP.mcIv);if(!quiet&&typeof islBgm==='function')setTimeout(islBgm,0);}
 /* 배경음: 새벽 04~09 · 낮 09~16 · 저녁 16~21 · 밤 21~04 (내 집 실내는 집에 들어가는 기능이 생기면 bgm_home) */
 let IBG=null;
 /* 고르는 순서: 가게·NPC 창(상점·옷가게·박물관·관청·캠핑장 손님) → 내 집 안 → 비·눈 → 시간대 */
