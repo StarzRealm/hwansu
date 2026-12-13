@@ -3252,7 +3252,7 @@ main.v-boss .bossc .bossimg{background:#211922;border:1px solid #6b2b30;box-sizi
 .banner .tag{white-space:nowrap;flex:none}
 .welnote{margin:0 0 8px;padding:5px 10px;border-radius:8px;background:linear-gradient(90deg,#fff1c2,#ffe08a);border:1px solid #c98a1a;color:#5a3300;font-size:12.5px;font-weight:700}
 .vclouds.ca.cl-earth,.vclouds.cc.cl-earth{background-image:url(v/isl/cloud_back_earth.webp)}.vclouds.cb.cl-earth{background-image:url(v/isl/cloud_mid_earth.webp)}
-.vclouds.ca.cl-metal,.vclouds.cc.cl-metal{background-image:url(v/isl/cloud_back_metal.webp)}.vclouds.cb.cl-metal{background-image:url(v/isl/cloud_mid_metal.webp)}
+.vclouds.ca.cl-metal,.vclouds.cc.cl-metal{background-image:url(v/isl/cloud_back_metal.webp)}.vclouds.cb.cl-metal{background-image:url(v/isl/cloud_mid_metal.webp)}.vclouds.ca.cl-water,.vclouds.cc.cl-water{background-image:url(v/isl/cloud_back_water.webp)}.vclouds.cb.cl-water{background-image:url(v/isl/cloud_mid_water.webp?2)}
 
 .fptag{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;background:#2b5a5e;color:#e8fff8;font-size:10.5px;font-weight:700;vertical-align:middle;line-height:16px}
 .twpet .t>b{color:#3a2410!important}
@@ -4335,3 +4335,31 @@ img.a7-baek{background-image:url(i/aura/aura_baek_f.png?a2),url(i/aura/aura_baek
 /* v320 마을 안 섬살이 입구 */
 .vtool .btn.visle{background:linear-gradient(#3f7fa3,#25536f);color:#fff8e6;border-color:#c9a76a}
 .vtool .btn.visle:hover{filter:brightness(1.1)}
+/* 도감 알별 탭 (전체 도감 안) */
+.dexln{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:2px 0 10px}
+.dexln button{padding:5px 12px;border-radius:16px;border:1px solid #c9a76a;background:rgba(255,248,230,.92);color:#5a3a1a;font-weight:700;font-size:13px;white-space:nowrap;cursor:pointer}
+.dexln button.on{background:linear-gradient(#e8c46a,#c9963a);color:#3a2408;border-color:#8a5a1a}
+@media (max-width:600px){.dexln{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:4px;-webkit-overflow-scrolling:touch}.dexln button{flex:0 0 auto;font-size:12px;padding:5px 10px}}
+/* 운영자: 세부 메뉴 2줄째 · 콘텐츠 관리 */
+.admsub2{background:rgba(10,14,22,.35);padding-top:4px}
+.admsub2 button{font-size:12px;padding:4px 12px}
+.ctlL{display:flex;flex-direction:column;gap:6px}
+.ctlR{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid #e3d3ad;border-radius:8px;background:#fffaf0;cursor:pointer}
+.ctlR input{margin-top:4px;width:18px;height:18px}
+.ctlR span{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.ctlR small{flex-basis:100%}
+.ctlR em{font-style:normal;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px}
+.ctlR em.on{background:#d9f2e4;color:#1f6b3f}.ctlR em.off{background:#f1e3e3;color:#8a3a3a}
+/* 운영자 우편: 받는 사람 고르기 */
+.mpick{margin-top:12px;border:1px solid #e3d3ad;border-radius:8px;background:#fffaf0;padding:8px}
+.mpickH{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.mpickH b{margin-right:auto}
+.mpickH input[type=search]{width:150px;padding:4px 8px;border:1px solid #c9a76a;border-radius:6px;font:inherit}
+.mpickL{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px;max-height:280px;overflow:auto}
+.mpickR{display:flex;gap:6px;align-items:center;padding:4px 6px;border-radius:6px;background:#fff;border:1px solid #efe2c4;cursor:pointer;min-width:0}
+.mpickR span{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.mpickR small{color:#8a7a5a;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpickR.ban{opacity:.45}
+@media (max-width:600px){.mpickL{grid-template-columns:1fr 1fr}.mpickH b{flex-basis:100%}}
+.ctlG{margin:12px 0 2px;font-size:14px;color:#7a5a2a;border-bottom:1px dashed #e3d3ad;padding-bottom:2px}
+.ctlG{margin:12px 0 2px;font-size:14px;color:#7a5a2a;border-bottom:1px dashed #e3d3ad;padding-bottom:2px}
