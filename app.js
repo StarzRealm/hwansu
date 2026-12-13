@@ -2076,7 +2076,7 @@ function vArena(){if(!PV.loaded)setTimeout(loadArena,0);if(SO.users==null)setTim
  return h+'</div></div></div>';}
 /* ===== 스킬 스프라이트 (fx/fx_NNN.png, 한 줄 8칸) — 없으면 코드 이펙트로 ===== */
 const FXOK={};
-function fxUrl(no){return 'fx/fx_'+(isGuest(no)||isTr(no)?dexNo(no):String(no).padStart(3,'0'))+'.webp?'+IMG_V+'f2';}/* f2: 예전 환수 FX 다시 그림(v332) — FX를 또 바꾸면 f3으로 */
+function fxUrl(no){return 'fx/fx_'+(isGuest(no)||isTr(no)?dexNo(no):String(no).padStart(3,'0'))+'.webp?'+IMG_V+'f3';}/* f3: 예전 환수 FX 418종 다시 그림 완료(v333) — FX를 또 바꾸면 f4로 */
 function fxPreload(nos){nos.forEach(no=>{if(no==null||FXOK[no]!==undefined)return;FXOK[no]=null;const im=new Image();im.onload=()=>{FXOK[no]=true;};im.onerror=()=>{FXOK[no]=false;};im.src=fxUrl(no);});}
 function fxSprite(P,sk,box,from,to){if(P.boss||FXOK[P.no]!==true)return null;
  const B=box.getBoundingClientRect(),fa=from.getBoundingClientRect(),ta=to.getBoundingClientRect();
