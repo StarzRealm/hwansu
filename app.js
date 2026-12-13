@@ -9451,7 +9451,7 @@ function isleHud(){const d=ISLE.doc;if(!d)return;const m=document.querySelector(
  const tb=document.querySelector('#isleOv .tb');if(tb&&typeof IS_TOOL!=='undefined')tb.innerHTML=IS_TOOL.map(([n,ic],i)=>{if(i===7&&!(typeof isPathOk==='function'&&isPathOk()))return '';let bg='';if(i===6&&ISP.seed){const c=IS_CROP.find(q=>q.k===ISP.seed);bg='background-image:url('+isImg('is_icon_seeds')+');background-size:440px 44px;background-position:-'+(c.i*44)+'px 0';}else if(ic)bg='background-image:url('+isImg(ic[0])+');background-size:352px 44px;background-position:-'+(ic[1]*44)+'px 0';
   return '<button class="sl'+(ISP.tool===i?' on':'')+'" data-is="tool" data-i="'+i+'" title="'+n+'" style="'+bg+'"><b>'+(i+1)+'</b>'+(i===0?'<span>손</span>':'')+(i===6&&ISP.seed?'<i>'+(d.pk['s_'+ISP.seed]||0)+'</i>':'')+(i===7?'<i>'+IS_PATHS[ISP.path|0][1].slice(0,2)+'</i>':'')+'</button>';}).join('');}
 function isleClock(){const e=document.querySelector('#isleOv .clk');if(!e)return;const t=new Date(now()+9*H),h=t.getUTCHours(),mi=t.getUTCMinutes(),W='일월화수목금토'[t.getUTCDay()];
- e.innerHTML=(t.getUTCMonth()+1)+'월 '+t.getUTCDate()+'일 ('+W+') · '+esc(isleName())+'<br><b>'+(h<12?'오전 ':'오후 ')+((h+11)%12+1)+':'+String(mi).padStart(2,'0')+'</b><small>'+['봄','여름','가을','겨울'][typeof isSeason==='function'?isSeason():0]+'</small>';}
+ e.innerHTML=(t.getUTCMonth()+1)+'월 '+t.getUTCDate()+'일 ('+W+') · '+esc(isleName())+'<br><b>'+(h<12?'오전 ':'오후 ')+((h+11)%12+1)+':'+String(mi).padStart(2,'0')+'</b><small>'+['봄','여름','가을','겨울'][typeof isSeason==='function'?isSeason():0]+(typeof isWxTxt==='function'?' · '+isWxTxt():'')+'</small>';}
 let IS_TT=0;function isleToast(m){const e=document.querySelector('#isleOv .toast');if(!e)return;e.textContent=m;e.style.opacity=1;clearTimeout(IS_TT);IS_TT=setTimeout(()=>{e.style.opacity=0;},1800);}
 async function isleEnter(){if(ISLE.open||view!=='isle')return;ISLE.open=1;ISLE.err=null;ISLE.panel=0;ISLE.ward=0;isleCss();
  const ov=document.createElement('div');ov.id='isleOv';ov.innerHTML='<canvas class="cv" tabindex="0"></canvas><div class="ui clk"></div><div class="ui mon"><span class="coin"></span><span class="monv">0푼</span><br><small class="merv"></small><div class="btns"><button class="ib" data-is="photo">사진</button><button class="ib" data-is="bag">가방</button><button class="ib" data-is="ward">옷장</button><button class="ib" data-is="lamp" hidden>불 끄기</button><button class="ib" data-is="bgm">♪ 소리</button><button class="ib" data-is="exit">나가기</button></div></div><div class="ui tb"></div><div class="ui mm"><canvas width="80" height="64"></canvas></div><div class="ui hint"></div><div class="ui talk" hidden></div><div class="ui toast" style="opacity:0"></div><div class="phb"><button class="ib" data-is="snap">사진 저장</button><button class="ib" data-is="photox">닫기</button></div><div class="ui load">섬으로 건너가는 중…<small>처음엔 그림을 불러오느라 조금 걸려요</small></div>';
@@ -9766,7 +9766,7 @@ IS3.start=async function(canvas,doc){const X=await isLoadThree();IS3.TX=IS3.TX||
   c.y=isGroundY(G,c.x,c.z);return moved;};W.step=step;
  const setMap=(c,f)=>{if(c.m&&f&&c.m.material.map!==f){c.m.material.map=f;if(c.m.customDepthMaterial)c.m.customDepthMaterial.map=f;}};
  const pose=(c,walking,dt,fps)=>{if(!c.m)return;if(walking){c.ft+=dt*fps;c.fi=[1,2,3,0][Math.floor(c.ft)%4];}else{c.ft=0;c.fi=0;}setMap(c,c.frames[c.dir*4+c.fi]);
-  c.m.scale.x=c.fl?-1:1;c.m.position.set(c.x,c.y,c.z);if(c.m.userData.blob)c.m.userData.blob.position.set(c.x,c.y+.02,c.z);};W.pose=pose;W.setMap=setMap;
+  c.m.scale.set(c.fl?-1:1,1,1);c.m.position.set(c.x,c.y,c.z);if(c.m.userData.blob)c.m.userData.blob.position.set(c.x,c.y+.02,c.z);};W.pose=pose;W.setMap=setMap;
  /* 동작 시트: 도구(0 낚시·1 삽·2 도끼·3 곡괭이) · 농사(0 물·1 줍기·2 심기·3 뽑기) · 옆모습만이라 위·아래를 볼 땐 옆으로 돌아요 */
  W.act=(sheet,row,dur,cb,hold)=>{PL.anim={fr:PL[sheet],row,t:0,dur,cb,hold};};
  /* 앞 칸 */
@@ -9775,7 +9775,7 @@ IS3.start=async function(canvas,doc){const X=await isLoadThree();IS3.TX=IS3.TX||
  const loop=()=>{if(!IS3.on)return;IS3.raf=requestAnimationFrame(loop);const dt=Math.min(.1,clock.getDelta()),S=W.S;if(!S)return;
   let dx=(K.ArrowRight||K.d?1:0)-(K.ArrowLeft||K.a?1:0),dz=(K.ArrowDown||K.s?1:0)-(K.ArrowUp||K.w?1:0);const run=!!K.Shift;if(ISLE.ward||ISLE.panel||PL.anim||(typeof ISP!=='undefined'&&ISP.lock()))dx=dz=0;
   let walking=false;if(dx||dz){const l=Math.hypot(dx,dz);dx/=l;dz/=l;face(PL,dx,dz);walking=step(PL,dx,dz,dt,run?5.6:3.2);}
-  if(PL.anim){const A=PL.anim;A.t+=dt;const i=Math.min(3,Math.floor(A.t/A.dur*4));setMap(PL,A.fr[A.row*4+(A.hold&&A.t>=A.dur?A.hold:i)]);PL.m&&(PL.m.scale.x=PL.fl?-1:1);if(A.t>=A.dur&&!A.hold){PL.anim=null;A.cb&&A.cb();}}
+  if(PL.anim){const A=PL.anim;A.t+=dt;const i=Math.min(3,Math.floor(A.t/A.dur*4));setMap(PL,A.fr[A.row*4+(A.hold&&A.t>=A.dur?A.hold:i)]);if(PL.m){const k=A.fr.k||[1,1];PL.m.scale.set((PL.fl?-1:1)*k[0],k[1],1);}if(A.t>=A.dur&&!A.hold){PL.anim=null;A.cb&&A.cb();}}
   else pose(PL,walking,dt,run?12:8);
   if(typeof isCosTick==='function')isCosTick(dt,walking);
   if(typeof isStarTick==='function')isStarTick(dt);
@@ -9802,7 +9802,7 @@ IS3.setLook=async d=>{const W=IS3.W,PL=W&&W.PL;if(!PL)return;const L=isLook(d),p
  const [a,b,c]=await Promise.all(['walk','tool','farm'].map(k=>isImgEl(pre+k).catch(()=>null)));
  const neon=typeof isDye==='function'&&isDye(L.cc)&&isDye(L.cc).t==='neon',gm=new Map();
  const cut=(im,n)=>{if(!im)return[];const mo={},t=isCanTex(isRecolor(im,L.hc,L.cc,0,0,0,0,neon?mo:null)),F=[...Array(n)].map((_,i)=>isFrame(t,n,i));if(neon&&mo.c){const mt=isCanTex(mo.c);F.forEach((f,i)=>gm.set(f,isFrame(mt,n,i)));}return F;};
- PL.anc=a&&typeof isAnchors==='function'?isAnchors(a):null;PL.glowMap=neon?gm:null;PL.frames=cut(a,12);PL.tool=cut(b,16);PL.farm=cut(c,16);if(!PL.tool.length)PL.tool=[...Array(16)].map((_,i)=>PL.frames[i%12]);if(!PL.farm.length)PL.farm=PL.tool;if(PL.m){W.setMap(PL,PL.frames[0]);if(typeof isCosAttach==='function')await isCosAttach(W.S);}};
+ PL.anc=a&&typeof isAnchors==='function'?isAnchors(a):null;PL.glowMap=neon?gm:null;PL.frames=cut(a,12);PL.tool=cut(b,16);PL.farm=cut(c,16);/* v334: 도구·농사 칸이 걷기 칸(96×128)보다 크면 그 비율을 적어 둬요 */PL.tool.k=b?[b.width/16/96,b.height/128]:[1,1];PL.farm.k=c?[c.width/16/96,c.height/128]:[1,1];if(!PL.tool.length){PL.tool=[...Array(16)].map((_,i)=>PL.frames[i%12]);PL.tool.k=[1,1];}if(!PL.farm.length)PL.farm=PL.tool;if(PL.m){W.setMap(PL,PL.frames[0]);if(typeof isCosAttach==='function')await isCosAttach(W.S);}};
 IS3.stop=function(){if(!IS3.on)return;IS3.on=0;cancelAnimationFrame(IS3.raf);try{typeof ISP!=='undefined'&&ISP.leave();}catch(e){console.warn(e);}try{IS3.off&&IS3.off();}catch(e){}try{IS3.disp&&IS3.disp();}catch(e){}IS3.W=null;IS3.G=null;IS3.TXC={};IS3.TX={};};
 /* ----- 섬살이 놀이 규칙: 도구·채집·낚시·농사·주민·꾸미기 -----
    - 도구 칸: 1 손 · 2 도끼 · 3 곡괭이 · 4 삽 · 5 낚싯대 · 6 물뿌리개 · 7 씨앗(Q로 바꾸기)
@@ -9818,7 +9818,7 @@ function isReq(){const d=ISLE.doc,dd=isDD();if(dd.req!==undefined)return dd.req;
 function isNewsShow(){const d=ISLE.doc,dd=isDD();if(d.newsDay===dd.day||!(d.tut>=99))return;d.newsDay=dd.day;ISLE.dirty=1;const L=(ISLE.news||[]).slice();{const j=L.join(' ');isSfx(/이사 왔/.test(j)?'jingle_movein':/공사가 끝|문을 열/.test(j)?'jingle_build':'jingle_newday',.5);}ISLE.news=[];
  if(d.cv)L.push('캠핑장에 '+isRes(d.cv.id).nm+'('+isRes(d.cv.id).sp+')이(가) 머물고 있어요.');if(d.mo&&d.mo.day===dd.day&&!d.mo.go)L.push('누군가 이사를 고민하는 것 같아요… 주민들과 이야기해 보세요.');
  d.res.filter(isBdayToday).forEach(id=>L.push('오늘은 '+isRes(id).nm+'의 생일이에요! 선물을 주면 크게 기뻐해요.'));const rq=isReq();if(rq)L.push(isRes(rq.id).nm+'이(가) 부탁할 게 있대요.');
- if(d.build)L.push('공사 중: '+({house:'집 증축',museum:'박물관',shop:'상점 넓히기',tailor:'선녀 옷가게',ex:'섬 확장',camp:'캠핑장',jumak:'나루 주막'}[d.build.k]||'공사'));
+ if(isStarNight())L.push('✦ 오늘 밤은 별이 빛나는 밤! 밤 7시~새벽 4시, 섬 북쪽 끝 빛나는 자리에서 별똥별에 소원을 빌어요.');if(d.build)L.push('공사 중: '+({house:'집 증축',museum:'박물관',shop:'상점 넓히기',tailor:'선녀 옷가게',ex:'섬 확장',camp:'캠핑장',jumak:'나루 주막'}[d.build.k]||'공사'));
  isPanel('오늘의 섬 소식',isNpcLine('is_npc_sansin_face','산신령','좋은 아침일세! 오늘 날씨는 「'+(IS_WXN[isWeather()]||'맑음')+'」이라네.')+'<div class="rows">'+(L.length?L.map(m=>'<div class="rw"><span>'+esc(m)+'</span></div>').join(''):'<div class="rw"><span>특별한 소식은 없어요. 느긋한 하루 보내게나.</span></div>')+'<div class="rw"><span>오늘의 할 일: '+isTasks().map(t=>t[1]).join(' · ')+'</span></div></div>');}
 /* 첫날 안내 */
 const IS_TUT=[['weed','손(1번)으로 잡초 하나 뽑기'],['wood','도끼(2번)로 나무에서 목재 얻기'],['rock','곡괭이(3번)로 바위 치기'],['fish','낚싯대(5번)로 물고기 한 마리 낚기'],['office','광장 관청에 들러 산신령과 이야기하기'],['shop','광장 왼쪽 「오누이 상점 자리」에 가 보기']];
@@ -9845,7 +9845,7 @@ function isIcon(k,px){const it=isItem(k);if(!it)return '';const [f,i,n]=it.ic;px
 /* ----- 땅에 떨어진 것 (가까이 가면 저절로 주워요) ----- */
 async function isDrop(k,x,z,extra){const W=IS3.W,S=W.out,it=k==='pun'?null:isItem(k),f=k==='peach'?'is_icon_fruit':k==='pun'?'is_icon_misc':it&&it.ic[0];if(!f)return;const t=await isTex(f);if(!t)return;
  const n=t.image.width/(t.image.height===64&&t.image.width>=320?64:t.image.width);const fi=k==='peach'?5:k==='pun'?1:it.ic[1];
- const m=isSpr(S,t,x,z,{n:Math.max(1,Math.round(n)),f:fi,s:k.startsWith('f_')||k.startsWith('u_')?.55:.7,shadow:false,dy:.02});if(m)ISP.drops.push(Object.assign({k,x,z,m,t:0},extra||{}));}
+ const m=isSpr(S,t,x,z,{n:Math.max(1,Math.round(n)),f:fi,s:k.startsWith('star')?.95:k.startsWith('f_')||k.startsWith('u_')?.55:.7,shadow:false,dy:.02});if(m){const o=Object.assign({k,x,z,m,t:0},extra||{});ISP.drops.push(o);if(k.startsWith('star')&&typeof isStarDropLook==='function')isStarDropLook(S,m,o);}}
 function isNear(L,r,front){const P=IS3.W.PL,fr=IS3.W.front();let b=null,bd=r;for(const e of L){if(e.gone)continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d>bd)continue;if(front&&d>.6&&((e.x-P.x)*fr.dx+(e.z-P.z)*fr.dz)<-.1)continue;bd=d;b=e;}return b;}
 /* ----- 섬 무대에 올리기 ----- */
 /* 하루가 바뀌었으면: 공사 완성 · 주민 이사 · 잡초 조금 다시 남 · 비 오면 밭에 물 (섬을 그리기 전에) */
@@ -9873,7 +9873,7 @@ ISP.init=async function(doc){const W=IS3.W,S=W.out,G=S.G,dd=isDD(),sea=isSeason(
   if(TX[img]){const w=TX[img].image.width*sc/64,x0=Math.round(b.x-w/2+.3),x1=Math.round(b.x+w/2-.3)-1;for(let zz=b.z-2;zz<=b.z;zz++)for(let xx=x0;xx<=x1;xx++){const j=zz*G.W+xx;if(G.lv[j]&&G.ty[j]!==IST.RIVER&&G.ty[j]!==IST.BRIDGE&&!(zz===b.z&&xx===Math.round(b.x)&&false))G.blk[j]=1;}}}
  if(G.pier)ISP.ents.push({t:'bld',k:'pier',x:G.pier.x,z:G.pier.z1-.4});
  /* 캠핑장 손님 */ISP.cvM=null;if(doc.camp&&doc.cv&&G.camp&&TX['is_vil_'+doc.cv.id+'_walk']){const t=TX['is_vil_'+doc.cv.id+'_walk'],x=G.camp.x+2.2,z=G.camp.z+1.4;ISP.cvM={x,z,m:isSpr(S,t,x,z,{n:12,f:0,blob:true})};}
- /* 다리·비탈 (지은 다음 날부터) */isBridgesInit(S,doc,dd);
+ /* 다리·비탈 (지은 다음 날부터) */isAutoRamp(S,doc);isBridgesInit(S,doc,dd);
  /* NPC가 가게 앞에 서 있어요 (서기 2칸을 번갈아) */
  const NPC={office:'sansin',shop:doc.shopSt>=2||doc.shopSt===undefined?null:null,museum:doc.mus>=1?'turtle':null,tailor:doc.tl>=1?'seonnyeo':null};if(doc.shopSt>=2)NPC.shop='sun';if(doc.jumak>=3)NPC.jumak='jumo';
  await isNeed(Object.values(NPC).filter(Boolean).map(k=>'is_npc_'+k+'_idle').concat(doc.shopSt>=2?['is_npc_moon_idle']:[]));ISP.npcs=[];
@@ -9907,7 +9907,7 @@ ISP.init=async function(doc){const W=IS3.W,S=W.out,G=S.G,dd=isDD(),sea=isSeason(
   const tex=TX['is_vil_'+id+'_walk'];if(!tex)continue;const v={id,r:isRes(id),x,z,y:isGroundY(G,x,z),dir:0,fl:0,ft:0,fi:0,home:[x,z],wait:1+i,emoT:6+i*4,frames:[...Array(12)].map((_,j)=>isFrame(tex,12,j))};
   const et=TX['is_vil_'+id+'_emote'];v.emo=et?[...Array(10)].map((_,j)=>isFrame(et,10,j)):[];v.m=isSpr(S,tex,x,z,{n:12,blob:true});if(v.m)v.m.material.map=v.frames[0];ISP.vil.push(v);}
  ISP.bub=TX.is_ui_bubble?[...Array(10)].map((_,i)=>isFrame(TX.is_ui_bubble,10,i)):[];
- isMiniInit(G);isleHud();isTasks();
+ isMiniInit(G);isleHud();isTasks();isStarRestore();ISP.starTold=0;
  W.setLight();};
 /* ----- 다리·비탈: "b|s,종류,x,z,dx,dz,길이,신청한날[,철거한날]" ----- */
 const IS_BRIDGE={log:['통나무 다리',98000],wood:['나무다리',168000],stone:['돌다리',168000],arch:['홍예다리',228000]},IS_SLOPE={natural:['자연 경사로',98000],log:['통나무 계단',168000],stone:['돌계단',168000],terrace:['축대 계단',228000]};
@@ -10132,7 +10132,7 @@ function isVilTick(dt){const W=IS3.W,PL=W.PL,G=W.out.G,sl=isSleepTime();
 ISP.tick=function(dt,S){const W=IS3.W,PL=W.PL;isCrTick(dt);if(ISP.talk&&ISP.talk.camp&&Math.hypot(ISP.talk.x-PL.x,ISP.talk.z-PL.z)>2.6)isTalkEnd();
  if(S===W.out){isVilTick(dt);isShadowTick(dt);isFishTick(dt);
   /* 떨어진 것 저절로 줍기 */
-  ISP.drops=ISP.drops.filter(o=>{o.t+=dt;if(o.t<.5||Math.hypot(o.x-PL.x,o.z-PL.z)>.75)return true;isUnspr(W.out,o.m);isSfx(o.k==='pun'?'sfx_coins':o.k==='peach'?'sfx_peach':'sfx_pickup',.55);
+  ISP.drops=ISP.drops.filter(o=>{o.t+=dt;if(o.t<.5||Math.hypot(o.x-PL.x,o.z-PL.z)>.75)return true;isUnspr(W.out,o.m);if(o.sd)isStarSdDel(o);isSfx(o.k==='pun'?'sfx_coins':o.k==='peach'?'sfx_peach':'sfx_pickup',.55);
    if(o.k==='peach'){const c=isCfg(),r=Math.random();let n=c.pk[0]===3&&c.pk[1]===10?(r<.6?3+Math.floor(Math.random()*3):r<.9?6+Math.floor(Math.random()*3):9+Math.floor(Math.random()*2)):c.pk[0]+Math.floor(Math.random()*(c.pk[1]-c.pk[0]+1));isCoin(n,'천도복숭아!');}
    else if(o.k==='pun'){ISLE.doc.pun=(ISLE.doc.pun||0)+o.pun;ISLE.dirty=1;isleHud();isleToast('엽전 '+isPun(o.pun)+'을 주웠어요!');}
    else{isBag(o.k,1);isleToast(isItem(o.k).n+'을(를) 주웠어요.');if(['persimmon','pear','apple','cherry','plum'].includes(o.k))isTask('fruit');}return false;});
@@ -10159,7 +10159,7 @@ function isHintText(){const W=IS3.W,PL=W.PL;if(ISLE.panel||ISLE.ward)return '';{
  if(T===3){const g=ISP.ents.find(e=>e.t==='glow'&&!e.dug&&Math.hypot(e.x-PL.x,e.z-PL.z)<1.3);if(g)return '빛나는 땅 파기 [Space]';}
  if(T===7)return '섬 다듬기: '+IS_PATHS[ISP.path|0][1]+' · Space 깔기(같은 길이면 지우기) · Q 종류 바꾸기';
  return '1~7 도구 · Space 쓰기 · I 가방 · F 꾸미기 · K 숙련도 · Shift 달리기 · Esc 나가기';}
-ISP.leave=function(){const W=IS3.W,d=ISLE.doc;try{isVbubClear();isSndStop();isSsObjClear();SSO.init=0;}catch(e){}if(!W||!d)return;/* 땅에 남은 건 가방으로 */ISP.drops.forEach(o=>{if(o.k==='pun')d.pun=(d.pun||0)+o.pun;else if(o.k==='peach'){const c=isCfg();acc.coins=(acc.coins||0)+c.pk[0];try{save();}catch(e){}}else d.pk[o.k]=(d.pk[o.k]||0)+1;});ISP.drops=[];
+ISP.leave=function(){const W=IS3.W,d=ISLE.doc;try{isVbubClear();isSndStop();isSsObjClear();SSO.init=0;}catch(e){}if(!W||!d)return;/* 땅에 남은 건 가방으로 */ISP.drops.forEach(o=>{if(o.k==='pun')d.pun=(d.pun||0)+o.pun;else if(o.k==='peach'){const c=isCfg();acc.coins=(acc.coins||0)+c.pk[0];try{save();}catch(e){}}else d.pk[o.k]=(d.pk[o.k]||0)+1;});ISP.drops=[];d.stD=[];
  const PL=W.PL,S=W.S;if(S===W.out&&(d.px==null||Math.hypot(d.px-PL.x,d.pz-PL.z)>3)){d.px=Math.round(PL.x*10)/10;d.pz=Math.round(PL.z*10)/10;}ISLE.dirty=1;ISP.F=null;ISP.ghost=null;ISP.talk=null;};
 /* ----- 꾸미기: F로 가구 고르기 → 앞 칸에 미리보기 → Space 놓기 ----- */
 function isGhostMove(){const g=ISP.ghost,W=IS3.W,fr=W.front(),u=g.u;/* 앞 칸에서 보는 방향으로 뻗어 나가게 */const x0=fr.dx>0?fr.x:fr.dx<0?fr.x-(u.w-1):fr.x-Math.floor((u.w-1)/2);g.x=x0+Math.floor((u.w-1)/2);g.z=fr.dz>0?fr.z+u.d-1:fr.z;fr.x=g.x;fr.z=g.z;const cx=fr.x-Math.floor((u.w-1)/2)+(u.w-1)/2,y=u.wall&&W.S.G.room?1.1:isGroundY(W.S.G,fr.x,fr.z);g.m.position.set(cx,y,fr.z+.45);g.ok=isFurFree(u,fr.x,fr.z);g.m.material.color.set(g.ok?0xffffff:0xff7a7a);}
@@ -10173,7 +10173,7 @@ function isFurPick(){const W=IS3.W,S=W.S,fr=W.front(),d=ISLE.doc;const e=(S.furs
 /* ----- 미니맵 ----- */
 function isMiniInit(G){const mm=document.querySelector('#isleOv .mm canvas');if(!mm)return;mm.width=G.W;mm.height=G.D;const g=mm.getContext('2d');ISP.mm={g,img:g.createImageData(G.W,G.D)};const C={[IST.PIER]:[190,140,90],[IST.SEA]:[47,95,138],[IST.SAND]:[216,200,156],[IST.PATH]:[184,160,122],[IST.PLAZA]:[169,162,148],[IST.RIVER]:[63,143,168],[IST.BRIDGE]:[150,100,60],[IST.RAMP]:[184,160,122]};
  for(let i=0;i<G.W*G.D;i++){let c=C[G.ty[i]]||(G.lv[i]===2?[90,122,48]:[111,143,58]);if(G.blk[i]&&G.ty[i]!==IST.SEA)c=G.trees.some(o=>o.z*G.W+o.x===i)?[54,88,40]:[122,75,42];ISP.mm.img.data.set([c[0],c[1],c[2],255],i*4);}}
-function isMiniDraw(){const M=ISP.mm,W=IS3.W;if(!M||!W)return;M.g.putImageData(M.img,0,0);M.g.fillStyle='#ffe08a';ISP.vil.forEach(v=>{if(!v.sleep)M.g.fillRect(Math.round(v.x),Math.round(v.z),2,2);});M.g.fillStyle='#ff4a4a';M.g.fillRect(Math.round(W.PL.x)-1,Math.round(W.PL.z)-1,3,3);}
+function isMiniDraw(){const M=ISP.mm,W=IS3.W;if(!M||!W)return;M.g.putImageData(M.img,0,0);M.g.fillStyle='#ffe08a';ISP.vil.forEach(v=>{if(!v.sleep)M.g.fillRect(Math.round(v.x),Math.round(v.z),2,2);});isStarMini(M.g);M.g.fillStyle='#ff4a4a';M.g.fillRect(Math.round(W.PL.x)-1,Math.round(W.PL.z)-1,3,3);}
 /* ----- 섬살이 창: 관청(산신령) · 오누이 상점 · 거북 박물관 · 가방 · 꾸미기 · 선물 ----- */
 function isPanel(title,body,on){{const o=document.querySelector('#isleOv .pan');if(o)o.remove();}const ov=document.getElementById('isleOv');if(!ov)return;const m=document.createElement('div');m.className='ui modal pan';
  m.innerHTML='<div class="ph"><b>'+title+'</b><button class="ib" data-p="close">닫기</button></div><div class="pb">'+body+'</div>';ov.appendChild(m);ISLE.panel=1;
@@ -10434,7 +10434,7 @@ async function isCosAttach(S){const W=IS3.W;if(!W)return;S=S||W.S;if(!S)return;i
   COS3.m[s]=o;}}
 function isCosNight(S){const t=S&&S.tint;if(!t)return 0;return Math.max(0,Math.min(1,(.82-(t.r+t.g+t.b)/3)/.5));}
 function isCosTick(dt,walking){if(typeof isDyeTick==='function')isDyeTick(dt);const W=IS3.W,PL=W&&W.PL,S=COS3.S;if(!PL||!PL.m||!S||S!==W.S)return;const X=IS3.T;COS3.t+=dt;const t=COS3.t,A=PL.anc,L=isLook(ISLE.doc),ok=L.g+'_'+L.o;
- const idx=PL.anim?8:PL.dir*4+(PL.fi|0),dir=PL.anim?2:PL.dir,f=A&&A[idx],sx=PL.m.scale.x,q=PL.m.quaternion,base=PL.m.position,face=sx;let lightAt=null,lightC=null;
+ const idx=PL.anim?8:PL.dir*4+(PL.fi|0),dir=PL.anim?2:PL.dir,f=A&&A[idx],sx=Math.sign(PL.m.scale.x)||1,q=PL.m.quaternion,base=PL.m.position,face=sx;let lightAt=null,lightC=null;
  const W3=(lx,ly,lz)=>new X.Vector3(lx,ly,lz).applyQuaternion(q).add(base),rz=a=>q.clone().multiply(new X.Quaternion().setFromAxisAngle(new X.Vector3(0,0,1),a));
  for(const s in COS3.m){const o=COS3.m[s],c=o.c,p=isCosPt(f,s,dir,ok),hide=!p||(s==='h'&&PL.anim&&!c.lt)||(s==='fc'&&dir===1);
   o.mesh.visible=!hide;if(o.stick)o.stick.visible=!hide;if(o.line)o.line.visible=!hide;if(hide)continue;
@@ -10705,7 +10705,7 @@ function isStarKey(k){const W=IS3.W;if(k!==' '||!W||W.S!==W.out||ST.sk<.5||ISLE.
  const r=Math.random(),k2=r<.05?'star_big':r<.15?'star_m'+String(new Date(now()+9*3600e3).getUTCMonth()+1).padStart(2,'0'):'star';isStarDrop(k2);isSfx(k2==='star_big'?'jingle_rare':'jingle_star',.55);
  isFx('is_fx_sparkle',W.PL.x,W.PL.z);isleToast('소원을 빌었어요! ('+d.sw.n+'/10) 섬 어딘가에 '+isItem(k2).n+'이 떨어졌어요.');return true;}
 function isStarDrop(k){const G=IS3.W.out.G,OK=[IST.GRASS,IST.SAND,IST.PATH,IST.PLAZA];for(let i=0;i<80;i++){const x=1+Math.floor(Math.random()*(G.W-2)),z=1+Math.floor(Math.random()*(G.D-2));if(!OK.includes(G.ty[z*G.W+x])||!isWalk(G,x,z,isGroundY(G,x,z)))continue;
-  if((ISP.drops||[]).some(o=>Math.hypot(o.x-x,o.z-z)<1))continue;isDrop(k,x,z);return;}}
+  if((ISP.drops||[]).some(o=>Math.hypot(o.x-x,o.z-z)<1))continue;const d=ISLE.doc;d.stD=(d.stD||[]).concat([k+'|'+x+'|'+z]);ISLE.dirty=1;isDrop(k,x,z,{sd:1});return;}}
 function isStarHint(){const W=IS3.W;if(!W||W.S!==W.out||!isStarNight()||!isStarTime()||ST.sk<.3)return '';const d=ISLE.doc,n=d.sw&&d.sw.day===isDay()?d.sw.n:0;return n>=10?'오늘 밤 소원은 다 빌었어요 · 섬에 떨어진 별 조각을 주워요':'별똥별이 지나갈 때 Space로 소원 빌기 · '+n+'/10';}
 /* ---- 빛나는 가구 · 집 안 불 끄기 ---- */
 function isGlowPool(S){const X=IS3.T;if(S.glowL)return;S.glowL=[0,1,2,3].map(()=>{const l=new X.PointLight(0xffe3a0,0,3.5,2);S.scene.add(l);return l;});}
@@ -10717,7 +10717,7 @@ function isGlowTick(S,dt){const W=IS3.W,PL=W.PL,nk=S===W.in?(ISLE.doc.dark?1:0):
  const near=G.map(e=>[e,Math.hypot(e.m.position.x-PL.x,e.m.position.z-PL.z)]).filter(x=>x[1]<12).sort((a,b)=>a[1]-b[1]).slice(0,4),t=ST.t,src=[];
  S.glowL.forEach((l,i)=>{const e=near[i]&&near[i][0];if(!e||nk<=0){l.intensity=0;return;}l.position.set(e.m.position.x,e.m.position.y+.7,e.m.position.z+.35);l.intensity=nk*1.6*(1+.05*Math.sin(t*3+i*2));src.push({p:l.position,c:new IS3.T.Color(0xffe8b0),k:nk*.35,r:2.5});});S.glowSrc=src;}
 /* ---- 매 프레임 ---- */
-function isStarTick(dt){const W=IS3.W;if(!W||!W.S)return;const S=W.S;ST.t+=dt;isGlowTick(S,dt);
+function isStarTick(dt){const W=IS3.W;if(!W||!W.S)return;const S=W.S;ST.t+=dt;isGlowTick(S,dt);isStarMarkTick(dt);
  const moon=typeof isSsMoonNight==='function'&&isSsMoonNight(),on=S===W.out&&((isStarNight()&&isStarTime())||moon);let want=0;if(on){isStarSky(S);const h=isStarHill(S.G),PL=W.PL;want=Math.hypot(PL.x-h.x,PL.z-h.z)<3.5&&!ISLE.panel&&!ISLE.ward&&!ISP.talk?1:0;}
  ST.sk+=(want-ST.sk)*Math.min(1,dt*1.6);if(ST.sk<.002)ST.sk=0;W.skyK=ST.sk;
  if(S.starPts){S.starPts.visible=ST.sk>.02;if(S.starPts.visible){ST.tw-=dt;if(ST.tw<=0){ST.tw=.15;const C=S.starPts.geometry.attributes.color,B=S.starPts.userData.base;for(let j=0;j<40;j++){const i=Math.floor(Math.random()*900),f=.4+Math.random()*.6;C.array[i*3]=B[i*3]*f;C.array[i*3+1]=B[i*3+1]*f;C.array[i*3+2]=B[i*3+2]*f;}C.needsUpdate=true;}}isStarShoot(S,dt);}if(S===W.out&&(moon||S.moonM))isSsMoon(S,moon&&ST.sk>.02);}
@@ -11511,3 +11511,50 @@ function isBridgeTex(key,tex){if(IS_BRC[key])return IS_BRC[key];const im=tex.ima
  return IS_BRC[key]={b:mk(false),f:mk(true)};}
 function isBridgeSpr(S,key,x,z,o){const tex=IS3.TX['is_bridge_'+key];if(!tex||!tex.image)return;let T;try{T=isBridgeTex(key,tex);}catch(e){return isSpr(S,tex,x,z,o);}
  const b=isSpr(S,T.b,x,z,Object.assign({},o,{ro:1}));if(b)b.material.depthWrite=false;isSpr(S,T.f,x,z,o);}
+
+/* ================= v334: 별 조각·별 보는 자리·비탈길 보완 =================
+   - 별 조각: 밤에도 어둡게 칠하지 않고 밝게 · 크게 · 둥실둥실 · 미니맵에 노란 점
+   - 별 조각 사라짐 방지: 떨어진 자리를 d.stD ["종류|x|z"]에 적어 두고, 다시 들어오면 그 자리에 다시 놓아요 (새로고침·탭 닫기도 괜찮아요)
+   - 별 보는 자리: 별 뜨는 밤(밤 7시~새벽 4시)에 빛나는 고리와 떠 있는 별 · 미니맵에 하늘색 표시
+   - 시계 아래 날씨 · 별 뜨는 날 안내 (오늘의 섬 소식 · 밤에 들어올 때 알림)
+   - 비탈길이 2개보다 적은 섬: 처음 들어올 때 산신령이 「자연 경사로」를 무료로 놓아 줘요 (d.bb에 기록 · d.autoR=1) */
+/* ----- 별 조각 ----- */
+function isStarDropLook(S,m,o){if(!m)return;const i=S.bills.indexOf(m);if(i>=0)S.bills.splice(i,1);m.material.color.setRGB(1,1,1);o.y0=m.position.y;o.ph=Math.random()*6;}
+function isStarSdKey(o){return o.k+'|'+o.x+'|'+o.z;}
+function isStarSdDel(o){const d=ISLE.doc;if(!d||!d.stD)return;const i=d.stD.indexOf(isStarSdKey(o));if(i>=0){d.stD.splice(i,1);ISLE.dirty=1;}}
+function isStarRestore(){const d=ISLE.doc,W=IS3.W;if(!d||!W||!d.stD||!d.stD.length)return;const G=W.out.G;
+ d.stD=d.stD.filter(s=>{const a=String(s).split('|'),k=a[0],x=+a[1],z=+a[2];return isItem(k)&&x>=0&&z>=0&&x<G.W&&z<G.D;});
+ d.stD.forEach(s=>{const a=s.split('|');isDrop(a[0],+a[1],+a[2],{sd:1});});}
+/* ----- 별 보는 자리 표시 ----- */
+const STM={on:0,mk:null,ring:null,busy:0};
+async function isStarMarkMake(S){if(STM.busy||STM.mk)return;STM.busy=1;const X=IS3.T,h=isStarHill(S.G),t=await isTex('is_icon_star');STM.busy=0;if(!t||STM.mk||IS3.W.out!==S)return;
+ const m=isSpr(S,t,h.x,h.z,{n:14,f:0,s:1.1,shadow:false});if(m){const i=S.bills.indexOf(m);if(i>=0)S.bills.splice(i,1);m.material.color.setRGB(1,1,1);STM.y0=m.position.y;}
+ const ring=new X.Mesh(new X.RingGeometry(.9,1.25,40),new X.MeshBasicMaterial({color:0xfff1a8,transparent:true,opacity:.6,depthWrite:false,side:X.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(h.x,isGroundY(S.G,h.x,h.z)+.04,h.z);ring.renderOrder=3;S.scene.add(ring);
+ STM.mk=m;STM.ring=ring;STM.S=S;}
+function isStarMarkTick(dt){const W=IS3.W;if(!W||!W.out)return;const S=W.out;if(STM.S&&STM.S!==S){STM.mk=null;STM.ring=null;STM.S=null;}
+ const on=W.S===W.out&&isStarNight()&&isStarTime();if(on&&!STM.mk)isStarMarkMake(S);const t=ST.t;
+ if(STM.mk){STM.mk.visible=on&&ST.sk<.5;STM.mk.position.y=STM.y0+.9+Math.sin(t*2)*.15;}
+ if(STM.ring){STM.ring.visible=on;STM.ring.material.opacity=.35+.25*Math.sin(t*2.4);}
+ /* 별 조각 둥실둥실 */
+ (ISP.drops||[]).forEach(o=>{if(o.y0!=null&&o.m)o.m.position.y=o.y0+.12+Math.sin(t*2.2+o.ph)*.08;});
+ /* 별 뜨는 밤에 들어오면 한 번 알려요 */
+ if(on&&!ISP.starTold){ISP.starTold=1;setTimeout(()=>isleToast('오늘은 별이 빛나는 밤! 섬 북쪽 끝 ✦ 자리에서 별똥별에 소원을 빌어 보세요.'),2500);}}
+function isStarMini(g){const W=IS3.W;if(!W||!W.out)return;g.fillStyle='#fff27a';(ISP.drops||[]).forEach(o=>{if(o.y0!=null)g.fillRect(Math.round(o.x),Math.round(o.z),2,2);});
+ if(isStarNight()&&isStarTime()){const h=isStarHill(W.out.G);g.fillStyle=Math.floor(ST.t*2)%2?'#bfe6ff':'#ffffff';g.fillRect(Math.round(h.x)-1,Math.round(h.z)-1,3,3);}}
+/* ----- 시계 아래 날씨 ----- */
+function isWxTxt(){const w=(typeof IS_WXN!=='undefined'&&IS_WXN[isWeather()])||'맑음';return w+(isStarNight()?' · ✦ 별이 빛나는 밤':'');}
+/* ----- 비탈길이 모자란 섬에 자연 경사로 ----- */
+function isAutoRamp(S,doc){const G=S.G;if(doc.autoR)return;const have=G.ramps.length+(doc.bb||[]).filter(s=>s[0]==='s').length;doc.autoR=1;ISLE.dirty=1;if(have>=2)return;
+ const I=(x,z)=>z*G.W+x,inb=(x,z)=>x>=1&&z>=1&&x<G.W-2&&z<G.D-2,used=new Set();
+ (doc.farm||[]).forEach(s=>{const f=s.split(',');used.add(f[0]+','+f[1]);});(doc.obj||[]).forEach(s=>{const f=s.split(',');used.add(f[1]+','+f[2]);});(doc.bush||[]).forEach(s=>{const f=s.split(',');used.add(f[2]+','+f[3]);});
+ (doc.path||[]).forEach(s=>{const f=s.split(',');used.add(f[0]+','+f[1]);});(G.picks||[]).forEach(p=>used.add(Math.round(p.x)+','+Math.round(p.z)));
+ const homes=(doc.res||[]).map(id=>typeof isHomeOf==='function'?isHomeOf(doc,id):null).filter(Boolean);
+ const lowOk=(x,z)=>inb(x,z)&&G.lv[I(x,z)]===1&&[IST.GRASS,IST.PATH,IST.SAND].includes(G.ty[I(x,z)])&&!G.blk[I(x,z)]&&!used.has(x+','+z);
+ const hiOk=(x,z)=>inb(x,z)&&G.lv[I(x,z)]===2&&G.ty[I(x,z)]!==IST.RIVER&&!G.blk[I(x,z)]&&!used.has(x+','+z);
+ const R=G.ramps.map(r=>[r.x,r.z]).concat((doc.bb||[]).filter(s=>s[0]==='s').map(s=>{const f=s.split(',');return[+f[2]+.5,+f[3]];}));const C=[];
+ for(let z=2;z<G.D-3;z++)for(let x=2;x<G.W-3;x++){if(!(hiOk(x,z)&&hiOk(x+1,z)&&hiOk(x,z-1)&&hiOk(x+1,z-1)&&lowOk(x,z+1)&&lowOk(x+1,z+1)&&lowOk(x,z+2)&&lowOk(x+1,z+2)))continue;
+  if(homes.some(h=>Math.abs(h[0]-x)<4&&Math.abs(h[1]-z)<4))continue;if(R.some(r=>Math.hypot(r[0]-x,r[1]-z)<10))continue;C.push([x,z+1]);}
+ if(!C.length)return;const P=G.plaza||{cx:G.W/2,cz:G.D/2};C.sort((a,b)=>Math.hypot(a[0]-P.cx,a[1]-P.cz)-Math.hypot(b[0]-P.cx,b[1]-P.cz));
+ const add=[];for(const c of C){if(have+add.length>=2)break;if(add.some(a=>Math.hypot(a[0]-c[0],a[1]-c[1])<10))continue;add.push(c);}
+ add.forEach(c=>{doc.bb=(doc.bb||[]).concat([['s','natural',c[0],c[1],0,-1,1,'2000-01-01'].join(',')]);});
+ if(add.length){ISLE.dirty=1;setTimeout(()=>isleToast('산신령이 언덕으로 오르는 비탈길을 '+add.length+'곳 놓아 주었어요. 미니맵의 길 색 칸을 찾아보세요!'),3200);}}
