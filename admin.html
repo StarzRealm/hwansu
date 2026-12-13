@@ -1,17 +1,24 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>환수키우기 운영자</title>
 <link rel="icon" href="h/01.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=336">
 </head>
 <body data-mode="admin">
 <div id="app"><main><div class="card">불러오는 중…</div></main></div>
 <div id="layer"></div>
-<script type="module" src="app.js?v=336"></script>
+<script>
+/* 버전 자동 확인: 패치할 때 version.json 숫자만 올리면 모두 새 파일을 받아요 (index.html은 브라우저가 오래 기억해도 괜찮게) */
+(function(){var V0='337';function load(v){var l=document.createElement('link');l.rel='stylesheet';l.href='style.css?v='+v;document.head.appendChild(l);var s=document.createElement('script');s.type='module';s.src='app.js?v='+v;document.body.appendChild(s);window.__APPV=v;}
+function ask(){return fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(o){return String(o.v);});}
+ask().then(load,function(){load(V0);});
+/* 켜 둔 채로 새 패치가 올라오면 위에 알림 띄우기 (5분마다 확인) */
+setInterval(function(){if(!window.__APPV||document.getElementById('newver'))return;ask().then(function(v){if(v===window.__APPV)return;var b=document.createElement('div');b.id='newver';b.innerHTML='새 업데이트가 올라왔어요! <button type="button">새로고침</button>';b.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:99999;background:#2b4a3a;color:#fff8e6;padding:8px 14px;border-radius:10px;font:700 14px sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35)';b.querySelector('button').style.cssText='margin-left:8px;padding:4px 10px;border-radius:8px;border:0;background:#e8c46a;color:#3a2408;font-weight:700;cursor:pointer';b.querySelector('button').onclick=function(){location.reload();};document.body.appendChild(b);},function(){});},300000);})();
+</script>
 </body>
 </html>
