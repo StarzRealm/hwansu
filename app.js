@@ -6940,7 +6940,7 @@ function rjQuit(){if(!RJV.G)return;rjStop();RJV.G=null;document.getElementById('
 function rjLoop(){const G=RJV.G;if(!G)return;const tm=rjNow();rjTick(G,tm);rjDraw(G,tm);
  const S=document.getElementById('rjS'),A=document.getElementById('rjA');if(S)S.textContent=fmt(G.score);if(A)A.textContent=rjAccPct(G).toFixed(2)+'%';
  if(rjDone(G,tm))return rjFinish(G);RJV.raf=requestAnimationFrame(rjLoop);}
-function rjDraw(G,tm){const c=document.getElementById('rjc');if(!c)return;const dpr=Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);}
+function rjDraw(G,tm){const c=document.getElementById('rjc');if(!c)return;const dpr=rjLite()?1:Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);}
  const x=c.getContext('2d'),I=rjSkIms();x.setTransform(dpr,0,0,dpr,0,0);x.imageSmoothingEnabled=true;x.clearRect(0,0,W,H);
  const bg=I.bg||RJV.tim;if(bg){const k=Math.max(W/bg.width,H/bg.height);x.drawImage(bg,(W-bg.width*k)/2,(H-bg.height*k)/2,bg.width*k,bg.height*k);x.fillStyle='rgba(6,8,20,.38)';x.fillRect(0,0,W,H);}else{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1030');g.addColorStop(1,'#1d1236');x.fillStyle=g;x.fillRect(0,0,W,H);}
  const GW=Math.min(560,Math.max(330,W*.4)),gx=(W-GW)/2,LX=l=>gx+GW*RJ_GB[l]/RJ_GB[RJ_N],LWd=l=>GW*(RJ_GB[l+1]-RJ_GB[l])/RJ_GB[RJ_N],LW=LWd(0),JY=H*.84,sp=rjAcc().spd*.42*(H/900);
@@ -6953,17 +6953,19 @@ function rjDraw(G,tm){const c=document.getElementById('rjc');if(!c)return;const 
  // 누름 빛
  for(let l=0;l<RJ_N;l++)if(G.down[l]){const lw=LWd(l),lx=LX(l);if(I.beam){const bw=lw*1.05,bh=LW*1.05*4;x.globalAlpha=.85;x.drawImage(I.beam,lx+(lw-bw)/2,JY-bh+LW*1.05*.25,bw,bh);x.globalAlpha=1;}else{const g=x.createLinearGradient(0,JY,0,JY-H*.45);g.addColorStop(0,'rgba(255,240,190,.38)');g.addColorStop(1,'rgba(255,240,190,0)');x.fillStyle=g;x.fillRect(lx+2,JY-H*.45,lw-4,H*.45);}}
  // 노트
- const NMn=rjSkNM(),NI=NMn.map(n=>I[n]),SPT=rjSkSpT(),KC=rjSkKC(),GL=rjSkGlow(),GB=Math.max(8,LW*.32),gw=(c,b)=>{if(!GL)return;x.shadowColor=c;x.shadowBlur=b||GB;},g0=()=>{x.shadowBlur=0;x.shadowColor='transparent';},nh=LW*86/464,ahead=(JY+60)/sp;
+ const NMn=rjSkNM(),NI=NMn.map(n=>I[n]),SPT=rjSkSpT(),KC=rjSkKC(),GL=rjSkGlow(),GB=Math.max(8,LW*.32),gw=()=>{},g0=()=>{},
+  /* 미리 그린 노트 붙이기: 여백(글로우) 포함해서 3조각으로 */
+  dn=(spr,sx,sy,sw,sh,dx,dy,dw,dh)=>{const k=dh/sh,P=spr.P,pk=P*k;sl(spr.c,sx,sy,sw+P*2,sh+P*2,dx-pk,dy-pk,dw+pk*2,dh+pk*2);},nh=LW*86/464,ahead=(JY+60)/sp;
  /* 넓은 스페이스 칸: 노트 그림을 늘리지 않고 양 끝은 그대로, 가운데만 이어 붙여요 (3조각) */
  const sl=(im,sx,sy,sw,sh,dx,dy,dw,dh)=>{const c=sw*.18,dc=dh/sh*c;if(dw<=sw*dh/sh*1.02){x.drawImage(im,sx,sy,sw,sh,dx,dy,dw,dh);return;}x.drawImage(im,sx,sy,c,sh,dx,dy,dc,dh);x.drawImage(im,sx+c,sy,sw-2*c,sh,dx+dc,dy,dw-2*dc,dh);x.drawImage(im,sx+sw-c,sy,c,sh,dx+dw-dc,dy,dc,dh);};
  for(let l=0;l<RJ_N;l++){const lw=LWd(l);const L=G.lanes[l];for(let p=G.ptr[l];p<L.length;p++){const n=L[p];if(n.t-tm>ahead)break;if(n.gone)continue;
-  const y=JY-(n.t-tm)*sp,lx=LX(l),col=RJ_LC[l];if(l===3&&SPT){try{x.filter='hue-rotate(-55deg) saturate(1.25)';}catch(e){}}
+  const y=JY-(n.t-tm)*sp,lx=LX(l),col=RJ_LC[l];
   if(n.len){const y2=JY-(n.t+n.len-tm)*sp,yh=n.hold?JY:y;
-   if(I.hold_b){x.globalAlpha=n.hold?1:.8;const bw=lw*.86,bx=lx+(lw-bw)/2;gw(GL&&GL.hold,GB*.6);/* 몸통은 늘리지 않고 원래 비율로 이어 붙여요 (줄무늬가 찌그러지지 않게 · 꼬리에서부터 이어서 노트와 같이 내려와요) */
+   if(I.hold_b){x.globalAlpha=n.hold?1:.8;const bw=lw*.86,bx=lx+(lw-bw)/2;/* 몸통은 늘리지 않고 원래 비율로 이어 붙여요 (줄무늬가 찌그러지지 않게 · 꼬리에서부터 이어서 노트와 같이 내려와요) */
     const bh=I.hold_b.height||256,th=bw*bh/464,hh=Math.max(0,yh-y2);if(hh>0){x.save();x.beginPath();x.rect(bx-GB,y2,bw+GB*2,hh);x.clip();for(let ty=y2;ty<yh;ty+=th)x.drawImage(I.hold_b,24,0,464,bh,bx,ty,bw,th+.5);x.restore();}g0();x.globalAlpha=1;}else{x.fillStyle=n.hold?'rgba(130,255,200,.55)':'rgba(130,230,200,.32)';x.fillRect(lx+LW*.2,y2,LW*.6,Math.max(0,yh-y2));}
-   gw(GL&&GL.hold);for(let k=GL?2:1;k--;){if(I.hold_t)sl(I.hold_t,24,10,464,118,lx,y2-LW*118/464,lw,LW*118/464);}
-   const hy=n.hold?JY:y;for(let k=GL?2:1;k--;){if(I.hold_h)sl(I.hold_h,24,0,464,118,lx,hy-LW*118/464/2,lw,LW*118/464);}g0();if(!I.hold_h) rjNote(x,lx+3,hy,lw-6,Math.max(12,LW*.28),'#b8ffe0');}
-  else if(NI[l]){gw(GL&&GL[NMn[l]]);for(let k=GL?2:1;k--;)sl(NI[l],24,21,464,86,lx,y-nh/2,lw,nh);g0();}else rjNote(x,lx+3,y,lw-6,Math.max(12,LW*.28),col);x.filter='none';}}
+   const TT=rjSpr(I.hold_t,l===3&&SPT,GL&&GL.hold),HH=rjSpr(I.hold_h,l===3&&SPT,GL&&GL.hold);if(TT)dn(TT,24,10,464,118,lx,y2-LW*118/464,lw,LW*118/464);
+   const hy=n.hold?JY:y;if(HH)dn(HH,24,0,464,118,lx,hy-LW*118/464/2,lw,LW*118/464);if(!I.hold_h) rjNote(x,lx+3,hy,lw-6,Math.max(12,LW*.28),'#b8ffe0');}
+  else if(NI[l]){const SP=rjSpr(NI[l],l===3&&SPT,GL&&GL[NMn[l]]);if(SP)dn(SP,24,21,464,86,lx,y-nh/2,lw,nh);}else rjNote(x,lx+3,y,lw-6,Math.max(12,LW*.28),col);}}
  // 키 글자 (패드 위)
  x.font='800 '+Math.round(LW*.26)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';for(let l=0;l<RJ_N;l++){x.fillStyle=G.down[l]?'#ffd36e':KC;if(l===3){x.save();x.font='800 '+Math.round(LW*.19)+'px sans-serif';}x.fillText(RJ_KL[l],LX(l)+LWd(l)/2,padY);if(l===3)x.restore();}
  // 타격 이펙트
@@ -7050,7 +7052,7 @@ const RJ_NM0=['note_w','note_b','note_g','note_g','note_g','note_b','note_w'];
 const rjSkNM=()=>RJ_SK[rjSkCur()].nm||RJ_NM0,rjSkSpT=()=>RJ_SK[rjSkCur()].spT!==0;
 const rjSkKC=()=>RJ_SK[rjSkCur()].kc||'rgba(255,255,255,.7)';/* 패드 위 키 글자 색 */
 /* 노트 네온 글로우 색 (스킨마다 · 기본 스킨은 없음) */
-const rjSkGlow=()=>RJ_SK[rjSkCur()].gl||null;
+const rjSkGlow=()=>rjLite()?null:(RJ_SK[rjSkCur()].gl||null);
 const rjSkOwn=k=>k==='base'||(rjAcc().skins||[]).includes(k);
 const rjSkCur=()=>{const k=rjAcc().skin||'base';return RJ_SK[k]&&rjSkOwn(k)?k:'base';};
 function rjSkSale(k){const S=RJ_SK[k],c=rjSkC(k);if(!S||!S.p||!S.ready||!(rjCfg().skOn)||!c.on)return false;const d=dayKey(now());return (!c.from||d>=c.from)&&(!c.to||d<=c.to);}
@@ -7058,18 +7060,35 @@ const rjSkCost=k=>{const c=rjSkC(k),ki={};if(c.ke&&c.kn>0)ki[c.ke]=c.kn;return {
 // 그림 불러오기: 고른 스킨 그림 + 기본 그림(빠진 것 대신)
 function rjSkLoad(){const p=RJ_SK[rjSkCur()].p;RJ_SK_PARTS.forEach(n=>{rjI(n);if(p)rjI(p+n);});}
 // 그리기용 그림 묶음: 스킨 그림이 있으면 그것, 없으면 기본
-function rjSkIms(){const I=RJV.ims,p=RJ_SK[rjSkCur()].p;if(!p)return I;const o=Object.assign({},I);RJ_SK_PARTS.forEach(n=>{if(I[p+n])o[n]=I[p+n];});return o;}
+let RJ_IMC=null;
+function rjSkIms(){const I=RJV.ims,k=rjSkCur(),p=RJ_SK[k].p,sig=k+':'+RJ_SK_PARTS.map(n=>(I[n]?1:0)+(p&&I[p+n]?2:0)).join('');
+ if(RJ_IMC&&RJ_IMC.sig===sig)return RJ_IMC.o;const o=Object.assign({},I);if(p)RJ_SK_PARTS.forEach(n=>{if(I[p+n])o[n]=I[p+n];});RJ_IMC={sig,o};return o;}
+/* 노트 미리 그려 두기: 색 바꾸기(분홍 스페이스)·네온 글로우를 매 프레임 계산하지 않고 한 번만 그려서 붙여요 (저사양 렉 줄이기)
+   돌려주는 것: {c:캔버스, P:여백(px, 원본 그림 기준)} · 원본 그림은 (P,P) 자리에 있어요 */
+const RJ_SPR={};const RJ_GP=110;
+function rjSpr(im,tint,glow){if(!im)return null;const key=(im.src||'')+'|'+(tint?1:0)+'|'+(glow||'');if(RJ_SPR[key]!==undefined)return RJ_SPR[key];
+ try{const P=glow?RJ_GP:0,c=document.createElement('canvas');c.width=im.width+P*2;c.height=im.height+P*2;const g=c.getContext('2d');
+  let src=im;if(tint){const t=document.createElement('canvas');t.width=im.width;t.height=im.height;const tg=t.getContext('2d');tg.filter='hue-rotate(-55deg) saturate(1.25)';tg.drawImage(im,0,0);src=t;}
+  if(glow){g.shadowColor=glow;g.shadowBlur=P*.9;g.drawImage(src,P,P);g.drawImage(src,P,P);g.shadowBlur=0;}g.drawImage(src,P,P);RJ_SPR[key]={c,P};}catch(e){RJ_SPR[key]=null;}return RJ_SPR[key];}
+const rjLite=()=>!!rjAcc().lite;
 // 상점 (꾸미기 탭 · 마을 스킨 아래)
 function rjSkShopHtml(){const L=Object.keys(RJ_SK).filter(rjSkSale);if(!L.length)return '';const R=rjAcc();
  return '<h2 class="shsec serif">환수장단 스킨</h2><p class="muted shnote">스킨을 사면 환수장단의 건반판 · 노트 · 롱노트 · 누름 빛 · 타격 이펙트 · 배경이 모두 바뀌어요. 환수장단 화면 [스킨]에서 언제든 바꿔 쓸 수 있어요.</p><div class="igrid">'+L.map(k=>{const S=RJ_SK[k],o=rjSkOwn(k),C=rjSkCost(k),c=rjSkC(k);
   return '<div class="icard2'+(o?' own':'')+'"><img class="iim rjskim" src="i/rj/'+S.p+'gear7.webp?'+IMG_V+'" alt=""><div class="it"><b class="serif">'+esc(S.n)+'</b><small>'+esc(S.d)+(c.to?' · '+c.to.slice(5).replace('-','/')+'까지':'')+'</small><span class="xinfo">'+(o?(R.skin===k?'사용 중':'보유 중'):'<b>'+fmt(C.c)+'</b>환수코인'+Object.entries(C.ki).map(([e,n])=>' + <b>'+n+'</b>'+ITEMS[KI[e]].n.replace('의 기운','')+' 기운').join(''))+'</span></div><div class="ibtn">'+(o?(R.skin===k?'':'<button class="btn soft" data-rjskuse="'+k+'">적용</button>'):'<button class="btn" data-rjskbuy="'+k+'">구매</button>')+'</div></div>';}).join('')+'</div>';}
 // 환수장단 화면: 스킨 고르기 줄
-function rjSkPickHtml(){const own=Object.keys(RJ_SK).filter(k=>rjSkOwn(k)&&(k==='base'||RJ_SK[k].ready));if(own.length<2)return '';const cur=rjSkCur();
- return '<span class="rjskp">스킨 '+own.map(k=>'<button class="rjpm'+(k===cur?' on':'')+'" data-rjskuse="'+k+'">'+esc(RJ_SK[k].n.split(' · ')[0])+'</button>').join('')+'</span>';}
+function rjSkPickHtml(){const R=rjAcc();return '<span class="rjskp">스킨 <button class="rjpm rjskbtn" data-rjskopen="1">'+esc(RJ_SK[rjSkCur()].n.split(' · ')[0])+' ▸</button></span><span class="rjskp">가벼운 모드 <button class="rjpm rjskbtn'+(R.lite?' on':'')+'" data-rjlite="1">'+(R.lite?'켜짐':'꺼짐')+'</button></span>';}
+function rjSkModal(){const L=document.getElementById('layer');if(!L)return;const cur=rjSkCur();
+ L.innerHTML='<div class="overlay" data-close="1"><div class="modal rjskm" role="dialog" aria-label="환수장단 스킨"><b class="serif" style="font-size:22px;color:#ffd36e">환수장단 스킨</b><div class="rjskl">'+
+ Object.keys(RJ_SK).filter(k=>k==='base'||RJ_SK[k].ready).map(k=>{const S=RJ_SK[k],own=rjSkOwn(k),on=k===cur;
+  return '<div class="rjskc'+(on?' on':'')+(own?'':' lock')+'"><div class="rjskv" style="background-image:url(i/rj/'+S.p+'bg.webp?'+IMG_V+')"><img src="i/rj/'+S.p+'gear7.webp?'+IMG_V+'" alt=""></div><div class="rjskt"><b class="serif">'+esc(S.n)+'</b><small>'+esc(S.d)+'</small></div>'+
+  (on?'<span class="rjsks">✓ 사용 중</span>':own?'<button class="btn" data-rjskuse="'+k+'">적용</button>':'<span class="rjsks lock">동지 설화 이벤트 상점에서 구매</span>')+'</div>';}).join('')+
+ '</div><p class="muted" style="color:#c9d8d5;margin:0">스킨을 바꾸면 건반판·노트·롱노트·빛·이펙트·배경이 모두 바뀌어요.</p><button class="btn ghost" data-close="1">닫기</button></div></div>';}
 function rjSkClick(ds){
  if(ds.rjskbuy){const k=ds.rjskbuy,S=RJ_SK[k];if(!S||!rjSkSale(k)||rjSkOwn(k))return true;const C=rjSkCost(k),lk=costLack(C);if(lk.length){toast(lk.join(', ')+'이(가) 부족해요.');return true;}
   confirmBox('환수장단 스킨',S.n+' 스킨을 '+costTxt(C)+'(으)로 살까요?',()=>{if(costLack(C).length||rjSkOwn(k))return;payCost(C);const R=rjAcc();R.skins=(R.skins||[]).concat(k);R.skin=k;rjSkLoad();SFX.play('fanfare');toast(S.n+' 스킨을 적용했어요! 환수장단에서 바로 볼 수 있어요.');commit();});return true;}
- if(ds.rjskuse){const k=ds.rjskuse;if(!rjSkOwn(k)||!RJ_SK[k])return true;const R=rjAcc();R.skin=k;rjSkLoad();SFX.play('mystic');toast(RJ_SK[k].n+' 스킨을 적용했어요.');commit();return true;}
+ if(ds.rjskopen){rjSkModal();return true;}
+ if(ds.rjlite){const R=rjAcc();R.lite=R.lite?0:1;toast(R.lite?'가벼운 모드를 켰어요. 글로우를 끄고 화면을 가볍게 그려요.':'가벼운 모드를 껐어요.');commit();render();return true;}
+ if(ds.rjskuse){const k=ds.rjskuse;if(!rjSkOwn(k)||!RJ_SK[k])return true;const R=rjAcc();R.skin=k;rjSkLoad();SFX.play('mystic');toast(RJ_SK[k].n+' 스킨을 적용했어요.');if(document.querySelector('.rjskm'))closeLayer();commit();render();return true;}
  return false;}
 // 운영자: [환수장단] 설정 아래 스킨 판매 칸
 function aRjSkHtml(){const L=Object.keys(RJ_SK).filter(k=>RJ_SK[k].p);if(!L.length)return '';

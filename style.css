@@ -4387,3 +4387,13 @@ img.a7-baek{background-image:url(i/aura/aura_baek_f.png?a2),url(i/aura/aura_baek
 .rjskp{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}.rjskp .rjpm{width:auto;padding:0 10px}.rjskp .rjpm.on{background:#2e6b5e;color:#fff;border-color:#2e6b5e}
 .iim.rjskim{object-fit:cover;object-position:center 80%}
 .xmshop .item img.rjski{object-fit:cover;object-position:50% 88%}
+/* 환수장단 스킨 고르기 창 */
+.rjskbtn{width:auto!important;padding:0 10px}.rjskp .rjpm.on{background:#2e6b5e;color:#fff;border-color:#2e6b5e}
+.modal.rjskm{max-width:760px!important;width:calc(100vw - 24px)!important}
+.rjskl{width:100%;align-self:stretch;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:8px 0;max-height:62vh;overflow:auto}
+.rjskc{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,220,150,.25)}
+.rjskc.on{border:2px solid #ffd36e;background:rgba(255,211,110,.12)}.rjskc.lock{opacity:.65}
+.rjskv{position:relative;height:150px;border-radius:9px;background-size:cover;background-position:center;overflow:hidden;display:flex;justify-content:center}
+.rjskv img{height:100%;width:auto;object-fit:cover;object-position:center 92%;aspect-ratio:1/2;box-shadow:0 0 12px rgba(0,0,0,.5)}
+.rjskt b{display:block;color:#ffe9b0}.rjskt small{display:block;color:#c9d8d5;font-size:12px;line-height:1.35}
+.rjsks{font-size:13px;font-weight:700;color:#ffd36e;text-align:center;padding:6px 0}.rjsks.lock{color:#c9b9a0;font-weight:500}
