@@ -6900,12 +6900,15 @@ function vRj(){if(!rjOpen())return krClosed('환수장단');rjLoadSongs();const 
  // 선택한 곡
  h+='<section class="card rjsel"><div class="rjselh">'+rjThumb(s,'rjthb')+'<div><h3 class="serif">'+esc(s.title)+'</h3><p class="muted">'+esc(s.artist||'')+' · BPM '+s.bpm+'</p></div></div><div class="rjdiffs">'+RJ_DK.map(d=>{const b=R.best[s.id+'_'+d+'_7'];return '<button class="rjdb rjd-'+d+(RJV.d===d?' on':'')+'" data-rj="dif" data-d="'+d+'"><b>'+RJ_DIF[d]+'</b><small>Lv.'+rjM(s).lv[d]+' · 노트 '+(rjM(s).nn[d]||'')+'</small><em>'+(b?rjRank(b.a/100)+' · '+fmt(b.s):'기록 없음')+'</em></button>';}).join('')+'</div>'+
   '<button class="btn rjgo" data-rj="go" '+(rjPc()?'':'disabled')+'>▶ '+RJ_DIF[RJV.d]+' 시작</button><p class="muted rjkey">S D F · 스페이스 · J K L · 길게 이어진 노트는 끝까지 누르고 있기 · Esc 그만두기</p></section></div>';
- // 주간 순위 (MAXIMUM)
- const wk=RJV.tab==='prev'?wkPrev(rjWk()):rjWk(),rd=wk<RJ_DIFW?'m':RJV.d;rjRankLoad(wk,s.id,rd);const RK=RJV.rank[rjRkKey(wk,s.id,rd)];
- h+='<section class="card rjrk"><div class="rjrkh"><h3 class="serif">「'+esc(s.title)+'」 '+RJ_DIF[rd]+' 주간 순위</h3><div class="tmode"><button class="'+(RJV.tab!=='prev'?'on':'')+'" data-rj="tab" data-t="now">이번 주</button><button class="'+(RJV.tab==='prev'?'on':'')+'" data-rj="tab" data-t="prev">지난 주</button></div></div>'+
-  (C.wk.some(n=>n>0)?(rjIsT(s.id,wk,rd)?'<p class="rjwtn">🎵 '+(RJV.tab==='prev'?'지난 주':'이번 주')+' 장단 · '+RJ_DIF[rd]+' 주간 보상 대상이에요</p>':'<p class="muted">'+(wk>=RJ_DIFW?'이 곡의 '+RJ_DIF[rd]+'는(은)':'이 곡은')+' '+(RJV.tab==='prev'?'지난 주':'이번 주')+' 보상 대상이 아니에요. 순위 기록만 남아요. (대상: '+rjTDTxt(wk)+')</p>')+'<p class="muted">매주 일요일 오전 6시 정산 · '+(wk>=RJ_DIFW?'대상 3곡(NORMAL·HARD·MAXIMUM 각 1곡)':'대상곡 3곡')+' 각각 1위 무작위 기운 '+C.wk[0]+'개 · 2위 '+C.wk[1]+'개 · 3위 '+C.wk[2]+'개'+(C.wk[3]?' · 나머지 참여자 '+C.wk[3]+'개':'')+' (우편)</p>':'')+
-  (!RK||RK.loading?'<p class="muted">불러오는 중…</p>':RK.err?'<p class="muted">순위를 불러오지 못했어요.</p>':!RK.list.length?'<p class="muted">아직 기록이 없어요. 첫 기록을 남겨 보세요!</p>':
-   '<div class="rjrkl">'+RK.list.map((r,i)=>'<div class="rjrkr'+(r.uid===acc.uid?' me':'')+(i<3?' top t'+i:'')+'"><span class="no">'+(i+1)+'</span><span class="nm">'+esc(r.nick||'?')+'</span><span class="rk">'+rjRank(r.acc/100)+'</span><span class="ac">'+(r.acc/100).toFixed(2)+'%</span><b>'+fmt(r.score)+'</b></div>').join('')+'</div>')+'</section>';
+ // 주간 순위: NORMAL · HARD · MAXIMUM 세 칸 나란히 (7키 전 주는 MAXIMUM만)
+ const wk=RJV.tab==='prev'?wkPrev(rjWk()):rjWk(),DS=wk<RJ_DIFW?['m']:RJ_DK;DS.forEach(d=>rjRankLoad(wk,s.id,d));
+ const col=d=>{const RK=RJV.rank[rjRkKey(wk,s.id,d)],tg=C.wk.some(n=>n>0)&&rjIsT(s.id,wk,d);
+  return '<div class="rjrkc'+(tg?' tg':'')+'"><div class="rjrkch"><i class="rjd rjd-'+d+'">'+RJ_DIF[d]+'</i>'+(tg?'<em>🎵 '+(RJV.tab==='prev'?'지난 주':'이번 주')+' 장단</em>':'')+'</div>'+
+  (!RK||RK.loading?'<p class="muted">불러오는 중…</p>':RK.err?'<p class="muted">순위를 불러오지 못했어요.</p>':!RK.list.length?'<p class="muted">아직 기록이 없어요.</p>':
+   '<div class="rjrkl">'+RK.list.map((r,i)=>'<div class="rjrkr'+(r.uid===acc.uid?' me':'')+(i<3?' top t'+i:'')+'"><span class="no">'+(i+1)+'</span><span class="nm">'+esc(r.nick||'?')+'</span><span class="rk">'+rjRank(r.acc/100)+'</span><span class="ac">'+(r.acc/100).toFixed(2)+'%</span><b>'+fmt(r.score)+'</b></div>').join('')+'</div>')+'</div>';};
+ h+='<section class="card rjrk"><div class="rjrkh"><h3 class="serif">「'+esc(s.title)+'」 주간 순위</h3><div class="tmode"><button class="'+(RJV.tab!=='prev'?'on':'')+'" data-rj="tab" data-t="now">이번 주</button><button class="'+(RJV.tab==='prev'?'on':'')+'" data-rj="tab" data-t="prev">지난 주</button></div></div>'+
+  (C.wk.some(n=>n>0)?'<p class="muted">'+(RJV.tab==='prev'?'지난 주':'이번 주')+' 장단: '+rjTDTxt(wk)+'</p><p class="muted">매주 일요일 오전 6시 정산 · '+(wk>=RJ_DIFW?'대상 3곡(NORMAL·HARD·MAXIMUM 각 1곡)':'대상곡 3곡')+' 각각 1위 무작위 기운 '+C.wk[0]+'개 · 2위 '+C.wk[1]+'개 · 3위 '+C.wk[2]+'개'+(C.wk[3]?' · 나머지 참여자 '+C.wk[3]+'개':'')+' (우편) · 점수와 정확도가 같으면 먼저 기록한 사람이 위</p>':'')+
+  '<div class="rjrkg n'+DS.length+'">'+DS.map(col).join('')+'</div></section>';
  return h;}
 // ---- 플레이 ----
 async function rjAudio(){if(!RJV.ac){const AC=window.AudioContext||window.webkitAudioContext;RJV.ac=new AC();}if(RJV.ac.state==='suspended')await RJV.ac.resume();return RJV.ac;}
