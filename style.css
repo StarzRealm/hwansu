@@ -4363,3 +4363,6 @@ img.a7-baek{background-image:url(i/aura/aura_baek_f.png?a2),url(i/aura/aura_baek
 @media (max-width:600px){.mpickL{grid-template-columns:1fr 1fr}.mpickH b{flex-basis:100%}}
 .ctlG{margin:12px 0 2px;font-size:14px;color:#7a5a2a;border-bottom:1px dashed #e3d3ad;padding-bottom:2px}
 .ctlG{margin:12px 0 2px;font-size:14px;color:#7a5a2a;border-bottom:1px dashed #e3d3ad;padding-bottom:2px}
+.jmgegg{display:flex;align-items:center;justify-content:center;gap:6px;color:#8a3d0c;font-weight:700;flex-wrap:wrap}.jmgegg img{width:40px;height:40px;image-rendering:pixelated}.jmgegg small{font-weight:400;color:inherit;opacity:.85}
+.jmnone{display:flex;align-items:center;justify-content:center;font-size:22px;color:#c9d8d5;opacity:.7}
+.jmrep small{text-align:center}
