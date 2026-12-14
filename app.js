@@ -1184,7 +1184,7 @@ function vShop(){const ad=accDaily(),tab=S.shop||'item';
   const xc=(im,nm,d,info,cur,btn)=>'<div class="xcard"><img class="px xim" src="'+im+'" alt=""><div class="xt"><b class="serif">'+nm+'</b><small>'+d+'</small><span class="xinfo">'+info+'</span><span class="xcur">'+cur+'</span></div><div class="xbtn">'+btn+'</div></div>';
   h+='<div class="xgrid">'+xc('i/ui3/shop_expand_slot.png','성장 슬롯 추가','수련·심부름을 보낼 수 있는 성장 슬롯이 1칸 늘어요.',full?'최대 '+MAX_SLOTS+'칸':(n+1)+'번째 슬롯 · <b>'+fmt(pr)+'</b>환수코인','현재 '+n+' / '+MAX_SLOTS,'<button class="btn" data-buyslot="1" '+(full?'disabled':'')+'>'+(full?'최대':'구매')+'</button>')+
   xc('i/ui3/shop_expand_village.png','마을 확장','마을에 머무는 환수 한도가 5마리 늘어요.',vfull?'최대 '+VIL_CAPMAX+'마리':'<b>'+fmt(VIL_EXP[vk])+'</b>환수코인','현재 '+vc+' / '+VIL_CAPMAX,'<button class="btn" data-buyvil="1" '+(vfull?'disabled':'')+'>'+(vfull?'최대':'구매')+'</button>')+'</div>';}
- if(tab==='deco'){vilInit();h+=skinShopHtml()+islShopHtml()+'<h2 class="shsec serif">마을 꾸미기</h2><p class="muted shnote">산 꾸미기는 마을 보관함에 들어가요. 마을의 [배치 모드 → 보관함]에서 꺼내 놓으세요. 기본 돌길은 무료·무제한이에요. <b>기운 장식</b>은 종류마다 1개만 가질 수 있고, 마을에 놓아 두면 그 기운 건물의 생산 속도가 +'+KD_BOOST+'% 빨라져요.</p><div class="decogrid">'+DECO_SHOP_N().map(d=>decoCard(d.img,d.n,(d.k==='tile:5'?'연못 5×5':d.k.startsWith('tile')?'길·바닥':PROPS[+d.k.slice(5)]&&PROPS[+d.k.slice(5)].el?ITEMS[KI[PROPS[+d.k.slice(5)].el]].n.replace('의 기운','')+' +'+KD_BOOST+'%':'소품 2×2'),d.p,((acc.vil.store||{})[d.k]||0),'data-buydeco="'+d.k+'"')).join('')+'</div>';}
+ if(tab==='deco'){vilInit();h+=skinShopHtml()+rjSkShopHtml()+islShopHtml()+'<h2 class="shsec serif">마을 꾸미기</h2><p class="muted shnote">산 꾸미기는 마을 보관함에 들어가요. 마을의 [배치 모드 → 보관함]에서 꺼내 놓으세요. 기본 돌길은 무료·무제한이에요. <b>기운 장식</b>은 종류마다 1개만 가질 수 있고, 마을에 놓아 두면 그 기운 건물의 생산 속도가 +'+KD_BOOST+'% 빨라져요.</p><div class="decogrid">'+DECO_SHOP_N().map(d=>decoCard(d.img,d.n,(d.k==='tile:5'?'연못 5×5':d.k.startsWith('tile')?'길·바닥':PROPS[+d.k.slice(5)]&&PROPS[+d.k.slice(5)].el?ITEMS[KI[PROPS[+d.k.slice(5)].el]].n.replace('의 기운','')+' +'+KD_BOOST+'%':'소품 2×2'),d.p,((acc.vil.store||{})[d.k]||0),'data-buydeco="'+d.k+'"')).join('')+'</div>';}
  if(tab==='ex'){h+='<div class="extitle serif">기운 교환소</div><p class="muted shnote">같은 기운 3개를 다른 기운 1개로 바꿔요. 음양의 기운은 교환할 수 없어요 (음양의 기운 건물에서만 생산).</p><div class="exg2">'+EL.map(a=>{const hv=acc.inv[KI[a]]||0;return '<div class="exrow"><div class="exsrc"><img class="px" src="'+ITEMS[KI[a]].img+'" alt=""><div><b>'+ITEMS[KI[a]].n+' ×3</b><small>보유 '+fmt(hv)+'</small></div></div><img class="exarr px" src="i/ui3/shop_ex_arrow.png" alt="→"><div class="extg">'+EL.filter(b=>b!==a).map(b=>'<button class="exb" data-kix="'+a+':'+b+'" '+(hv>=3?'':'disabled')+'><img class="px" src="'+ITEMS[KI[b]].img+'" alt=""><span>'+ELK[b]+'</span></button>').join('')+'</div></div>';}).join('')+'</div>';}
  return h;}
 function bagBtn(k){if(k==='sec_gm')return '<button class="btn teal sm" data-gmfill="1" '+(gmLeft()>0&&gmELeft()>0?'disabled':'')+'>사용</button>';return ITEMS[k].cat==='알'?'<button class="btn teal sm" data-hatch="'+k+'" '+(acc.slots.some(q=>!q)?'':'disabled')+'>부화</button>':k==='wish_note'?'<button class="btn teal sm" data-wishnote="1">열기</button>':k==='sec_vil'?'<button class="btn teal sm" data-usevil="1">사용</button>':k==='sec_kr'?'<button class="btn teal sm" data-krfill="1" '+(krLeft()>0?'disabled':'')+'>사용</button>':k==='sec_dg'?'<button class="btn teal sm" data-dgfill="1" '+(dgLeft()>0?'disabled':'')+'>사용</button>':k==='sec_errand'?'<button class="btn teal sm" data-errfill="1" '+((accDaily().errand||0)>0?'':'disabled')+'>사용</button>':k.startsWith('isl_')?'<button class="btn teal sm" data-useisl="'+k.slice(4)+'">사용</button>':ITEMS[k].cat==='인게임'?'<button class="btn soft sm" data-bagtab="ig">코드화</button>':'';}
@@ -2869,18 +2869,22 @@ const XM_SHOP=[
  {k:'bg_aurora',n:'오로라 선계 설경 배경',p:200,img:'x/ev_bg_icon.png',d:'환수 창 배경 · 한 번 사면 영구 보관',deco:'bg'},
  {k:'fr_wreath',n:'크리스마스 리스 테두리',p:200,img:'x/ev_fr_icon.png',d:'전구가 반짝이는 환수 창 테두리 · 영구 보관',deco:'frame'},
  {k:'fx_snow',n:'눈 효과',p:200,img:'x/ev_fx_icon.png',d:'환수 창에 눈이 내려요 · 영구 보관',deco:'fx'},
- {k:'sk_xm',n:'동지 설화 마을 스킨',p:300,img:'v/xm_icon.png',d:'마을 땅·길·소품이 눈 덮인 동지 설화 마을로 바뀌어요 · 영구 보관',skin:'xm'}];
+ {k:'sk_xm',n:'동지 설화 마을 스킨',p:300,img:'v/xm_icon.png',d:'마을 땅·길·소품이 눈 덮인 동지 설화 마을로 바뀌어요 · 영구 보관',skin:'xm'},
+ {k:'rjs_xmas',n:'환수장단 스킨 · 성탄',p:100,img:'i/rj/xmas_gear7.webp',d:'환수장단 건반판·노트·롱노트·빛·이펙트·배경이 성탄 장식으로 · 영구 보관',rjsk:'xmas',ready:()=>!!RJ_SK.xmas.ready},
+ {k:'rjs_snow',n:'환수장단 스킨 · 눈 내리는 밤',p:200,img:'i/rj/snow_gear7.webp',d:'하늘빛 얼음 노트 · 별빛 롱노트 · 눈 내리는 별밤 배경 · 영구 보관',rjsk:'snow',ready:()=>!!RJ_SK.snow.ready}];
 function decoOwn(k){return !!(acc.decoOwn&&acc.decoOwn[k]);}
 function xmBuy(k){if(!xmOn())return toast('이벤트 상점은 이벤트 기간에만 열려요.');const it=XM_SHOP.find(x=>x.k===k);if(!it)return;
- if(it.ready&&!it.ready())return toast('곧 열려요! 한정 환수 준비 중이에요.');
+ if(it.ready&&!it.ready())return toast(it.rjsk?'곧 열려요! 스킨 그림을 준비 중이에요.':'곧 열려요! 한정 환수 준비 중이에요.');
+ if(it.rjsk&&rjSkOwn(it.rjsk))return toast('이미 가지고 있어요.');
  if(it.deco&&decoOwn(k))return toast('이미 가지고 있어요.');if(it.skin&&acc.vil&&acc.vil.skins.includes(it.skin))return toast('이미 가지고 있어요.');
  const ad=accDaily();if(it.daily&&(ad['xs_'+k]||0)>=it.daily)return toast('오늘은 더 살 수 없어요 (하루 '+it.daily+'개).');
  if((acc.evc||0)<it.p)return toast('이벤트 코인이 부족해요.');
  confirmBox('이벤트 상점',it.n+'을(를) 이벤트 코인 '+it.p+'개로 살까요?',()=>{if((acc.evc||0)<it.p)return;acc.evc-=it.p;if(it.daily)ad['xs_'+k]=(ad['xs_'+k]||0)+1;
   if(k==='seal')acc.inv.xm_seal=(acc.inv.xm_seal||0)+1;
   if(k==='egg'){giveEgg(221);}if(it.skin){vilInit();if(!acc.vil.skins.includes(it.skin))acc.vil.skins.push(it.skin);acc.vil.skin=it.skin;}
+  if(it.rjsk){const R=rjAcc();if(!(R.skins||[]).includes(it.rjsk))R.skins=(R.skins||[]).concat(it.rjsk);R.skin=it.rjsk;}
   if(it.deco){acc.decoOwn=acc.decoOwn||{};acc.decoOwn[k]=1;acc.deco=acc.deco||{};acc.deco[it.deco]=k;}
-  SFX.play(it.deco||it.skin?'fanfare':'buy');toast(it.n+' 구매!'+(it.deco?' 바로 적용했어요. 성장 화면의 꾸미기에서 바꿀 수 있어요.':it.skin?' 마을에 바로 적용했어요. 마을의 [스킨]에서 바꿀 수 있어요.':''));commit();});}
+  SFX.play(it.deco||it.skin||it.rjsk?'fanfare':'buy');toast(it.n+' 구매!'+(it.rjsk?' 바로 적용했어요. 환수장단 화면의 [스킨]에서 바꿀 수 있어요.':it.deco?' 바로 적용했어요. 성장 화면의 꾸미기에서 바꿀 수 있어요.':it.skin?' 마을에 바로 적용했어요. 마을의 [스킨]에서 바꿀 수 있어요.':''));commit();});}
 function xmTop(){const x=xmState(),free=xmFree(),ad=accDaily();
  const ban=XM_ART.x_banner?'background-image:linear-gradient(90deg,rgba(10,20,40,.72),rgba(10,20,40,.05) 45%,rgba(10,20,40,.05) 55%,rgba(10,20,40,.72)),url(x/x_banner.webp?'+IMG_V+')':'';
  return '<div class="twtop xmtop" style="'+ban+'"><div><div class="serif twttl">동지 설화 던전</div><div class="twsub">'+(TEST?'테스트 모드 · 기간 무관':cfg.xm?cfg.xm.s.replace(/-/g,'.')+' ~ '+cfg.xm.e.replace(/-/g,'.'):'')+' · 크리스마스 한정</div></div><div class="twstat"><span>이벤트 코인<b><img class="px xmc" src="i/ev_coin.png" alt="">'+fmt(acc.evc||0)+'</b></span><span>무료 입장<b>'+(free?'1':'0')+'</b></span><span>입장권<b>'+(acc.inv.ev_ticket||0)+'</b></span><button class="btn sm" data-xmbuy="1"><img class="px" src="i/ev_ticket.png" alt="" style="width:22px;height:22px;vertical-align:-6px"> 입장권 '+XM_TK_PRICE+'환수코인 ('+(ad.evt||0)+'/'+XM_TK_DAILY+')</button></div></div>'+
@@ -2902,8 +2906,8 @@ function vXmas(){if(!xmOn())return '<div class="card"><h2>동지 설화 던전</
    return '<div class="twpet'+(dn?' down':'')+'"><span class="twpi"><img class="px" src="'+img(q.no)+'" alt=""></span><div class="t"><b>'+NAMES[q.no]+fpTag(i)+'</b> '+elTag(ELOF[q.no])+'<small>전투력 '+fmt(c)+' · <span style="color:'+(ratio>=1?'#2e7d3a':'#b02a1f')+'">'+(ratio>=1?'여유 +':'부족 ')+Math.round((ratio-1)*100)+'%</span>'+(isAdv(ELOF[q.no],D.el)?' · <b style="color:#2e7d3a">상성 유리</b>':isAdv(D.el,ELOF[q.no])?' · <b style="color:#b02a1f">상성 불리</b>':'')+'</small>'+twHpBar(hp)+'<small>'+(dn?'쓰러짐':'체력 '+Math.round(hp*100)+'%')+'</small></div><button class="btn sm teal" data-xmgo="'+i+'" '+(dn||q.sick!=null||TV.busy||runFull(run,key)?'disabled':'')+'>'+(dn?'쓰러짐':q.sick!=null?'아픔':runFull(run,key)?'인원 초과':'출전')+'</button></div>';}).join('')+'</div></div>';}
  h+='</section><aside class="side"><div class="card"><h2>관문 안내</h2><div class="twlist">'+(T.endless?[0,1,2,3,4].map(d=>run.g+d):[0,1,2,3,4]).map(g=>{const M=xmMon(run.tier,g);return '<div class="'+(g===run.g?'on':'')+'"><b>'+(g+1)+'</b><span class="nm">'+esc(M.name)+(M.big?' ★':'')+'</span>'+elTag(M.el)+'<small>'+fmt(M.cp)+'</small></div>';}).join('')+'</div><p class="muted" style="margin-bottom:0">체력은 관문 사이에 이어지고, 쓰러진 환수는 이번 입장에서 다시 못 나가요.</p></div></aside></div>';
  return h;}
-function vXmShop(){const ad=accDaily();return '<div class="card xmshop"><h2>이벤트 상점</h2><p class="muted">이벤트 코인은 던전 관문을 깰 때마다 모여요. 배경·테두리·눈 효과는 한 번 사면 이벤트가 끝나도 계속 쓸 수 있어요.</p><div class="items">'+XM_SHOP.map(it=>{const own=(it.deco&&decoOwn(it.k))||(it.skin&&acc.vil&&(acc.vil.skins||[]).includes(it.skin)),nr=it.ready&&!it.ready(),lim=it.daily?(ad['xs_'+it.k]||0)+'/'+it.daily:'';
-  return '<div class="item'+(own?' own':'')+'"><img class="px" src="'+it.img+'" alt="" onerror="this.src=\'i/ev_coin.png\'"><div class="t"><b>'+esc(it.n)+'</b><small>'+esc(it.d)+'</small><small><img class="px xmc" src="i/ev_coin.png" alt=""> '+it.p+(lim?' · 오늘 구매 '+lim:'')+'</small></div><button class="btn sm" data-xmshop="'+it.k+'" '+(own||nr?'disabled':'')+'>'+(own?'보유':nr?'곧 열려요':'구매')+'</button></div>';}).join('')+'</div></div>';}
+function vXmShop(){const ad=accDaily();return '<div class="card xmshop"><h2>이벤트 상점</h2><p class="muted">이벤트 코인은 던전 관문을 깰 때마다 모여요. 배경·테두리·눈 효과는 한 번 사면 이벤트가 끝나도 계속 쓸 수 있어요.</p><div class="items">'+XM_SHOP.map(it=>{const own=(it.deco&&decoOwn(it.k))||(it.skin&&acc.vil&&(acc.vil.skins||[]).includes(it.skin))||(it.rjsk&&rjSkOwn(it.rjsk)),nr=it.ready&&!it.ready(),lim=it.daily?(ad['xs_'+it.k]||0)+'/'+it.daily:'';
+  return '<div class="item'+(own?' own':'')+'"><img class="px'+(it.rjsk?' rjski':'')+'" src="'+it.img+'" alt="" onerror="this.src=\'i/ev_coin.png\'"><div class="t"><b>'+esc(it.n)+'</b><small>'+esc(it.d)+'</small><small><img class="px xmc" src="i/ev_coin.png" alt=""> '+it.p+(lim?' · 오늘 구매 '+lim:'')+'</small></div><button class="btn sm" data-xmshop="'+it.k+'" '+(own||nr?'disabled':'')+'>'+(own?'보유':nr?'곧 열려요':'구매')+'</button></div>';}).join('')+'</div></div>';}
 function vXmRank(){const L=XV.rank;if(!L)return '<div class="card"><p class="muted">순위를 불러오는 중…</p></div>';const me=L.findIndex(r=>r.uid===acc.uid);
  return '<div class="card twrankc"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="margin:0">끝없는 겨울밤 순위</h2><button class="btn soft sm" data-xmreload="1">새로고침</button></div><p class="muted">한 번 입장에서 가장 많이 넘긴 관문 수로 매겨요. 같으면 먼저 도달한 사람이 위예요.</p>'+
  podium(L.slice(0,3).map(r=>({no:r.no!=null?r.no:null,nick:r.nick,val:r.best+'관문',me:r.uid===acc.uid})),'pb-snow')+rankBoard('snow','끝없는 겨울밤 순위',['순위','닉네임','최고 관문'],'64px minmax(0,1fr) 110px',L.slice(0,50).map(r=>({me:r.uid===acc.uid,cells:[nickT(r.nick,r.title),'<b>'+r.best+'관문</b>']})))+
@@ -3322,6 +3326,7 @@ const CTL_ITEMS=[
  ['kr','미니게임','근두운 질주','',...ctlOpen('kr',()=>krCfg().open)],
  ['sj','미니게임','삼재여의주','',...ctlOpen('sj',()=>sjCfg().open)],
  ['rj','미니게임','환수장단','',...ctlOpen('rj',()=>rjCfg().open)],
+ ['rj_skin','상점','환수장단 스킨 판매','상점 꾸미기 탭에 환수장단 스킨을 올려요 (그림이 준비된 스킨 · 판매 기간 · 가격은 [환수장단] 설정에서)',()=>!!rjCfg().skOn,v=>{cfg.rj=Object.assign({},cfg.rj||{},{skOn:v?1:0});}],
  ['gm','미니게임','귀문방어전','',...ctlOpen('gm',()=>gmCfg().open)],
  ['oc','미니게임','원카드','',...ctlOpen('oc',()=>ocCfg().open)],
  ['jp','미니게임','별구름 너머','',...ctlOpen('jp',()=>jpCfg().open)],
@@ -6892,7 +6897,7 @@ function vRj(){if(!rjOpen())return krClosed('환수장단');rjLoadSongs();const 
  let h='<section class="card rjcard"><div class="rjhero"><h2 class="serif">환수장단</h2><p>선계의 장단에 맞춰 <b>S D F · 스페이스 · J K L</b> 일곱 줄을 두드려요.</p></div>';
  if(!rjPc())h+='<div class="rjpc">⌨️ 환수장단은 <b>PC 키보드 전용</b>이에요. 컴퓨터에서 접속해 주세요. (곡 목록과 순위는 볼 수 있어요)</div>';
  h+='<div class="rjinfo"><span class="rjday'+(rjLeft()?'':' done')+'">오늘의 보상 · 어떤 난이도든 곡을 끝까지 치면 <b>무작위 기운 '+C.ki+'개</b> <em>'+(rjLeft()?'남은 '+rjDayLeft()+'회'+(R.x?' + 추가 '+R.x+'회':''):'오늘 다 받았어요')+'</em></span><span class="muted">정확도 '+C.acc+'% 이상일 때 받아요 · 매일 오전 6시 초기화</span></div>'+(RJV.songs&&RJV.songs.length?'<div class="rjinfo rjwtl">🎵 이번 주 장단 (주간 순위 보상 대상): <b>'+rjTDTxt(rjWk())+'</b></div>':'');
- h+='<div class="rjset"><span>노트 속도 <button class="rjpm" data-rj="spd" data-v="-1">−</button><b>'+R.spd.toFixed(1)+'</b><button class="rjpm" data-rj="spd" data-v="1">+</button></span><span>싱크 <button class="rjpm" data-rj="off" data-v="-10">−</button><b>'+(R.off>0?'+':'')+R.off+'ms</b><button class="rjpm" data-rj="off" data-v="10">+</button><small class="muted">노트가 소리보다 늦게 맞는 느낌이면 +</small></span></div></section>';
+ h+='<div class="rjset">'+rjSkPickHtml()+'<span>노트 속도 <button class="rjpm" data-rj="spd" data-v="-1">−</button><b>'+R.spd.toFixed(1)+'</b><button class="rjpm" data-rj="spd" data-v="1">+</button></span><span>싱크 <button class="rjpm" data-rj="off" data-v="-10">−</button><b>'+(R.off>0?'+':'')+R.off+'ms</b><button class="rjpm" data-rj="off" data-v="10">+</button><small class="muted">노트가 소리보다 늦게 맞는 느낌이면 +</small></span></div></section>';
  if(!L)return h+'<div class="card"><p class="muted">곡을 불러오는 중…</p></div>';
  if(!L.length)return h+'<div class="card"><p class="muted">아직 곡이 없어요.</p></div>';
  const s=rjSong(RJV.sel)||L[0];
@@ -6918,7 +6923,7 @@ async function rjStart(){const s=rjSong(RJV.sel),d=RJV.d;if(!s||!rjPc())return;
  const L=document.getElementById('layer');L.innerHTML='<div class="dgw rjw" id="rjw"><div class="rjload">「'+esc(s.title)+'」 불러오는 중…</div></div>';
  try{const ac=await rjAudio();if(!RJV.charts[s.id]){const r=await fetch('rj/k7/'+s.id+'.json?'+IMG_V);RJV.charts[s.id]=await r.json();}
   if(!RJV.bufs[s.id]){const r=await fetch('rj/'+s.id+'.mp3?'+IMG_V);RJV.bufs[s.id]=await ac.decodeAudioData(await r.arrayBuffer());}
-  ['gear7','note_w','note_b','note_g','hold_h','hold_b','hold_t','hit','beam','bg'].forEach(rjI);
+  rjSkLoad();
   RJV.tim=null;if(s.thumb){const ti=new Image();ti.onload=()=>{RJV.tim=ti;};ti.src='rj/'+s.id+'.webp?'+IMG_V;}
   RJ_JM=1+relicV('rjjd')/100;const G=rjNew(s,d,RJV.charts[s.id].charts[d]);RJV.G=G;RJV.res=null;
   L.innerHTML='<div class="dgw rjw" id="rjw"><canvas id="rjc"></canvas><div class="rjhud"><div class="rjtt">'+rjThumb(s,'rjths')+'<div><b>'+esc(s.title)+'</b><small class="rjd-'+d+'">'+RJ_DIF[d]+' Lv.'+rjM(s).lv[d]+'</small></div></div><div class="rjsc"><small>SCORE</small><b id="rjS">0</b><small id="rjA">100.00%</small></div><button class="rjq" data-rjb="quit">Esc 그만두기</button></div><div class="rjov" id="rjov"></div></div>';
@@ -6936,7 +6941,7 @@ function rjLoop(){const G=RJV.G;if(!G)return;const tm=rjNow();rjTick(G,tm);rjDra
  const S=document.getElementById('rjS'),A=document.getElementById('rjA');if(S)S.textContent=fmt(G.score);if(A)A.textContent=rjAccPct(G).toFixed(2)+'%';
  if(rjDone(G,tm))return rjFinish(G);RJV.raf=requestAnimationFrame(rjLoop);}
 function rjDraw(G,tm){const c=document.getElementById('rjc');if(!c)return;const dpr=Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);}
- const x=c.getContext('2d'),I=RJV.ims;x.setTransform(dpr,0,0,dpr,0,0);x.imageSmoothingEnabled=true;x.clearRect(0,0,W,H);
+ const x=c.getContext('2d'),I=rjSkIms();x.setTransform(dpr,0,0,dpr,0,0);x.imageSmoothingEnabled=true;x.clearRect(0,0,W,H);
  const bg=I.bg||RJV.tim;if(bg){const k=Math.max(W/bg.width,H/bg.height);x.drawImage(bg,(W-bg.width*k)/2,(H-bg.height*k)/2,bg.width*k,bg.height*k);x.fillStyle='rgba(6,8,20,.38)';x.fillRect(0,0,W,H);}else{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1030');g.addColorStop(1,'#1d1236');x.fillStyle=g;x.fillRect(0,0,W,H);}
  const GW=Math.min(560,Math.max(330,W*.4)),gx=(W-GW)/2,LX=l=>gx+GW*RJ_GB[l]/RJ_GB[RJ_N],LWd=l=>GW*(RJ_GB[l+1]-RJ_GB[l])/RJ_GB[RJ_N],LW=LWd(0),JY=H*.84,sp=rjAcc().spd*.42*(H/900);
  // 판 (원본 비율 유지: 7키 기어 레인 영역 40~727/768, 판정선 1312/1536, 키 패드 1419/1536)
@@ -6948,18 +6953,18 @@ function rjDraw(G,tm){const c=document.getElementById('rjc');if(!c)return;const 
  // 누름 빛
  for(let l=0;l<RJ_N;l++)if(G.down[l]){const lw=LWd(l),lx=LX(l);if(I.beam){const bw=lw*1.05,bh=LW*1.05*4;x.globalAlpha=.85;x.drawImage(I.beam,lx+(lw-bw)/2,JY-bh+LW*1.05*.25,bw,bh);x.globalAlpha=1;}else{const g=x.createLinearGradient(0,JY,0,JY-H*.45);g.addColorStop(0,'rgba(255,240,190,.38)');g.addColorStop(1,'rgba(255,240,190,0)');x.fillStyle=g;x.fillRect(lx+2,JY-H*.45,lw-4,H*.45);}}
  // 노트
- const NI=[I.note_w,I.note_b,I.note_g,I.note_g,I.note_g,I.note_b,I.note_w],nh=LW*86/464,ahead=(JY+60)/sp;
+ const NI=rjSkNM().map(n=>I[n]),SPT=rjSkSpT(),KC=rjSkKC(),nh=LW*86/464,ahead=(JY+60)/sp;
  /* 넓은 스페이스 칸: 노트 그림을 늘리지 않고 양 끝은 그대로, 가운데만 이어 붙여요 (3조각) */
  const sl=(im,sx,sy,sw,sh,dx,dy,dw,dh)=>{const c=sw*.18,dc=dh/sh*c;if(dw<=sw*dh/sh*1.02){x.drawImage(im,sx,sy,sw,sh,dx,dy,dw,dh);return;}x.drawImage(im,sx,sy,c,sh,dx,dy,dc,dh);x.drawImage(im,sx+c,sy,sw-2*c,sh,dx+dc,dy,dw-2*dc,dh);x.drawImage(im,sx+sw-c,sy,c,sh,dx+dw-dc,dy,dc,dh);};
  for(let l=0;l<RJ_N;l++){const lw=LWd(l);const L=G.lanes[l];for(let p=G.ptr[l];p<L.length;p++){const n=L[p];if(n.t-tm>ahead)break;if(n.gone)continue;
-  const y=JY-(n.t-tm)*sp,lx=LX(l),col=RJ_LC[l];if(l===3){try{x.filter='hue-rotate(-55deg) saturate(1.25)';}catch(e){}}
+  const y=JY-(n.t-tm)*sp,lx=LX(l),col=RJ_LC[l];if(l===3&&SPT){try{x.filter='hue-rotate(-55deg) saturate(1.25)';}catch(e){}}
   if(n.len){const y2=JY-(n.t+n.len-tm)*sp,yh=n.hold?JY:y;
    if(I.hold_b){x.globalAlpha=n.hold?1:.8;const bw=lw*.86,bx=lx+(lw-bw)/2;x.drawImage(I.hold_b,24,0,464,256,bx,y2,bw,Math.max(0,yh-y2));x.globalAlpha=1;}else{x.fillStyle=n.hold?'rgba(130,255,200,.55)':'rgba(130,230,200,.32)';x.fillRect(lx+LW*.2,y2,LW*.6,Math.max(0,yh-y2));}
    if(I.hold_t)sl(I.hold_t,24,10,464,118,lx,y2-LW*118/464,lw,LW*118/464);
    const hy=n.hold?JY:y;if(I.hold_h)sl(I.hold_h,24,0,464,118,lx,hy-LW*118/464/2,lw,LW*118/464);else rjNote(x,lx+3,hy,lw-6,Math.max(12,LW*.28),'#b8ffe0');}
   else if(NI[l])sl(NI[l],24,21,464,86,lx,y-nh/2,lw,nh);else rjNote(x,lx+3,y,lw-6,Math.max(12,LW*.28),col);x.filter='none';}}
  // 키 글자 (패드 위)
- x.font='800 '+Math.round(LW*.26)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';for(let l=0;l<RJ_N;l++){x.fillStyle=G.down[l]?'#ffd36e':'rgba(255,255,255,.7)';if(l===3){x.save();x.font='800 '+Math.round(LW*.19)+'px sans-serif';}x.fillText(RJ_KL[l],LX(l)+LWd(l)/2,padY);if(l===3)x.restore();}
+ x.font='800 '+Math.round(LW*.26)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';for(let l=0;l<RJ_N;l++){x.fillStyle=G.down[l]?'#ffd36e':KC;if(l===3){x.save();x.font='800 '+Math.round(LW*.19)+'px sans-serif';}x.fillText(RJ_KL[l],LX(l)+LWd(l)/2,padY);if(l===3)x.restore();}
  // 타격 이펙트
  G.fx=G.fx.filter(f=>tm-f.t<280);G.fx.forEach(f=>{const age=tm-f.t,cx=LX(f.l)+LWd(f.l)/2;if(I.hit){const fr=Math.min(7,Math.floor(age/280*8)),sz=LW*1.9;x.drawImage(I.hit,fr*256,0,256,256,cx-sz/2,JY-sz/2,sz,sz);}else{const a=1-age/280,r=LW*(.35+.5*(1-a));x.strokeStyle='rgba(255,226,140,'+a+')';x.lineWidth=3;x.beginPath();x.arc(cx,JY,r,0,Math.PI*2);x.stroke();}});
  // 판정 글자 · 콤보
@@ -7002,9 +7007,10 @@ function aRjCfg(){const C=rjCfg();if(!RJV.songs)rjLoadSongs().then(()=>{if(MODE=
   '<p class="muted">완주 보상(하루 횟수)은 난이도와 상관없이 같아요. 주간 순위 보상은 대상곡마다 정해진 난이도의 순위 기준이고(12/13 주 전까지는 MAXIMUM), 점수·정확도가 같으면 먼저 기록한 사람이 위예요. 매주 일요일 오전 6시가 지나고 운영자가 이 사이트에 들어오면 곡마다 1·2·3위·나머지 참여자에게 우편으로 자동 발송돼요.</p>'+
   '<h3 class="serif adh3">추가 보상 횟수 지급</h3><div class="admrow"><label class="f">아이디<input id="rjXid" placeholder="유저 아이디" style="width:140px"></label><label class="f">추가 횟수<input type="number" id="rjXn" min="1" value="1" style="width:70px"></label>'+(isMain()?'<button class="btn sm" data-x="rjGrant">지급</button>':'')+'</div><p class="muted">하루 '+C.day+'회를 다 쓴 다음에 쓰이고, 날이 바뀌어도 남아요.</p>'+
   '<h3 class="serif adh3">곡 목록 · 주간 순위</h3>'+(L.length?'<div class="admrow"><label class="f">곡<select id="rjSel">'+L.map(s=>'<option value="'+esc(s.id)+'" '+(s.id===sid?'selected':'')+'>'+esc(s.title)+' (N'+rjM(s).lv.n+'/H'+rjM(s).lv.h+'/M'+rjM(s).lv.m+')</option>').join('')+'</select></label><label class="f">난이도<select id="rjDf">'+RJ_DK.map(d=>'<option value="'+d+'" '+(df===d?'selected':'')+'>'+RJ_DIF[d]+'</option>').join('')+'</select></label><label class="f">주 (시작 날짜)<input type="date" id="rjWk" value="'+wk+'"></label><button class="btn soft sm" data-x="rjGo">보기</button></div>':'<p class="muted">곡이 없어요.</p>')+
-  (!RK?'':RK.loading?'<p class="muted">불러오는 중…</p>':!RK.list.length?'<p class="muted">기록 없음</p>':'<table class="t"><tr><th>순위</th><th>닉네임</th><th>점수</th><th>정확도</th><th>최대 콤보</th><th></th></tr>'+RK.list.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.nick||'?')+'</td><td>'+fmt(r.score)+'</td><td>'+(r.acc/100).toFixed(2)+'%</td><td>'+(r.mc||0)+'</td><td>'+(isMain()?'<button class="btn red sm" data-x="rjDel" data-u="'+r.uid+'">삭제</button>':'')+'</td></tr>').join('')+'</table>')+'</div>';}
-MAIN_ONLY.add('rjSave');MAIN_ONLY.add('rjPick');MAIN_ONLY.add('rjPickAuto');MAIN_ONLY.add('rjGrant');MAIN_ONLY.add('rjDel');
+  (!RK?'':RK.loading?'<p class="muted">불러오는 중…</p>':!RK.list.length?'<p class="muted">기록 없음</p>':'<table class="t"><tr><th>순위</th><th>닉네임</th><th>점수</th><th>정확도</th><th>최대 콤보</th><th></th></tr>'+RK.list.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.nick||'?')+'</td><td>'+fmt(r.score)+'</td><td>'+(r.acc/100).toFixed(2)+'%</td><td>'+(r.mc||0)+'</td><td>'+(isMain()?'<button class="btn red sm" data-x="rjDel" data-u="'+r.uid+'">삭제</button>':'')+'</td></tr>').join('')+'</table>')+aRjSkHtml()+'</div>';}
+MAIN_ONLY.add('rjSave');MAIN_ONLY.add('rjSkSave');MAIN_ONLY.add('rjPick');MAIN_ONLY.add('rjPickAuto');MAIN_ONLY.add('rjGrant');MAIN_ONLY.add('rjDel');
 Object.assign(AD,{
+ rjSkSave(){return rjSkSaveAd();},
  async rjSave(){const v=id=>Math.max(0,Math.floor(+document.getElementById(id).value||0));cfg.rj=Object.assign({},cfg.rj||{},{ki:v('rjKi'),day:v('rjDay'),acc:Math.min(100,v('rjAc')),wk:[v('rjW0'),v('rjW1'),v('rjW2'),v('rjW3')]});await saveGlobal('환수장단 보상 변경');render();},
  async rjPick(){const v=rjWk()>=RJ_DIFW?RJ_DK.map(d=>{const e=document.getElementById('rjPk_'+d);return e&&e.value?e.value+':'+d:null;}).filter(Boolean):[...document.querySelectorAll('.rjPk:checked')].map(e=>e.value);if(!v.length)return toast('곡을 골라 주세요.');const wk=rjWk();cfg.rj=Object.assign({},cfg.rj||{});cfg.rj.pick=Object.assign({},cfg.rj.pick||{},{[wk]:v});await saveGlobal('환수장단 이번 주 대상곡 지정');render();},
  async rjPickAuto(){const wk=rjWk();cfg.rj=Object.assign({},cfg.rj||{});const P=Object.assign({},cfg.rj.pick||{});delete P[wk];cfg.rj.pick=P;await saveGlobal('환수장단 대상곡 자동');render();},
@@ -7026,6 +7032,55 @@ async function rjSettle(){if(!acc||!isAdmin()||rjSettle.run)return;rjSettle.run=
  catch(e){console.warn('rjSettle',e);}finally{rjSettle.run=0;}}
 if(/[?&](test|mock)/.test(location.search))window.__RJV=RJV;
 if(/[?&](test|mock)/.test(location.search))window.__RJA={rjSettle,rjLoadSongs,rjTD,rjWk,rjRkKey,rjTDTxt,RJV};
+// ===== 환수장단 스킨 · 기어·노트·롱노트·누름 빛·타격 이펙트·배경 10장을 통째로 바꿔요
+// 그림: i/rj/<접두어><이름>.webp (예: xmas_gear7.webp) · 빠진 그림은 기본 그림을 써요
+// 새 스킨 추가: RJ_SK에 한 줄 + 그림 10장 → ready:1 로 바꾸면 운영자 [환수장단] 설정에 판매 칸이 생겨요
+// 판매: 콘텐츠 관리 '환수장단 스킨 판매' 켜기 + 스킨별 가격·판매 기간 (cfg.rj.sk[키]={c,ke,kn,from,to,on})
+const RJ_SK_PARTS=['gear7','note_w','note_b','note_g','hold_h','hold_b','hold_t','hit','beam','bg'];
+const RJ_SK={
+ base:{n:'기본 · 단청',p:'',d:'환수장단 기본 기어'},
+ /* nm: 줄마다 쓸 노트 그림 (칸 색과 겹치지 않게) · spT: 스페이스 노트를 분홍빛으로 바꿀지 */
+ xmas:{n:'성탄',p:'xmas_',d:'눈꽃 노트 · 캔디케인 롱노트 · 금빛 눈송이 · 눈 내리는 성탄 마을',ready:1,nm:['note_b','note_w','note_g','note_w','note_g','note_w','note_b'],spT:0},
+ snow:{n:'눈 내리는 밤',p:'snow_',kc:'rgba(20,32,80,.85)',d:'하늘빛 얼음 노트 · 별빛 롱노트 · 눈꽃 은하수 · 눈 내리는 별밤',ready:1}
+};
+const rjSkC=k=>Object.assign({c:50,ke:'',kn:0,from:'',to:'',on:1},((rjCfg().sk||{})[k])||{});
+const RJ_NM0=['note_w','note_b','note_g','note_g','note_g','note_b','note_w'];
+const rjSkNM=()=>RJ_SK[rjSkCur()].nm||RJ_NM0,rjSkSpT=()=>RJ_SK[rjSkCur()].spT!==0;
+const rjSkKC=()=>RJ_SK[rjSkCur()].kc||'rgba(255,255,255,.7)';/* 패드 위 키 글자 색 */
+const rjSkOwn=k=>k==='base'||(rjAcc().skins||[]).includes(k);
+const rjSkCur=()=>{const k=rjAcc().skin||'base';return RJ_SK[k]&&rjSkOwn(k)?k:'base';};
+function rjSkSale(k){const S=RJ_SK[k],c=rjSkC(k);if(!S||!S.p||!S.ready||!(rjCfg().skOn)||!c.on)return false;const d=dayKey(now());return (!c.from||d>=c.from)&&(!c.to||d<=c.to);}
+const rjSkCost=k=>{const c=rjSkC(k),ki={};if(c.ke&&c.kn>0)ki[c.ke]=c.kn;return {c:c.c||0,ki};};
+// 그림 불러오기: 고른 스킨 그림 + 기본 그림(빠진 것 대신)
+function rjSkLoad(){const p=RJ_SK[rjSkCur()].p;RJ_SK_PARTS.forEach(n=>{rjI(n);if(p)rjI(p+n);});}
+// 그리기용 그림 묶음: 스킨 그림이 있으면 그것, 없으면 기본
+function rjSkIms(){const I=RJV.ims,p=RJ_SK[rjSkCur()].p;if(!p)return I;const o=Object.assign({},I);RJ_SK_PARTS.forEach(n=>{if(I[p+n])o[n]=I[p+n];});return o;}
+// 상점 (꾸미기 탭 · 마을 스킨 아래)
+function rjSkShopHtml(){const L=Object.keys(RJ_SK).filter(rjSkSale);if(!L.length)return '';const R=rjAcc();
+ return '<h2 class="shsec serif">환수장단 스킨</h2><p class="muted shnote">스킨을 사면 환수장단의 건반판 · 노트 · 롱노트 · 누름 빛 · 타격 이펙트 · 배경이 모두 바뀌어요. 환수장단 화면 [스킨]에서 언제든 바꿔 쓸 수 있어요.</p><div class="igrid">'+L.map(k=>{const S=RJ_SK[k],o=rjSkOwn(k),C=rjSkCost(k),c=rjSkC(k);
+  return '<div class="icard2'+(o?' own':'')+'"><img class="iim rjskim" src="i/rj/'+S.p+'gear7.webp?'+IMG_V+'" alt=""><div class="it"><b class="serif">'+esc(S.n)+'</b><small>'+esc(S.d)+(c.to?' · '+c.to.slice(5).replace('-','/')+'까지':'')+'</small><span class="xinfo">'+(o?(R.skin===k?'사용 중':'보유 중'):'<b>'+fmt(C.c)+'</b>환수코인'+Object.entries(C.ki).map(([e,n])=>' + <b>'+n+'</b>'+ITEMS[KI[e]].n.replace('의 기운','')+' 기운').join(''))+'</span></div><div class="ibtn">'+(o?(R.skin===k?'':'<button class="btn soft" data-rjskuse="'+k+'">적용</button>'):'<button class="btn" data-rjskbuy="'+k+'">구매</button>')+'</div></div>';}).join('')+'</div>';}
+// 환수장단 화면: 스킨 고르기 줄
+function rjSkPickHtml(){const own=Object.keys(RJ_SK).filter(k=>rjSkOwn(k)&&(k==='base'||RJ_SK[k].ready));if(own.length<2)return '';const cur=rjSkCur();
+ return '<span class="rjskp">스킨 '+own.map(k=>'<button class="rjpm'+(k===cur?' on':'')+'" data-rjskuse="'+k+'">'+esc(RJ_SK[k].n.split(' · ')[0])+'</button>').join('')+'</span>';}
+function rjSkClick(ds){
+ if(ds.rjskbuy){const k=ds.rjskbuy,S=RJ_SK[k];if(!S||!rjSkSale(k)||rjSkOwn(k))return true;const C=rjSkCost(k),lk=costLack(C);if(lk.length){toast(lk.join(', ')+'이(가) 부족해요.');return true;}
+  confirmBox('환수장단 스킨',S.n+' 스킨을 '+costTxt(C)+'(으)로 살까요?',()=>{if(costLack(C).length||rjSkOwn(k))return;payCost(C);const R=rjAcc();R.skins=(R.skins||[]).concat(k);R.skin=k;rjSkLoad();SFX.play('fanfare');toast(S.n+' 스킨을 적용했어요! 환수장단에서 바로 볼 수 있어요.');commit();});return true;}
+ if(ds.rjskuse){const k=ds.rjskuse;if(!rjSkOwn(k)||!RJ_SK[k])return true;const R=rjAcc();R.skin=k;rjSkLoad();SFX.play('mystic');toast(RJ_SK[k].n+' 스킨을 적용했어요.');commit();return true;}
+ return false;}
+// 운영자: [환수장단] 설정 아래 스킨 판매 칸
+function aRjSkHtml(){const L=Object.keys(RJ_SK).filter(k=>RJ_SK[k].p);if(!L.length)return '';
+ return '<h3 class="serif adh3">환수장단 스킨 판매</h3><p class="muted">상점 판매는 [콘텐츠 관리]의 \'환수장단 스킨 판매\'가 켜져 있고, 스킨 그림이 준비되고, 판매 기간 안일 때만 보여요. 날짜를 비우면 기한 없음.</p>'+
+ L.map(k=>{const S=RJ_SK[k],c=rjSkC(k);return '<div class="admrow"><b style="min-width:70px">'+esc(S.n)+'</b><span class="muted">'+(S.ready?'그림 준비됨':'그림 대기 중')+'</span>'+
+  '<label class="gmchk" style="color:inherit"><input type="checkbox" id="rjsk_on_'+k+'" '+(c.on?'checked':'')+'>판매</label>'+
+  '<label class="f">환수코인<input type="number" id="rjsk_c_'+k+'" min="0" value="'+c.c+'" style="width:70px"></label>'+
+  '<label class="f">기운<select id="rjsk_ke_'+k+'"><option value="">없음</option>'+Object.keys(KI).map(e=>'<option value="'+e+'" '+(c.ke===e?'selected':'')+'>'+ITEMS[KI[e]].n.replace('의 기운','')+'</option>').join('')+'</select></label>'+
+  '<label class="f">기운 개수<input type="number" id="rjsk_kn_'+k+'" min="0" value="'+c.kn+'" style="width:60px"></label>'+
+  '<label class="f">시작<input type="date" id="rjsk_from_'+k+'" value="'+c.from+'"></label><label class="f">끝(그날까지)<input type="date" id="rjsk_to_'+k+'" value="'+c.to+'"></label></div>';}).join('')+
+ '<button class="btn" data-x="rjSkSave">스킨 판매 저장</button>';}
+async function rjSkSaveAd(){const sk=Object.assign({},(cfg.rj||{}).sk||{});Object.keys(RJ_SK).filter(k=>RJ_SK[k].p).forEach(k=>{const g=id=>document.getElementById('rjsk_'+id+'_'+k);if(!g('c'))return;
+  sk[k]={on:g('on').checked?1:0,c:Math.max(0,Math.floor(+g('c').value||0)),ke:g('ke').value,kn:Math.max(0,Math.floor(+g('kn').value||0)),from:g('from').value||'',to:g('to').value||''};});
+ cfg.rj=Object.assign({},cfg.rj||{},{sk});await saveGlobal('환수장단 스킨 판매 설정');render();}
+window.__RJS={RJ_SK,rjSkSale,rjSkCur,rjSkOwn};
 /* ===== 주간 알 뽑기 (상점 · 알) — 주 1회, 코인으로 알 여러 개 ===== */
 const GC_KEYS=['egg_n','egg_yy','egg_dk','egg_zd'];
 const GC_DEF={on:1,c:300,n:5,w:[82,15,2,1],g5:0};
@@ -11123,6 +11178,7 @@ if(ds.useisl){const k=ds.useisl;if(!THEMES[k])return;vilInit();if((acc.vil.isls|
 if(ds.buyisl)return islBuy(ds.buyisl);
 if(ds.buytp)return tpBuy(ds.buytp);
 if(ds.usevil){vilInit();if(vilCap()>=VIL_CAPMAX)return toast('마을 한도가 최대예요.');if(!take('sec_vil'))return;acc.vil.cap=vilCap()+5;SFX.play('fanfare');toast('마을이 넓어졌어요! '+acc.vil.cap+'마리');return commit();}
+ if(rjSkClick(ds))return;
  if(ds.buyskin){vilInit();const k=ds.buyskin,S2=SKINS[k];if(!S2||!skinSale(S2)||acc.vil.skins.includes(k))return;const C={c:S2.shop.c,ki:S2.shop.ki||{}},lk=costLack(C);if(lk.length)return toast(lk.join(', ')+'이(가) 부족해요.');return confirmBox('마을 스킨',S2.n+' 스킨을 '+costTxt(C)+'(으)로 살까요?',()=>{if(costLack(C).length)return;payCost(C);acc.vil.skins.push(k);acc.vil.skin=k;SFX.play('fanfare');toast(S2.n+' 스킨을 적용했어요! 전용 소품도 꾸미기에서 살 수 있어요.');commit();});}
  if(ds.useskin){vilInit();const k=ds.useskin;if(!acc.vil.skins.includes(k))return;acc.vil.skin=k;SFX.play('mystic');toast(SKINS[k].n+' 스킨을 적용했어요.');return commit();}
  if(ds.buydeco){vilInit();const d=DECO_SHOP_N().find(x=>x.k===ds.buydeco);if(!d)return;{const pi=d.k.startsWith('deco:')?PROPS[+d.k.slice(5)]:null;if(pi&&pi.el&&kdOwned(d.k)>=1)return toast(pi.n+'은(는) 하나만 가질 수 있어요.');}if(acc.coins<d.p)return toast('환수코인이 부족해요.');acc.coins-=d.p;acc.vil.store[d.k]=(acc.vil.store[d.k]||0)+1;SFX.play('buy');toast(d.n+'을(를) 마을 보관함에 넣었어요.');return commit();}

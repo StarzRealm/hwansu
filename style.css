@@ -4383,3 +4383,7 @@ img.a7-baek{background-image:url(i/aura/aura_baek_f.png?a2),url(i/aura/aura_baek
 .rjrkc .rjrkr{grid-template-columns:24px minmax(0,1fr) 28px 64px;padding:5px 7px;font-size:13px}.rjrkc .rjrkr .ac{display:none}
 .rjrkg.n1 .rjrkr{grid-template-columns:34px minmax(0,1fr) 34px 68px 90px;font-size:inherit}.rjrkg.n1 .rjrkr .ac{display:block}
 @media (max-width:820px){.rjrkg{grid-template-columns:minmax(0,1fr)}}
+/* 환수장단 스킨 */
+.rjskp{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}.rjskp .rjpm{width:auto;padding:0 10px}.rjskp .rjpm.on{background:#2e6b5e;color:#fff;border-color:#2e6b5e}
+.iim.rjskim{object-fit:cover;object-position:center 80%}
+.xmshop .item img.rjski{object-fit:cover;object-position:50% 88%}
