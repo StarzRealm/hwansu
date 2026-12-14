@@ -349,7 +349,7 @@ const gSer=no=>gidOf(no).split('-')[0];
 /* 북두칠성(s05): 손님 등급이지만 1~12단계로 크는 시리즈 · 3단계에서 주속성으로 7성 분기 */
 const isBd=no=>isGuest(no)&&gSer(no)==='s05';
 const isXmasNo=no=>no>=221&&no<282;
-const spSer=no=>isXmasNo(no)?'sx':isGuest(no)?gSer(no):null;
+const spSer=no=>isXmasNo(no)?'sx':isZd(no)?'zd':isGuest(no)?gSer(no):null;
 function parseDexNo(v){v=String(v||'').trim().toLowerCase();{const m=v.match(/^(\d+)-0?([123])$/);if(m){const r=TR_SP.find(x=>x[2]===+m[1]&&x[3]===+m[2]);if(r)return r[0];}}if(/^s\d+-\d+$/.test(v)){const [a,b]=v.split('-');const k=GID.indexOf(a+'-'+String(+b).padStart(2,'0'));return k<0?-1:gNoK(k);}if(!/^\d+$/.test(v))return -1;const n=+v;return n<GBASE&&NAMES[n]!=null?n:-1;}
 const dexNo=no=>typeof isYs==='function'&&isYs(no)?'y-'+String(no-900).padStart(2,'0'):isGuest(no)?gidOf(no):isTr(no)?String(FORMS[no].base).padStart(2,'0')+'-0'+FORMS[no].tr:String(no).padStart(2,'0');
 /* ===== 도깨비알 계통 (282~408) — 자동 생성: gen/dkdata.py ===== */
@@ -639,7 +639,7 @@ async function log(msg){try{await db.collection('adminlogs').add({t:Date.now(),b
 const MAX_SLOTS=5,SLOT_PRICE={3:300,4:999};
 const VIL_CAP0=15,VIL_CAPMAX=40,VIL_EXP=[200,400,800,1500,2500];
 // 슬롯 번호: 0~ 성장 슬롯, 500~ 마을, 1000~ 스타즈렐름 s1 공간, 2000~ s2 공간
-const GS_L=['s1','s2','s03','s04','s05','sx','s06'];
+const GS_L=['s1','s2','s03','s04','s05','sx','s06','zd'];/* 새 공간은 맨 뒤에만 추가 (petAt 번호가 순서에 묶여 있어요) */
 function petAt(i){if(i>=1000)return gspOf(GS_L[Math.floor(i/1000)-1])[i%1000];if(i>=500)return vilPets()[i-500];return acc.slots[i];}
 function allPets(){return acc.slots.filter(Boolean).concat(vilPets(),tourPets(),...GS_L.map(gspOf));}
 function gspOf(sr){acc.gsp=acc.gsp||{};if(sr==='s03'&&acc.gsp.s3){acc.gsp.s03=(acc.gsp.s03||[]).concat(acc.gsp.s3);delete acc.gsp.s3;}acc.gsp[sr]=acc.gsp[sr]||[];return acc.gsp[sr];}
@@ -675,7 +675,13 @@ function enNow(p){return p&&p.restAt?restEn(p):(p?p.en:0);}
 function enUse(p,n){if(p.restAt){p.en=Math.max(0,restEn(p)-n);p.enAt=now();}else p.en-=n;}
 function restOut(p,regen){const d=Math.max(0,now()-(p.restAt||now()));if(regen)p.en=restEn(p);['ts','sleep','fix','fixS','sick','lastPat'].forEach(k=>{if(typeof p[k]==='number'&&p[k])p[k]+=d;});delete p.restAt;delete p.enAt;}
 function moveBlock(p){if(!p)return '';if(p.train)return '수련 중인 환수는 옮길 수 없어요.';if(p.errand)return '심부름 중인 환수는 옮길 수 없어요.';if(p.result||p.errandResult)return '먼저 결과를 확인해 주세요.';if(p.sick!=null)return '아픈 환수는 옮길 수 없어요. 먼저 치료해 주세요.';return '';}
-const GSP_MAX=30,GSP={s1:{no:'01',n:'우주비행사 정거장',bg:'i/gsp_s1.webp',c:'#2a4a9a'},s2:{no:'02',n:'말랑 친구들의 방',bg:'i/gsp_s2.webp',c:'#d0608a'},s03:{no:'03',n:'팔괘운 구름정원',bg:'i/gsp_s03.webp',c:'#5a8ab0'},s04:{no:'04',n:'타로 별빛 살롱',bg:'i/gsp_s04.webp',c:'#4a2a6a'},s05:{no:'05',n:'북두칠성 별의 정원',bg:'i/gsp_s05.webp',c:'#26306a'},s06:{no:'06',n:'렐름 아케이드 오락실',bg:'i/gsp_s06.webp',c:'#4a2a7a'},sx:{no:'🎄',n:'선계 성탄 마을',bg:'i/gsp_sx.webp',c:'#1e5a3a',ev:1}};
+const GSP_MAX=30,GSP={s1:{no:'01',n:'우주비행사 정거장',bg:'i/gsp_s1.webp',c:'#2a4a9a'},s2:{no:'02',n:'말랑 친구들의 방',bg:'i/gsp_s2.webp',c:'#d0608a'},s03:{no:'03',n:'팔괘운 구름정원',bg:'i/gsp_s03.webp',c:'#5a8ab0'},s04:{no:'04',n:'타로 별빛 살롱',bg:'i/gsp_s04.webp',c:'#4a2a6a'},s05:{no:'05',n:'북두칠성 별의 정원',bg:'i/gsp_s05.webp',c:'#26306a'},s06:{no:'06',n:'렐름 아케이드 오락실',bg:'i/gsp_s06.webp',c:'#4a2a7a'},sx:{no:'🎄',n:'선계 성탄 마을',bg:'i/gsp_sx.webp',c:'#1e5a3a',ev:1},zd:{no:'🛡',n:'십이지 수비대 본영',bg:'i/gsp_zd.webp',c:'#6a4a20'}};
+/* 십이지 수비대 본영: 띠별 초소 자리 (그림 기준 % · 환수 칸의 가운데) — 뒷줄 쥐·소·호랑이·토끼·용·뱀 / 앞줄 말·양·원숭이·닭·개·돼지 · 알·새싹은 가운데 계단 */
+const ZD_POST=[[17.6,44],[30.2,44],[42.7,44],[57.3,44],[70,44],[82.5,44],[11,79],[26.8,79],[42.2,79],[58,79],[73.4,79],[88.8,79]],ZD_MID=[50,57];
+const zdPostOf=no=>no>=411&&no<=482?Math.floor((no-411)/6):-1;
+const ZD_AP=new WeakMap();/* 자동 자리는 저장하지 않아요 (옮긴 환수만 gx·gy 저장) */
+function zdAutoPos(L){const cnt={};L.forEach(q=>{if(q.gx!=null)return;const k=zdPostOf(q.no),P=k<0?ZD_MID:ZD_POST[k],n=cnt[k]=(cnt[k]||0)+1,j=n-1,s=j?(j%2?-1:1)*Math.ceil(j/2):0;ZD_AP.set(q,[Math.max(4,Math.min(96,P[0]+s*5.2)),P[1]+(j?-1.5:0)+(Math.abs(s)>1?-1.5:0)]);});}
+const gspWho=sr=>sr==='sx'?'성탄알 환수':sr==='zd'?'십이지수비대 환수':'같은 시리즈의 스타즈렐름 환수';
 function curePet(p){p.sick=null;['hu','th','cl'].forEach(k=>{p[k]=Math.max(p[k]||0,30);});p.aff=Math.max(p.aff,10);}
 function slotPrice(){return SLOT_PRICE[acc.slots.length]||0;}
 function addSlot(){if(acc.slots.length>=MAX_SLOTS)return false;acc.slots.push(null);acc.notice=acc.notice||[];while(acc.notice.length<acc.slots.length)acc.notice.push(null);return true;}
@@ -869,20 +875,20 @@ function awakeOk(p){const mx=STAR_MAX(p.no);if(!mx)return '각성할 수 없는 
 function gspSend(i){const sp=acc.slots[i];if(!sp||!spSer(sp.no))return;const w=moveBlock(sp);if(w)return toast(w);
  const sr=spSer(sp.no);if(gspOf(sr).length>=GSP_MAX)return toast(GSP[sr].n+'은(는) 최대 '+GSP_MAX+'마리까지 머물 수 있어요.');restIn(sp);gspOf(sr).push(sp);acc.slots[i]=null;acc.notice[i]=null;SFX.play('mystic');toast(NAMES[sp.no]+'이(가) '+GSP[sr].n+'(으)로 돌아갔어요.');closeLayer();commit();}
 function gspMove(sr,k,i){const L=gspOf(sr),bp=L[k],sp=acc.slots[i];if(!bp)return;
- if(sp){if(spSer(sp.no)!==sr)return toast(sr==='sx'?'성탄알 환수하고만 자리를 바꿀 수 있어요.':'같은 시리즈의 스타즈렐름 환수하고만 자리를 바꿀 수 있어요.');const w=moveBlock(sp);if(w)return toast(w);}
+ if(sp){if(spSer(sp.no)!==sr)return toast(gspWho(sr)+'하고만 자리를 바꿀 수 있어요.');const w=moveBlock(sp);if(w)return toast(w);}
  restOut(bp);if(sp){restIn(sp);L[k]=sp;}else L.splice(k,1);acc.slots[i]=bp;acc.notice[i]=null;sel=i;
  SFX.play('equip');toast(sp?NAMES[bp.no]+'와(과) '+NAMES[sp.no]+'의 자리를 바꿨어요.':NAMES[bp.no]+'이(가) 슬롯 '+(i+1)+'에서 성장해요.');closeLayer();commit();}
 function gspModal(sr,k){const bp=gspOf(sr)[k],L=document.getElementById('layer');if(!bp)return;
- const rows=acc.slots.map((sp,i)=>{let w='';if(sp){if(spSer(sp.no)!==sr)w=sr==='sx'?'다른 환수가 있어요':'일반 환수가 있어요';else w=moveBlock(sp);}
+ const rows=acc.slots.map((sp,i)=>{let w='';if(sp){if(spSer(sp.no)!==sr)w=sr==='sx'||sr==='zd'?'다른 환수가 있어요':'일반 환수가 있어요';else w=moveBlock(sp);}
   const lab=sp?'슬롯 '+(i+1)+' · '+NAMES[sp.no]+'와(과) 자리 바꾸기':'빈 슬롯 '+(i+1)+'(으)로 데려가기';
   return '<button class="btn '+(w?'soft':'teal')+' bmrow" data-gmv="'+sr+':'+k+':'+i+'" '+(w?'disabled':'')+'><img class="px" src="'+(sp?img(sp.no):'i/q.png')+'" alt=""><span>'+esc(lab)+(w?'<small>'+esc(w.replace(/\..*$/,''))+'</small>':'')+'</span></button>';}).join('');
- L.innerHTML='<div class="overlay" data-close="1"><div class="modal" role="dialog" aria-label="전용 공간"><div style="display:flex;gap:12px;align-items:center"><img class="px" src="'+img(bp.no)+'" alt="" style="width:72px;height:72px;object-fit:contain"><div><b class="serif" style="font-size:22px;color:#ffd36e">'+esc(NAMES[bp.no])+'</b> '+gradeTag(bp.no)+'<div class="muted">no.'+dexNo(bp.no)+' · '+stN(bp)+' · Lv '+bp.lv+' · '+elName(ELOF[bp.no])+'</div></div></div><p class="muted" style="margin:0">성장 슬롯으로 데려갈까요? '+(sr==='sx'?'성탄알 환수가 있으면':'같은 시리즈의 스타즈렐름 환수가 있으면')+' 서로 자리를 바꿔요.</p><div class="bmlist">'+rows+'</div><button class="btn soft" data-close="1">닫기</button></div></div>';}
-function hasGuest(){return Object.keys(acc.dex||{}).some(k=>isGuest(+k)||isXmasNo(+k))||GS_L.some(k=>gspOf(k).length);}
-function vGuest(){const sr=S.gsr||'s1',G=GSP[sr],L=gspOf(sr);
+ L.innerHTML='<div class="overlay" data-close="1"><div class="modal" role="dialog" aria-label="전용 공간"><div style="display:flex;gap:12px;align-items:center"><img class="px" src="'+img(bp.no)+'" alt="" style="width:72px;height:72px;object-fit:contain"><div><b class="serif" style="font-size:22px;color:#ffd36e">'+esc(NAMES[bp.no])+'</b> '+gradeTag(bp.no)+'<div class="muted">no.'+dexNo(bp.no)+' · '+stN(bp)+' · Lv '+bp.lv+' · '+elName(ELOF[bp.no])+'</div></div></div><p class="muted" style="margin:0">성장 슬롯으로 데려갈까요? '+gspWho(sr)+'가 있으면 서로 자리를 바꿔요.</p><div class="bmlist">'+rows+'</div><button class="btn soft" data-close="1">닫기</button></div></div>';}
+function hasGuest(){return Object.keys(acc.dex||{}).some(k=>isGuest(+k)||isXmasNo(+k)||isZd(+k))||GS_L.some(k=>gspOf(k).length);}
+function vGuest(){const sr=S.gsr||'s1',G=GSP[sr],L=gspOf(sr),ZD=sr==='zd';if(ZD)zdAutoPos(L);const PX=q=>q.gx!=null?q.gx:ZD&&ZD_AP.get(q)?ZD_AP.get(q)[0]:null,PY=q=>q.gy!=null?q.gy:ZD&&ZD_AP.get(q)?ZD_AP.get(q)[1]:null;
  const inSlot=acc.slots.map((q,i)=>q&&spSer(q.no)===sr?'<div class="gsl"><img class="px" src="'+img(q.no)+'" alt=""><span><b>'+esc(NAMES[q.no])+'</b><small>슬롯 '+(i+1)+' · '+stN(q)+' · Lv '+q.lv+'</small></span><button class="btn sm teal" data-gsend="'+i+'" '+(L.length>=GSP_MAX?'disabled':'')+'>'+(L.length>=GSP_MAX?'공간이 가득 찼어요':'공간으로 보내기')+'</button></div>':'').join('');
  return '<div class="tmode">'+Object.keys(GSP).map(k=>'<button class="'+(sr===k?'on':'')+'" data-gsr="'+k+'"><b class="gspno">'+GSP[k].no+'</b>'+GSP[k].n+' ('+gspOf(k).length+'/'+GSP_MAX+')</button>').join('')+'</div>'+
-  '<div class="groom gr-'+sr+(S.gArr||L.some(q=>q.gx!=null)?' gfree':'')+'" style="background-image:url('+G.bg+'?'+IMG_V+')"><div class="grh">'+(sr==='sx'?'<span class="xtag">EVENT</span>':'<img src="i/tag_'+(sr==='s03'?'palgwae':sr==='s05'?'bukdu':'starz')+'.png?'+IMG_V+'" alt="GUEST" class="guestb" onerror="'+(sr==='s03'?"this.onerror=null;this.src='i/tag_guest.webp'":GTAG_FB)+'">')+'<b class="serif"><span class="gspno2">'+G.no+'</span>'+G.n+'</b><span class="chip">'+L.length+' / '+GSP_MAX+'</span>'+(sr==='sx'&&typeof decoOwn==='function'&&(decoOwn('fr_wreath')||decoOwn('fx_snow'))?'<button class="btn sm soft grdeco" data-decoopen="1">꾸미기</button>':'')+(L.length?'<button class="btn sm '+(S.gArr?'teal':'soft')+' grarr" data-garr="1">'+(S.gArr?'✔ 배치 완료':'✥ 자리 옮기기')+'</button>'+(S.gArr&&L.some(q=>q.gx!=null)?'<button class="btn sm soft" data-greset="'+sr+'">자리 초기화</button>':''):'')+'<small>'+(S.gArr?'환수를 끌어서 원하는 곳에 놓아 주세요 · 다 옮기면 [배치 완료]':(sr==='sx'?'성탄알 환수 전용 공간':(sr==='s03'?'팔괘운':sr==='s05'?'북두칠성':'스타즈렐름')+' 환수 전용 공간')+' · 상태가 줄지 않아요 · 눌러서 성장 슬롯으로 데려가기')+'</small></div><div class="grpets'+(S.gArr?' arr':'')+(L.some(q=>q.gx!=null)?' hasfree':'')+'">'+
-  (L.length?(L.some(q=>q.gx!=null)&&L.forEach((q,k)=>{if(q.gx==null){q.gx=12+(k%7)*12.6;q.gy=72+Math.floor(k/7)%2*14;}}),L).map((q,k)=>'<button class="grp'+(q.gx!=null?' free':'')+'" data-gsp="'+sr+':'+k+'" style="animation-delay:-'+(k*0.37%3).toFixed(2)+'s'+(q.gx!=null?';left:'+q.gx+'%;top:'+q.gy+'%;z-index:'+(10+Math.round(q.gy)):'')+'"><img class="px" src="'+img(q.no)+'" alt=""><span class="bn">'+esc(NAMES[q.no])+'<small>'+stN(q)+' · Lv '+q.lv+'</small></span></button>').join(''):'<p class="grempty">아직 이 공간에 있는 환수가 없어요.</p>')+'</div></div>'+
+  '<div class="groom gr-'+sr+(S.gArr||ZD||L.some(q=>q.gx!=null)?' gfree':'')+'" style="background-image:url('+G.bg+'?'+IMG_V+')"><div class="grh">'+(sr==='sx'?'<span class="xtag">EVENT</span>':sr==='zd'?'<img src="i/tag_subidae.png?'+IMG_V+'" alt="수비대" class="guestb">':'<img src="i/tag_'+(sr==='s03'?'palgwae':sr==='s05'?'bukdu':'starz')+'.png?'+IMG_V+'" alt="GUEST" class="guestb" onerror="'+(sr==='s03'?"this.onerror=null;this.src='i/tag_guest.webp'":GTAG_FB)+'">')+'<b class="serif"><span class="gspno2">'+G.no+'</span>'+G.n+'</b><span class="chip">'+L.length+' / '+GSP_MAX+'</span>'+(sr==='sx'&&typeof decoOwn==='function'&&(decoOwn('fr_wreath')||decoOwn('fx_snow'))?'<button class="btn sm soft grdeco" data-decoopen="1">꾸미기</button>':'')+(L.length?'<button class="btn sm '+(S.gArr?'teal':'soft')+' grarr" data-garr="1">'+(S.gArr?'✔ 배치 완료':'✥ 자리 옮기기')+'</button>'+(S.gArr&&L.some(q=>q.gx!=null)?'<button class="btn sm soft" data-greset="'+sr+'">자리 초기화</button>':''):'')+'<small>'+(S.gArr?'환수를 끌어서 원하는 곳에 놓아 주세요 · 다 옮기면 [배치 완료]':(sr==='sx'?'성탄알 환수 전용 공간':sr==='zd'?'십이지수비대 환수 전용 공간 · 띠마다 자기 초소에 서요':(sr==='s03'?'팔괘운':sr==='s05'?'북두칠성':'스타즈렐름')+' 환수 전용 공간')+' · 상태가 줄지 않아요 · 눌러서 성장 슬롯으로 데려가기')+'</small></div><div class="grpets'+(S.gArr?' arr':'')+(ZD||L.some(q=>q.gx!=null)?' hasfree':'')+'">'+
+  (L.length?(!ZD&&L.some(q=>q.gx!=null)&&L.forEach((q,k)=>{if(q.gx==null){q.gx=12+(k%7)*12.6;q.gy=72+Math.floor(k/7)%2*14;}}),L).map((q,k)=>'<button class="grp'+(PX(q)!=null?' free':'')+'" data-gsp="'+sr+':'+k+'" style="animation-delay:-'+(k*0.37%3).toFixed(2)+'s'+(PX(q)!=null?';left:'+PX(q)+'%;top:'+PY(q)+'%;z-index:'+(10+Math.round(PY(q))):'')+'"><img class="px" src="'+img(q.no)+'" alt=""><span class="bn">'+esc(NAMES[q.no])+'<small>'+stN(q)+' · Lv '+q.lv+'</small></span></button>').join(''):'<p class="grempty">아직 이 공간에 있는 환수가 없어요.</p>')+'</div></div>'+
   '<div class="card"><h2>성장 슬롯의 '+G.n+' 환수</h2>'+(inSlot||'<p class="muted">성장 슬롯에 '+(sr==='sx'?'성탄알 환수가':'이 시리즈의 스타즈렐름 환수가')+' 없어요.</p>')+'</div>'+(sr==='sx'?xmShowcase():'');}
 /* 선계 성탄 마을: 성탄알 도감 진열장 (획득하면 불이 들어와요) */
 function xmShowcase(){const L=[];for(let i=221;i<282;i++)if(FORMS[i])L.push(i);const got=L.filter(i=>acc.dex[i]).length;
@@ -892,7 +898,7 @@ function xmShowcase(){const L=[];for(let i=221;i<282;i++)if(FORMS[i])L.push(i);c
 
 /* 전용 공간 자유 배치: [자리 옮기기]를 켜고 환수를 끌어다 놓아요 · 위치는 공간 크기에 대한 % (화면 크기가 달라도 같은 자리) */
 function gspArrDown(e){if(!S.gArr||view!=='guest')return;const el=e.target.closest('.grp');if(!el)return;const room=el.closest('.grpets');if(!room)return;e.preventDefault();
- const [sr,k]=el.dataset.gsp.split(':'),q=gspOf(sr)[+k];if(!q)return;const R=(q.gx==null?el.closest('.groom'):room).getBoundingClientRect();
+ const [sr,k]=el.dataset.gsp.split(':'),q=gspOf(sr)[+k];if(!q)return;const R=(q.gx==null&&!room.closest('.gr-zd')?el.closest('.groom'):room).getBoundingClientRect();
  // 처음 옮기는 환수는 지금 보이는 자리에서 출발
  if(q.gx==null){room.querySelectorAll('.grp').forEach(b=>{const [s2,k2]=b.dataset.gsp.split(':'),q2=gspOf(s2)[+k2];if(!q2||q2.gx!=null)return;const r=b.getBoundingClientRect();q2.gx=Math.max(4,Math.min(96,Math.round(((r.left+r.width/2-R.left)/R.width*100)*10)/10));q2.gy=Math.max(12,Math.min(92,Math.round(((r.top+r.height/2-R.top)/R.height*100)*10)/10));});render();
   const nb=document.querySelector('.grpets .grp[data-gsp="'+sr+':'+k+'"]');if(!nb)return;return gspArrDown({target:nb,preventDefault(){},pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY});}
@@ -1143,7 +1149,7 @@ function vHome(){
  (()=>{const NO='필요 조건을 달성하지 못했습니다.\n',W=(tip,b)=>'<span class="bbw" data-bt="'+esc(tip)+'">'+b+'</span>',canHome=homeOk(p),coin=homeCoin(p);
   return '<div class="bigrow">'+W(e.ok?'진화할 수 있어요! 어떤 모습이 될지는 진화해 봐야 알아요.':e.done?'최종 형태예요. 더 이상 진화하지 않아요.':NO+e.reason,'<button class="bigb evo" data-a="evolve" '+(e.ok?'':'disabled')+'><img class="px" src="i/act_evolve.png" alt=""><span>'+(e.done?'최종 형태':'진화하기')+'</span></button>')+
   (smx?W(aw?NO+aw:'각성 ★'+((p.star||0)+1)+'\n필요: '+Object.entries(awakeCost(p)).map(([k,n])=>ITEMS[k].n+' '+n).join(', '),'<button class="bigb evo" data-a="awaken" '+(aw?'disabled':'')+'><img class="px" src="i/ui/ui_final_badge.png" alt=""><span>각성하기</span></button>'):'')+trBtn(p)+
-  (spSer(p.no)?W(isXmasNo(p.no)?'선계 성탄 마을로 보내요.':'스타즈렐름 전용 공간으로 보내요.','<button class="bigb ret" data-gsend="'+sel+'"><img class="px" src="i/act_portal.png" alt=""><span>전용 공간으로</span></button>'):'')+
+  (spSer(p.no)?W(isXmasNo(p.no)?'선계 성탄 마을로 보내요.':isZd(p.no)?'십이지 수비대 본영으로 보내요.':'스타즈렐름 전용 공간으로 보내요.','<button class="bigb ret" data-gsend="'+sel+'"><img class="px" src="i/act_portal.png" alt=""><span>전용 공간으로</span></button>'):'')+
   W('마을로 보내면 생활 수치가 줄지 않고 행동력이 차요.','<button class="bigb ret" data-a="toVil"><img class="px" src="i/ui/nav_village.png" alt=""><span>마을로 보내기</span></button>')+
   W(isGuest(p.no)?'스타즈렐름 등급 환수는 해방할 수 없어요.':isXmasNo(p.no)?'성탄알 환수는 이벤트 환수라 해방할 수 없어요.\n획득만 해도 도감에 불이 들어와요.':p.st<4?NO+'4단계부터 해방할 수 있어요.':'해방하면 되돌릴 수 없어요.\n도감에 解 도장이 찍히고 해방 보상이 우편으로 와요.','<button class="bigb free" data-a="liberate" '+(p.st<4||isGuest(p.no)||isXmasNo(p.no)?'disabled':'')+'><img class="px" src="i/act_free.png" alt=""><span>해방하기</span></button>')+
   W(canHome?'선계 귀환 보상: 환수코인 '+coin+'개 ('+stN(p)+' · '+gradeOf(p.no)+')\n단계·등급이 높을수록 많이 받아요. 환수는 선계로 돌아가고 성장 슬롯이 비어요.':NO+(isGuest(p.no)?'완전체가 되어야 선계로 돌려보낼 수 있어요.':'2단계부터 선계로 돌려보낼 수 있어요.'),'<button class="bigb ret" data-a="home" '+(canHome?'':'disabled')+'><img class="px" src="i/act_return.png" alt=""><span>선계 귀환</span></button>')+'</div>';})()+(e.stuck?'<p class="warn" style="margin:10px 0 0">지금 오행으로는 진화할 수 없어요. (조건 미충족)</p>':'')+'</div></section>'+
@@ -6795,14 +6801,18 @@ function aOcCfg(){const C=ocCfg();return '<div class="card adm"><h2>원카드</h
 MAIN_ONLY.add('ocSave');
 Object.assign(AD,{async ocSave(){cfg.oc=Object.assign({},cfg.oc||{},{betMax:Math.max(10,Math.floor(+document.getElementById('ocBetMax').value||1000))});await saveGlobal('원카드 설정 변경');render();}});
 if(/[?&](test|mock)/.test(location.search))window.__OC={OCV,ocNew,ocAct,ocCan,ocBot,ocHostStep,ocJoin,ocEnter,ocExit,ocCreate,db:()=>db};
-// ===== 환수장단 (6키 리듬게임) · 곡: rj/songs.json · 채보: rj/<id>.json · 음원: rj/<id>.mp3 · 그림(선택): i/rj/ =====
-const RJ_KEYS=['KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL'],RJ_KL=['S','D','F','J','K','L'];
+// ===== 환수장단 (7키 리듬게임: S D F 스페이스 J K L) · 곡: rj/songs.json · 채보: rj/k7/<id>.json (예전 6키: rj/<id>.json) · 음원: rj/<id>.mp3 · 그림(선택): i/rj/ =====
+const RJ_KEYS=['KeyS','KeyD','KeyF','Space','KeyJ','KeyK','KeyL'],RJ_KL=['S','D','F','SPACE','J','K','L'],RJ_N=7;
+/* 7키 기어(i/rj/gear7.webp 768×1536) 위의 칸 경계(레인 영역 40~727px 안에서) · 판정선 · 패드 높이 */
+const RJ_GB=[0,92,183.5,275.5,410.5,502.5,595,687],RJ_G7={x0:40,w:687,iw:768,jy:1312/1536,py:1419/1536};
+/* 7키로 바뀐 주(이 주부터 최고 기록·주간 순위를 새로 시작) */
+const RJ_K7W='2026-12-13';
 const RJ_DIF={n:'NORMAL',h:'HARD',m:'MAXIMUM'},RJ_DK=['n','h','m'];
 // 판정 창(ms) · 점수 비율
 const RJ_J=[['PERFECT',42,1],['GREAT',85,.7],['GOOD',125,.3]],RJ_MISS=160;
 let RJ_JM=1;const rjJM=()=>RJ_JM;
 const RJ_KI=['ki_fire','ki_water','ki_wood','ki_earth','ki_metal'];
-const RJ_LC=['#f4f1e6','#6fb7ff','#ffd36e','#ffd36e','#6fb7ff','#f4f1e6']; // 줄 색 (흰·파랑·금·금·파랑·흰)
+const RJ_LC=['#f4f1e6','#6fb7ff','#ffd36e','#ff8fb8','#ffd36e','#6fb7ff','#f4f1e6']; // 줄 색 (흰·파랑·금·스페이스 분홍·금·파랑·흰)
 function rjDef(){return{open:0,ki:10,day:3,acc:50,wk:[30,20,10,3]};}
 function rjCfg(){const c=Object.assign(rjDef(),(cfg&&cfg.rj)||{});c.ki=Math.max(0,Math.floor(+c.ki||0));c.day=Math.max(0,Math.floor(+c.day||0));c.acc=Math.max(0,Math.min(100,+c.acc||0));c.pick=c.pick&&typeof c.pick==='object'?c.pick:{};c.wk=[0,1,2,3].map(i=>Math.max(0,Math.floor(+((c.wk||[])[i])||0)));return c;}
 function rjOpen(){return !!(rjCfg().open||(typeof TEST!=='undefined'&&TEST));}
@@ -6818,8 +6828,8 @@ function rjRank(a){return a>=98?'S+':a>=95?'S':a>=90?'A':a>=80?'B':a>=70?'C':'D'
 function rjUnits(notes){return notes.reduce((s,n)=>s+(n[2]?2:1),0);}
 // ---- 게임 상태 ----
 function rjNew(song,d,chart){const notes=chart.map(([t,l,len],i)=>({i,t,l,len,hit:0,j:-1,hold:0,tail:0,tj:-1,gone:0}));
- const lanes=[[],[],[],[],[],[]];notes.forEach(n=>lanes[n.l].push(n));
- return{song,d,notes,lanes,ptr:[0,0,0,0,0,0],units:rjUnits(chart),sum:0,score:0,combo:0,maxc:0,cnt:[0,0,0,0],judged:0,last:null,fx:[],down:[0,0,0,0,0,0],end:Math.max(song.dur*1000,notes.length?notes[notes.length-1].t+notes[notes.length-1].len+800:0)};}
+ const lanes=Array.from({length:RJ_N},()=>[]);notes.forEach(n=>{if(lanes[n.l])lanes[n.l].push(n);});
+ return{song,d,notes,lanes,ptr:Array(RJ_N).fill(0),units:rjUnits(chart),sum:0,score:0,combo:0,maxc:0,cnt:[0,0,0,0],judged:0,last:null,fx:[],down:Array(RJ_N).fill(0),end:Math.max(song.dur*1000,notes.length?notes[notes.length-1].t+notes[notes.length-1].len+800:0)};}
 function rjAccPct(G){return G.judged?G.sum/G.judged*100:100;}
 function rjAdd(G,j,lane,tm){const w=j<3?RJ_J[j][2]:0;G.sum+=w;G.judged++;G.cnt[j]++;if(j<3){G.combo++;G.maxc=Math.max(G.maxc,G.combo);}else G.combo=0;
  G.score=Math.round(G.sum/G.units*1000000);G.last={j,t:tm,lane};if(j<3)G.fx.push({l:lane,t:tm,j});}
@@ -6831,7 +6841,7 @@ function rjPress(G,l,tm){G.down[l]=1;const L=G.lanes[l];let p=G.ptr[l];while(p<L
 // 키 뗌
 function rjRelease(G,l,tm){G.down[l]=0;const L=G.lanes[l];for(let p=G.ptr[l];p<L.length;p++){const n=L[p];if(n.hold&&!n.tail){const left=n.t+n.len-tm;n.tail=1;n.gone=1;n.hold=0;const j=left<=RJ_J[2][1]*rjJM()?(left<=RJ_J[0][1]?0:left<=RJ_J[1][1]?1:2):3;n.tj=j;rjAdd(G,j,l,tm);}if(n.t>tm)break;}}
 // 시간 진행: 놓친 노트 · 홀드 끝
-function rjTick(G,tm){for(let l=0;l<6;l++){const L=G.lanes[l];for(let p=G.ptr[l];p<L.length;p++){const n=L[p];if(n.t>tm+RJ_MISS)break;if(n.gone)continue;
+function rjTick(G,tm){for(let l=0;l<RJ_N;l++){const L=G.lanes[l];for(let p=G.ptr[l];p<L.length;p++){const n=L[p];if(n.t>tm+RJ_MISS)break;if(n.gone)continue;
   if(!n.hit&&tm-n.t>RJ_MISS){n.hit=1;n.j=3;rjAdd(G,3,l,n.t+RJ_MISS);if(n.len){n.tail=1;n.tj=3;rjAdd(G,3,l,n.t+RJ_MISS);}n.gone=1;continue;}
   if(n.hold&&!n.tail&&tm>=n.t+n.len){n.tail=1;n.tj=0;n.hold=0;n.gone=1;rjAdd(G,0,l,n.t+n.len);}}
   while(G.ptr[l]<L.length&&L[G.ptr[l]].gone)G.ptr[l]++;}}
@@ -6843,9 +6853,10 @@ function rjI(n){if(RJV.ims[n]!==undefined)return RJV.ims[n];const im=new Image()
 function rjPc(){const coarse=matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches;return !coarse&&innerWidth>=720;}
 async function rjLoadSongs(){if(RJV.songs||RJV.ld)return;RJV.ld=1;try{const r=await fetch('rj/songs.json?'+IMG_V);RJV.songs=await r.json();}catch(e){RJV.songs=[];}RJV.ld=0;if(!RJV.sel&&RJV.songs.length)RJV.sel=RJV.songs[0].id;if(view==='rj')render();}
 const rjSong=id=>(RJV.songs||[]).find(s=>s.id===id);
+const rjM=s=>(s&&s.k7)||s||{lv:{},nn:{}};/* 7키 레벨·노트 수 */
 // 주간 대상곡: 매주(일 06시) 곡 목록에서 3곡씩 돌아가며 · 운영자가 그 주만 직접 고를 수도 있어요 (cfg.rj.pick[주]=[곡id…])
 const RJ_PICKN=3,RJ_ANC='2026-11-29';
-function rjTargets(wk){const L=(RJV.songs||[]).map(s=>s.id).sort();if(!L.length)return [];const P=(rjCfg().pick||{})[wk];if(P&&P.length)return P.filter(id=>L.includes(id));
+function rjTargets(wk){const L=(RJV.songs||[]).map(s=>s.id).sort();if(!L.length)return [];const P=(rjCfg().pick||{})[wk];if(P&&P.length)return P.map(x=>String(x).split(':')[0]).filter(id=>L.includes(id));
  if(L.length<=RJ_PICKN)return L;
  /* 12/6 주부터: 이번 바퀴에 아직 안 나온 곡 중에서 랜덤 3곡 · 다 나오면 새 바퀴 · 새 곡은 songs.json의 add(들어온 주)부터 후보 */
  if(wk<RJ_RAND0){const n=Math.round((Date.parse(wk+'T00:00:00Z')-Date.parse(RJ_ANC+'T00:00:00Z'))/(7*864e5)),st=((n*RJ_PICKN)%L.length+L.length)%L.length,out=[];for(let i=0;i<RJ_PICKN;i++)out.push(L[(st+i)%L.length]);return out;}
@@ -6862,28 +6873,37 @@ function rjBag(wk){const key=wk+'|'+(RJV.songs||[]).map(s=>s.id+(s.add||'')).joi
    const more=shuf(fresh.length>=need?fresh:rest,w,'b').slice(0,need);out=out.concat(more);}
   out.forEach(id=>used.add(id));}
  return RJ_BAGC[key]=out;}
-const rjIsT=(id,wk)=>rjTargets(wk||rjWk()).includes(id);
+/* 12/13 주(이번 주 중간)부터: 대상곡 3곡이 NORMAL·HARD·MAXIMUM 하나씩 (곡마다 그 난이도 순위로 보상) · 그 전 주는 3곡 모두 MAXIMUM */
+const RJ_DIFW='2026-12-13';
+function rjTD(wk){wk=wk||rjWk();const T=rjTargets(wk);if(wk<RJ_DIFW)return T.map(id=>({id,d:'m'}));
+ const P=(rjCfg().pick||{})[wk];if(P&&P.length&&String(P[0]).includes(':'))return P.map(x=>{const [id,d]=String(x).split(':');return{id,d:RJ_DIF[d]?d:'m'};}).filter(x=>T.includes(x.id));
+ let h=2166136261;for(const c of 'rjd'+wk){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0;}const R=seeded(h),D=RJ_DK.slice();for(let i=D.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[D[i],D[j]]=[D[j],D[i]];}
+ return T.map((id,i)=>({id,d:D[i%3]}));}
+const rjIsT=(id,wk,d)=>rjTD(wk||rjWk()).some(x=>x.id===id&&(d==null||x.d===d));
+const rjTDTxt=wk=>rjTD(wk).map(x=>esc((rjSong(x.id)||{}).title||x.id)+((wk||rjWk())>=RJ_DIFW?' <i class="rjd rjd-'+x.d+'">'+RJ_DIF[x.d]+'</i>':'')).join(' · ');
+/* 순위 저장 칸: MAXIMUM은 예전 그대로 (주_곡) · NORMAL·HARD는 (주_곡_n / _h) */
+const rjRkKey=(wk,id,d)=>wk+'_'+id+(wk>=RJ_K7W?'_k7':'')+(d&&d!=='m'?'_'+d:'');
 const rjWk=t=>weekKey(t||now());
-async function rjRankLoad(wk,id,force){const k=wk+'_'+id;if(RJV.rank[k]&&!force)return;RJV.rank[k]={loading:1,list:[]};
+async function rjRankLoad(wk,id,d,force){if(typeof d==='boolean'){force=d;d='m';}const k=rjRkKey(wk,id,d||'m');if(RJV.rank[k]&&!force)return;RJV.rank[k]={loading:1,list:[]};
  try{const q=await db.collection('rjweek/'+k+'/s').get();RJV.rank[k]={list:q.docs.map(d=>d.data()).filter(r=>r.uid&&r.score>0).sort((a,b)=>b.score-a.score||b.acc-a.acc||(a.at||0)-(b.at||0)).slice(0,50)};}catch(e){RJV.rank[k]={list:[],err:1};}
  if(view==='rj'||(MODE==='admin'&&AS.tab==='rjcfg'))render();}
 function rjThumb(s,cls){return s&&s.thumb?'<img class="'+(cls||'rjth')+'" src="rj/'+s.id+'.webp?'+IMG_V+'" alt="">':'<span class="'+(cls||'rjth')+' rjth0">♪</span>';}
 function vRj(){if(!rjOpen())return krClosed('환수장단');rjLoadSongs();const C=rjCfg(),R=rjAcc(),L=RJV.songs;
- let h='<section class="card rjcard"><div class="rjhero"><h2 class="serif">환수장단</h2><p>선계의 장단에 맞춰 <b>S D F · J K L</b> 여섯 줄을 두드려요.</p></div>';
+ let h='<section class="card rjcard"><div class="rjhero"><h2 class="serif">환수장단</h2><p>선계의 장단에 맞춰 <b>S D F · 스페이스 · J K L</b> 일곱 줄을 두드려요.</p></div>';
  if(!rjPc())h+='<div class="rjpc">⌨️ 환수장단은 <b>PC 키보드 전용</b>이에요. 컴퓨터에서 접속해 주세요. (곡 목록과 순위는 볼 수 있어요)</div>';
- h+='<div class="rjinfo"><span class="rjday'+(rjLeft()?'':' done')+'">오늘의 보상 · 어떤 난이도든 곡을 끝까지 치면 <b>무작위 기운 '+C.ki+'개</b> <em>'+(rjLeft()?'남은 '+rjDayLeft()+'회'+(R.x?' + 추가 '+R.x+'회':''):'오늘 다 받았어요')+'</em></span><span class="muted">정확도 '+C.acc+'% 이상일 때 받아요 · 매일 오전 6시 초기화</span></div>'+(RJV.songs&&RJV.songs.length?'<div class="rjinfo rjwtl">🎵 이번 주 장단 (주간 순위 보상 대상): <b>'+rjTargets(rjWk()).map(id=>esc((rjSong(id)||{}).title||id)).join(' · ')+'</b></div>':'');
+ h+='<div class="rjinfo"><span class="rjday'+(rjLeft()?'':' done')+'">오늘의 보상 · 어떤 난이도든 곡을 끝까지 치면 <b>무작위 기운 '+C.ki+'개</b> <em>'+(rjLeft()?'남은 '+rjDayLeft()+'회'+(R.x?' + 추가 '+R.x+'회':''):'오늘 다 받았어요')+'</em></span><span class="muted">정확도 '+C.acc+'% 이상일 때 받아요 · 매일 오전 6시 초기화</span></div>'+(RJV.songs&&RJV.songs.length?'<div class="rjinfo rjwtl">🎵 이번 주 장단 (주간 순위 보상 대상): <b>'+rjTDTxt(rjWk())+'</b></div>':'');
  h+='<div class="rjset"><span>노트 속도 <button class="rjpm" data-rj="spd" data-v="-1">−</button><b>'+R.spd.toFixed(1)+'</b><button class="rjpm" data-rj="spd" data-v="1">+</button></span><span>싱크 <button class="rjpm" data-rj="off" data-v="-10">−</button><b>'+(R.off>0?'+':'')+R.off+'ms</b><button class="rjpm" data-rj="off" data-v="10">+</button><small class="muted">노트가 소리보다 늦게 맞는 느낌이면 +</small></span></div></section>';
  if(!L)return h+'<div class="card"><p class="muted">곡을 불러오는 중…</p></div>';
  if(!L.length)return h+'<div class="card"><p class="muted">아직 곡이 없어요.</p></div>';
  const s=rjSong(RJV.sel)||L[0];
- h+='<div class="row rjrow"><section class="card grow rjlist"><h3 class="serif">곡 선택</h3>'+L.map(x=>{const on=x.id===s.id;return '<button class="rjsong'+(on?' on':'')+'" data-rj="sel" data-id="'+esc(x.id)+'">'+rjThumb(x)+'<span class="rjst"><b>'+(rjIsT(x.id)?'<i class="rjwt">이번 주 장단</i>':'')+esc(x.title)+'</b><small>'+esc(x.artist||'')+' · BPM '+x.bpm+' · '+dgClock(Math.round(x.dur))+'</small><span class="rjlv">'+RJ_DK.map(d=>'<i class="rjd rjd-'+d+'">'+RJ_DIF[d][0]+' '+x.lv[d]+'</i>').join('')+'</span></span></button>';}).join('')+'</section>';
+ h+='<div class="row rjrow"><section class="card grow rjlist"><h3 class="serif">곡 선택</h3>'+L.map(x=>{const on=x.id===s.id;return '<button class="rjsong'+(on?' on':'')+'" data-rj="sel" data-id="'+esc(x.id)+'">'+rjThumb(x)+'<span class="rjst"><b>'+(rjIsT(x.id)?'<i class="rjwt">이번 주 장단'+(rjWk()>=RJ_DIFW?' '+RJ_DIF[rjTD().find(y=>y.id===x.id).d]:'')+'</i>':'')+esc(x.title)+'</b><small>'+esc(x.artist||'')+' · BPM '+x.bpm+' · '+dgClock(Math.round(x.dur))+'</small><span class="rjlv">'+RJ_DK.map(d=>'<i class="rjd rjd-'+d+'">'+RJ_DIF[d][0]+' '+rjM(x).lv[d]+'</i>').join('')+'</span></span></button>';}).join('')+'</section>';
  // 선택한 곡
- h+='<section class="card rjsel"><div class="rjselh">'+rjThumb(s,'rjthb')+'<div><h3 class="serif">'+esc(s.title)+'</h3><p class="muted">'+esc(s.artist||'')+' · BPM '+s.bpm+'</p></div></div><div class="rjdiffs">'+RJ_DK.map(d=>{const b=R.best[s.id+'_'+d];return '<button class="rjdb rjd-'+d+(RJV.d===d?' on':'')+'" data-rj="dif" data-d="'+d+'"><b>'+RJ_DIF[d]+'</b><small>Lv.'+s.lv[d]+' · 노트 '+(s.nn&&s.nn[d]||'')+'</small><em>'+(b?rjRank(b.a/100)+' · '+fmt(b.s):'기록 없음')+'</em></button>';}).join('')+'</div>'+
-  '<button class="btn rjgo" data-rj="go" '+(rjPc()?'':'disabled')+'>▶ '+RJ_DIF[RJV.d]+' 시작</button><p class="muted rjkey">S D F J K L · 길게 이어진 노트는 끝까지 누르고 있기 · Esc 그만두기</p></section></div>';
+ h+='<section class="card rjsel"><div class="rjselh">'+rjThumb(s,'rjthb')+'<div><h3 class="serif">'+esc(s.title)+'</h3><p class="muted">'+esc(s.artist||'')+' · BPM '+s.bpm+'</p></div></div><div class="rjdiffs">'+RJ_DK.map(d=>{const b=R.best[s.id+'_'+d+'_7'];return '<button class="rjdb rjd-'+d+(RJV.d===d?' on':'')+'" data-rj="dif" data-d="'+d+'"><b>'+RJ_DIF[d]+'</b><small>Lv.'+rjM(s).lv[d]+' · 노트 '+(rjM(s).nn[d]||'')+'</small><em>'+(b?rjRank(b.a/100)+' · '+fmt(b.s):'기록 없음')+'</em></button>';}).join('')+'</div>'+
+  '<button class="btn rjgo" data-rj="go" '+(rjPc()?'':'disabled')+'>▶ '+RJ_DIF[RJV.d]+' 시작</button><p class="muted rjkey">S D F · 스페이스 · J K L · 길게 이어진 노트는 끝까지 누르고 있기 · Esc 그만두기</p></section></div>';
  // 주간 순위 (MAXIMUM)
- const wk=RJV.tab==='prev'?wkPrev(rjWk()):rjWk();rjRankLoad(wk,s.id);const RK=RJV.rank[wk+'_'+s.id];
- h+='<section class="card rjrk"><div class="rjrkh"><h3 class="serif">「'+esc(s.title)+'」 MAXIMUM 주간 순위</h3><div class="tmode"><button class="'+(RJV.tab!=='prev'?'on':'')+'" data-rj="tab" data-t="now">이번 주</button><button class="'+(RJV.tab==='prev'?'on':'')+'" data-rj="tab" data-t="prev">지난 주</button></div></div>'+
-  (C.wk.some(n=>n>0)?(rjIsT(s.id,wk)?'<p class="rjwtn">🎵 '+(RJV.tab==='prev'?'지난 주':'이번 주')+' 장단 · 주간 보상 대상곡이에요</p>':'<p class="muted">이 곡은 '+(RJV.tab==='prev'?'지난 주':'이번 주')+' 보상 대상곡이 아니에요. 순위 기록만 남아요. (대상곡: '+rjTargets(wk).map(id=>esc((rjSong(id)||{}).title||id)).join(', ')+')</p>')+'<p class="muted">매주 일요일 오전 6시 정산 · 대상곡 3곡 각각 1위 무작위 기운 '+C.wk[0]+'개 · 2위 '+C.wk[1]+'개 · 3위 '+C.wk[2]+'개'+(C.wk[3]?' · 나머지 참여자 '+C.wk[3]+'개':'')+' (우편)</p>':'')+
+ const wk=RJV.tab==='prev'?wkPrev(rjWk()):rjWk(),rd=wk<RJ_DIFW?'m':RJV.d;rjRankLoad(wk,s.id,rd);const RK=RJV.rank[rjRkKey(wk,s.id,rd)];
+ h+='<section class="card rjrk"><div class="rjrkh"><h3 class="serif">「'+esc(s.title)+'」 '+RJ_DIF[rd]+' 주간 순위</h3><div class="tmode"><button class="'+(RJV.tab!=='prev'?'on':'')+'" data-rj="tab" data-t="now">이번 주</button><button class="'+(RJV.tab==='prev'?'on':'')+'" data-rj="tab" data-t="prev">지난 주</button></div></div>'+
+  (C.wk.some(n=>n>0)?(rjIsT(s.id,wk,rd)?'<p class="rjwtn">🎵 '+(RJV.tab==='prev'?'지난 주':'이번 주')+' 장단 · '+RJ_DIF[rd]+' 주간 보상 대상이에요</p>':'<p class="muted">'+(wk>=RJ_DIFW?'이 곡의 '+RJ_DIF[rd]+'는(은)':'이 곡은')+' '+(RJV.tab==='prev'?'지난 주':'이번 주')+' 보상 대상이 아니에요. 순위 기록만 남아요. (대상: '+rjTDTxt(wk)+')</p>')+'<p class="muted">매주 일요일 오전 6시 정산 · '+(wk>=RJ_DIFW?'대상 3곡(NORMAL·HARD·MAXIMUM 각 1곡)':'대상곡 3곡')+' 각각 1위 무작위 기운 '+C.wk[0]+'개 · 2위 '+C.wk[1]+'개 · 3위 '+C.wk[2]+'개'+(C.wk[3]?' · 나머지 참여자 '+C.wk[3]+'개':'')+' (우편)</p>':'')+
   (!RK||RK.loading?'<p class="muted">불러오는 중…</p>':RK.err?'<p class="muted">순위를 불러오지 못했어요.</p>':!RK.list.length?'<p class="muted">아직 기록이 없어요. 첫 기록을 남겨 보세요!</p>':
    '<div class="rjrkl">'+RK.list.map((r,i)=>'<div class="rjrkr'+(r.uid===acc.uid?' me':'')+(i<3?' top t'+i:'')+'"><span class="no">'+(i+1)+'</span><span class="nm">'+esc(r.nick||'?')+'</span><span class="rk">'+rjRank(r.acc/100)+'</span><span class="ac">'+(r.acc/100).toFixed(2)+'%</span><b>'+fmt(r.score)+'</b></div>').join('')+'</div>')+'</section>';
  return h;}
@@ -6893,19 +6913,19 @@ async function rjStart(){const s=rjSong(RJV.sel),d=RJV.d;if(!s||!rjPc())return;
  /* 두 번 눌림(더블클릭 · 스페이스로 시작 버튼이 다시 눌림) 막기: 불러오는 중·연주 중이면 무시 · 남은 소리는 먼저 끄기 */
  if(RJV.busy||(RJV.G&&!RJV.res))return;RJV.busy=1;try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();}catch(e){}rjStop();
  const L=document.getElementById('layer');L.innerHTML='<div class="dgw rjw" id="rjw"><div class="rjload">「'+esc(s.title)+'」 불러오는 중…</div></div>';
- try{const ac=await rjAudio();if(!RJV.charts[s.id]){const r=await fetch('rj/'+s.id+'.json?'+IMG_V);RJV.charts[s.id]=await r.json();}
+ try{const ac=await rjAudio();if(!RJV.charts[s.id]){const r=await fetch('rj/k7/'+s.id+'.json?'+IMG_V);RJV.charts[s.id]=await r.json();}
   if(!RJV.bufs[s.id]){const r=await fetch('rj/'+s.id+'.mp3?'+IMG_V);RJV.bufs[s.id]=await ac.decodeAudioData(await r.arrayBuffer());}
-  ['gear','note_w','note_b','note_g','hold_h','hold_b','hold_t','hit','beam','bg'].forEach(rjI);
+  ['gear7','note_w','note_b','note_g','hold_h','hold_b','hold_t','hit','beam','bg'].forEach(rjI);
   RJV.tim=null;if(s.thumb){const ti=new Image();ti.onload=()=>{RJV.tim=ti;};ti.src='rj/'+s.id+'.webp?'+IMG_V;}
   RJ_JM=1+relicV('rjjd')/100;const G=rjNew(s,d,RJV.charts[s.id].charts[d]);RJV.G=G;RJV.res=null;
-  L.innerHTML='<div class="dgw rjw" id="rjw"><canvas id="rjc"></canvas><div class="rjhud"><div class="rjtt">'+rjThumb(s,'rjths')+'<div><b>'+esc(s.title)+'</b><small class="rjd-'+d+'">'+RJ_DIF[d]+' Lv.'+s.lv[d]+'</small></div></div><div class="rjsc"><small>SCORE</small><b id="rjS">0</b><small id="rjA">100.00%</small></div><button class="rjq" data-rjb="quit">Esc 그만두기</button></div><div class="rjov" id="rjov"></div></div>';
+  L.innerHTML='<div class="dgw rjw" id="rjw"><canvas id="rjc"></canvas><div class="rjhud"><div class="rjtt">'+rjThumb(s,'rjths')+'<div><b>'+esc(s.title)+'</b><small class="rjd-'+d+'">'+RJ_DIF[d]+' Lv.'+rjM(s).lv[d]+'</small></div></div><div class="rjsc"><small>SCORE</small><b id="rjS">0</b><small id="rjA">100.00%</small></div><button class="rjq" data-rjb="quit">Esc 그만두기</button></div><div class="rjov" id="rjov"></div></div>';
   const src=ac.createBufferSource();src.buffer=RJV.bufs[s.id];src.connect(ac.destination);const lead=2.2;RJV.t0=ac.currentTime+lead;src.start(RJV.t0);RJV.src=src;
   rjKeysOn();cancelAnimationFrame(RJV.raf);RJV.raf=requestAnimationFrame(rjLoop);
  }catch(e){console.warn(e);RJV.G=null;L.innerHTML='';toast('곡을 불러오지 못했어요. 잠시 뒤 다시 해 주세요.');}finally{RJV.busy=0;}}
 function rjNow(){return (RJV.ac.currentTime-RJV.t0)*1000-rjAcc().off;}
 function rjKeysOn(){rjKeysOff();RJV.keyH=e=>{if(!RJV.G||RJV.res)return;if(e.code==='Escape'){e.preventDefault();return rjQuit();}const l=RJ_KEYS.indexOf(e.code);if(l<0){if(['Space','Enter','NumpadEnter','Tab','ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.code)){e.preventDefault();e.stopPropagation();}return;}e.stopPropagation();e.preventDefault();if(e.repeat||RJV.G.down[l])return;rjPress(RJV.G,l,rjNow());};
  RJV.keyU=e=>{if(!RJV.G||RJV.res)return;const l=RJ_KEYS.indexOf(e.code);if(l<0)return;e.preventDefault();rjRelease(RJV.G,l,rjNow());};
- addEventListener('keydown',RJV.keyH,true);addEventListener('keyup',RJV.keyU,true);RJV.blur=()=>{if(RJV.G)for(let l=0;l<6;l++)if(RJV.G.down[l])rjRelease(RJV.G,l,rjNow());};addEventListener('blur',RJV.blur);}
+ addEventListener('keydown',RJV.keyH,true);addEventListener('keyup',RJV.keyU,true);RJV.blur=()=>{if(RJV.G)for(let l=0;l<RJ_N;l++)if(RJV.G.down[l])rjRelease(RJV.G,l,rjNow());};addEventListener('blur',RJV.blur);}
 function rjKeysOff(){if(RJV.keyH)removeEventListener('keydown',RJV.keyH,true);if(RJV.keyU)removeEventListener('keyup',RJV.keyU,true);if(RJV.blur)removeEventListener('blur',RJV.blur);RJV.keyH=RJV.keyU=RJV.blur=null;}
 function rjStop(){cancelAnimationFrame(RJV.raf);try{RJV.src&&RJV.src.stop();}catch(e){}RJV.src=null;rjKeysOff();}
 function rjQuit(){if(!RJV.G)return;rjStop();RJV.G=null;document.getElementById('layer').innerHTML='';toast('연주를 그만뒀어요. (보상 없음)');render();}
@@ -6915,28 +6935,30 @@ function rjLoop(){const G=RJV.G;if(!G)return;const tm=rjNow();rjTick(G,tm);rjDra
 function rjDraw(G,tm){const c=document.getElementById('rjc');if(!c)return;const dpr=Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);}
  const x=c.getContext('2d'),I=RJV.ims;x.setTransform(dpr,0,0,dpr,0,0);x.imageSmoothingEnabled=true;x.clearRect(0,0,W,H);
  const bg=I.bg||RJV.tim;if(bg){const k=Math.max(W/bg.width,H/bg.height);x.drawImage(bg,(W-bg.width*k)/2,(H-bg.height*k)/2,bg.width*k,bg.height*k);x.fillStyle='rgba(6,8,20,.38)';x.fillRect(0,0,W,H);}else{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1030');g.addColorStop(1,'#1d1236');x.fillStyle=g;x.fillRect(0,0,W,H);}
- const GW=Math.min(500,Math.max(300,W*.36)),gx=(W-GW)/2,LW=GW/6,JY=H*.84,sp=rjAcc().spd*.42*(H/900);
- // 판 (원본 비율 유지: 레인 영역 56~968/1024, 판정선 84.96%, 키 패드 92.3%)
- const gear=I.gear;let padY=JY+(H-JY)/2;
- if(gear){const iw=GW*1024/912,ih=iw*2,ix=gx-iw*56/1024,iy=JY-ih*.8496,sw=gear.width,sh=gear.height;
+ const GW=Math.min(560,Math.max(330,W*.4)),gx=(W-GW)/2,LX=l=>gx+GW*RJ_GB[l]/RJ_GB[RJ_N],LWd=l=>GW*(RJ_GB[l+1]-RJ_GB[l])/RJ_GB[RJ_N],LW=LWd(0),JY=H*.84,sp=rjAcc().spd*.42*(H/900);
+ // 판 (원본 비율 유지: 7키 기어 레인 영역 40~727/768, 판정선 1312/1536, 키 패드 1419/1536)
+ const gear=I.gear7;let padY=JY+(H-JY)/2;
+ if(gear){const iw=GW*RJ_G7.iw/RJ_G7.w,ih=iw*2,ix=gx-iw*RJ_G7.x0/RJ_G7.iw,iy=JY-ih*RJ_G7.jy,sw=gear.width,sh=gear.height;
   if(iy>0)x.drawImage(gear,0,sh*.1,sw,sh*.3,ix,0,iw,iy+1);
-  x.drawImage(gear,ix,iy,iw,ih);if(iy+ih<H){x.fillStyle='#0d1020';x.fillRect(ix,iy+ih,iw,H-iy-ih);}padY=iy+ih*.923;}
- else{x.fillStyle='rgba(8,10,24,.82)';x.fillRect(gx,0,GW,H);x.strokeStyle='rgba(201,163,74,.5)';x.lineWidth=1;for(let l=0;l<=6;l++){x.beginPath();x.moveTo(gx+l*LW+.5,0);x.lineTo(gx+l*LW+.5,H);x.stroke();}x.fillStyle='#ffd36e';x.fillRect(gx,JY-2,GW,4);}
+  x.drawImage(gear,ix,iy,iw,ih);if(iy+ih<H){x.fillStyle='#0d1020';x.fillRect(ix,iy+ih,iw,H-iy-ih);}padY=iy+ih*RJ_G7.py;}
+ else{x.fillStyle='rgba(8,10,24,.82)';x.fillRect(gx,0,GW,H);x.strokeStyle='rgba(201,163,74,.5)';x.lineWidth=1;for(let l=0;l<=RJ_N;l++){const lx=l<RJ_N?LX(l):gx+GW;x.beginPath();x.moveTo(lx+.5,0);x.lineTo(lx+.5,H);x.stroke();}x.fillStyle='#ffd36e';x.fillRect(gx,JY-2,GW,4);}
  // 누름 빛
- for(let l=0;l<6;l++)if(G.down[l]){if(I.beam){const bw=LW*1.05,bh=bw*4;x.globalAlpha=.85;x.drawImage(I.beam,gx+l*LW+(LW-bw)/2,JY-bh+bw*.25,bw,bh);x.globalAlpha=1;}else{const g=x.createLinearGradient(0,JY,0,JY-H*.45);g.addColorStop(0,'rgba(255,240,190,.38)');g.addColorStop(1,'rgba(255,240,190,0)');x.fillStyle=g;x.fillRect(gx+l*LW+2,JY-H*.45,LW-4,H*.45);}}
+ for(let l=0;l<RJ_N;l++)if(G.down[l]){const lw=LWd(l),lx=LX(l);if(I.beam){const bw=lw*1.05,bh=LW*1.05*4;x.globalAlpha=.85;x.drawImage(I.beam,lx+(lw-bw)/2,JY-bh+LW*1.05*.25,bw,bh);x.globalAlpha=1;}else{const g=x.createLinearGradient(0,JY,0,JY-H*.45);g.addColorStop(0,'rgba(255,240,190,.38)');g.addColorStop(1,'rgba(255,240,190,0)');x.fillStyle=g;x.fillRect(lx+2,JY-H*.45,lw-4,H*.45);}}
  // 노트
- const NI=[I.note_w,I.note_b,I.note_g,I.note_g,I.note_b,I.note_w],nh=LW*86/464,ahead=(JY+60)/sp;
- for(let l=0;l<6;l++){const L=G.lanes[l];for(let p=G.ptr[l];p<L.length;p++){const n=L[p];if(n.t-tm>ahead)break;if(n.gone)continue;
-  const y=JY-(n.t-tm)*sp,lx=gx+l*LW,col=RJ_LC[l];
+ const NI=[I.note_w,I.note_b,I.note_g,I.note_g,I.note_g,I.note_b,I.note_w],nh=LW*86/464,ahead=(JY+60)/sp;
+ /* 넓은 스페이스 칸: 노트 그림을 늘리지 않고 양 끝은 그대로, 가운데만 이어 붙여요 (3조각) */
+ const sl=(im,sx,sy,sw,sh,dx,dy,dw,dh)=>{const c=sw*.18,dc=dh/sh*c;if(dw<=sw*dh/sh*1.02){x.drawImage(im,sx,sy,sw,sh,dx,dy,dw,dh);return;}x.drawImage(im,sx,sy,c,sh,dx,dy,dc,dh);x.drawImage(im,sx+c,sy,sw-2*c,sh,dx+dc,dy,dw-2*dc,dh);x.drawImage(im,sx+sw-c,sy,c,sh,dx+dw-dc,dy,dc,dh);};
+ for(let l=0;l<RJ_N;l++){const lw=LWd(l);const L=G.lanes[l];for(let p=G.ptr[l];p<L.length;p++){const n=L[p];if(n.t-tm>ahead)break;if(n.gone)continue;
+  const y=JY-(n.t-tm)*sp,lx=LX(l),col=RJ_LC[l];if(l===3){try{x.filter='hue-rotate(-55deg) saturate(1.25)';}catch(e){}}
   if(n.len){const y2=JY-(n.t+n.len-tm)*sp,yh=n.hold?JY:y;
-   if(I.hold_b){x.globalAlpha=n.hold?1:.8;const bw=LW*.86,bx=lx+(LW-bw)/2;x.drawImage(I.hold_b,24,0,464,256,bx,y2,bw,Math.max(0,yh-y2));x.globalAlpha=1;}else{x.fillStyle=n.hold?'rgba(130,255,200,.55)':'rgba(130,230,200,.32)';x.fillRect(lx+LW*.2,y2,LW*.6,Math.max(0,yh-y2));}
-   if(I.hold_t)x.drawImage(I.hold_t,24,10,464,118,lx,y2-LW*118/464,LW,LW*118/464);
-   const hy=n.hold?JY:y;if(I.hold_h)x.drawImage(I.hold_h,24,0,464,118,lx,hy-LW*118/464/2,LW,LW*118/464);else rjNote(x,lx+3,hy,LW-6,Math.max(12,LW*.28),'#b8ffe0');}
-  else if(NI[l])x.drawImage(NI[l],24,21,464,86,lx,y-nh/2,LW,nh);else rjNote(x,lx+3,y,LW-6,Math.max(12,LW*.28),col);}}
+   if(I.hold_b){x.globalAlpha=n.hold?1:.8;const bw=lw*.86,bx=lx+(lw-bw)/2;x.drawImage(I.hold_b,24,0,464,256,bx,y2,bw,Math.max(0,yh-y2));x.globalAlpha=1;}else{x.fillStyle=n.hold?'rgba(130,255,200,.55)':'rgba(130,230,200,.32)';x.fillRect(lx+LW*.2,y2,LW*.6,Math.max(0,yh-y2));}
+   if(I.hold_t)sl(I.hold_t,24,10,464,118,lx,y2-LW*118/464,lw,LW*118/464);
+   const hy=n.hold?JY:y;if(I.hold_h)sl(I.hold_h,24,0,464,118,lx,hy-LW*118/464/2,lw,LW*118/464);else rjNote(x,lx+3,hy,lw-6,Math.max(12,LW*.28),'#b8ffe0');}
+  else if(NI[l])sl(NI[l],24,21,464,86,lx,y-nh/2,lw,nh);else rjNote(x,lx+3,y,lw-6,Math.max(12,LW*.28),col);x.filter='none';}}
  // 키 글자 (패드 위)
- x.font='800 '+Math.round(LW*.26)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';for(let l=0;l<6;l++){x.fillStyle=G.down[l]?'#ffd36e':'rgba(255,255,255,.7)';x.fillText(RJ_KL[l],gx+l*LW+LW/2,padY);}
+ x.font='800 '+Math.round(LW*.26)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';for(let l=0;l<RJ_N;l++){x.fillStyle=G.down[l]?'#ffd36e':'rgba(255,255,255,.7)';if(l===3){x.save();x.font='800 '+Math.round(LW*.19)+'px sans-serif';}x.fillText(RJ_KL[l],LX(l)+LWd(l)/2,padY);if(l===3)x.restore();}
  // 타격 이펙트
- G.fx=G.fx.filter(f=>tm-f.t<280);G.fx.forEach(f=>{const age=tm-f.t,cx=gx+f.l*LW+LW/2;if(I.hit){const fr=Math.min(7,Math.floor(age/280*8)),sz=LW*1.9;x.drawImage(I.hit,fr*256,0,256,256,cx-sz/2,JY-sz/2,sz,sz);}else{const a=1-age/280,r=LW*(.35+.5*(1-a));x.strokeStyle='rgba(255,226,140,'+a+')';x.lineWidth=3;x.beginPath();x.arc(cx,JY,r,0,Math.PI*2);x.stroke();}});
+ G.fx=G.fx.filter(f=>tm-f.t<280);G.fx.forEach(f=>{const age=tm-f.t,cx=LX(f.l)+LWd(f.l)/2;if(I.hit){const fr=Math.min(7,Math.floor(age/280*8)),sz=LW*1.9;x.drawImage(I.hit,fr*256,0,256,256,cx-sz/2,JY-sz/2,sz,sz);}else{const a=1-age/280,r=LW*(.35+.5*(1-a));x.strokeStyle='rgba(255,226,140,'+a+')';x.lineWidth=3;x.beginPath();x.arc(cx,JY,r,0,Math.PI*2);x.stroke();}});
  // 판정 글자 · 콤보
  if(G.last&&tm-G.last.t<600){const j=G.last.j,a=1-(tm-G.last.t)/600,nm=j<3?RJ_J[j][0]:'MISS',cl=['#fff2a8','#8fe3ff','#b8f28f','#ff8a8a'][j];x.globalAlpha=Math.max(0,a);x.font='900 '+Math.round(GW*.085)+'px sans-serif';x.fillStyle=cl;x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=4;x.strokeText(nm,gx+GW/2,H*.42);x.fillText(nm,gx+GW/2,H*.42);x.globalAlpha=1;}
  if(G.combo>=3){x.font='900 '+Math.round(GW*.12)+'px sans-serif';x.fillStyle='rgba(255,255,255,.92)';x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=4;x.strokeText(G.combo,gx+GW/2,H*.3);x.fillText(G.combo,gx+GW/2,H*.3);x.font='700 '+Math.round(GW*.035)+'px sans-serif';x.fillStyle='#ffd36e';x.fillText('COMBO',gx+GW/2,H*.3+GW*.08);}
@@ -6944,12 +6966,12 @@ function rjDraw(G,tm){const c=document.getElementById('rjc');if(!c)return;const 
  const pr=Math.max(0,Math.min(1,tm/G.end));x.fillStyle='rgba(255,255,255,.15)';x.fillRect(gx,0,GW,4);x.fillStyle='#ffd36e';x.fillRect(gx,0,GW*pr,4);
  if(tm<-200){x.font='900 '+Math.round(GW*.1)+'px sans-serif';x.fillStyle='#fff';x.fillText('준비',gx+GW/2,H*.5);}}
 function rjNote(x,lx,y,lw,nh,col){const g=x.createLinearGradient(0,y-nh/2,0,y+nh/2);g.addColorStop(0,'#fff');g.addColorStop(.45,col);g.addColorStop(1,col);x.fillStyle=g;x.beginPath();const r=nh/2.5;x.moveTo(lx+r,y-nh/2);x.arcTo(lx+lw,y-nh/2,lx+lw,y+nh/2,r);x.arcTo(lx+lw,y+nh/2,lx,y+nh/2,r);x.arcTo(lx,y+nh/2,lx,y-nh/2,r);x.arcTo(lx,y-nh/2,lx+lw,y-nh/2,r);x.closePath();x.fill();x.strokeStyle='rgba(120,80,20,.8)';x.lineWidth=1.5;x.stroke();}
-function rjFinish(G){rjStop();const C=rjCfg(),s=G.song,a=Math.round(rjAccPct(G)*100),R=rjAcc(),key=s.id+'_'+G.d,ok=a/100>=C.acc;let got=null,how=null;
+function rjFinish(G){rjStop();const C=rjCfg(),s=G.song,a=Math.round(rjAccPct(G)*100),R=rjAcc(),key=s.id+'_'+G.d+'_7',ok=a/100>=C.acc;let got=null,how=null;
  if(ok&&C.ki>0){how=rjUse();if(how)got=rjGiveKi(C.ki);}
  const b=R.best[key],nb=!b||G.score>b.s;if(nb)R.best[key]={s:G.score,a,c:G.maxc,t:Date.now()};
- let wnew=false;if(G.d==='m'&&G.score>0){const wk=rjWk(),wkey=wk+'_'+s.id,ob=R.wk[wkey]||0;if(G.score>ob){R.wk[wkey]=G.score;wnew=true;
+ let wnew=false;const wk0=rjWk();if((G.d==='m'||wk0>=RJ_DIFW)&&G.score>0){const wk=wk0,wkey=rjRkKey(wk,s.id,G.d),ob=R.wk[wkey]||0;if(G.score>ob){R.wk[wkey]=G.score;wnew=true;
   Object.keys(R.wk).forEach(k=>{if(k.slice(0,10)<wkPrev(wk))delete R.wk[k];});
-  try{db.doc('rjweek/'+wkey+'/s/'+acc.uid).set({uid:acc.uid,nick:acc.nick||acc.id,score:G.score,acc:a,mc:G.maxc,t:Math.round(G.end/1000),at:Date.now()}).then(()=>rjRankLoad(wk,s.id,1)).catch(e=>console.warn('rj rank',e));}catch(e){}}}
+  try{db.doc('rjweek/'+wkey+'/s/'+acc.uid).set({uid:acc.uid,nick:acc.nick||acc.id,score:G.score,acc:a,mc:G.maxc,t:Math.round(G.end/1000),at:Date.now()}).then(()=>rjRankLoad(wk,s.id,G.d,1)).catch(e=>console.warn('rj rank',e));}catch(e){}}}
  commit();RJV.res={G,a,got,how,nb,wnew,ok};SFX.play(a>=90?'fanfare':'clear');rjResult();}
 function rjResult(){const r=RJV.res;if(!r)return;const G=r.G,s=G.song,C=rjCfg(),rk=rjRank(r.a/100);
  const o=document.getElementById('rjov');if(!o)return;
@@ -6969,38 +6991,38 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-rj]');if(!
  if(a==='off'){R.off=Math.max(-300,Math.min(300,R.off+(+t.dataset.v)));commit();return render();}
  if(a==='go'){SFX.play('tap');return rjStart();}},true);
 // ---- 운영자 ----
-function aRjCfg(){const C=rjCfg();if(!RJV.songs)rjLoadSongs().then(()=>{if(MODE==='admin'&&AS.tab==='rjcfg')render();});const L=RJV.songs||[],sid=AS.rjS||(L[0]&&L[0].id),wk=AS.rjwk||rjWk();if(sid)rjRankLoad(wk,sid);const RK=sid?RJV.rank[wk+'_'+sid]:null;
+function aRjCfg(){const C=rjCfg();if(!RJV.songs)rjLoadSongs().then(()=>{if(MODE==='admin'&&AS.tab==='rjcfg')render();});const L=RJV.songs||[],sid=AS.rjS||(L[0]&&L[0].id),wk=AS.rjwk||rjWk(),df=wk<RJ_DIFW?'m':(AS.rjD||'m');if(sid)rjRankLoad(wk,sid,df);const RK=sid?RJV.rank[rjRkKey(wk,sid,df)]:null;const NW=rjWk()>=RJ_DIFW,cur=rjTD(rjWk());
  return '<div class="card adm"><h2>별구름 너머 (점프맵)</h2>'+admOpenRow('jp',jpCfg().open)+'<p class="muted">열면 미니게임 메뉴에 보여요 · 주간 보상은 운영자 접속 때 자동 정산 (연습 주간 '+JP_NORANK.join(', ')+' 제외)</p></div>'+'<div class="card adm"><h2>환수장단</h2>'+admOpenRow('rj',C.open)+
   '<div class="admrow"><label class="f">곡 완주 보상 · 무작위 기운<input type="number" id="rjKi" min="0" value="'+C.ki+'" style="width:70px"></label><label class="f">하루 보상 횟수<input type="number" id="rjDay" min="0" value="'+C.day+'" style="width:70px"></label><label class="f">보상 최소 정확도 %<input type="number" id="rjAc" min="0" max="100" value="'+C.acc+'" style="width:70px"></label></div>'+
-  '<div class="admrow"><label class="f">곡별 MAXIMUM 주간 1위 기운<input type="number" id="rjW0" min="0" value="'+C.wk[0]+'" style="width:70px"></label><label class="f">2위<input type="number" id="rjW1" min="0" value="'+C.wk[1]+'" style="width:70px"></label><label class="f">3위<input type="number" id="rjW2" min="0" value="'+C.wk[2]+'" style="width:70px"></label><label class="f">나머지 참여자<input type="number" id="rjW3" min="0" value="'+C.wk[3]+'" style="width:70px"></label>'+(isMain()?'<button class="btn teal sm" data-x="rjSave">저장</button>':'')+'</div>'+
-  '<h3 class="serif adh3">이번 주 장단 (주간 보상 대상곡)</h3><p>'+rjTargets(rjWk()).map(id=>esc((rjSong(id)||{}).title||id)).join(' · ')+' <span class="muted">· 다음 주: '+rjTargets(rjWk(Date.now()+7*864e5)).map(id=>esc((rjSong(id)||{}).title||id)).join(' · ')+'</span></p>'+(L.length?'<div class="admrow">'+L.map(s=>'<label class="gmchk" style="color:inherit"><input type="checkbox" class="rjPk" value="'+esc(s.id)+'" '+(rjIsT(s.id)?'checked':'')+'>'+esc(s.title)+'</label>').join('')+(isMain()?'<button class="btn sm" data-x="rjPick">이번 주 대상곡 직접 정하기</button><button class="btn soft sm" data-x="rjPickAuto">자동으로</button>':'')+'</div>':'')+'<p class="muted">매주 일요일 오전 6시에 곡 목록에서 3곡씩 자동으로 돌아가요. 직접 정하면 이번 주에만 적용돼요.</p>'+
-  '<p class="muted">완주 보상(하루 횟수)은 난이도와 상관없이 같아요. 주간 순위 보상은 곡별 MAXIMUM 순위 기준이고, 매주 일요일 오전 6시가 지나고 운영자가 이 사이트에 들어오면 곡마다 1·2·3위·나머지 참여자에게 우편으로 자동 발송돼요.</p>'+
+  '<div class="admrow"><label class="f">대상곡 주간 1위 기운<input type="number" id="rjW0" min="0" value="'+C.wk[0]+'" style="width:70px"></label><label class="f">2위<input type="number" id="rjW1" min="0" value="'+C.wk[1]+'" style="width:70px"></label><label class="f">3위<input type="number" id="rjW2" min="0" value="'+C.wk[2]+'" style="width:70px"></label><label class="f">나머지 참여자<input type="number" id="rjW3" min="0" value="'+C.wk[3]+'" style="width:70px"></label>'+(isMain()?'<button class="btn teal sm" data-x="rjSave">저장</button>':'')+'</div>'+
+  '<h3 class="serif adh3">이번 주 장단 (주간 보상 대상곡)</h3><p>'+rjTDTxt(rjWk())+' <span class="muted">· 다음 주: '+rjTDTxt(rjWk(Date.now()+7*864e5))+'</span></p>'+(L.length?'<div class="admrow">'+(NW?RJ_DK.map(d=>{const c=cur.find(x=>x.d===d);return '<label class="f">'+RJ_DIF[d]+'<select id="rjPk_'+d+'">'+L.map(s=>'<option value="'+esc(s.id)+'" '+(c&&c.id===s.id?'selected':'')+'>'+esc(s.title)+'</option>').join('')+'</select></label>';}).join(''):L.map(s=>'<label class="gmchk" style="color:inherit"><input type="checkbox" class="rjPk" value="'+esc(s.id)+'" '+(rjIsT(s.id)?'checked':'')+'>'+esc(s.title)+'</label>').join(''))+(isMain()?'<button class="btn sm" data-x="rjPick">이번 주 대상곡 직접 정하기</button><button class="btn soft sm" data-x="rjPickAuto">자동으로</button>':'')+'</div>':'')+'<p class="muted">매주 일요일 오전 6시에 곡 목록에서 3곡씩 자동으로 돌아가요'+(NW?' · 3곡이 NORMAL·HARD·MAXIMUM에 하나씩 무작위로 붙어요':' · 12/13 주부터는 NORMAL·HARD·MAXIMUM 각 1곡')+'. 직접 정하면 이번 주에만 적용돼요.</p>'+
+  '<p class="muted">완주 보상(하루 횟수)은 난이도와 상관없이 같아요. 주간 순위 보상은 대상곡마다 정해진 난이도의 순위 기준이고(12/13 주 전까지는 MAXIMUM), 점수·정확도가 같으면 먼저 기록한 사람이 위예요. 매주 일요일 오전 6시가 지나고 운영자가 이 사이트에 들어오면 곡마다 1·2·3위·나머지 참여자에게 우편으로 자동 발송돼요.</p>'+
   '<h3 class="serif adh3">추가 보상 횟수 지급</h3><div class="admrow"><label class="f">아이디<input id="rjXid" placeholder="유저 아이디" style="width:140px"></label><label class="f">추가 횟수<input type="number" id="rjXn" min="1" value="1" style="width:70px"></label>'+(isMain()?'<button class="btn sm" data-x="rjGrant">지급</button>':'')+'</div><p class="muted">하루 '+C.day+'회를 다 쓴 다음에 쓰이고, 날이 바뀌어도 남아요.</p>'+
-  '<h3 class="serif adh3">곡 목록 · MAXIMUM 주간 순위</h3>'+(L.length?'<div class="admrow"><label class="f">곡<select id="rjSel">'+L.map(s=>'<option value="'+esc(s.id)+'" '+(s.id===sid?'selected':'')+'>'+esc(s.title)+' (N'+s.lv.n+'/H'+s.lv.h+'/M'+s.lv.m+')</option>').join('')+'</select></label><label class="f">주 (시작 날짜)<input type="date" id="rjWk" value="'+wk+'"></label><button class="btn soft sm" data-x="rjGo">보기</button></div>':'<p class="muted">곡이 없어요.</p>')+
+  '<h3 class="serif adh3">곡 목록 · 주간 순위</h3>'+(L.length?'<div class="admrow"><label class="f">곡<select id="rjSel">'+L.map(s=>'<option value="'+esc(s.id)+'" '+(s.id===sid?'selected':'')+'>'+esc(s.title)+' (N'+rjM(s).lv.n+'/H'+rjM(s).lv.h+'/M'+rjM(s).lv.m+')</option>').join('')+'</select></label><label class="f">난이도<select id="rjDf">'+RJ_DK.map(d=>'<option value="'+d+'" '+(df===d?'selected':'')+'>'+RJ_DIF[d]+'</option>').join('')+'</select></label><label class="f">주 (시작 날짜)<input type="date" id="rjWk" value="'+wk+'"></label><button class="btn soft sm" data-x="rjGo">보기</button></div>':'<p class="muted">곡이 없어요.</p>')+
   (!RK?'':RK.loading?'<p class="muted">불러오는 중…</p>':!RK.list.length?'<p class="muted">기록 없음</p>':'<table class="t"><tr><th>순위</th><th>닉네임</th><th>점수</th><th>정확도</th><th>최대 콤보</th><th></th></tr>'+RK.list.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.nick||'?')+'</td><td>'+fmt(r.score)+'</td><td>'+(r.acc/100).toFixed(2)+'%</td><td>'+(r.mc||0)+'</td><td>'+(isMain()?'<button class="btn red sm" data-x="rjDel" data-u="'+r.uid+'">삭제</button>':'')+'</td></tr>').join('')+'</table>')+'</div>';}
 MAIN_ONLY.add('rjSave');MAIN_ONLY.add('rjPick');MAIN_ONLY.add('rjPickAuto');MAIN_ONLY.add('rjGrant');MAIN_ONLY.add('rjDel');
 Object.assign(AD,{
  async rjSave(){const v=id=>Math.max(0,Math.floor(+document.getElementById(id).value||0));cfg.rj=Object.assign({},cfg.rj||{},{ki:v('rjKi'),day:v('rjDay'),acc:Math.min(100,v('rjAc')),wk:[v('rjW0'),v('rjW1'),v('rjW2'),v('rjW3')]});await saveGlobal('환수장단 보상 변경');render();},
- async rjPick(){const v=[...document.querySelectorAll('.rjPk:checked')].map(e=>e.value);if(!v.length)return toast('곡을 골라 주세요.');const wk=rjWk();cfg.rj=Object.assign({},cfg.rj||{});cfg.rj.pick=Object.assign({},cfg.rj.pick||{},{[wk]:v});await saveGlobal('환수장단 이번 주 대상곡 지정');render();},
+ async rjPick(){const v=rjWk()>=RJ_DIFW?RJ_DK.map(d=>{const e=document.getElementById('rjPk_'+d);return e&&e.value?e.value+':'+d:null;}).filter(Boolean):[...document.querySelectorAll('.rjPk:checked')].map(e=>e.value);if(!v.length)return toast('곡을 골라 주세요.');const wk=rjWk();cfg.rj=Object.assign({},cfg.rj||{});cfg.rj.pick=Object.assign({},cfg.rj.pick||{},{[wk]:v});await saveGlobal('환수장단 이번 주 대상곡 지정');render();},
  async rjPickAuto(){const wk=rjWk();cfg.rj=Object.assign({},cfg.rj||{});const P=Object.assign({},cfg.rj.pick||{});delete P[wk];cfg.rj.pick=P;await saveGlobal('환수장단 대상곡 자동');render();},
- rjGo(){AS.rjS=document.getElementById('rjSel').value;AS.rjwk=document.getElementById('rjWk').value||rjWk();render();},
+ rjGo(){AS.rjS=document.getElementById('rjSel').value;AS.rjD=(document.getElementById('rjDf')||{}).value||'m';AS.rjwk=document.getElementById('rjWk').value||rjWk();render();},
  async rjGrant(){const id=(document.getElementById('rjXid').value||'').trim(),n=Math.max(1,Math.floor(+document.getElementById('rjXn').value||1));if(!id)return toast('아이디를 넣어 주세요.');
   const q=await db.collection('accounts').where('id','==',id).get();if(!q.docs.length)return toast('그 아이디를 찾을 수 없어요.');const d=q.docs[0],a=d.data(),rj=Object.assign({x:0},a.rj||{});rj.x=(rj.x||0)+n;
   await db.doc('accounts/'+d.id).update({rj,rev:(a.rev||0)+1});log('환수장단 추가 횟수 '+id+' +'+n);toast(id+'에게 추가 보상 '+n+'회를 줬어요. (지금 '+rj.x+'회)');},
- async rjDel(b){const u=b.dataset.u,wk=AS.rjwk||rjWk(),sid=AS.rjS||(RJV.songs[0]&&RJV.songs[0].id);if(!confirm('이 기록을 지울까요?'))return;await db.doc('rjweek/'+wk+'_'+sid+'/s/'+u).delete();log('환수장단 랭킹 기록 삭제 '+wk+' '+sid+' '+u);await rjRankLoad(wk,sid,1);render();}});
+ async rjDel(b){const u=b.dataset.u,wk=AS.rjwk||rjWk(),sid=AS.rjS||(RJV.songs[0]&&RJV.songs[0].id);if(!confirm('이 기록을 지울까요?'))return;const df=wk<RJ_DIFW?'m':(AS.rjD||'m');await db.doc('rjweek/'+rjRkKey(wk,sid,df)+'/s/'+u).delete();log('환수장단 랭킹 기록 삭제 '+wk+' '+sid+' '+RJ_DIF[df]+' '+u);await rjRankLoad(wk,sid,df,true);render();}});
 // 주간 순위 보상 정산 (운영자 접속 시) · spay/rj_<주>_<곡>
 async function rjSettle(){if(!acc||!isAdmin()||rjSettle.run)return;rjSettle.run=1;
  try{const C=rjCfg();if(!C.wk.some(n=>n>0))return;await rjLoadSongs();const wk=wkPrev(rjWk());
-  const T=rjTargets(wk);for(const s of (RJV.songs||[]).filter(x=>T.includes(x.id))){const ref=db.doc('spay/rj_'+wk+'_'+s.id),o=await ref.get();if(o.exists&&o.data().state==='done')continue;
-   const q=await db.collection('rjweek/'+wk+'_'+s.id+'/s').get();const L=q.docs.map(d=>d.data()).filter(r=>r.uid&&r.score>0).sort((a,b)=>b.score-a.score||b.acc-a.acc||(a.at||0)-(b.at||0));
+  for(const X of rjTD(wk)){const s=rjSong(X.id);if(!s)continue;const rk=rjRkKey(wk,s.id,X.d),ref=db.doc('spay/rj_'+rk),o=await ref.get();if(o.exists&&o.data().state==='done')continue;
+   const q=await db.collection('rjweek/'+rk+'/s').get();const L=q.docs.map(d=>d.data()).filter(r=>r.uid&&r.score>0).sort((a,b)=>b.score-a.score||b.acc-a.acc||(a.at||0)-(b.at||0));
    const paid=(o.exists&&o.data().paid)||[];
    for(let i=0;i<L.length;i++){const r=L[i],n=C.wk[Math.min(i,3)];if(!n||paid.includes(r.uid))continue;const it={};for(let k=0;k<n;k++){const e=RJ_KI[Math.floor(Math.random()*RJ_KI.length)];it[e]=(it[e]||0)+1;}
-    try{await db.doc('accounts/'+r.uid).pushMail(stampMail({from:'환수장단 주간 보상',title:'환수장단 「'+s.title+'」 주간 '+(i<3?(i+1)+'위':'참여')+' 보상',msg:spLabel('s',wk)+' MAXIMUM '+(i+1)+'위 ('+fmt(r.score)+'점) '+(i<3?'':'참여 ')+'보상이에요.',coins:0,evc:0,eggs:0,yyEggs:0,items:it,gear:[],pets:[]}));paid.push(r.uid);}catch(e){}}
-   await ref.set({kind:'rj',key:wk,song:s.id,state:'done',at:Date.now(),by:acc.id,paid,top:L.slice(0,3).map(r=>({uid:r.uid,nick:r.nick,val:r.score}))});
-   if(paid.length)log('환수장단 '+s.title+' '+wk+' 주간 보상 '+paid.length+'명');}}
+    try{await db.doc('accounts/'+r.uid).pushMail(stampMail({from:'환수장단 주간 보상',title:'환수장단 「'+s.title+'」 '+RJ_DIF[X.d]+' 주간 '+(i<3?(i+1)+'위':'참여')+' 보상',msg:spLabel('s',wk)+' '+RJ_DIF[X.d]+' '+(i+1)+'위 ('+fmt(r.score)+'점) '+(i<3?'':'참여 ')+'보상이에요.',coins:0,evc:0,eggs:0,yyEggs:0,items:it,gear:[],pets:[]}));paid.push(r.uid);}catch(e){}}
+   await ref.set({kind:'rj',key:wk,song:s.id,dif:X.d,state:'done',at:Date.now(),by:acc.id,paid,top:L.slice(0,3).map(r=>({uid:r.uid,nick:r.nick,val:r.score}))});
+   if(paid.length)log('환수장단 '+s.title+' '+RJ_DIF[X.d]+' '+wk+' 주간 보상 '+paid.length+'명');}}
  catch(e){console.warn('rjSettle',e);}finally{rjSettle.run=0;}}
 if(/[?&](test|mock)/.test(location.search))window.__RJV=RJV;
-if(/[?&](test|mock)/.test(location.search))window.__RJA={rjSettle,rjLoadSongs};
+if(/[?&](test|mock)/.test(location.search))window.__RJA={rjSettle,rjLoadSongs,rjTD,rjWk,rjRkKey,rjTDTxt,RJV};
 /* ===== 주간 알 뽑기 (상점 · 알) — 주 1회, 코인으로 알 여러 개 ===== */
 const GC_KEYS=['egg_n','egg_yy','egg_dk','egg_zd'];
 const GC_DEF={on:1,c:300,n:5,w:[82,15,2,1],g5:0};

@@ -4366,3 +4366,12 @@ img.a7-baek{background-image:url(i/aura/aura_baek_f.png?a2),url(i/aura/aura_baek
 .jmgegg{display:flex;align-items:center;justify-content:center;gap:6px;color:#8a3d0c;font-weight:700;flex-wrap:wrap}.jmgegg img{width:40px;height:40px;image-rendering:pixelated}.jmgegg small{font-weight:400;color:inherit;opacity:.85}
 .jmnone{display:flex;align-items:center;justify-content:center;font-size:22px;color:#c9d8d5;opacity:.7}
 .jmrep small{text-align:center}
+/* 십이지 수비대 본영: 초소 12곳에 맞게 환수를 조금 작게 */
+.gr-zd .grp{width:min(96px,14cqw);height:min(124px,18cqw)}
+.gr-zd .grp img{width:min(88px,13cqw);height:min(88px,13cqw)}
+.gr-zd .grp .bn{font-size:min(12px,2.4cqw);padding:1px 6px}
+.gr-zd .grp .bn small{font-size:min(11px,2.1cqw)}
+/* 십이지 본영: 배경 그림과 초소 자리를 같은 16:9 영역(아래쪽)에 묶어서 어떤 화면에서도 초소에 서게 */
+.groom.gr-zd{background-color:#c9b6e6;background-size:100% auto;background-position:center bottom}
+.gr-zd .grpets.hasfree{inset:auto 0 0 0;height:auto;aspect-ratio:16/9}
+@media (max-width:640px){.groom.gr-zd{min-height:0;padding-bottom:0;aspect-ratio:auto;height:auto}.gr-zd .grpets.hasfree{position:relative;inset:auto;margin:8px -16px 0}}
