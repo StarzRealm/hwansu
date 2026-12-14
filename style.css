@@ -972,6 +972,7 @@ main.v-pvp{background:url(i/ui2/duel_arena2.webp) center top/cover fixed}
 /* ===== 도감 페이지 (선계 도감관) ===== */
 main.v-dex{background:#0d1422 url(i/dex/dex_bg.webp) center top/cover fixed;max-width:none;color:#f3ead8}
 main.v-dex>*{max-width:1240px;margin-left:auto;margin-right:auto}
+main.v-dex>.dexln{width:100%;min-width:0} /* 계열 칩 줄: 모바일에서 화면 밖으로 늘어나지 않고 줄 안에서 가로로 넘겨요 */
 main.v-dex .dex,main.v-dex .colgrid{width:100%;box-sizing:border-box}
 main.v-dex .muted{color:#c9bfa8!important}
 .dexhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:4px}

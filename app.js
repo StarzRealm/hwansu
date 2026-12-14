@@ -2596,10 +2596,12 @@ async function loadAccount(uid){
  if(!d.exists){S.loginMsg='계정 정보가 없어요. 운영자에게 문의하세요.';acc=null;await HS.signOut();return render();}
  if(d.data().banned){S.loginMsg='정지된 계정이에요. 운영자에게 문의하세요.';acc=null;await HS.signOut();return render();}
  acc=normAcc(d.data());acc.uid=uid;S.loginMsg='';S.kicked=false;if(MODE==='player')vilInit();
+ /* 코인 기록: 서버에서 불러온 코인을 기준으로 잡아요 → 접속하자마자 들어오는 자리 비운 동안의 코인(수련 행운·야행 정산 등)도 '접속 정산'으로 남아요 */
+ S.clU=uid;S.clC=acc.coins;S.clTag='login';
  if(MODE==='player'){tickAll();try{dgSettle();}catch(e){}render();save();
   arenaKey=null;PV.list=null;PV.logs=null;PV.loaded=false;syncArena();
   {const st=attCheck();if(st){save();render();attModal(true);}passLoad();}
-  try{if(typeof giftStart==='function'&&MODE==='player')giftStart();}catch(e){}try{if(typeof gmFeedListen==='function')setTimeout(gmFeedListen,3000);}catch(e){}if(unsubMe)unsubMe();unsubMe=db.doc('accounts/'+uid).onSnapshot(s=>{if(!s.exists||!acc||s.metadata&&s.metadata.hasPendingWrites)return;const r=s.data();if(MODE==='player'&&r.sess&&r.sess!==SESS){if(!S.kicked){S.kicked=true;acc=normAcc(r);acc.uid=uid;vilInit();render();kickModal();}return;}if((r.rev||0)>(acc.rev||0)){if(r.banned){toast('정지된 계정이에요.');return logout();}const before=(acc.mail||[]).length;acc=normAcc(r);acc.uid=uid;vilInit();tickAll();render();if(acc.mail.length>before){SFX.play('egg');toast('우편이 도착했어요! 우편함을 확인해 주세요.');}else toast('계정 정보가 새로 바뀌었어요.');}else if(MODE==='player')mailSnap(r.mail||[]);},()=>{});}
+  try{if(typeof giftStart==='function'&&MODE==='player')giftStart();}catch(e){}try{if(typeof gmFeedListen==='function')setTimeout(gmFeedListen,3000);}catch(e){}if(unsubMe)unsubMe();unsubMe=db.doc('accounts/'+uid).onSnapshot(s=>{if(!s.exists||!acc||s.metadata&&s.metadata.hasPendingWrites)return;const r=s.data();if(MODE==='player'&&r.sess&&r.sess!==SESS){if(!S.kicked){S.kicked=true;acc=normAcc(r);acc.uid=uid;vilInit();render();kickModal();}return;}if((r.rev||0)>(acc.rev||0)){if(r.banned){toast('정지된 계정이에요.');return logout();}const before=(acc.mail||[]).length;acc=normAcc(r);acc.uid=uid;S.clC=acc.coins;vilInit();tickAll();render();if(acc.mail.length>before){SFX.play('egg');toast('우편이 도착했어요! 우편함을 확인해 주세요.');}else toast('계정 정보가 새로 바뀌었어요.');}else if(MODE==='player')mailSnap(r.mail||[]);},()=>{});}
  else{render();if(isAdmin()){AD.loadList();setTimeout(spAuto,2000);setTimeout(()=>{try{rjSettle();}catch(e){}},4000);setTimeout(()=>{try{jpSettle();}catch(e){}},6000);}}
 }
 async function logout(){if(unsubMe){unsubMe();unsubMe=null;}acc=null;AS.tgt=null;AS.list=null;try{await HS.signOut();}catch(e){}render();}
@@ -9419,11 +9421,11 @@ function jmAdmH(){const U=PRV.jmU;return '<div class="card adm"><h2>선계주막
      → 운영자 화면에서 '지금 코인'과 '기록의 마지막 코인'이 다르면 ⚠ 표시 (기록 밖에서 코인이 바뀐 것)
    - 화면 이름(v)은 코인이 바뀐 시점에 보고 있던 화면이에요 (어디서 얻었는지 짐작용) */
 const CL_BIG=1000,CL_MAX=400,CLV={uid:null,day:null,L:null,busy:Promise.resolve()};
-const CL_VN={village:'마을',home:'성장',train:'수련',gear:'장비',bag:'가방',shop:'상점',code:'코드',dex:'도감',pvp:'대전',boss:'월드보스',tower:'구천탑',mail:'우편',dgn:'도깨비 야행',kr:'근두운 질주',lotto:'복권',sj:'삼재여의주',team:'단체전',kb:'깐부대전',gm:'귀문방어전',oc:'원카드',rj:'환수장단',jp:'별구름 너머',yg:'요계원정대',pr:'풍류각',jm:'선계주막',isle:'섬살이',support:'후원',visit:'방문'};
+const CL_VN={village:'마을',home:'성장',train:'수련',gear:'장비',bag:'가방',shop:'상점',code:'코드',dex:'도감',pvp:'대전',boss:'월드보스',tower:'구천탑',mail:'우편',dgn:'도깨비 야행',kr:'근두운 질주',lotto:'복권',sj:'삼재여의주',team:'단체전',kb:'깐부대전',gm:'귀문방어전',oc:'원카드',rj:'환수장단',jp:'별구름 너머',yg:'요계원정대',pr:'풍류각',jm:'선계주막',isle:'섬살이',support:'후원',visit:'방문',login:'접속 정산 (자리 비운 동안)'};
 function clAfterSave(snap){try{if(MODE!=='player'||!snap||!snap.uid||typeof snap.coins!=='number')return;
- if(S.clU!==snap.uid){S.clU=snap.uid;S.clC=snap.coins;return;}
- if(S.clC==null){S.clC=snap.coins;return;}const d=snap.coins-S.clC;if(!d)return;S.clC=snap.coins;
- const e={t:Date.now(),d,c:snap.coins,v:String(snap.seenV||view||'')};CLV.busy=CLV.busy.then(()=>clWrite(snap,e)).catch(()=>{});}catch(x){}}
+ if(S.clU!==snap.uid){S.clU=snap.uid;S.clC=snap.coins;S.clTag=null;return;}
+ if(S.clC==null){S.clC=snap.coins;return;}const d=snap.coins-S.clC;if(!d){S.clTag=null;return;}S.clC=snap.coins;
+ const e={t:Date.now(),d,c:snap.coins,v:S.clTag||String(snap.seenV||view||'')};S.clTag=null;CLV.busy=CLV.busy.then(()=>clWrite(snap,e)).catch(()=>{});}catch(x){}}
 async function clWrite(snap,e){const day=dayKey(e.t),id=snap.uid+'_'+day;
  if(CLV.uid!==snap.uid||CLV.day!==day||!CLV.L){CLV.uid=snap.uid;CLV.day=day;try{const o=await db.doc('coinlog/'+id).get();CLV.L=o.exists&&Array.isArray(o.data().L)?o.data().L:[];}catch(x){CLV.L=[];}}
  CLV.L.push(e);if(CLV.L.length>CL_MAX)CLV.L=CLV.L.slice(-CL_MAX);
