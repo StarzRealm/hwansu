@@ -6953,16 +6953,17 @@ function rjDraw(G,tm){const c=document.getElementById('rjc');if(!c)return;const 
  // 누름 빛
  for(let l=0;l<RJ_N;l++)if(G.down[l]){const lw=LWd(l),lx=LX(l);if(I.beam){const bw=lw*1.05,bh=LW*1.05*4;x.globalAlpha=.85;x.drawImage(I.beam,lx+(lw-bw)/2,JY-bh+LW*1.05*.25,bw,bh);x.globalAlpha=1;}else{const g=x.createLinearGradient(0,JY,0,JY-H*.45);g.addColorStop(0,'rgba(255,240,190,.38)');g.addColorStop(1,'rgba(255,240,190,0)');x.fillStyle=g;x.fillRect(lx+2,JY-H*.45,lw-4,H*.45);}}
  // 노트
- const NI=rjSkNM().map(n=>I[n]),SPT=rjSkSpT(),KC=rjSkKC(),nh=LW*86/464,ahead=(JY+60)/sp;
+ const NMn=rjSkNM(),NI=NMn.map(n=>I[n]),SPT=rjSkSpT(),KC=rjSkKC(),GL=rjSkGlow(),GB=Math.max(8,LW*.32),gw=(c,b)=>{if(!GL)return;x.shadowColor=c;x.shadowBlur=b||GB;},g0=()=>{x.shadowBlur=0;x.shadowColor='transparent';},nh=LW*86/464,ahead=(JY+60)/sp;
  /* 넓은 스페이스 칸: 노트 그림을 늘리지 않고 양 끝은 그대로, 가운데만 이어 붙여요 (3조각) */
  const sl=(im,sx,sy,sw,sh,dx,dy,dw,dh)=>{const c=sw*.18,dc=dh/sh*c;if(dw<=sw*dh/sh*1.02){x.drawImage(im,sx,sy,sw,sh,dx,dy,dw,dh);return;}x.drawImage(im,sx,sy,c,sh,dx,dy,dc,dh);x.drawImage(im,sx+c,sy,sw-2*c,sh,dx+dc,dy,dw-2*dc,dh);x.drawImage(im,sx+sw-c,sy,c,sh,dx+dw-dc,dy,dc,dh);};
  for(let l=0;l<RJ_N;l++){const lw=LWd(l);const L=G.lanes[l];for(let p=G.ptr[l];p<L.length;p++){const n=L[p];if(n.t-tm>ahead)break;if(n.gone)continue;
   const y=JY-(n.t-tm)*sp,lx=LX(l),col=RJ_LC[l];if(l===3&&SPT){try{x.filter='hue-rotate(-55deg) saturate(1.25)';}catch(e){}}
   if(n.len){const y2=JY-(n.t+n.len-tm)*sp,yh=n.hold?JY:y;
-   if(I.hold_b){x.globalAlpha=n.hold?1:.8;const bw=lw*.86,bx=lx+(lw-bw)/2;x.drawImage(I.hold_b,24,0,464,256,bx,y2,bw,Math.max(0,yh-y2));x.globalAlpha=1;}else{x.fillStyle=n.hold?'rgba(130,255,200,.55)':'rgba(130,230,200,.32)';x.fillRect(lx+LW*.2,y2,LW*.6,Math.max(0,yh-y2));}
-   if(I.hold_t)sl(I.hold_t,24,10,464,118,lx,y2-LW*118/464,lw,LW*118/464);
-   const hy=n.hold?JY:y;if(I.hold_h)sl(I.hold_h,24,0,464,118,lx,hy-LW*118/464/2,lw,LW*118/464);else rjNote(x,lx+3,hy,lw-6,Math.max(12,LW*.28),'#b8ffe0');}
-  else if(NI[l])sl(NI[l],24,21,464,86,lx,y-nh/2,lw,nh);else rjNote(x,lx+3,y,lw-6,Math.max(12,LW*.28),col);x.filter='none';}}
+   if(I.hold_b){x.globalAlpha=n.hold?1:.8;const bw=lw*.86,bx=lx+(lw-bw)/2;gw(GL&&GL.hold,GB*.6);/* 몸통은 늘리지 않고 원래 비율로 이어 붙여요 (줄무늬가 찌그러지지 않게 · 꼬리에서부터 이어서 노트와 같이 내려와요) */
+    const bh=I.hold_b.height||256,th=bw*bh/464,hh=Math.max(0,yh-y2);if(hh>0){x.save();x.beginPath();x.rect(bx-GB,y2,bw+GB*2,hh);x.clip();for(let ty=y2;ty<yh;ty+=th)x.drawImage(I.hold_b,24,0,464,bh,bx,ty,bw,th+.5);x.restore();}g0();x.globalAlpha=1;}else{x.fillStyle=n.hold?'rgba(130,255,200,.55)':'rgba(130,230,200,.32)';x.fillRect(lx+LW*.2,y2,LW*.6,Math.max(0,yh-y2));}
+   gw(GL&&GL.hold);for(let k=GL?2:1;k--;){if(I.hold_t)sl(I.hold_t,24,10,464,118,lx,y2-LW*118/464,lw,LW*118/464);}
+   const hy=n.hold?JY:y;for(let k=GL?2:1;k--;){if(I.hold_h)sl(I.hold_h,24,0,464,118,lx,hy-LW*118/464/2,lw,LW*118/464);}g0();if(!I.hold_h) rjNote(x,lx+3,hy,lw-6,Math.max(12,LW*.28),'#b8ffe0');}
+  else if(NI[l]){gw(GL&&GL[NMn[l]]);for(let k=GL?2:1;k--;)sl(NI[l],24,21,464,86,lx,y-nh/2,lw,nh);g0();}else rjNote(x,lx+3,y,lw-6,Math.max(12,LW*.28),col);x.filter='none';}}
  // 키 글자 (패드 위)
  x.font='800 '+Math.round(LW*.26)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';for(let l=0;l<RJ_N;l++){x.fillStyle=G.down[l]?'#ffd36e':KC;if(l===3){x.save();x.font='800 '+Math.round(LW*.19)+'px sans-serif';}x.fillText(RJ_KL[l],LX(l)+LWd(l)/2,padY);if(l===3)x.restore();}
  // 타격 이펙트
@@ -7040,13 +7041,16 @@ const RJ_SK_PARTS=['gear7','note_w','note_b','note_g','hold_h','hold_b','hold_t'
 const RJ_SK={
  base:{n:'기본 · 단청',p:'',d:'환수장단 기본 기어'},
  /* nm: 줄마다 쓸 노트 그림 (칸 색과 겹치지 않게) · spT: 스페이스 노트를 분홍빛으로 바꿀지 */
- xmas:{n:'성탄',p:'xmas_',d:'눈꽃 노트 · 캔디케인 롱노트 · 금빛 눈송이 · 눈 내리는 성탄 마을',ready:1,nm:['note_b','note_w','note_g','note_w','note_g','note_w','note_b'],spT:0},
- snow:{n:'눈 내리는 밤',p:'snow_',kc:'rgba(20,32,80,.85)',d:'하늘빛 얼음 노트 · 별빛 롱노트 · 눈꽃 은하수 · 눈 내리는 별밤',ready:1}
+ xmas:{n:'성탄',p:'xmas_',d:'눈꽃 노트 · 캔디케인 롱노트 · 금빛 눈송이 · 눈 내리는 성탄 마을',ready:1,nm:['note_b','note_w','note_g','note_w','note_g','note_w','note_b'],spT:0,
+  gl:{note_w:'#ffffff',note_b:'#4dffa0',note_g:'#ffd36e',hold:'#ff5c74'}},
+ snow:{n:'눈 내리는 밤',p:'snow_',kc:'rgba(20,32,80,.85)',gl:{note_w:'#ffffff',note_b:'#6fd6ff',note_g:'#ffe680',hold:'#9fdcff'},d:'하늘빛 얼음 노트 · 별빛 롱노트 · 눈꽃 은하수 · 눈 내리는 별밤',ready:1}
 };
 const rjSkC=k=>Object.assign({c:50,ke:'',kn:0,from:'',to:'',on:1},((rjCfg().sk||{})[k])||{});
 const RJ_NM0=['note_w','note_b','note_g','note_g','note_g','note_b','note_w'];
 const rjSkNM=()=>RJ_SK[rjSkCur()].nm||RJ_NM0,rjSkSpT=()=>RJ_SK[rjSkCur()].spT!==0;
 const rjSkKC=()=>RJ_SK[rjSkCur()].kc||'rgba(255,255,255,.7)';/* 패드 위 키 글자 색 */
+/* 노트 네온 글로우 색 (스킨마다 · 기본 스킨은 없음) */
+const rjSkGlow=()=>RJ_SK[rjSkCur()].gl||null;
 const rjSkOwn=k=>k==='base'||(rjAcc().skins||[]).includes(k);
 const rjSkCur=()=>{const k=rjAcc().skin||'base';return RJ_SK[k]&&rjSkOwn(k)?k:'base';};
 function rjSkSale(k){const S=RJ_SK[k],c=rjSkC(k);if(!S||!S.p||!S.ready||!(rjCfg().skOn)||!c.on)return false;const d=dayKey(now());return (!c.from||d>=c.from)&&(!c.to||d<=c.to);}
