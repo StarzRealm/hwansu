@@ -717,7 +717,9 @@ const powerOf=s=>Math.round(s.hp*.25+s.atk*1.6+s.def*1.2+(s.eva+s.pen+s.crit)*1.
 function cp(p){return powerOf(statsOf(p));}
 const critP=c=>Math.min(.5,.05+c/(c+200)),evaP=(e,pen)=>Math.min(.4,Math.max(0,e-pen)/(e+200)),penP=p=>Math.min(.35,p/(p+300));
 const ADV={wood:'earth',earth:'water',water:'fire',fire:'metal',metal:'wood',yin:'yang',yang:'yin'};
-function isAdv(a,d){const A=String(a||'').split('|'),D=String(d||'').split('|');return A.some(x=>D.some(y=>ADV[x]===y));}
+/* 천→지→인→천: 구천탑 안에서만 켜져요 (towerSim이 잠깐 ADV_X를 걸어요) */
+const ADV_SJ={cheon:'ji',ji:'in',in:'cheon'};let ADV_X=null;
+function isAdv(a,d){const A=String(a||'').split('|'),D=String(d||'').split('|');return A.some(x=>D.some(y=>ADV[x]===y||(ADV_X&&ADV_X[x]===y)));}
 // 공격 1회: ATK²/(ATK+DEF) · ±30% · 치명 ×1.6 · 상성 ×1.2
 // 신물·신기 고유 효과: dv 문자열에 장착 부위(w 주작·a 현무·s 청룡·n 백호)
 //  w 치명 ×1.8 · s 상성 ×1.3 · a 받은 피해 10% 반사 · n 회피하면 50% 반격 → back(공격자가 받는 피해)
@@ -2021,9 +2023,11 @@ function simBattle(A,D,seed){const R=seeded(seed),sa=snapStats(A),sd=snapStats(D
  const win=hd<=0?true:ha<=0?false:(ha/sa.hp)>(hd/sd.hp);
  return{log,win,hpA:sa.hp,hpD:sd.hp};}
 /* 개인전 연전: 1번끼리 싸우고, 이긴 환수가 남은 체력 그대로 상대 다음 환수와 싸워요 (회복 없음) */
-function simChain(AL,DL,seed){const R=seeded(seed),SA=AL.map(snapStats),SD=DL.map(snapStats),ha=SA.map(x=>x.hp),hd=SD.map(x=>x.hp),seg=[];let ia=0,id=0;
+/* bf: 시련의탑 유물 버프 (없으면 예전 그대로 · 결투장 등은 안 넘겨요) */
+function simChain(AL,DL,seed,bf){const R=seeded(seed),SA=AL.map(snapStats),SD=DL.map(snapStats),ha=SA.map(x=>x.hp),hd=SD.map(x=>x.hp),seg=[];let ia=0,id=0;
  while(ia<SA.length&&id<SD.length&&seg.length<6){const a0=ha[ia],d0=hd[id],log=[];let x=a0,y=d0,turn=0;
-  while(x>0&&y>0&&turn<40){const aT=turn%2===0,r=hitCalc(aT?SA[ia]:SD[id],aT?SD[id]:SA[ia],R);if(aT){y=Math.max(0,y-r.dmg);if(r.back)x=Math.max(0,x-r.back);}else{x=Math.max(0,x-r.dmg);if(r.back)y=Math.max(0,y-r.back);}log.push([aT?0:1,r.dmg,r.crit,r.miss,r.adv,x,y,r.back||0]);turn++;}
+  let fst=true;while(x>0&&y>0&&turn<40){const aT=turn%2===0;let mu;if(bf){mu=1;if(aT){mu*=1+bf.atk;if(fst&&bf.first)mu*=1+bf.first;fst=false;if(bf.elem&&isAdv(SA[ia].el,SD[id].el))mu*=1+bf.elem;}else mu*=Math.max(.3,1+bf.taken);}
+   const r=hitCalc(aT?SA[ia]:SD[id],aT?SD[id]:SA[ia],R,mu);if(aT){y=Math.max(0,y-r.dmg);if(r.back)x=Math.max(0,x-r.back);if(bf&&bf.drain&&r.dmg)x=Math.min(SA[ia].hp,x+Math.round(r.dmg*bf.drain));}else{x=Math.max(0,x-r.dmg);if(r.back)y=Math.max(0,y-r.back);}log.push([aT?0:1,r.dmg,r.crit,r.miss,r.adv,x,y,r.back||0]);turn++;}
   let ko;if(y<=0)ko='d';else if(x<=0)ko='a';else ko=(x/SA[ia].hp)>(y/SD[id].hp)?'d':'a';
   ha[ia]=ko==='a'?0:x;hd[id]=ko==='d'?0:y;seg.push({ia,id,a0,d0,log,ko});if(ko==='a')ia++;else id++;}
  return{seg,win:id>=SD.length,hpA:SA.map(x=>x.hp),hpD:SD.map(x=>x.hp)};}
@@ -2633,8 +2637,22 @@ const TW_MON2={2:['m02d','쇳물 도깨비',49,'쇳물 끼얹기','ball','fire|m
  8:['m08d','삼족 화조',83,'태양 깃','beam','yang|fire'],10:['m10c','쌍검 천장',72,'쌍검 천벌','slash','yang|metal']};
 const TW_BOSS2={30:['b30x','쌍두 이무기',35,'쌍두 물기둥','wave','water|wood'],60:['b60x','용광 불가사리',147,'쇳물 삼키기','bite','metal|fire'],100:['b100x','혼원 천마',119,'혼원귀일','vortex','yin|yang']};
 function twDual(sea){return (sea||twSeason())>=TW_DUAL_FROM;}
+// 천지인 시즌 (2027-01~): 51층(운영자 설정)부터 몬스터가 천·지·인 중 하나를 더 가져요 · 구천탑 안에서만 천→지→인→천 상성
+const TW_SJ_FROM='2027-01',TW_SJ=['cheon','ji','in'];
+function twSjOn(sea){return (sea||twSeason())>=TW_SJ_FROM;}
+/* 구천탑 (어려움): 천지인 시즌부터 · 100층을 한 번이라도 정복한 유저(acc.tw100)는 다음 시즌부터 어려움만, 아니면 일반만 (시즌 시작 때 정해져 그 시즌 동안 고정) */
+function twHard(sea){sea=sea||twSeason();const t=acc&&acc.tower;return twSjOn(sea)&&!!(t&&t.season===sea&&t.hard);}
+function twDfN(h){return h?'구천탑 (어려움)':'구천탑';}
+// 천지인 결계: TW_SJK.from층부터 몬스터의 천·지·인을 이기는 환수(천→지→인→천)가 아니면 주는 피해 ×TW_SJK.k (운영자: cfg.twsj)
+function twSjK(){const c=cfg&&cfg.twsj||{};return{el:c.el>0?+c.el:51,from:c.from>0?+c.from:81,k:c.k>0?+c.k:.5,up:c.up>=0&&c.up!==''&&c.up!=null?+c.up:.4};}
+// 정상부 가파르게: 결계 층(81~)부터 90층까지 능력치가 최대 +up 만큼 점점 올라가고 99층까지 유지 · 100층은 기본 배율
+function twSjRamp(f,sea){if(!twHard(sea)||f>=100)return 1;const K=twSjK();if(f<K.from)return 1;return 1+K.up*Math.min(1,(f-K.from+1)/(90-K.from+1));}
+function twSjCut(A,D){if(!D||!D.lv||!twHard())return 1;const K=twSjK();if(D.lv<K.from)return 1;const sj=String(D.el).split('|').find(x=>TW_SJ.includes(x));if(!sj)return 1;return String(A.el||'').split('|').some(x=>ADV_SJ[x]===sj)?1:K.k;}
+function twSjNote(D){if(!twHard()||!D)return '';const sj=String(D.el).split('|').find(x=>TW_SJ.includes(x));if(!sj)return '';const ctr=Object.keys(ADV_SJ).find(k=>ADV_SJ[k]===sj),K=twSjK(),on=D.lv>=K.from;
+ return '<div class="twsjn'+(on?' on':'')+'">'+(on?'🛡 천지인 결계 · <b>'+ELK[ctr]+'</b> 속성 환수만 제 힘을 내요 (다른 환수는 피해 ×'+K.k+')':'☯ '+ELK[sj]+'의 기운 · <b>'+ELK[ctr]+'</b> 속성 환수가 상성 유리 (천→지→인→천)')+'</div>';}
+function twSjEl(f,sea){return TW_SJ[twHash(f*17+Number(String(sea).replace('-',''))*3+5)%3];}
 // 시즌 난이도 배율 (운영자 사이트에서 수정 · 비워 두면 2026-12 시즌부터 2배, 이중속성 시즌 1.5배)
-function twMul(sea){sea=sea||twSeason();const m=cfg&&cfg.twm&&cfg.twm[sea];return m>0?+m:sea>='2026-12'?2:twDual(sea)?1.5:1;}
+function twMul(sea,h){sea=sea||twSeason();if(h==null)h=twHard(sea);if(h){const mh=cfg&&cfg.twmh&&cfg.twmh[sea];return mh>0?+mh:3.45;}const m=cfg&&cfg.twm&&cfg.twm[sea];return m>0?+m:sea>='2026-12'?2:twDual(sea)?1.5:1;}
 function twBg(f){const z=twZone(f);return z===10&&twDual()?'tw_bg10x':'tw_bg'+String(z).padStart(2,'0');}
 function twPal(el){if(!String(el).includes('|'))return el==='neutral'?'neutral':el;if(!PAL[el]){const [a,b]=el.split('|').map(x=>PAL[x]||PAL.fire);PAL[el]=[a[0],b[1],a[2],b[3]];}return el;}
 const TW_SHADOW=[7,13,21,27,33,36,46,51,58,61,66,70,75,87,92,96,107,112,115,123,129,136,143,150,153];
@@ -2648,15 +2666,15 @@ function twPrevSeason(){const [y,m]=twSeason().split('-').map(Number);return m==
 // r1: v254 초기화 · r2: v255 회수 · r3: v259 난이도 2배 + 전체 재초기화 (이번 등반 보상까지 모두 회수)
 const TW_RV='2026-12r3',TW_RV_SEA='2026-12',TW_RV_OK=['2026-12r3'];
 const twRvOk=r=>!r||r.season!==TW_RV_SEA||TW_RV_OK.includes(r.rv);
-function twClawSum(best,from){const S={c:0,it:{},g:[],title:null};for(let f=Math.max(1,from||1);f<=best;f++){const r=twReward(f);S.c+=r.c;Object.entries(r.it).forEach(([k,n])=>S.it[k]=(S.it[k]||0)+n);if(r.g!=null)S.g.push(r.g);if(r.title)S.title=r.title;}return S;}
+function twClawSum(best,from,h){const S={c:0,it:{},g:[],title:null};for(let f=Math.max(1,from||1);f<=best;f++){const r=twReward(f,!!h);S.c+=r.c;Object.entries(r.it).forEach(([k,n])=>S.it[k]=(S.it[k]||0)+n);if(r.g!=null)for(let i=0;i<(r.gn||1);i++)S.g.push(r.g);if(r.title)S.title=r.title;}return S;}
 // 회수(누적): 이미 쓴 것도 회수 → 모자라면 마이너스 · 장비는 이번 달에 받은, 강화·장착 안 한 것만
 function twClaw(t,best){if(!(best>0))return;const S=twClawSum(best),C=t.claw&&!t.claw.seen?t.claw:{best:0,c:0,it:{},g:0,seen:0};
  acc.coins=(acc.coins||0)-S.c;C.c+=S.c;C.best=Math.max(C.best||0,best);C.fl=(C.fl||[]).concat([best]);
  Object.entries(S.it).forEach(([k,n])=>{acc.inv[k]=(acc.inv[k]||0)-n;C.it[k]=(C.it[k]||0)+n;});
  const t0=Date.parse(TW_RV_SEA+'-01T06:00:00+09:00');S.g.forEach(g=>{const i=(acc.gear||[]).findIndex(e=>e.g===g&&!(e.p>0)&&+String(e.u).slice(1,14)>=t0&&equippedBy(e.u)==null);if(i>=0){acc.gear.splice(i,1);C.g++;}});
  t.claw=C;setTimeout(()=>{try{commit();}catch(e){}},0);}
-function twFresh(s){return{season:s,best:0,bestT:0,bestNo:null,run:null,rv:TW_RV};}
-function twState(){const s=twSeason();if(!acc.tower||acc.tower.season!==s){acc.tower=twFresh(s);return acc.tower;}
+function twFresh(s){return{season:s,best:0,bestT:0,bestNo:null,run:null,rv:TW_RV,hard:twSjOn(s)&&acc&&acc.tw100?1:0};}
+function twState(){const s=twSeason();if(twSjOn()&&acc.tower&&acc.tower.run&&acc.tower.run.choice){acc.tower.run.choice=null;acc.tower.run.bless=0;}if(acc.tower&&acc.tower.best>=TW_TOP&&!acc.tw100)acc.tw100=acc.tower.season;if(!acc.tower||acc.tower.season!==s){acc.tower=twFresh(s);return acc.tower;}
  if(s===TW_RV_SEA&&acc.tower.rv!==TW_RV){const o=acc.tower,nt=twFresh(s);
   // 지금 진행 중인 등반(마지막 초기화 이후)의 보상 회수 · v254 초기화만 되고 원래 기록 회수가 안 된 유저는 서버 옛 기록도 확인
   if(o.rv==='2026-12r1'&&!o.claw)nt.clawDoc=1;if(o.clawX)nt.clawX=o.clawX;acc.tower=nt;twClaw(nt,o.best||0);}
@@ -2665,7 +2683,7 @@ function twState(){const s=twSeason();if(!acc.tower||acc.tower.season!==s){acc.t
 async function twClawRemote(){const t=twState();if(!t.clawDoc||!db||MODE!=='player')return;try{const o=await db.doc('tower/'+acc.uid).get(),d=o.exists?o.data():null;delete t.clawDoc;if(d&&d.season===TW_RV_SEA&&!d.rv&&d.best>0)twClaw(t,d.best);commit();}catch(e){}}
 // 구천탑 몬스터: 1층 체력 114·공격 34·방어 21·확률 12 → 100층 9412·2206·1323·72 (구역 n = 3+n단계 기준) · 수문장 체력 ×1.6 공격 ×1.2
 const TW_A={hp:[114,9412],atk:[34,2206],def:[21,1323]};
-function twMonStat(f,boss,mu0){const t=(f-1)/99,r={},mu=mu0||twMul();for(const k in TW_A){const [a,b]=TW_A[k];r[k]=Math.round(a*Math.pow(b/a,t)*mu);}const rr=Math.round(12+60*t);r.eva=rr;r.pen=rr;r.crit=rr;if(boss){r.hp=Math.round(r.hp*1.6);r.atk=Math.round(r.atk*1.2);}return r;}
+function twMonStat(f,boss,mu0){const t=(f-1)/99,r={},mu=(mu0||twMul())*twSjRamp(f);for(const k in TW_A){const [a,b]=TW_A[k];r[k]=Math.round(a*Math.pow(b/a,t)*mu);}const rr=Math.round(12+60*t);r.eva=rr;r.pen=rr;r.crit=rr;if(boss){r.hp=Math.round(r.hp*1.6);r.atk=Math.round(r.atk*1.2);}return r;}
 function twRec(f){return powerOf(twMonStat(f,f%10===0));}
 function twZone(f){return Math.min(10,Math.ceil(f/10));}
 function twHash(n){let x=(n*2654435761)>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;x^=x>>>13;return x>>>0;}
@@ -2675,16 +2693,21 @@ function twMon(f){const z=twZone(f),Z=TW_ZONES[z],boss=f%10===0,sea=twSeason();l
  else{const L=twDual(sea)&&TW_MON2[z]?TW_MON[z].concat([TW_MON2[z]]):TW_MON[z];d=L[(f-1)%L.length];}
  if(d[5]&&!(boss&&f===90))el=d[5];
  if(el==='rand')el=f===100?'yin':TW_RANDEL[(z===10?f:twHash(f*7+3))%7];
+ if(twHard(sea)&&f>=twSjK().el)el=el+'|'+twSjEl(f,sea);
  let fb=d[2];if(z===9&&!boss)fb=TW_SHADOW[twHash(f*13+Number(sea.replace('-','')))%TW_SHADOW.length];
  const name=z===9&&!boss?'그림자 '+NAMES[fb]:d[1];
  return{boss:true,tw:1,big:boss,key:d[0],name,img:twImg(d[0],img(fb)),fb:!TW_ART[d[0]],el,cp:twRec(f),lv:f,bs:twMonStat(f,boss),tag:boss?(f===100?'최종 보스':f+'층 수문장'):f+'층',sub:'구천탑 · '+Z.n,skill:{n:d[3],fx:d[4],pal:twPal(el)}};}
 function twStat(D){return snapStats(D);}
 const TW_MAX={atk:.4,taken:-.25,drain:.15};
-function twBuff(run){const b={atk:0,taken:0,drain:0,first:0,elem:0,tdef:0,tpen:0};(run.picks||[]).forEach(k=>{const e=TWC[k];if(e&&e.bf)Object.entries(e.bf).forEach(([x,v])=>{if(x==='taken'){if(v<0)b.tdef+=v;else b.tpen+=v;}else b[x]+=v;});});
- b.atk=Math.min(TW_MAX.atk,b.atk);b.tdef=Math.max(TW_MAX.taken,b.tdef);b.taken=b.tdef+b.tpen;b.drain=Math.min(TW_MAX.drain,b.drain);b.first=b.first?1:0;b.elem=b.elem?1:0;return b;}
-function towerSim(A,ha0,D,bf,seed,hd0){const R=seeded(seed),sa=snapStats(A),sd=twStat(D);let ha=Math.max(1,Math.min(sa.hp,ha0)),hd=hd0!=null?Math.max(1,Math.min(sd.hp,hd0)):sd.hp,hdS=hd,turn=0,first=true;const log=[];
+/* 2026-12-15: 카드(로그라이크) 대신 탑 유물이 버프를 줘요 */
+function twBuff(run){return twSjOn()?twRelBf():twBuffCards(run);}
+function twBuffCards(run){const b={atk:0,taken:0,drain:0,first:0,elem:0,tdef:0,tpen:0};(run.picks||[]).forEach(k=>{const e=TWC[k];if(e&&e.bf)Object.entries(e.bf).forEach(([x,v])=>{if(x==='taken'){if(v<0)b.tdef+=v;else b.tpen+=v;}else b[x]+=v;});});
+ b.atk=Math.min(TW_MAX.atk,b.atk);b.tdef=Math.max(TW_MAX.taken,b.tdef);b.taken=b.tdef+b.tpen;b.drain=Math.min(TW_MAX.drain,b.drain);b.first=b.first?.5:0;b.elem=b.elem?.15:0;return b;}
+function twAdv(a,d){ADV_X=ADV_SJ;try{return isAdv(a,d);}finally{ADV_X=null;}}
+function towerSim(A,ha0,D,bf,seed,hd0){ADV_X=ADV_SJ;try{return towerSim0(A,ha0,D,bf,seed,hd0);}finally{ADV_X=null;}}
+function towerSim0(A,ha0,D,bf,seed,hd0){const R=seeded(seed),sa=snapStats(A),sd=twStat(D),cut=twSjCut(sa,D);let ha=Math.max(1,Math.min(sa.hp,ha0)),hd=hd0!=null?Math.max(1,Math.min(sd.hp,hd0)):sd.hp,hdS=hd,turn=0,first=true;const log=[];
  while(ha>0&&hd>0&&turn<200){const aT=turn%2===0;let m=1;
-  if(aT){m*=1+bf.atk;if(first&&bf.first)m*=1.5;first=false;if(bf.elem&&isAdv(sa.el,sd.el))m*=1.15;}else m*=Math.max(.3,1+bf.taken);
+  if(aT){m*=(1+bf.atk)*cut;if(first&&bf.first)m*=1+bf.first;first=false;if(bf.elem&&isAdv(sa.el,sd.el))m*=1+bf.elem;}else m*=Math.max(.3,1+bf.taken);
   const r=hitCalc(aT?sa:sd,aT?sd:sa,R,m);
   if(aT){hd=Math.max(0,hd-r.dmg);if(bf.drain&&r.dmg)ha=Math.min(sa.hp,ha+Math.round(r.dmg*bf.drain));}else{ha=Math.max(0,ha-r.dmg);if(r.back)hd=Math.max(0,hd-r.back);}
   log.push([aT?0:1,r.dmg,r.crit,r.miss,r.adv,ha,hd,r.back||0]);turn++;}
@@ -2732,46 +2755,58 @@ function twPick(k,run0){const t=run0?null:twState(),run=run0||t.run;if(!run||!ru
  if(k==='bet'){if(rnd()<.5){acc.coins+=4;msg='도깨비 내기 승리! 환수코인 +4';SFX.play('coins');}else{if(last!=null&&!run.down.includes(last))run.hp[last]=Math.max(.01,(run.hp[last]==null?1:run.hp[last])-.25);msg='도깨비 내기 패배… 체력 -25%';SFX.play('sad');}}
  else SFX.play(e.r>=2?'fanfare':'magic');
  if(e.bf)run.picks.push(k);if(run.bless>0){run.bless--;run.choice=run.bless>0?twRoll(1,run,true):null;if(run.choice&&!run.choice.length)run.choice=null;}else run.choice=null;toast(msg);commit();}
-function twReward(f){const r={c:0,it:{},g:null,title:null};
+const TW_KISET=n=>({ki_fire:n,ki_water:n,ki_wood:n,ki_earth:n,ki_metal:n,ki_yy:n});
+// 구천탑 (어려움) 첫 돌파 보상: [코인, 아이템, 장비등급, 장비개수]
+const TW_RWH={5:[0,{sec_t180:1}],15:[0,{sus_s:10}],25:[0,TW_KISET(10)],35:[0,{sec_active:3}],45:[0,{sus_m:5}],55:[0,{sec_bless:3}],65:[0,{sec_t480:1}],75:[0,TW_KISET(30)],85:[0,{sus_s:20}],95:[0,{sec_active:5}],
+ 10:[30,{sec_t60:3}],20:[30,{},2],30:[40,{sec_t180:3}],40:[40,{},2,2],50:[60,{sec_t300:3,sus_l:3}],60:[60,{},3],70:[80,{sec_t480:3,sec_protect:1}],80:[100,{},4],90:[120,{egg_dk:1}],100:[200,{egg_zd:1}]};
+const TW_TTL_H='천지인을 꿰뚫은 자';
+function twReward(f,h){if(h==null)h=twHard();if(h){const r={c:0,it:{},g:null,gn:0,title:null},B=TW_RWH[f];if(B){r.c=B[0];r.it=Object.assign({},B[1]);if(B[2]!=null){r.g=B[2];r.gn=B[3]||1;}if(f===100)r.title=TW_TTL_H;}else r.c=f<=30?3:f<=60?5:f<=90?7:10;return r;}
+ const r={c:0,it:{},g:null,title:null};
  if(f%10===0){const B={10:[15,{sec_t60:1}],20:[15,{},1],30:[20,{sec_t180:1}],40:[20,{sec_bless:1},2],50:[30,{sec_t300:1,sus_l:1}],60:[30,{},3],70:[40,{sec_t480:1,sec_protect:1}],80:[50,{},4],90:[60,{egg_n:1}],100:[100,{egg_yy:1}]}[f];
   r.c=B[0];r.it=Object.assign({},B[1]);if(B[2]!=null)r.g=B[2];if(f===100)r.title='천마를 벤 자';}
  else if(f%5===0){const el=TW_ZONES[twZone(f)].el,ki=EL.includes(el)?'ki_'+el:'ki_yy';const L=[{tal_time:1},{sus_s:2},{[ki]:5},{sec_aff:1},{sus_m:1},{sec_bless:1}];r.it=L[((f/5-1)/2)%L.length];}
  else r.c=f<=30?2:f<=60?3:f<=90?4:6;
  return r;}
-function twRewardTxt(r){const a=[];if(r.c)a.push('환수코인 '+r.c);Object.entries(r.it).forEach(([k,n])=>a.push(ITEMS[k].n+(n>1?' ×'+n:'')));if(r.g!=null)a.push(GN[r.g]+' 장비');if(r.title)a.push('칭호 「'+r.title+'」');return a.join(', ');}
-function twGive(r){acc.coins+=r.c;Object.entries(r.it).forEach(([k,n])=>{acc.inv[k]=(acc.inv[k]||0)+n;});if(r.g!=null)acc.gear.push({u:'g'+Date.now()+Math.floor(rnd()*1e6),t:['w','a','s'][Math.floor(rnd()*3)],g:r.g,p:0,aff:'fire'});if(r.title){acc.titles=acc.titles||[];if(!acc.titles.includes(r.title))acc.titles.push(r.title);}}
+function twRewardTxt(r){const a=[];if(r.c)a.push('환수코인 '+r.c);Object.entries(r.it).forEach(([k,n])=>a.push(ITEMS[k].n+(n>1?' ×'+n:'')));if(r.g!=null)a.push(GN[r.g]+' 장비'+(r.gn>1?' ×'+r.gn:''));if(r.title)a.push('칭호 「'+r.title+'」');return a.join(', ');}
+function twGive(r){acc.coins+=r.c;Object.entries(r.it).forEach(([k,n])=>{acc.inv[k]=(acc.inv[k]||0)+n;});if(r.g!=null)for(let i=0;i<(r.gn||1);i++)acc.gear.push({u:'g'+Date.now()+i+Math.floor(rnd()*1e6),t:['w','a','s'][Math.floor(rnd()*3)],g:r.g,p:0,aff:'fire'});if(r.title){acc.titles=acc.titles||[];if(!acc.titles.includes(r.title))acc.titles.push(r.title);}}
 const TV={tab:'climb',rank:null,prev:null,loaded:false,busy:false};
 function twTickets(){const d=dayKey(now());if(!acc.twTk){const ad=accDaily();acc.twTk={n:Math.max(0,TW_CAP-(ad.tw||0)+(ad.twx||0)),d};}const k=acc.twTk;if(k.d!==d){const days=Math.max(0,Math.round((Date.parse(d)-Date.parse(k.d))/864e5));if(k.n<TW_CAP)k.n=Math.min(TW_CAP,k.n+days);k.d=d;}
  return{used:0,max:k.n,left:k.n};}
 function twStart(){const t=twState();if(t.run)return;if(t.best>=TW_TOP)return toast('이번 시즌 구천탑을 정복했어요!');const k=twTickets();if(k.left<=0)return toast('남은 도전 기회가 없어요. 매일 오전 6시에 1회씩 충전돼요 (최대 '+TW_CAP+'회).');
  if(!fpArr().some(q=>q&&q.sick==null))return toast('출전할 수 있는 환수가 없어요.');
  acc.twTk.n--;t.run={hp:{},down:[],picks:[],choice:null,last:null,n:0,bless:twBlessN(t.best)};if(t.run.bless)t.run.choice=twRoll(1,t.run,true);SFX.play('mystic');toast('구천탑 등반 시작! '+(t.best+1)+'층으로 올라가요.'+(t.run.bless?' 출발 축복 '+t.run.bless+'개를 골라요.':''));commit();}
-function twBlessN(best){return Math.min(3,Math.floor(best/20));}
+function twBlessN(best){return twSjOn()?0:Math.min(3,Math.floor(best/20));}
+/* 층 회복 (카드 대신): 5층마다 살아 있는 환수 전원 30%, 10층(수문장)마다 50% · 선계 영약 등 회복량 유물로 증가 · 매 층 싸운 환수 +유물 */
+const TW_HEAL5=.3,TW_HEAL10=.5;
+function twHeal(run,key,f,bf){bf=bf||twRelBf();const up=(k,v)=>{if(run.down.includes(k))return;run.hp[k]=Math.min(1,(run.hp[k]==null?1:run.hp[k])+v);};if(bf.heal&&key!=null)up(key,bf.heal);
+ if(f%5===0&&f<TW_TOP){const v=(f%10===0?TW_HEAL10:TW_HEAL5)*(1+(bf.hmul||0));fpArr().forEach((q,i)=>{if(q)up(petKey(q,i),v);});run.healN=f;}}
 function twRetreat(){const t=twState();if(!t.run)return;confirmBox('등반 끝내기','지금 등반을 끝낼까요? 다음 도전은 기회 1회를 써서 모든 환수가 체력이 가득 찬 상태로 '+(t.best+1)+'층부터 시작해요.',()=>{t.run=null;SFX.play('wake');commit();});}
 function twTicketUse(){const k=twTickets();if(k.left>0)return toast('아직 도전 기회가 남아 있어요.');if(!take('sec_tower'))return;acc.twTk.n++;SFX.play('magic');toast('구천탑 도전 기회 +1');commit();}
-async function twSync(){if(!db||!acc||MODE!=='player')return false;const t=twState();if(!t.best)return false;try{try{const o=await db.doc('tower/'+acc.uid).get();const od=o.exists?o.data():null;if(od&&od.season&&od.season!==t.season&&od.best>0)await db.doc('towerhist/'+od.season+'_'+acc.uid).set(od);}catch(e){}await db.doc('tower/'+acc.uid).set({uid:acc.uid,id:acc.id||'',nick:acc.nick||acc.id||'',season:t.season,rv:TW_RV,best:t.best,t:t.bestT||Date.now(),no:t.bestNo==null?null:t.bestNo,gm:1,title:acc.title||null});TV.err=null;return true;}catch(e){TV.err=(e&&(e.code||e.message))||'error';console.warn('twSync',e);return false;}}
+async function twSync(){if(!db||!acc||MODE!=='player')return false;const t=twState();if(!t.best)return false;try{try{const o=await db.doc('tower/'+acc.uid).get();const od=o.exists?o.data():null;if(od&&od.season&&od.season!==t.season&&od.best>0)await db.doc('towerhist/'+od.season+'_'+acc.uid).set(od);}catch(e){}await db.doc('tower/'+acc.uid).set({uid:acc.uid,id:acc.id||'',nick:acc.nick||acc.id||'',season:t.season,rv:TW_RV,hard:t.hard?1:0,best:t.best,t:t.bestT||Date.now(),no:t.bestNo==null?null:t.bestNo,gm:1,title:acc.title||null});TV.err=null;return true;}catch(e){TV.err=(e&&(e.code||e.message))||'error';console.warn('twSync',e);return false;}}
 async function twFight(i){if(TV.busy)return;const t=twState(),run=t.run,q=fpArr()[i];if(!run)return toast('먼저 도전을 시작해 주세요.');if(run.choice)return toast('먼저 보상을 하나 골라 주세요.');if(!q)return;
  const key=petKey(q,i);if(run.down.includes(key))return toast('쓰러진 환수는 이번 등반에서 나갈 수 없어요.');if(runFull(run,key))return toast('이번 등반에는 최대 '+fpCap()+'마리까지 나갈 수 있어요. 이미 나간 환수로 계속해 주세요.');if(q.sick!=null)return toast('아픈 환수는 나갈 수 없어요.');
  const f=t.best+1;if(f>TW_TOP)return;TV.busy=true;
- try{const A=rlSnap(q,'tower'),D=twMon(f),bf=twBuff(run),frac=twHp(run,q,i),ha0=Math.max(1,Math.round(bStat(A).hp*frac));
+ try{const A=twSnap(q),D=twMon(f),bf=twBuff(run),frac=twHp(run,q,i),ha0=Math.max(1,Math.round(bStat(A).hp*frac));
   const mh=run.mhp&&run.mhp.k===f?run.mhp.hp:null,res=towerSim(A,ha0,D,bf,Math.floor(rnd()*4294967296),mh);run.last=key;run.n++;
   let rw=null,ended=false;run.mhp=res.win?null:{k:f,hp:res.hd};
-  if(res.win){run.hp[key]=res.ha/res.hpA;t.best=f;t.bestT=Date.now();t.bestNo=q.no;rw=twReward(f);twGive(rw);if(f<TW_TOP&&f%5===0)run.choice=twRoll(f,run);else run.choice=null;}
+  if(res.win){run.hp[key]=res.ha/res.hpA;t.best=f;if(f>=TW_TOP&&!acc.tw100)acc.tw100=t.season;t.bestT=Date.now();t.bestNo=q.no;rw=twReward(f);if(bf.coin)rw.c+=bf.coin;twGive(rw);if(twSjOn()){run.choice=null;twHeal(run,key,f,bf);}else if(f<TW_TOP&&f%5===0)run.choice=twRoll(f,run);else run.choice=null;}
   else{run.hp[key]=0;run.down.push(key);}
   if(!twUsable(run).length||t.best>=TW_TOP){if(!(res.win&&run.choice)){t.run=null;ended=true;}}
   await save();if(res.win)twSync();
-  const bz=twBg(f);battleAnim({kind:'tower',t:Date.now(),a:{nick:acc.nick||acc.id,pet:A},d:{nick:'',pet:D},hpA:res.hpA,hpA0:res.hpA0,hpD:res.hpD,hpD0:res.hpD0,logS:JSON.stringify(res.log),win:res.win,floor:f,lbl:'구천탑 '+f+'층',wtxt:f+'층 돌파!',rlbl:'첫 돌파 보상',cut:f===TW_TOP?'최종 보스':f+'층 수문장',bgUrl:TW_ART[bz]?WP('t/'+bz+'.png?'+IMG_V):'',reward:rw?twRewardTxt(rw):'',ended,endTxt:ended?(f>=TW_TOP&&res.win?'구천탑 정복!':'출전할 환수가 없어 등반이 끝났어요.'):'',left:twUsable(run).length},'atk');
+  const bz=twBg(f);battleAnim({kind:'tower',t:Date.now(),a:{nick:acc.nick||acc.id,pet:A},d:{nick:'',pet:D},hpA:res.hpA,hpA0:res.hpA0,hpD:res.hpD,hpD0:res.hpD0,logS:JSON.stringify(res.log),win:res.win,floor:f,lbl:'구천탑 '+f+'층',wtxt:f+'층 돌파!',rlbl:'첫 돌파 보상',cut:f===TW_TOP?'최종 보스':f+'층 수문장',bgUrl:TW_ART[bz]?WP('t/'+bz+'.png?'+IMG_V):'',reward:rw?twRewardTxt(rw)+(twSjOn()&&f%5===0&&f<TW_TOP?' · 환수 전원 체력 +'+Math.round((f%10===0?TW_HEAL10:TW_HEAL5)*(1+(bf.hmul||0))*100)+'%':''):'',ended,endTxt:ended?(f>=TW_TOP&&res.win?'구천탑 정복!':'출전할 환수가 없어 등반이 끝났어요.'):'',left:twUsable(run).length},'atk');
  }catch(e){toast('전투에 실패했어요: '+(e&&e.message||e));}finally{TV.busy=false;}}
-async function loadTower(){TV.loaded=true;await twClawRemote();try{const s=twSeason(),p=twPrevSeason();
-  const getT=async()=>{const a=await db.collection('tower').where('season','==',s).get();return a.docs.map(d=>gFixDoc(d.data())).filter(r=>r.best>0&&twRvOk(r)).sort((x,y)=>y.best-x.best||x.t-y.t);};let L=await getT();{const t=twState(),me=L.find(r=>r.uid===acc.uid);if(t.best>0&&(!me||me.best<t.best)){if(await twSync())L=await getT();}}TV.rank=L;
-  const b=await db.collection('tower').where('season','==',p).get(),PM={};b.docs.forEach(d=>{const x=gFixDoc(d.data());if(twRvOk(x))PM[x.uid]=x;});try{const b2=await db.collection('towerhist').where('season','==',p).get();b2.docs.forEach(d=>{const x=gFixDoc(d.data());if(!PM[x.uid]||x.best>PM[x.uid].best)PM[x.uid]=x;});}catch(e){}TV.prev=Object.values(PM).filter(r=>r.best>0).sort((x,y)=>y.best-x.best||x.t-y.t).slice(0,3);}
+async function twHardCheck(){if(acc.tw100||!db||MODE!=='player')return;try{const L=[];const q=await db.collection('towerhist').where('uid','==',acc.uid).get();q.docs.forEach(d=>L.push(d.data()));const o=await db.doc('tower/'+acc.uid).get();if(o.exists)L.push(o.data());
+ const w=L.filter(r=>r&&r.best>=TW_TOP&&r.season<twSeason()&&twRvOk(r)).sort((a,b)=>a.season<b.season?-1:1)[0];if(!w)return;acc.tw100=w.season;const t=twState();if(twSjOn()&&!t.hard&&!t.best&&!t.run){t.hard=1;TV.rank=null;}commit();}catch(e){}}
+async function loadTower(){TV.loaded=true;await twClawRemote();await twHardCheck();try{const s=twSeason(),p=twPrevSeason();
+  const getT=async()=>{const a=await db.collection('tower').where('season','==',s).get();const hd=!!twState().hard;return a.docs.map(d=>gFixDoc(d.data())).filter(r=>r.best>0&&twRvOk(r)&&!!r.hard===hd).sort((x,y)=>y.best-x.best||x.t-y.t);};let L=await getT();{const t=twState(),me=L.find(r=>r.uid===acc.uid);if(t.best>0&&(!me||me.best<t.best)){if(await twSync())L=await getT();}}TV.rank=L;
+  const b=await db.collection('tower').where('season','==',p).get(),PM={};b.docs.forEach(d=>{const x=gFixDoc(d.data());if(twRvOk(x))PM[x.uid]=x;});try{const b2=await db.collection('towerhist').where('season','==',p).get();b2.docs.forEach(d=>{const x=gFixDoc(d.data());if(!PM[x.uid]||x.best>PM[x.uid].best)PM[x.uid]=x;});}catch(e){}TV.prev=Object.values(PM).filter(r=>r.best>0&&(p<TW_SJ_FROM||!!r.hard===!!twState().hard)).sort((x,y)=>y.best-x.best||x.t-y.t).slice(0,3);}
  catch(e){TV.rank=TV.rank||[];TV.prev=TV.prev||[];}
  if(view==='tower'&&!document.getElementById('layer').innerHTML)render();}
 function twMonHp(run,k,D){if(!run||!run.mhp||run.mhp.k!==k)return '';const mx=twStat(D).hp,v=run.mhp.hp/mx;return '<div class="twmhp"><small>남은 체력 '+fmt(run.mhp.hp)+' / '+fmt(mx)+' · 다음 환수가 이어서 싸워요</small>'+twHpBar(v)+'</div>';}
 function twHpBar(v){const w=Math.max(0,Math.min(100,v*100));return '<div class="twhp'+(TW_ART.ui_hpbar?' fr':'')+'"><i style="width:'+w+'%;background:'+(w>50?'#4caf50':w>20?'#f0b429':'#e5484d')+'"></i></div>';}
 function vTower(){if(!TV.loaded)setTimeout(loadTower,0);const t=twState(),run=t.run,k=twTickets(),f=t.best+1,done=t.best>=TW_TOP;
  const banner=TW_ART.ui_tw_banner?'background-image:linear-gradient(90deg,rgba(20,14,30,.72),rgba(20,14,30,.05) 45%,rgba(20,14,30,.05) 55%,rgba(20,14,30,.72)),url(t/ui_tw_banner.webp?'+IMG_V+')':'';
- let h='<div class="twtop" style="'+banner+'"><div><div class="serif twttl">구천탑</div>'+(trlOpen()?'<button class="btn sm trlgo" data-view="trial">시련의탑 ▸ '+esc(TR_T[trlAcc().el].n)+'</button>':'')+'<div class="twsub">'+t.season.replace('-','년 ')+'월 시즌 · 매달 1일 오전 6시 초기화</div></div><div class="twstat"><span>최고 층<b>'+t.best+'</b></span><span>남은 도전<b>'+(TW_ART.ui_ticket?'<img class="px twtk" src="t/ui_ticket.png?'+IMG_V+'" alt="">':'')+k.left+' / '+TW_CAP+'</b></span>'+((acc.inv.sec_tower||0)>0?'<button class="btn sm" data-twticket="1"><img class="px" src="'+ITEMS.sec_tower.img+'" alt="" style="width:22px;height:22px;vertical-align:-6px"> 탑재도전비서 ('+acc.inv.sec_tower+')</button>':'')+'</div></div>';
+ let h='<div class="twtop" style="'+banner+'"><div><div class="serif twttl">구천탑'+(t.hard?' <span class="twhard">어려움</span>':'')+'</div>'+(trlOpen()?'<button class="btn sm trlgo" data-view="trial">시련의탑 ▸ '+esc(TR_T[trlAcc().el].n)+'</button>':'')+'<div class="twsub">'+t.season.replace('-','년 ')+'월 시즌 · 매달 1일 오전 6시 초기화'+(t.hard?'<br>100층을 정복한 환수 주인만 오르는 탑 · 51층부터 천·지·인, 81층부터 천지인 결계':'')+'</div></div><div class="twstat"><span>최고 층<b>'+t.best+'</b></span><span>남은 도전<b>'+(TW_ART.ui_ticket?'<img class="px twtk" src="t/ui_ticket.png?'+IMG_V+'" alt="">':'')+k.left+' / '+TW_CAP+'</b></span>'+((acc.inv.sec_tower||0)>0?'<button class="btn sm" data-twticket="1"><img class="px" src="'+ITEMS.sec_tower.img+'" alt="" style="width:22px;height:22px;vertical-align:-6px"> 탑재도전비서 ('+acc.inv.sec_tower+')</button>':'')+'</div></div>';
  if(t.claw&&!t.claw.seen){const C=t.claw,L=[];if(C.c)L.push('환수코인 '+fmt(C.c));Object.entries(C.it).forEach(([k2,n])=>L.push(ITEMS[k2].n+' ×'+n));if(C.g)L.push('장비 '+C.g+'개');
   h+='<div class="card twclaw"><b>⚠️ 12월 구천탑 기록 초기화 안내</b><p>12월 구천탑은 난이도를 올려 처음부터 다시 시작해요. 공정한 진행을 위해 초기화 전에 받은 첫 돌파 보상('+((C.fl||[C.best]).map(x=>'1~'+x+'층').join(' + '))+')을 회수했어요.</p><p class="twclawl">회수: '+(L.length?L.join(' · '):'회수할 보상 없음 (이미 사용함)')+'</p><p class="muted">이미 사용한 보상은 마이너스(-)로 표시되고, 다음에 얻는 만큼 자동으로 채워져요. 다시 올라가면 첫 돌파 보상을 그대로 받을 수 있어요.</p><button class="btn sm" data-twclawok="1">확인</button></div>';}
  if(t.claw2&&!t.claw2.seen){const C=t.claw2,L=[];if(C.c)L.push('환수코인 '+fmt(C.c));Object.entries(C.it).forEach(([k2,n])=>L.push(ITEMS[k2].n+' ×'+n));
@@ -2780,23 +2815,25 @@ function vTower(){if(!TV.loaded)setTimeout(loadTower,0);const t=twState(),run=t.
  if(TV.tab==='rank')return h+vTowerRank();
  if(done)return h+'<div class="card" style="text-align:center"><b class="serif" style="font-size:26px;color:#b0302a">구천탑 정복!</b><p class="muted">이번 시즌 100층을 모두 올랐어요. 다음 시즌에 다시 도전해요.</p></div>';
  const D=twMon(f),rw=twReward(f);
- const fbz=twBg(f);h+='<div class="row"><section class="grow"><div class="card twfloor'+(TW_ART[fbz]?' hasbg':'')+'"'+(TW_ART[fbz]?' style="background-image:linear-gradient(180deg,rgba(8,12,20,.15),rgba(8,12,20,0) 30%,rgba(8,12,20,0) 55%,rgba(8,12,20,.82)),url(t/'+fbz+'.png?'+IMG_V+')"':'')+'><div class="twplt'+(D.big?' b':'')+'"><span class="serif">'+f+'층'+(D.big?' · 수문장':'')+'</span></div><div class="twzn"><span>'+esc(TW_ZONES[twZone(f)].n)+'</span></div><div class="twmon'+(D.big?' big':'')+'"><img class="px'+(D.fb?' twfb':'')+'" src="'+D.img+'" alt=""></div><div class="twnm'+(D.big?' b':'')+'"><b class="serif">'+esc(D.name)+'</b>'+elTag(D.el)+'</div>'+twMonHp(run,f,D)+'<div class="twinfs"><div class="twinf"><img class="px" src="i/tw/ui_ic_cp.png?'+IMG_V+'" alt=""><span><small>추천 전투력</small><b>'+fmt(D.cp)+'</b></span></div><div class="twinf"><img class="px" src="i/tw/ui_ic_rw.png?'+IMG_V+'" alt=""><span><small>첫 돌파 보상</small><b>'+esc(twRewardTxt(rw))+'</b></span></div></div></div>';
- if(!run){h+='<div class="card" style="text-align:center"><p class="muted" style="margin-top:0">도전 기회는 매일 오전 6시에 1회씩 충전되고 최대 '+TW_CAP+'회까지 쌓여요. 기회 1회를 쓰면 등반이 시작돼요.'+(twBlessN(t.best)?'<br><b style="color:#9e6a10">✨ 출발 축복: 시작할 때 버프 '+twBlessN(t.best)+'개를 골라서 출발해요 (최고 층 20층마다 1개, 최대 3개)</b>':'<br><small>최고 층 20층마다 시작할 때 버프를 1개씩 골라서 출발해요 (최대 3개).</small>')+' 층마다 환수 한 마리를 골라 싸우고, 체력은 등반이 끝날 때까지 이어져요.<br>쓰러진 환수는 그 등반에서 다시 못 나가요.</p><button class="btn teal" data-twstart="1" style="min-height:52px;font-size:17px;min-width:240px" '+(k.left<=0?'disabled':'')+'>'+(k.left<=0?'남은 도전 기회가 없어요':'도전 시작 · '+f+'층부터')+'</button></div>';}
+ const fbz=twBg(f);h+='<div class="row"><section class="grow"><div class="card twfloor'+(TW_ART[fbz]?' hasbg':'')+'"'+(TW_ART[fbz]?' style="background-image:linear-gradient(180deg,rgba(8,12,20,.15),rgba(8,12,20,0) 30%,rgba(8,12,20,0) 55%,rgba(8,12,20,.82)),url(t/'+fbz+'.png?'+IMG_V+')"':'')+'><div class="twplt'+(D.big?' b':'')+'"><span class="serif">'+f+'층'+(D.big?' · 수문장':'')+'</span></div><div class="twzn"><span>'+esc(TW_ZONES[twZone(f)].n)+'</span></div><div class="twmon'+(D.big?' big':'')+'"><img class="px'+(D.fb?' twfb':'')+'" src="'+D.img+'" alt=""></div><div class="twnm'+(D.big?' b':'')+'"><b class="serif">'+esc(D.name)+'</b>'+elTag(D.el)+'</div>'+twSjNote(D)+twMonHp(run,f,D)+'<div class="twinfs"><div class="twinf"><img class="px" src="i/tw/ui_ic_cp.png?'+IMG_V+'" alt=""><span><small>추천 전투력</small><b>'+fmt(D.cp)+'</b></span></div><div class="twinf"><img class="px" src="i/tw/ui_ic_rw.png?'+IMG_V+'" alt=""><span><small>첫 돌파 보상</small><b>'+esc(twRewardTxt(rw))+'</b></span></div></div></div>';
+ if(!run){h+='<div class="card" style="text-align:center"><p class="muted" style="margin-top:0">도전 기회는 매일 오전 6시에 1회씩 충전되고 최대 '+TW_CAP+'회까지 쌓여요. 기회 1회를 쓰면 등반이 시작돼요.'+(twSjOn()?'<br><small>5층마다 살아 있는 환수 전원 체력 30%, 10층 수문장을 이기면 50% 회복해요. 탑 유물을 모으면 더 강해져요.</small>':(twBlessN(t.best)?'<br><b style="color:#9e6a10">✨ 출발 축복: 시작할 때 버프 '+twBlessN(t.best)+'개를 골라서 출발해요 (최고 층 20층마다 1개, 최대 3개)</b>':'<br><small>최고 층 20층마다 시작할 때 버프를 1개씩 골라서 출발해요 (최대 3개).</small>'))+' 층마다 환수 한 마리를 골라 싸우고, 체력은 등반이 끝날 때까지 이어져요.<br>쓰러진 환수는 그 등반에서 다시 못 나가요.</p><button class="btn teal" data-twstart="1" style="min-height:52px;font-size:17px;min-width:240px" '+(k.left<=0?'disabled':'')+'>'+(k.left<=0?'남은 도전 기회가 없어요':'도전 시작 · '+f+'층부터')+'</button></div>';}
  else if(run.choice){const bn=twBlessN(t.best);h+='<div class="card"><h2 style="text-align:center">'+(run.bless>0?'✨ 출발 축복 ('+(bn-run.bless+1)+'/'+bn+') · 버프를 하나 고르세요':t.best+'층 돌파! 보상을 하나 고르세요')+'</h2><div class="twch">'+run.choice.map(c=>{const e=TWC[c];return '<button class="twcard r'+TWRC[e.r]+'" data-twpick="'+c+'"><small>'+TWR[e.r]+'</small><img class="px" src="'+twcImg(c)+'" alt=""><b>'+esc(e.n)+'</b><span>'+esc(e.d)+'</span></button>';}).join('')+'</div></div>';}
  else if(!run.team)h+=fpPicker('tw',run);
  else{const bf=twBuff(run),chips=[];if(bf.atk)chips.push('공격력 '+(bf.atk>0?'+':'')+Math.round(bf.atk*100)+'%');if(bf.tdef)chips.push('받는 피해 감소 '+Math.round(bf.tdef*100)+'%');if(bf.tpen)chips.push('받는 피해 증가 +'+Math.round(bf.tpen*100)+'%');if(bf.drain)chips.push('흡혈 '+Math.round(bf.drain*100)+'%');if(bf.first)chips.push('첫 공격 1.5배');if(bf.elem)chips.push('상성 피해 +15%');
   h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">출전할 환수 <small class="fpcnt">'+(run.team||runUsed(run)).length+' / '+fpCap()+'마리</small></h2><button class="btn soft sm" data-twret="1">등반 끝내기</button></div>'+(chips.length?'<div class="twbuf">'+chips.map(c=>'<span class="chip">'+c+'</span>').join('')+'</div>':'')+'<div class="twpets">'+fpArr().map((q,i)=>{if(!q||(run.team&&!run.team.includes(petKey(q,i))))return '';const key=petKey(q,i),dn=run.down.includes(key),hp=dn?0:twHp(run,q,i),c=cp(q),ratio=c/D.cp;
-   return '<div class="twpet'+(dn?' down':'')+'"><span class="twpi"><img class="px" src="'+img(q.no)+'" alt="">'+(dn&&TW_ART.ui_fall?'<img class="px twfall" src="t/ui_fall.png?'+IMG_V+'" alt="쓰러짐">':'')+'</span><div class="t"><b>'+NAMES[q.no]+fpTag(i)+'</b> '+elTag(ELOF[q.no])+'<small>전투력 '+fmt(c)+' · <span style="color:'+(ratio>=1?'#2e7d3a':'#b02a1f')+'">'+(ratio>=1?'여유 +':'부족 ')+Math.round((ratio-1)*100)+'%</span>'+(isAdv(ELOF[q.no],D.el)?' · <b style="color:#2e7d3a">상성 유리</b>':isAdv(D.el,ELOF[q.no])?' · <b style="color:#b02a1f">상성 불리</b>':'')+'</small>'+twHpBar(hp)+'<small>'+(dn?'쓰러짐':'체력 '+Math.round(hp*100)+'%')+'</small></div><button class="btn sm teal" data-twgo="'+i+'" '+(dn||q.sick!=null||TV.busy||runFull(run,key)?'disabled':'')+'>'+(dn?'쓰러짐':q.sick!=null?'아픔':runFull(run,key)?'인원 초과':'출전')+'</button></div>';}).join('')+'</div></div>';}
+   return '<div class="twpet'+(dn?' down':'')+'"><span class="twpi"><img class="px" src="'+img(q.no)+'" alt="">'+(dn&&TW_ART.ui_fall?'<img class="px twfall" src="t/ui_fall.png?'+IMG_V+'" alt="쓰러짐">':'')+'</span><div class="t"><b>'+NAMES[q.no]+fpTag(i)+'</b> '+elTag(ELOF[q.no])+'<small>전투력 '+fmt(c)+' · <span style="color:'+(ratio>=1?'#2e7d3a':'#b02a1f')+'">'+(ratio>=1?'여유 +':'부족 ')+Math.round((ratio-1)*100)+'%</span>'+(twAdv(ELOF[q.no],D.el)?' · <b style="color:#2e7d3a">상성 유리</b>':twAdv(D.el,ELOF[q.no])?' · <b style="color:#b02a1f">상성 불리</b>':'')+'</small>'+twHpBar(hp)+'<small>'+(dn?'쓰러짐':'체력 '+Math.round(hp*100)+'%')+'</small></div><button class="btn sm teal" data-twgo="'+i+'" '+(dn||q.sick!=null||TV.busy||runFull(run,key)?'disabled':'')+'>'+(dn?'쓰러짐':q.sick!=null?'아픔':runFull(run,key)?'인원 초과':'출전')+'</button></div>';}).join('')+'</div></div>';}
  h+='</section><aside class="side"><div class="card twside"><h2 class="serif">층 안내</h2><div class="twlist twl2">'+[0,1,2,3,4].map(d=>{const g=f+d;if(g>TW_TOP)return '';const M=twMon(g);return '<div class="twrw'+(d===0?' on':'')+(M.big?' b':'')+'"><b>'+g+'층</b><span class="nm">'+esc(M.name)+'</span>'+elTag(M.el)+'<small>'+fmt(M.cp)+'</small></div>';}).join('')+'</div><p class="muted twsnote" style="margin-bottom:0">10층마다 수문장이 지켜요. 수문장을 깨면 희귀 이상 보상만 나와요.</p></div></aside></div>';
  return h;}
 function vTowerRank(){const L=TV.rank;if(!L)return '<div class="card"><p class="muted">순위를 불러오는 중…</p></div>';
  const me=L.findIndex(r=>r.uid===acc.uid);let h='';
  if(TV.prev&&TV.prev.length){h+='<div class="card twhall twhall2"><div class="hallt serif">지난 시즌 명예의 전당</div>'+podium(TV.prev.slice(0,3).map(r=>({no:r.no,nick:r.nick,val:r.best+'층',sub:r.no!=null?NAMES[r.no]:'',me:r.uid===acc.uid})),'pb-hall','👑 1위')+'</div>';}
- h+=spNote('t');h+='<div class="card twrankc"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="margin:0">이번 시즌 순위</h2><button class="btn soft sm" data-twreload="1">새로고침</button></div><p class="muted">최고 층이 높은 순, 같으면 먼저 도달한 사람이 위예요.</p>'+
+ h+=spNote(twState().hard?'th':'t');h+='<div class="card twrankc"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="margin:0">이번 시즌 순위</h2><button class="btn soft sm" data-twreload="1">새로고침</button></div><p class="muted">최고 층이 높은 순, 같으면 먼저 도달한 사람이 위예요.</p>'+
   podium(L.slice(0,3).map(r=>({no:r.no,nick:r.nick,val:r.best+'층',sub:r.no!=null?NAMES[r.no]:'',me:r.uid===acc.uid})),'pb-tower')+rankBoard('tower','구천탑 순위',['순위','닉네임','최고 층','돌파 환수','도달 시각'],'64px minmax(0,2.2fr) 80px minmax(0,1.6fr) 110px',L.slice(0,50).map(r=>({me:r.uid===acc.uid,cells:[nickT(r.nick,r.title),'<b>'+r.best+'층</b>',(r.no!=null?'<img class="px rkpet" src="'+img(r.no)+'" alt=""> '+NAMES[r.no]:''),new Date(r.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})]})),'아직 기록이 없어요. 첫 번째 등반자가 되어 보세요!')+
   '<p style="margin:10px 0 0"><b>내 순위:</b> '+(me>=0?(me+1)+'위 · '+L[me].best+'층':'기록 없음')+'</p>'+(TV.err?'<p class="muted" style="color:#b02a1f">순위를 서버에 저장하지 못했어요 ('+esc(String(TV.err))+'). 운영자에게 알려 주세요.</p>':'')+'</div>';
  return h;}
 
+
+if(/[?&](test|mock)/.test(location.search))window.__TW={simChain,rlClick,twRelBf,twSnap,twHeal,get RL(){return RL;},rlSum,twReward,twRewardTxt,twClawSum,petKey,twPick,towerSim,twMon,twMonStat,twMul,twRoll,twBuff,twBlessN,TWC,rlSnap,petSnap,snapStats,ELOF,maxLv,twSeason,twAdv,twSjOn,gearOf,get acc(){return acc;},get cfg(){return cfg;},set cfg(v){cfg=v;}};
 /* ================= 크리스마스 이벤트: 동지 설화 던전 ================= */
 const XM_ID='x2026',XM_TK_PRICE=10,XM_TK_DAILY=3,XM_EGG_READY=true;
 const XM_TIERS=[
@@ -2951,7 +2988,7 @@ const KIK=['fire','water','wood','earth','metal','yy'];
 function aShop(){const D=DEF_ITEMS(),cats=['먹이','생활','약','성장','강화','기운','알','보상','인게임','기타','운영자'];const its=Object.keys(ITEMS).filter(k=>cats.includes(ITEMS[k].cat)).sort((a,b)=>cats.indexOf(ITEMS[a].cat)-cats.indexOf(ITEMS[b].cat));
  return '<div class="card adm"><h2>상점 설정</h2><p class="muted">가격을 0으로 두면 상점에서 팔지 않아요. 하루·주간 제한은 0이면 제한 없음. 기본값은 회색 글씨예요.</p><div style="overflow-x:auto"><table class="t"><tr><th></th><th>아이템</th><th>분류</th><th>가격</th><th>하루 제한</th><th>주간 제한</th></tr>'+
  its.map(k=>{const it=ITEMS[k],d=D[k]||{};return '<tr><td><img class="px" src="'+it.img+'" alt="" width="32" height="32" style="object-fit:contain"></td><td><b>'+esc(it.n)+'</b></td><td>'+it.cat+'</td><td><input type="number" min="0" id="sp_'+k+'" value="'+(it.p||0)+'" style="width:80px"> <small class="muted">'+(d.p||0)+'</small></td><td><input type="number" min="0" id="sd_'+k+'" value="'+(it.daily||0)+'" style="width:60px"></td><td><input type="number" min="0" id="sw_'+k+'" value="'+(it.weekly||0)+'" style="width:60px"></td></tr>';}).join('')+'</table></div>'+
- (()=>{const R=(cfg&&cfg.rel)||{},it=[['jin','진·신수 초월 (주작·청룡·현무·백호 ★5 → 진)'],['geuk','극·멸 초월 (중심부 6단계 · 신수의 정수)'],['relic','유물 도감 (도감 유물 탭 · 유물 뽑기 · 유물 효과 · 유람 유물)'],['pd','팔대천신알 (도감 · 진 초월 · 그림 다 올린 뒤에)']];return '<h3 class="serif" style="margin:16px 0 6px">십이지 시련</h3><p class="muted" style="margin:0 0 6px">신규 콘텐츠 공개(진·극·유물·팔대천신)는 콘텐츠 → 콘텐츠 관리로 옮겼어요.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px"><label class="f">시련 입장권 가격<input type="number" id="trlTix" min="0" value="'+trlCfg().tix+'" style="width:80px"></label><label class="f">하루 구매 개수 (0=무제한)<input type="number" id="trlDay" min="0" value="'+trlCfg().dayMax+'" style="width:80px"></label><label class="f">십이지수비대알 증표<input type="number" id="trlEgg" min="1" value="'+trlCfg().egg+'" style="width:80px"></label></div><div style="margin-top:8px"><button class="btn sm" data-x="relSave">시련 설정 저장</button></div>';})()+'<h3 class="serif" style="margin:16px 0 6px">확장 · 알</h3><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="f">4번째 슬롯<input type="number" id="sSl3" value="'+SLOT_PRICE[3]+'" style="width:80px"></label><label class="f">5번째 슬롯<input type="number" id="sSl4" value="'+SLOT_PRICE[4]+'" style="width:80px"></label>'+VIL_EXP.map((v,i)=>'<label class="f">마을 확장 '+(i+1)+'<input type="number" id="sVl'+i+'" value="'+v+'" style="width:80px"></label>').join('')+'<label class="f">환수 알 가격<input type="number" id="sEgg" value="'+SHOPX.egg+'" style="width:80px"></label><label class="f">알 주간 개수<input type="number" id="sEggW" value="'+SHOPX.eggWeek+'" style="width:70px"></label></div>'+(()=>{const G=gcCfg();return '<h3 class="serif" style="margin:16px 0 6px">주간 알 뽑기</h3><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><span class="muted" style="align-self:center">'+(G.on?'켜짐':'꺼짐')+' (콘텐츠 관리에서 바꿔요)</span><label class="f">가격<input type="number" id="sGcC" value="'+G.c+'" style="width:80px"></label><label class="f">개수<input type="number" id="sGcN" min="1" max="10" value="'+G.n+'" style="width:60px"></label>'+['환수 알','음양알','도깨비알','십이지수비대알'].map((n,i)=>'<label class="f">'+n+' 비중<input type="number" id="sGcW'+i+'" min="0" value="'+G.w[i]+'" style="width:70px"></label>').join('')+'<label class="f">마지막 칸 음양알 이상 확정<select id="sGcG"><option value="1"'+(G.g5?' selected':'')+'>확정</option><option value="0"'+(G.g5?'':' selected')+'>없음</option></select></label></div><p class="muted" style="margin:4px 0 0">비중은 합이 100이 아니어도 돼요 (비율로 계산). 아직 없는 알의 비중은 환수 알로 돌아가요. 도깨비 야행 기본 난이도 클리어 1번 ≈ 도깨비알 10%예요.</p>';})()+
+ (()=>{const R=(cfg&&cfg.rel)||{},it=[['jin','진·신수 초월 (주작·청룡·현무·백호 ★5 → 진)'],['geuk','극·멸 초월 (중심부 6단계 · 신수의 정수)'],['relic','유물 도감 (도감 유물 탭 · 유물 뽑기 · 유물 효과 · 유람 유물)'],['pd','팔대천신알 (도감 · 진 초월 · 그림 다 올린 뒤에)']];return '<h3 class="serif" style="margin:16px 0 6px">십이지 시련</h3><p class="muted" style="margin:0 0 6px">신규 콘텐츠 공개(진·극·유물·팔대천신)는 콘텐츠 → 콘텐츠 관리로 옮겼어요.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px"><label class="f">시련 입장권 가격<input type="number" id="trlTix" min="0" value="'+trlCfg().tix+'" style="width:80px"></label><label class="f">하루 구매 개수 (0=무제한)<input type="number" id="trlDay" min="0" value="'+trlCfg().dayMax+'" style="width:80px"></label><label class="f">십이지수비대알 증표<input type="number" id="trlEgg" min="1" value="'+trlCfg().egg+'" style="width:80px"></label><label class="f">바퀴마다 몬스터 능력치 ×<input type="number" id="trlCyc" min="1" max="3" step="0.05" value="'+trlCfg().cyc+'" style="width:80px"></label></div><p class="muted" style="margin:6px 0 0">지금 '+trlCycN()+'바퀴째 (몬스터 ×'+(Math.round(trlCycM()*100)/100)+') · 다음 바퀴 '+trlCycFrom(trlCycN()+1)+' 주부터 ×'+(Math.round(trlCycM()*trlCfg().cyc*100)/100)+' · 7주(일곱 속성)가 한 바퀴예요</p><div style="margin-top:8px"><button class="btn sm" data-x="relSave">시련 설정 저장</button></div>';})()+'<h3 class="serif" style="margin:16px 0 6px">확장 · 알</h3><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="f">4번째 슬롯<input type="number" id="sSl3" value="'+SLOT_PRICE[3]+'" style="width:80px"></label><label class="f">5번째 슬롯<input type="number" id="sSl4" value="'+SLOT_PRICE[4]+'" style="width:80px"></label>'+VIL_EXP.map((v,i)=>'<label class="f">마을 확장 '+(i+1)+'<input type="number" id="sVl'+i+'" value="'+v+'" style="width:80px"></label>').join('')+'<label class="f">환수 알 가격<input type="number" id="sEgg" value="'+SHOPX.egg+'" style="width:80px"></label><label class="f">알 주간 개수<input type="number" id="sEggW" value="'+SHOPX.eggWeek+'" style="width:70px"></label></div>'+(()=>{const G=gcCfg();return '<h3 class="serif" style="margin:16px 0 6px">주간 알 뽑기</h3><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><span class="muted" style="align-self:center">'+(G.on?'켜짐':'꺼짐')+' (콘텐츠 관리에서 바꿔요)</span><label class="f">가격<input type="number" id="sGcC" value="'+G.c+'" style="width:80px"></label><label class="f">개수<input type="number" id="sGcN" min="1" max="10" value="'+G.n+'" style="width:60px"></label>'+['환수 알','음양알','도깨비알','십이지수비대알'].map((n,i)=>'<label class="f">'+n+' 비중<input type="number" id="sGcW'+i+'" min="0" value="'+G.w[i]+'" style="width:70px"></label>').join('')+'<label class="f">마지막 칸 음양알 이상 확정<select id="sGcG"><option value="1"'+(G.g5?' selected':'')+'>확정</option><option value="0"'+(G.g5?'':' selected')+'>없음</option></select></label></div><p class="muted" style="margin:4px 0 0">비중은 합이 100이 아니어도 돼요 (비율로 계산). 아직 없는 알의 비중은 환수 알로 돌아가요. 도깨비 야행 기본 난이도 클리어 1번 ≈ 도깨비알 10%예요.</p>';})()+
  '<h3 class="serif" style="margin:16px 0 6px">꾸미기</h3><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">'+TILES.map((t,i)=>t.free?'':'<label class="f">'+t.n+'<input type="number" id="sDt'+i+'" value="'+t.p+'" style="width:70px"></label>').join('')+PROPS.map((t,i)=>'<label class="f">'+t.n+'<input type="number" id="sDp'+i+'" value="'+t.p+'" style="width:70px"></label>').join('')+'</div>'+
  '<div style="margin-top:14px;display:flex;gap:8px"><button class="btn" data-x="shopSave">저장</button><button class="btn soft" data-x="shopReset">기본값으로</button></div></div>';}
 /* ----- 제작소 레시피 ----- */
@@ -2999,7 +3036,7 @@ function aEvent(){const ev=cfg.ev||{},E=ev.exp||{},Pd=ev.prod||{},Ht=ev.hot||{},
  '<div class="evbox"><b>🎄 크리스마스 설화 던전 기간</b><label class="f">시작일<input type="date" id="cfgXs" value="'+esc(cfg.xm&&cfg.xm.s||'')+'"></label><label class="f">종료일<input type="date" id="cfgXe" value="'+esc(cfg.xm&&cfg.xm.e||'')+'"></label></div>'+
  '<button class="btn" data-x="saveCfg">저장</button><p class="muted">'+(cfg.by?'마지막 변경: '+esc(cfg.by):'')+'</p></div>';}
 const ADMCFG={
- async relSave(){const R=Object.assign({},cfg.rel||{});['jin','geuk','relic','pd'].forEach(k=>{const e=document.getElementById('rel_'+k);if(e){if(e.checked)R[k]=1;else delete R[k];}});cfg.rel=R;{const g=i=>document.getElementById(i);if(g('trlTix'))cfg.trial={tix:Math.max(0,+g('trlTix').value||0),dayMax:Math.max(0,+g('trlDay').value||0),egg:Math.max(1,+g('trlEgg').value||30)};}await saveGlobal('신규 콘텐츠 공개: '+(Object.keys(R).join(', ')||'없음'));},
+ async relSave(){const R=Object.assign({},cfg.rel||{});['jin','geuk','relic','pd'].forEach(k=>{const e=document.getElementById('rel_'+k);if(e){if(e.checked)R[k]=1;else delete R[k];}});cfg.rel=R;{const g=i=>document.getElementById(i);if(g('trlTix'))cfg.trial={tix:Math.max(0,+g('trlTix').value||0),dayMax:Math.max(0,+g('trlDay').value||0),egg:Math.max(1,+g('trlEgg').value||30),cyc:Math.max(1,Math.min(3,+(g('trlCyc')&&g('trlCyc').value)||1.3))};}await saveGlobal('신규 콘텐츠 공개: '+(Object.keys(R).join(', ')||'없음'));},
  async shopSave(){const D=DEF_ITEMS(),shop={};Object.keys(ITEMS).forEach(k=>{const e=document.getElementById('sp_'+k);if(!e)return;const p=Math.max(0,+e.value||0),d=Math.max(0,+document.getElementById('sd_'+k).value||0),w=Math.max(0,+document.getElementById('sw_'+k).value||0),df=D[k]||{};
    if(p!==(df.p||0)||d!==(df.daily||0)||w!==(df.weekly||0))shop[k]={p,d,w};});cfg.shop=shop;
   cfg.slotP={3:+document.getElementById('sSl3').value||0,4:+document.getElementById('sSl4').value||0};cfg.vilP=[0,1,2,3,4].map(i=>+document.getElementById('sVl'+i).value||0);cfg.eggP=+document.getElementById('sEgg').value||0;cfg.eggW=+document.getElementById('sEggW').value||0;{const v=i=>document.getElementById(i);if(v('sGcC'))cfg.gacha={on:v('sGcOn')?+v('sGcOn').value:(cfg.gacha&&cfg.gacha.on?1:0),c:Math.max(0,+v('sGcC').value||0),n:Math.max(1,Math.min(10,+v('sGcN').value||1)),w:[0,1,2,3].map(i=>Math.max(0,+v('sGcW'+i).value||0)),g5:+v('sGcG').value};}
@@ -3154,10 +3191,13 @@ function mergeT(base,tgt,fresh,abs){const out=CL(fresh);base=base||{};
 async function saveTgt(msg){const t=AS.tgt,s0=await db.doc('accounts/'+t.uid).get();const fresh=s0.exists?s0.data():t;
  const out=mergeT(AS.base,t,fresh,AS.abs||{});AS.abs=null;await db.doc('accounts/'+t.uid).set(out);if(msg)log(t.id+': '+msg);
  AS.tgt=normT(Object.assign({uid:t.uid},out));AS.base=CL(AS.tgt);const i=(AS.list||[]).findIndex(a=>a.uid===t.uid);if(i>=0)AS.list[i]=CL(AS.tgt);toast('저장했어요.');render();}
+/* 운영자 구천탑 순위: 어려움 먼저, 난이도마다 순위를 따로 매겨요 */
+function twAdmSort(L){const H=L.filter(r=>r.hard),N=L.filter(r=>!r.hard);H.forEach((r,i)=>r._rk=i+1);N.forEach((r,i)=>r._rk=i+1);return H.concat(N);}
 function aTower(){if(!AS.tw)setTimeout(()=>AD.twLoad(),0);const ss=AS.twSeason||twSeason(),L=AS.tw||[];
- return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">구천탑 순위</h2><div style="display:flex;gap:8px;align-items:flex-end"><label class="f">시즌<input type="month" id="xTwS" value="'+ss+'"></label><button class="btn soft sm" data-x="twLoad">불러오기</button></div></div><p class="muted">매달 1일 오전 6시에 새 시즌이 시작돼요. 시즌 보상은 [시즌 보상] 탭에서 정해 두면 시즌이 끝난 뒤 자동으로 우편 발송돼요.</p>'+'<div class="admrow" style="align-items:flex-end;margin:6px 0 10px"><label class="f">'+ss+' 시즌 몬스터 강함 배율 (체력·공격·방어)<input type="number" id="xTwMul" step="0.05" min="0.5" max="5" value="'+twMul(ss)+'" style="width:90px"></label>'+(isMain()?'<button class="btn teal sm" data-x="twMulSave">배율 저장</button>':'')+'<span class="muted">'+(twDual(ss)?'이중속성 시즌 (기본 1.5배) · 이중속성 몬스터 8종 · 30·60·100층 새 수문장':'일반 시즌 (기본 1배)')+'</span></div>'+
- (AS.tw==null?'<p class="muted">불러오는 중…</p>':L.length?'<div style="overflow-x:auto"><table class="t"><tr><th>순위</th><th>아이디</th><th>닉네임</th><th>최고 층</th><th>환수</th><th>도달 시각</th><th>버전</th><th></th></tr>'+L.map((r,i)=>'<tr><td><b>'+(i+1)+'</b></td><td>'+esc(r.id||'')+'</td><td>'+esc(r.nick||'')+'</td><td><b>'+r.best+'층</b></td><td>'+(r.no!=null?NAMES[r.no]:'')+'</td><td>'+new Date(r.t).toLocaleString('ko-KR')+'</td><td>'+(twRvOk(r)?'<span style="color:#2e7d3a">정상</span>':'<b style="color:#b02a1f">초기화 대상</b>')+'</td><td style="white-space:nowrap"><button class="btn soft sm" data-x="twDel" data-uid="'+esc(r.uid)+'">기록 삭제</button> '+(isMain()?'<button class="btn sm" data-x="twClawA" data-uid="'+esc(r.uid)+'">초기화+보상 회수</button> <button class="btn soft sm" data-x="twClawR" data-uid="'+esc(r.uid)+'">층 범위 회수</button>':'')+'</td></tr>').join('')+'</table></div>':'<p class="muted">이 시즌 기록이 없어요.</p>')+'</div>';}
+ return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">구천탑 순위</h2><div style="display:flex;gap:8px;align-items:flex-end"><label class="f">시즌<input type="month" id="xTwS" value="'+ss+'"></label><button class="btn soft sm" data-x="twLoad">불러오기</button></div></div><p class="muted">매달 1일 오전 6시에 새 시즌이 시작돼요. 시즌 보상은 [시즌 보상] 탭에서 정해 두면 시즌이 끝난 뒤 자동으로 우편 발송돼요.</p>'+'<div class="admrow" style="align-items:flex-end;margin:6px 0 10px"><label class="f">'+ss+' 시즌 몬스터 강함 배율 (체력·공격·방어)<input type="number" id="xTwMul" step="0.05" min="0.5" max="5" value="'+twMul(ss,false)+'" style="width:90px"></label>'+(isMain()?'<button class="btn teal sm" data-x="twMulSave">배율 저장</button>':'')+'<span class="muted">'+(twSjOn(ss)?'일반 구천탑 (기본 2배) · 100층을 정복한 적 있는 유저는 구천탑 (어려움)으로 따로 올라요':twDual(ss)?'이중속성 시즌 (기본 1.5배) · 이중속성 몬스터 8종 · 30·60·100층 새 수문장':'일반 시즌 (기본 1배)')+'</span></div>'+(twSjOn(ss)?(()=>{const K=twSjK();return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><b style="font-size:13px">구천탑 (어려움)</b><label>몬스터 배율 <input type="number" id="xTwMulH" step="0.05" min="0.5" max="6" value="'+twMul(ss,true)+'" style="width:70px"></label><label>천·지·인 붙는 층 <input type="number" id="xTwSjE" min="1" max="100" value="'+K.el+'" style="width:64px"></label><label>결계 시작 층 <input type="number" id="xTwSjF" min="1" max="100" value="'+K.from+'" style="width:64px"></label><label>상성 아닐 때 피해 × <input type="number" id="xTwSjK" step="0.05" min="0.05" max="1" value="'+K.k+'" style="width:70px"></label><label>정상부 추가 능력치 + <input type="number" id="xTwSjU" step="0.05" min="0" max="2" value="'+K.up+'" style="width:70px"></label>'+(isMain()?'<button class="btn teal sm" data-x="twSjSave">결계 저장</button>':'')+'<span class="muted">천·지·인은 어려움에만 붙어요 · 결계 층부터는 몬스터의 천·지·인을 이기는 환수가 아니면 주는 피해가 줄어요 · 추가 능력치는 결계 시작 층부터 90층까지 점점 올라 99층까지 유지 (100층은 기본 배율)</span></div>';})():'')+
+ (AS.tw==null?'<p class="muted">불러오는 중…</p>':L.length?'<div style="overflow-x:auto"><table class="t"><tr><th>순위</th><th>난이도</th><th>아이디</th><th>닉네임</th><th>최고 층</th><th>환수</th><th>도달 시각</th><th>버전</th><th></th></tr>'+twAdmSort(L).map((r,i)=>'<tr'+(r.hard?' class="twadh"':'')+'><td><b>'+r._rk+'</b></td><td>'+(r.hard?'<span class="twadb h">어려움</span>':'<span class="twadb">일반</span>')+'</td><td>'+esc(r.id||'')+'</td><td>'+esc(r.nick||'')+'</td><td><b>'+r.best+'층</b></td><td>'+(r.no!=null?NAMES[r.no]:'')+'</td><td>'+new Date(r.t).toLocaleString('ko-KR')+'</td><td>'+(twRvOk(r)?'<span style="color:#2e7d3a">정상</span>':'<b style="color:#b02a1f">초기화 대상</b>')+'</td><td style="white-space:nowrap"><button class="btn soft sm" data-x="twDel" data-uid="'+esc(r.uid)+'">기록 삭제</button> '+(isMain()?'<button class="btn sm" data-x="twClawA" data-uid="'+esc(r.uid)+'">초기화+보상 회수</button> <button class="btn soft sm" data-x="twClawR" data-uid="'+esc(r.uid)+'">층 범위 회수</button>':'')+'</td></tr>').join('')+'</table></div>':'<p class="muted">이 시즌 기록이 없어요.</p>')+'</div>';}
 const AD={
+ async twSjSave(){const g=id=>+document.getElementById(id).value;{const mh=+document.getElementById('xTwMulH').value;if(mh>0)cfg.twmh=Object.assign({},cfg.twmh||{},{[document.getElementById('xTwS').value||twSeason()]:Math.max(.5,Math.min(6,mh))});}cfg.twsj={el:Math.max(1,Math.min(100,Math.round(g('xTwSjE'))||51)),from:Math.max(1,Math.min(100,Math.round(g('xTwSjF'))||81)),k:Math.max(.05,Math.min(1,g('xTwSjK')||.5)),up:Math.max(0,Math.min(2,g('xTwSjU')||0))};await saveGlobal('구천탑 천지인 '+cfg.twsj.el+'층~ · 결계 '+cfg.twsj.from+'층~ · 피해 ×'+cfg.twsj.k+' · 정상부 +'+cfg.twsj.up);render();},
  async twMulSave(){const ss=document.getElementById('xTwS').value||twSeason(),v=Math.max(.5,Math.min(5,+document.getElementById('xTwMul').value||1));cfg.twm=Object.assign({},cfg.twm||{},{[ss]:v});await saveGlobal('구천탑 '+ss+' 몬스터 배율 '+v+'배');render();},
  async giftLoad(){try{const q=await db.collection('gifts').orderBy('t','desc').limit(1000).get();AS.gfl=q.docs.map(d=>Object.assign({id:d.id},d.data()));}catch(e){try{const q=await db.collection('gifts').get();AS.gfl=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>b.t-a.t).slice(0,1000);}catch(e2){AS.gfl=[];}}render();},
  giftFind(){const el=document.getElementById('gfQ');AS.gfq=el?el.value.trim():'';render();},
@@ -3173,13 +3213,13 @@ const AD={
  async twLoad(){const el=document.getElementById('xTwS');AS.twSeason=el&&el.value?el.value:(AS.twSeason||twSeason());{const q=await db.collection('tower').where('season','==',AS.twSeason).get(),M={};q.docs.forEach(d=>{const x=gFixDoc(d.data());if(x.best>0)M[x.uid]=x;});try{const q2=await db.collection('towerhist').where('season','==',AS.twSeason).get();q2.docs.forEach(d=>{const x=gFixDoc(d.data());if(x.best>0&&(!M[x.uid]||x.best>M[x.uid].best))M[x.uid]=x;});}catch(e){}AS.tw=Object.values(M).sort((x,y)=>(twRvOk(y)-twRvOk(x))||y.best-x.best||x.t-y.t);}render();},
  async twClawA(){const uid=AS.twUid;if(!uid)return;const r=(AS.tw||[]).find(x=>x.uid===uid);const ref=db.doc('accounts/'+uid),s0=await ref.get();if(!s0.exists)return toast('계정을 찾을 수 없어요.');const a=s0.data(),t0=a.tower&&a.tower.season===TW_RV_SEA?a.tower:null;
   const bestDef=t0&&t0.rv===TW_RV?(t0.best||0):Math.max(r&&r.best||0,t0&&t0.best||0);const v=prompt((r?r.nick+' · ':'')+'회수할 층수 (이 층까지의 첫 돌파 보상을 회수하고 12월 구천탑을 1층부터 다시 시작해요)',String(bestDef));if(v==null)return;const best=Math.max(0,Math.min(TW_TOP,parseInt(v,10)||0));
-  const S=twClawSum(best),inv=Object.assign({},a.inv||{});Object.entries(S.it).forEach(([k,n])=>{inv[k]=(inv[k]||0)-n;});let gear=(a.gear||[]).slice(),gn=0;const tg=Date.parse(TW_RV_SEA+'-01T06:00:00+09:00');const eqU=new Set();(a.slots||[]).concat((a.vil&&a.vil.pets)||[]).forEach(p=>{if(p&&p.eq)Object.values(p.eq).forEach(u=>eqU.add(u));});S.g.forEach(g=>{const i=gear.findIndex(e=>e.g===g&&!(e.p>0)&&+String(e.u).slice(1,14)>=tg&&!eqU.has(e.u));if(i>=0){gear.splice(i,1);gn++;}});
+  const S=twClawSum(best,1,r&&r.hard),inv=Object.assign({},a.inv||{});Object.entries(S.it).forEach(([k,n])=>{inv[k]=(inv[k]||0)-n;});let gear=(a.gear||[]).slice(),gn=0;const tg=Date.parse(TW_RV_SEA+'-01T06:00:00+09:00');const eqU=new Set();(a.slots||[]).concat((a.vil&&a.vil.pets)||[]).forEach(p=>{if(p&&p.eq)Object.values(p.eq).forEach(u=>eqU.add(u));});S.g.forEach(g=>{const i=gear.findIndex(e=>e.g===g&&!(e.p>0)&&+String(e.u).slice(1,14)>=tg&&!eqU.has(e.u));if(i>=0){gear.splice(i,1);gn++;}});
   const claw={best,c:S.c,it:S.it,g:gn,seen:0};
   confirmBox('구천탑 초기화 + 보상 회수',(r?r.nick:uid)+' · '+best+'층까지 보상 회수: 환수코인 '+S.c+', 아이템 '+Object.keys(S.it).length+'종, 장비 '+gn+'개. 모자라면 마이너스로 남아요. 진행할까요?',async()=>{await ref.update({coins:(a.coins||0)-S.c,inv,gear,tower:{season:TW_RV_SEA,best:0,bestT:0,bestNo:null,run:null,rv:TW_RV,claw},rev:(a.rev||0)+1});try{await db.doc('tower/'+uid).delete();}catch(e){}log('구천탑 초기화+회수 '+(a.id||uid)+' '+best+'층');toast('처리했어요.');AS.tw=null;await AD.twLoad();});},
  async twClawR(){const uid=AS.twUid;if(!uid)return;const r=(AS.tw||[]).find(x=>x.uid===uid);const ref=db.doc('accounts/'+uid),s0=await ref.get();if(!s0.exists)return toast('계정을 찾을 수 없어요.');const a=s0.data();
   const v=prompt((r?r.nick+' · ':'')+'회수할 층 범위 (여러 번 등반했으면 쉼표로)\n예) 1-100,48  → 1~100층 + 48층\n그 층들의 첫 돌파 보상(환수코인·아이템)을 회수해요. 장비는 따로 회수해 주세요.','');if(!v)return;
   const R=[];for(const part of v.split(/[,\s]+/).filter(Boolean)){const m=part.match(/^(\d+)(?:\s*[-~]\s*(\d+))?$/);if(!m)return toast('1-100,48 처럼 입력해 주세요.');const f1=Math.max(1,Math.min(TW_TOP,+m[1])),t1=Math.max(f1,Math.min(TW_TOP,+(m[2]||m[1])));R.push([f1,t1]);}
-  const tw=Object.assign({},a.tower||{}),X=(tw.clawX||[]).slice();let c=0,g=0;const it={};R.forEach(([f1,t1])=>{const S=twClawSum(t1,f1);c+=S.c;g+=S.g.length;Object.entries(S.it).forEach(([k,n])=>it[k]=(it[k]||0)+n);});
+  const tw=Object.assign({},a.tower||{}),X=(tw.clawX||[]).slice();let c=0,g=0;const it={};R.forEach(([f1,t1])=>{const S=twClawSum(t1,f1,r&&r.hard);c+=S.c;g+=S.g.length;Object.entries(S.it).forEach(([k,n])=>it[k]=(it[k]||0)+n);});
   const inv=Object.assign({},a.inv||{});Object.entries(it).forEach(([k,n])=>{inv[k]=(inv[k]||0)-n;});const rs=R.map(([f1,t1])=>f1===t1?f1+'층':f1+'~'+t1+'층').join(' + ');
   const reset=confirm('구천탑 진행도도 1층으로 초기화할까요?\n[확인] 초기화해서 처음부터 다시 등반 / [취소] 진행도는 그대로');
   confirmBox('구천탑 보상 회수',(r?r.nick:uid)+' · '+rs+' 회수: 환수코인 '+c+', 아이템 '+Object.keys(it).length+'종 (장비 '+g+'개는 따로)'+(reset?' · 진행도 1층으로 초기화':'')+(X.length?' · 전에 회수한 기록: '+X.map(([f2,t2])=>f2+'~'+t2).join(', '):'')+'. 모자라면 마이너스로 남아요. 진행할까요?',async()=>{R.forEach(x=>X.push(x));tw.clawX=X;tw.claw2={from:R[0][0],to:R[R.length-1][1],rs,c,it,seen:0};if(reset){Object.assign(tw,{season:TW_RV_SEA,best:0,bestT:0,bestNo:null,run:null,rv:TW_RV});}
@@ -3271,7 +3311,7 @@ const AD={
 function normT(a){const t=JSON.parse(JSON.stringify(a));t.inv=t.inv||{};t.gear=t.gear||[];t.dex=t.dex||{};t.slots=t.slots||[null,null,null];t.gsp=t.gsp||{s1:[],s2:[]};t.notice=t.notice||[null,null,null];t.mail=t.mail||[];return t;}
 function tDex(no){if(!AS.tgt.dex[no])AS.tgt.dex[no]={d:dayKey(Date.now()).slice(5).replace('-','.'),freed:false};}
 Object.assign(AD,ADMCFG);
-const MAIN_ONLY=new Set(['pvpReset','twMulSave','bossTune','shopSave','shopReset','rcpSave','rcpReset','igSave','igReset','colSave','colReset','resetAll','decoGive','vilCapSet','bossSpawn','bossSaveReward','bossHeal','bossEnd','saveWelcome','itemGive','invSave','eqGive','petApply','restore','dexAdd','dexDel','dexFree','ban','delAcc','mkAcc']);
+const MAIN_ONLY=new Set(['pvpReset','twMulSave','twSjSave','bossTune','shopSave','shopReset','rcpSave','rcpReset','igSave','igReset','colSave','colReset','resetAll','decoGive','vilCapSet','bossSpawn','bossSaveReward','bossHeal','bossEnd','saveWelcome','itemGive','invSave','eqGive','petApply','restore','dexAdd','dexDel','dexFree','ban','delAcc','mkAcc']);
 
 
 function aSelPet(){const t=AS.tgt;if(!t)return null;if(AS.pmode==='gsp')return (((t.gsp||{})[AS.gs])||[])[AS.gk]||null;if(AS.pmode==='vil')return ((t.vil&&t.vil.pets)||[])[AS.vpet]||null;return t.slots[AS.slot]||null;}
@@ -3359,6 +3399,7 @@ const TITLE_DEF=[
  {n:'백팔번뇌를 끊은 자',g:'legend',cond:'귀문방어전 무한 모드 108라운드 클리어',eff:{t:'xp',v:8},chk:()=>!!(acc.gm&&acc.gm.e108)},
  {n:'시련의 정복자',g:'legend',cond:'시련의탑 49층 정복',eff:{t:'xp',v:8},chk:()=>!!acc.trialWin},
  {n:'천마를 벤 자',g:'legend',cond:'구천탑 100층 클리어',eff:{t:'cp',v:8},chk:null},
+ {n:'천지인을 꿰뚫은 자',g:'legend',cond:'구천탑 (어려움) 100층 클리어',eff:{t:'cp',v:10},chk:null},
  {n:'최초의 신수',g:'legend',cond:'환수를 12단계까지 키우기',eff:{t:'xp',v:8},chk:()=>dexStMax()>=12}];
 const titleDef=n=>TITLE_DEF.find(t=>t.n===n);
 function titleEff(t){const d=acc&&acc.title&&titleDef(acc.title);return d&&d.eff.t===t&&(acc.titles||[]).includes(d.n)?d.eff.v:0;}
@@ -3627,6 +3668,7 @@ const DG_DF=[{n:'도깨비 야행',hp:1,dmg:1,sb:1,fr:1,bn:1,coin:1,mu:0,bt:0,bo
  {n:'그믐 야행',hp:1.4,dmg:1.2,sb:1.3,sp:1.1,fr:1.15,bn:1.15,coin:1.6,mu:1,bt:0,box:5,egg:[50,30,20]},
  {n:'백귀야행',hp:2.3,dmg:1.45,sb:1.6,sp:1.25,fr:1.3,bn:1.3,coin:2.4,mu:2,bt:0,box:10,egg:[70,40,30]},
  {n:'흑월 야행',hp:3.4,dmg:1.75,sb:1.8,sp:1.5,fr:1.5,bn:1.5,coin:3.5,mu:3,bt:-20,box:15,egg:[100,50,40]}];
+const DG_INH=.6;
 const DG_BOSS_DF=[null,[[300,'b1'],[600,'b2'],[900,'h1'],[1200,'b4'],[1500,'h2'],[1620,'g5']],
  [[300,'b2'],[600,'h1'],[900,'h2'],[1200,'h3'],[1500,'h4'],[1620,'k5']],
  [[300,'b4'],[600,'h2'],[900,'h3'],[1200,'h4'],[1500,'h5'],[1620,'x5']]];
@@ -3667,7 +3709,9 @@ function dgSpawn(G,k,x,y,small){const T=DG_MT[k],g=dgGrow(G.t)*(G.C.hp/100),hu=2
 function dgEdge(G){const a=G.rnd()*Math.PI*2,R=520+G.rnd()*120;return[G.p.x+Math.cos(a)*R,G.p.y+Math.sin(a)*R];}
 function dgPick(G){const m=G.t/60,L=[['m1',m<20?6:2]];if(m>=2)L.push(['m2',3]);if(m>=5)L.push(['m3',1.5],['m4',1.2]);if(m>=10)L.push(['m5',1.4],['m7',1.6]);if(m>=15)L.push(['m6',1.2]);if(m>=20)L.push(['m8',2.5]);
  if(G.df>=1){const f=G.df;if(m>=3)L.push(['m9',.8+.3*f]);if(m>=5)L.push(['m12',.6+.3*f],['m14',.4+.15*f]);if(m>=7)L.push(['m10',.6+.3*f],['m13',.6+.3*f]);if(m>=9)L.push(['m11',.5+.3*f]);
-  if(f===1){if(m>=4)L.push(['m15',1.2]);if(m>=8)L.push(['m16',.9]);}else if(f===2){if(m>=4)L.push(['m17',1.1]);if(m>=8)L.push(['m18',1]);}else if(f===3){if(m>=2)L.push(['m19',1.2]);if(m>=5)L.push(['m20',1.4]);}/* 흑월은 전용 몬스터가 더 일찍 */}
+  /* 난이도 전용 도깨비: 자기 단계는 그대로, 아래 단계 전용 도깨비는 상위 단계에서도 원래 비율의 DG_INH(60%)로 섞여 나와요 (2026-12-15) */
+  const DS=[null,[[5,'m15',m<10?.8:1.1],[8,'m16',.9]],[[4,'m17',1.1],[8,'m18',1]],[[2,'m19',1.2],[5,'m20',1.4]]];/* 흑월은 전용 몬스터가 더 일찍 */
+  for(let k=1;k<=f;k++)DS[k].forEach(([mn,id,w])=>{if(m>=mn)L.push([id,k===f?w:w*DG_INH]);});}
  if(G.mu&&G.mu.iron){L.forEach(x=>{if(x[0]==='m3'||x[0]==='m8'||x[0]==='m11')x[1]*=2.5;});if(m>=3&&!L.some(x=>x[0]==='m3'))L.push(['m3',1]);}
  let s=L.reduce((a,b)=>a+b[1],0)*G.rnd();for(const [k,w] of L){if((s-=w)<=0)return k;}return 'm1';}
 function dgSpawnTick(G,dt){const rate=(1.3+G.t/60*.6)*(G.C.spawn/100)*((DG_DF[G.df|0]||{}).sp||1);/* 난이도별 몬스터 수 */G.spAcc+=rate*dt;
@@ -3869,8 +3913,8 @@ function dgEnemies(G,dt){const p=G.p;
   if(T.soul){e.sl=(e.sl==null?6:e.sl)-dt;if(e.sl<=0){e.hp=0;const bo=G.E.find(q=>q.k==='x5'&&q.hp>0);if(bo){if((bo.sb||0)<3){bo.sb=(bo.sb||0)+1;bo.d*=1.12;}G.FX.push({k:'boom',x:bo.x,y:bo.y,t:0,life:.5,r:bo.r*1.4});G.FX.push({k:'chain',x:e.x,y:e.y,x2:bo.x,y2:bo.y,t:0,life:.4});}continue;}continue;}
   if(e.zq&&e.zq.length){e.zq[0].w-=dt;if(e.zq[0].w<=0){const q=e.zq.shift();q.f(G,e);}}
   const mfire=(a,sp,r,dm,sk,o)=>{G.S.push(Object.assign({x:e.x,y:e.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:r||8,d:e.d*(dm||1),life:4,sk:sk||'bs_'+e.k},o||{}));};
-  // 빗자루 도깨비: 부채꼴 5~7발 → 가운데가 비는 지그재그 교차 연사
-  if(T.broom){if(d<300)sp*=d<240?-.4:0;e.cd-=dt*(G.C.fr||1);if(e.cd<=0&&d<400){e.cd=3.6;const a=Math.atan2(dy,dx),n=5+Math.floor(G.rnd()*3);for(let i=0;i<n;i++)mfire(a+(i-(n-1)/2)*.2,200);e.zq=[.8,.25,.25,.25].map((w,j)=>({w,f:(G2,e2)=>{const a2=Math.atan2(G2.p.y-e2.y,G2.p.x-e2.x),o=j%2?.5:.28;mfire(a2-o,230);mfire(a2+o,230);}}));}}
+  // 빗자루 도깨비: 부채꼴 3~4발 → 0.8초 뒤 양옆 조준 2발
+  if(T.broom){if(d<300)sp*=d<240?-.4:0;e.cd-=dt*(G.C.fr||1);if(e.cd<=0&&d<400){/* 2026-12-15 완화: 3.6초마다 약 14발 → 4.6초마다 약 5~6발 (백귀 등불 요괴와 비슷하게) */e.cd=4.6;const a=Math.atan2(dy,dx),n=3+Math.floor(G.rnd()*2);for(let i=0;i<n;i++)mfire(a+(i-(n-1)/2)*.22,190);e.zq=[{w:.8,f:(G2,e2)=>{const a2=Math.atan2(G2.p.y-e2.y,G2.p.x-e2.x);mfire(a2-.3,215);mfire(a2+.3,215);}}];}}
   // 어둑시니: 가까이 가면 커지고 빨라짐, 쓰러지면 어둠 장판
   if(T.dark){if(d<230){e.r=Math.min(T.r*1.8,e.r+dt*8);sp*=1.5;}else e.r=Math.max(T.r,e.r-dt*4);}
   // 등불 요괴: 느린 도깨비불을 띄워 두었다가 2~3초 뒤 한꺼번에 가속 (번갈아 조준·방사)
@@ -5065,14 +5109,15 @@ if(/[?&](test|mock)/.test(location.search))window.__LT={LTV,ltBuy,ltCell,ltDecid
 // ===== 시즌 보상 자동 지급 (대전 주간 · 구천탑 월간) =====
 // 시즌이 끝난 뒤 운영자가 운영자 사이트에 들어오면 지난 시즌 순위를 계산해 우편으로 자동 발송해요.
 // 1위 · 2위 · 3위 · 나머지 참여자 4단계. spay/{종류}_{시즌} 문서로 한 번만 보내지게 막아요.
-const SP_KIND={a:{n:'대전',per:'주간',from:'2026-11-22'},t:{n:'구천탑',per:'월간',from:'2026-11'},s:{n:'삼재여의주',per:'주간',from:'2026-11-29'},m:{n:'단체전',per:'주간',from:'2026-11-29'},g:{n:'귀문방어전 무한 모드',per:'주간',from:'2026-11-29'}};
-const SP_KS=['a','m','t','s','g'];
+const SP_KIND={a:{n:'대전',per:'주간',from:'2026-11-22'},t:{n:'구천탑',per:'월간',from:'2026-11'},th:{n:'구천탑 (어려움)',per:'월간',from:'2027-01'},s:{n:'삼재여의주',per:'주간',from:'2026-11-29'},m:{n:'단체전',per:'주간',from:'2026-11-29'},g:{n:'귀문방어전 무한 모드',per:'주간',from:'2026-11-29'}};
+const SP_KS=['a','m','t','th','s','g'];
 const SP_TIER=['1위','2위','3위','나머지 참여자'];
 // 기본 보상값 (운영자 사이트에서 수치 수정 가능)
 function spDefR(k){const e=(t,o)=>Object.assign({title:t,msg:'',coins:0,evc:0,eggs:0,yyEggs:0,items:{},gear:[],pets:[]},o);
  if(k==='s')return[e('삼재여의주 주간 1위 보상',{coins:100,items:{sec_t480:2,sus_l:1}}),e('삼재여의주 주간 2위 보상',{coins:70,items:{sec_t300:2,sus_m:2}}),e('삼재여의주 주간 3위 보상',{coins:50,items:{sec_t180:2,sus_m:1}}),e('삼재여의주 주간 참여 보상',{coins:10,items:{sec_t60:1,sus_s:2}})];
  if(k==='g')return[e('귀문방어전 무한 모드 주간 1위 보상',{coins:50,items:{sec_t480:1,ki_yy:10,sec_gm:2}}),e('귀문방어전 무한 모드 주간 2위 보상',{coins:35,items:{sec_t300:1,ki_yy:7,sec_gm:1}}),e('귀문방어전 무한 모드 주간 3위 보상',{coins:25,items:{sec_t180:1,ki_yy:5,sec_gm:1}}),e('귀문방어전 무한 모드 주간 참여 보상',{coins:5,items:{sec_t60:1}})];
  if(k==='m')return[e('단체전 주간 1위 보상',{coins:100,eggs:1,items:{sec_pvp:3}}),e('단체전 주간 2위 보상',{coins:70,items:{sec_pvp:2}}),e('단체전 주간 3위 보상',{coins:50,items:{sec_pvp:2}}),e('단체전 주간 참여 보상',{coins:10,items:{sec_pvp:1}})];
+ if(k==='th')return[e('구천탑 (어려움) 시즌 1위 보상',{coins:200,yyEggs:1,items:{egg_dk:2}}),e('구천탑 (어려움) 시즌 2위 보상',{coins:150,yyEggs:1,items:{egg_dk:1}}),e('구천탑 (어려움) 시즌 3위 보상',{coins:100,eggs:1,items:{egg_dk:1}}),e('구천탑 (어려움) 시즌 참여 보상',{coins:50,yyEggs:1})];
  if(k==='t')return[e('구천탑 시즌 1위 보상',{coins:200,yyEggs:1,items:{sec_t480:2}}),e('구천탑 시즌 2위 보상',{coins:120,eggs:1,items:{sec_t480:2}}),e('구천탑 시즌 3위 보상',{coins:80,eggs:1,items:{sec_t480:1}}),e('구천탑 시즌 참여 보상',{coins:20,items:{sec_t300:1}})];
  return[e('대전 주간 1위 보상',{coins:100,eggs:1,items:{sec_pvp:3}}),e('대전 주간 2위 보상',{coins:70,items:{sec_pvp:2}}),e('대전 주간 3위 보상',{coins:50,items:{sec_pvp:2}}),e('대전 주간 참여 보상',{coins:10,items:{sec_pvp:1}})];}
 function spCfg(k){const c=(cfg&&cfg.spay&&cfg.spay[k])||{};const d=spDefR(k);return{on:c.on==null?true:!!c.on,r:[0,1,2,3].map(i=>(c.r&&c.r[i])||d[i])};}
@@ -5080,7 +5125,7 @@ function spHas(r){return !!(r&&(r.coins||r.evc||r.eggs||r.yyEggs||Object.keys(r.
 // 지난 시즌 키
 function spPrev(k){return k==='a'?arenaWk(now()-7*24*H):k==='m'?sunKey(now()-7*24*H):k==='s'||k==='g'?wkPrev(weekKey(now())):twPrevSeason();}
 function spCur(k){return k==='a'?arenaWk(now()):k==='m'?sunKey(now()):k==='s'||k==='g'?weekKey(now()):twSeason();}
-function spLabel(k,key){if(k==='t')return key.replace('-','년 ')+'월';const d=key.split('-');return (+d[1])+'월 '+(+d[2])+'일 주';}
+function spLabel(k,key){if(k==='t'||k==='th')return key.replace('-','년 ')+'월';const d=key.split('-');return (+d[1])+'월 '+(+d[2])+'일 주';}
 // 순위 계산: [{uid,nick,val,part}]
 async function spRank(k,key){
  if(k==='g'){const q=await db.collection('gmweek/V'+key+'/s').get();return q.docs.map(d=>d.data()).filter(r=>r.uid&&r.w>0).sort(gmRkCmp).map(r=>({uid:r.uid,nick:r.nick||'',val:r.w,part:true}));}
@@ -5090,7 +5135,7 @@ async function spRank(k,key){
    const put=(uid,nick,m)=>{if(!uid||m==null)return;const o=M[uid]||(M[uid]={uid,nick:nick||'',val:0,atk:0,t:0});o.val=m;o.t=b.t;if(nick)o.nick=nick;return o;};
    const a=put(b.auid,b.a&&b.a.nick,b.ma);if(a)a.atk++;put(b.duid,b.d&&b.d.nick,b.md);});
   return Object.values(M).sort((x,y)=>y.val-x.val||y.atk-x.atk||x.t-y.t).map(o=>({uid:o.uid,nick:o.nick,val:o.val,part:o.atk>0}));}
- const M={};const add=r=>{if(!r||!r.uid||!(r.best>0)||(typeof twRvOk==='function'&&!twRvOk(r)))return;const o=M[r.uid];if(!o||r.best>o.best||(r.best===o.best&&r.t<o.t))M[r.uid]=r;};
+ const hd=k==='th';const M={};const add=r=>{if(!r||!r.uid||!(r.best>0)||(typeof twRvOk==='function'&&!twRvOk(r))||!!r.hard!==hd)return;const o=M[r.uid];if(!o||r.best>o.best||(r.best===o.best&&r.t<o.t))M[r.uid]=r;};
  const a=await db.collection('tower').where('season','==',key).get();a.docs.forEach(d=>add(d.data()));
  try{const b=await db.collection('towerhist').where('season','==',key).get();b.docs.forEach(d=>add(d.data()));}catch(e){}
  return Object.values(M).sort((x,y)=>y.best-x.best||x.t-y.t).map(r=>({uid:r.uid,nick:r.nick||r.id||'',val:r.best,part:true}));}
@@ -5116,7 +5161,7 @@ async function spAuto(){if(!acc||!isAdmin()||spAuto.run)return;spAuto.run=1;
  catch(e){console.warn('spAuto',e);}finally{spAuto.run=0;AS.spm=null;if(MODE==='admin'&&AS.tab==='spay')render();}}
 // 유저 화면 안내 한 줄
 function spNote(k){const C=spCfg(k);if(!C.on||!C.r.some(spHas))return '';const K=SP_KIND[k];
- return '<div class="card spnote spn-'+k+'"><b>'+K.n+' 시즌 보상</b> <span class="muted">'+(k==='t'?'매달 1일 오전 6시':'매주 일요일 오전 6시')+' 시즌이 끝나면 우편으로 자동 지급돼요.</span><div class="spnl">'+
+ return '<div class="card spnote spn-'+k+'"><b>'+K.n+' 시즌 보상</b> <span class="muted">'+(k==='t'||k==='th'?'매달 1일 오전 6시':'매주 일요일 오전 6시')+' 시즌이 끝나면 우편으로 자동 지급돼요.</span><div class="spnl">'+
   C.r.map((m,i)=>spHas(m)?'<span><b>'+SP_TIER[i]+'</b> '+esc(mailParts(m).join(', '))+'</span>':'').join('')+'</div></div>';}
 // 운영자 화면
 function aSpay(){const main=isMain();
@@ -7194,7 +7239,11 @@ try{document.addEventListener('error',ev=>{const el=ev.target;if(!el||el.tagName
 /* ===== 시련의탑 — 주간 속성 탑 7종 · 환수 1마리 · 입장권 · 1:N 연전 · 49층 ===== */
 const TR_T={"wood": {"n": "청림", "z": [["새싹 들판", ["풀씨톨", "덩굴뱀이", "잎사귀쥐"], "고목 문지기"], ["대나무 숲", ["죽순병정", "죽엽나비", "마디벌레"], "대숲 검객"], ["버섯 골짜기", ["홀씨방울", "독버섯도령", "이끼두꺼비"], "버섯왕 균모"], ["가시 덤불", ["가시고슴", "엉겅퀴귀", "찔레까마귀"], "가시덤불 여왕"], ["고대 수림", ["나무뿌리곰", "송진정령", "옹이눈"], "천년목 장군"], ["독안개 늪지", ["늪가시물고기", "독담쟁이", "수렁거미"], "늪의 녹귀"], ["세계수 꼭대기", ["세계수 파수꾼", "잎새 용병", "푸른 사슴령"], "세계수의 화신"]]}, "fire": {"n": "열화", "z": [["불씨 언덕", ["불똥이", "숯덩이뭉치", "화로쥐"], "화로 지기"], ["용암 동굴", ["용암방울", "화산박쥐", "흑요도마뱀"], "용암 거인"], ["불타는 사찰", ["등불귀", "화염 동자승", "재가루령"], "염라 화승"], ["화염 사막", ["불모래전갈", "열풍여우", "타오르는 해골"], "사막의 불여우왕"], ["대장간 성채", ["쇳물골렘", "풀무귀신", "불망치 장인"], "화신 대장장이"], ["분화구", ["화산탄", "불기둥뱀", "검댕 까마귀"], "분화구 화룡"], ["태양 제단", ["불꽃 수문장", "홍염 무녀", "화염 사자"], "열화 대신장"]]}, "earth": {"n": "대지", "z": [["황토 들판", ["흙덩이", "두더지 일꾼", "자갈 굴렁이"], "허수아비 대장"], ["토굴", ["동굴 지네", "석순 도깨비", "흙박쥐"], "토굴 대두더지"], ["옹기 마을", ["깨진 항아리귀", "장독 개구리", "흙인형"], "옹기 장군"], ["황사 협곡", ["모래 전갈", "바위 도마뱀", "먼지 회오리"], "협곡 바위왕"], ["고분 묘역", ["토우 병사", "무덤 여우", "돌 거북"], "고분 수호 석인"], ["산사태 능선", ["구르는 바위", "흙사태 곰", "석괴 원숭이"], "산사태 거인"], ["대지의 심장", ["대지 파수병", "황금 모래뱀", "흙갑 코뿔소"], "대지모 거신"]]}, "metal": {"n": "금강", "z": [["광산 입구", ["쇳조각벌레", "광부 해골", "녹슨 수레귀"], "광산 감독관"], ["쇠 동굴", ["수정 박쥐", "철가시 고슴", "은빛 뱀"], "수정 거미여왕"], ["병기 창고", ["떠도는 칼", "빈 갑옷", "화살촉 새"], "병기고 장수"], ["종루", ["종소리 요정", "놋쇠 동자", "징 두꺼비"], "범종 수호신"], ["금속 기계실", ["태엽 쥐", "톱니 바퀴귀", "자동 인형"], "철갑 기관수"], ["백금 성벽", ["방패 병사", "창 기사", "은갈기 늑대"], "백금 성주"], ["금강 전당", ["금강 역사", "황금 학", "백호 근위"], "금강 대역사"]]}, "water": {"n": "심연", "z": [["물가", ["물방울이", "갯가재", "소라게"], "물가 대게"], ["안개 호수", ["물안개령", "호수 메기", "연잎 개구리"], "호수 이무기"], ["빙하 동굴", ["얼음 박쥐", "서리 펭귄", "고드름귀"], "빙하 설인"], ["산호초", ["복어 병정", "해파리 등불", "산호 요정"], "산호 여왕"], ["침몰선", ["유령 선원", "닻 거북", "심해 아귀"], "유령 선장"], ["소용돌이 해협", ["소용돌이 상어", "물기둥 뱀", "문어 도적"], "해협의 크라켄"], ["용궁 심연", ["용궁 수문장", "진주 인어", "청새치 기사"], "심연 용왕"]]}, "yang": {"n": "태양", "z": [["새벽 들녘", ["햇살 병아리", "아침 이슬령", "해바라기 꼬마"], "새벽 닭장군"], ["황금 밀밭", ["밀이삭 요정", "햇볕 메뚜기", "빛 허수아비"], "풍년 거인"], ["빛의 신전", ["빛의 동자승", "빛 구슬령", "거울 병사"], "광휘 사제"], ["햇무리 하늘", ["햇무리 새", "구름 양", "무지개 나비"], "태양 봉황"], ["열기 사원", ["열기 사자상", "불꽃 무희", "황금 원숭이"], "일광 대왕"], ["정오의 탑", ["정오 파수꾼", "광선 도깨비", "빛 갑주병"], "정오의 심판자"], ["태양의 옥좌", ["태양 근위대", "금오 까마귀", "백마 기수"], "태양신 일월광"]]}, "yin": {"n": "월영", "z": [["해질녘 골목", ["그림자 쥐", "빈 등롱귀", "밤부엉이"], "골목 그림자왕"], ["달빛 숲", ["달맞이꽃령", "반딧불 요정", "검은 고양이"], "달빛 늑대"], ["폐가", ["처녀귀", "빗자루 도깨비", "문풍지 귀신"], "폐가 집귀"], ["안개 묘지", ["푸른 혼불", "해골 병사", "까마귀 무리"], "묘지 저승사자"], ["거울 미궁", ["거울 그림자", "깨진 거울귀", "환영 나비"], "미궁 여우요괴"], ["저승 강가", ["뱃사공 유령", "망각 물고기", "혼불 새"], "저승강 수문귀"], ["월영 궁전", ["월궁 시녀", "은달 토끼병", "밤의 기사"], "월영 대모"]]}};
 const TRL_TOP=49,TRL_REF={hp:10524,atk:3502,def:1965};
-function trlCfg(){const c=(cfg&&cfg.trial)||{};return{tix:c.tix!=null?Math.max(0,+c.tix||0):30,egg:c.egg!=null?Math.max(1,+c.egg||30):30,dayMax:c.dayMax!=null?Math.max(0,+c.dayMax||0):3,wkMax:0};}
+function trlCfg(){const c=(cfg&&cfg.trial)||{};return{tix:c.tix!=null?Math.max(0,+c.tix||0):30,egg:c.egg!=null?Math.max(1,+c.egg||30):30,dayMax:c.dayMax!=null?Math.max(0,+c.dayMax||0):3,wkMax:0,cyc:c.cyc>0?+c.cyc:1.3};}
+/* 바퀴: 가호 기준일(welCfg().anc)부터 7주 = 일곱 속성 한 바퀴 · 바퀴가 바뀔 때마다 몬스터 능력치 ×cyc (1바퀴째 1배) */
+function trlCycN(t){const wk=weekKey(t||now()),n=Math.round((Date.parse(wk+'T00:00:00Z')-Date.parse(welCfg().anc+'T00:00:00Z'))/(7*864e5));return Math.max(0,Math.floor(n/7))+1;}
+function trlCycM(t){return Math.pow(trlCfg().cyc,trlCycN(t)-1);}
+function trlCycFrom(k){const d=new Date(welCfg().anc+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+7*7*(k-1));return d.toISOString().slice(0,10);}
 function trlOpen(){return relOn('trial');}
 function trlWk(){return weekKey(now());}
 function trlEl(){return welNow()||(()=>{const wk=trlWk(),n=Math.round((Date.parse(wk+'T00:00:00Z')-Date.parse('2026-11-29T00:00:00Z'))/(7*864e5));return WEL_ORD[((2+n)%7+7)%7];})();}
@@ -7203,7 +7252,7 @@ function trlHash(n){let x=(n*2654435761)>>>0;x^=x>>>15;x=Math.imul(x,2246822519)
 /* 층 구성: 7층마다 구간 · 일반층 몹 수 / 보스층 호위 수 (49층은 호위 4 + 최종 보스) */
 const TRL_NC=[1,1,2,2,3,3,4],TRL_NB=[0,1,1,2,2,3,4];
 function trlQ(f){return .12*Math.pow(1.05,Math.min(f,35)-1)*Math.pow(1.02,Math.max(0,f-35));}
-function trlStat(f,boss,esc49){const q=trlQ(f)*(esc49?.85:1),r={};for(const k in TRL_REF)r[k]=Math.round(TRL_REF[k]*q);const rr=Math.round(30+130*(f-1)/48);r.eva=rr;r.pen=rr;r.crit=rr;
+function trlStat(f,boss,esc49){const q=trlQ(f)*(esc49?.85:1)*trlCycM(),r={};for(const k in TRL_REF)r[k]=Math.round(TRL_REF[k]*q);const rr=Math.round(30+130*(f-1)/48);r.eva=rr;r.pen=rr;r.crit=rr;
  if(boss){r.hp=Math.round(r.hp*1.8);r.atk=Math.round(r.atk*1.2);r.def=Math.round(r.def*1.1);}return r;}
 const TRL_SUB=['yang','yin'],TRL_SUB5=['wood','fire','earth','metal','water'],TRL_BSUB={35:'in',42:'ji',49:'cheon'};
 function trlMonEl(el,f,boss,j){if(f<35)return el;if(boss)return relOn('sj')&&TRL_BSUB[f]?el+'|'+TRL_BSUB[f]:el;const P=(el==='yang'||el==='yin')?TRL_SUB5:TRL_SUB.filter(x=>x!==el);return el+'|'+P[trlHash(f*31+j)%P.length];}
@@ -7225,7 +7274,7 @@ const TRU=k=>WP('t/trial/'+k+'.png?'+IMG_V);
 function trlChests(T){return '<div class="trlchest">'+Object.keys(TRL_SP).map(Number).map(f=>{const got=T.best>=f,next=!got&&T.best+1<=f&&f-T.best<=7;return '<div class="trlc'+(got?' got':next?' nx':'')+'" title="'+f+'층 특별 보상: '+esc(trlRwTxt({it:Object.assign({trial_tok:TRL_SP[f].tok},TRL_SP[f].it),title:TRL_SP[f].title}))+'"><img class="px" src="'+TRU(got?'ui_trial_chest_open':'ui_trial_chest')+'" alt="">'+(!got&&!next?'<img class="px lk" src="'+TRU('ui_trial_lock')+'" alt="">':'')+'<b>'+f+'층</b></div>';}).join('')+'</div>';}
 function vTrial(){if(!trlOpen())return '<div class="card"><h2>시련의탑</h2><p class="muted">아직 열리지 않았어요.</p></div>';if(!TLV.rank)setTimeout(()=>trlRankLoad(),0);
  const T=trlAcc(),C=trlCfg(),tn=TR_T[T.el],p=trlPet(),f=T.best+1,done=T.best>=TRL_TOP,tix=acc.inv.trial_tix||0,tok=acc.inv.trial_tok||0,D=accDaily(),dl=C.dayMax?Math.max(0,C.dayMax-(D.trlBuy||0)):99;
- let h='<div class="trlwrap"><div class="trltop" style="background-image:url('+TRU('ui_trial_banner')+')"><img class="px trlcard" src="'+TRU('trial_card_'+T.el)+'" alt=""><div class="trlhd"><div class="trlplq" style="background-image:url('+TRU('ui_trial_plaque')+')"><b class="serif">'+esc('시련의탑:'+tn.n)+'</b></div><div class="trlsub">'+elTag(T.el)+' 이번 주 시련 · 매주 일요일 오전 6시에 다음 속성 탑으로 바뀌어요</div>'+
+ let h='<div class="trlwrap"><div class="trltop" style="background-image:url('+TRU('ui_trial_banner')+')"><img class="px trlcard" src="'+TRU('trial_card_'+T.el)+'" alt=""><div class="trlhd"><div class="trlplq" style="background-image:url('+TRU('ui_trial_plaque')+')"><b class="serif">'+esc('시련의탑:'+tn.n)+'</b></div><div class="trlsub">'+elTag(T.el)+' 이번 주 시련 · 매주 일요일 오전 6시에 다음 속성 탑으로 바뀌어요'+'</div>'+
   '<div class="trlstat"><span>최고 층<b>'+(done?'<img class="px trlcrown" src="'+TRU('ui_trial_crown')+'" alt="정복">':'')+T.best+' / '+TRL_TOP+'</b></span><span><img class="px" src="'+TRU('ui_trial_ticket')+'" alt="">입장권<b>'+tix+'</b></span><span><img class="px" src="'+TRU('ui_trial_token')+'" alt="">시련의 증표<b>'+tok+'</b></span></div></div></div>';
  h+='<div class="card trlpet"><h2>도전 환수</h2>'+(p?'<div class="trlp"><div class="trlpick" style="background-image:url('+TRU('ui_trial_pick')+')"><img class="px" src="'+img(p.no)+'" alt=""></div><div><b>'+esc(NAMES[p.no])+'</b> · '+stN(p)+' · Lv '+p.lv+'<br><small class="muted">이번 주에는 이 환수로만 도전해요 · 전투력 '+fmt(cp(p))+'</small></div></div>':
   '<p class="muted">이번 주에 도전할 환수를 한 마리 골라 주세요. 고르면 다음 주까지 바꿀 수 없어요.</p><button class="btn" data-trl="pick">환수 고르기</button>')+'</div>';
@@ -7248,14 +7297,14 @@ function trlAct(a,v){const T=trlAcc(),C=trlCfg();
  if(a==='enter'){if(T.run)return;if(!trlPet())return toast('먼저 도전 환수를 골라 주세요.');if((acc.inv.trial_tix||0)<1)return toast('입장권이 없어요. 시련 상점에서 사 주세요.');acc.inv.trial_tix--;T.run=1;SFX.play('mystic');return commit();}
  if(a==='fight')return trlFight();}
 async function trlFight(){if(TLV.busy)return;const T=trlAcc(),q=trlPet();if(!T.run||!q)return;if(q.sick!=null)return toast('아픈 환수는 도전할 수 없어요.');if(q.train||q.errand)return toast('수련·심부름 중에는 도전할 수 없어요.');const f=T.best+1;if(f>TRL_TOP)return;TLV.busy=1;
- try{const A=rlSnap(q,'tower'),M=trlMons(f,T.el),res=simChain([A],M,Math.floor(rnd()*4294967296));
+ try{const A=(typeof twSjOn==='function'&&twSjOn())?petSnap(q):rlSnap(q,'tower'),M=trlMons(f,T.el),res=simChain([A],M,Math.floor(rnd()*4294967296));/* 시련은 시련: 탑 유물(tw_) 효과 없음 */
   const clean=res.seg.every(s=>s.ko==='a'||(s.log.length&&s.log[s.log.length-1][6]<=0)),win=res.win&&clean;let rw=null;
   if(win){T.best=f;if(!T.got[f]){T.got[f]=1;rw=trlReward(f,T.el);Object.entries(rw.it).forEach(([k,n])=>{acc.inv[k]=(acc.inv[k]||0)+n;});if(rw.title){acc.trialWin=1;try{titleCheck();}catch(e){}}}if(f>=TRL_TOP)T.run=0;}else T.run=0;
   await save();if(win)trlSync();
   const b={kind:'tower',showAll:1,t:Date.now(),a:{nick:acc.nick||acc.id,pet:A,line:[A]},d:{nick:'',pet:M[0],line:M},hpAL:res.hpA,hpDL:res.hpD,hpA:res.hpA[0],hpD:res.hpD[0],segS:JSON.stringify(res.seg),win,floor:f,lbl:'시련의탑 '+f+'층',wtxt:f+'층 돌파!',rlbl:'첫 돌파 보상',cut:f===TRL_TOP?'최종 보스':f+'층 수문장',
    bgUrl:WP('t/trial/trial_bg_'+T.el+(f<=28?1:2)+'.png?'+IMG_V),reward:rw?trlRwTxt(rw):'',ended:!win||f>=TRL_TOP,endTxt:win?(f>=TRL_TOP?'시련의탑 정복!':''):(res.win?'시간 안에 다 쓰러뜨리지 못했어요. 입장권으로 다시 도전해요.':'쓰러졌어요. 입장권으로 '+f+'층부터 다시 도전해요.'),left:win&&f<TRL_TOP?1:0};
   pvAnim(b,'atk');}catch(e){toast('전투에 실패했어요: '+(e&&e.message||e));}finally{TLV.busy=0;}}
-if(/[?&](test|mock)/.test(location.search))window.__TRL={rate:(q,f,N)=>{const A=petSnap(q);let w=0;for(let i=0;i<N;i++){const M=trlMons(f,'earth'),r=simChain([A],M,(i*7919+f)>>>0);if(r.win&&r.seg.every(s=>s.ko==='a'||(s.log.length&&s.log[s.log.length-1][6]<=0)))w++;}return w/N;},trlMons,trlStat,trlReward,trlAcc,trlEl,TR_T,trlFight,trlAct,trlQ};
+if(/[?&](test|mock)/.test(location.search))window.__TRL={rate:(q,f,N)=>{const A=twSjOn()?petSnap(q):rlSnap(q,'tower'),bf=null;let w=0;for(let i=0;i<N;i++){const M=trlMons(f,'earth'),r=simChain([A],M,(i*7919+f)>>>0,bf);if(r.win&&r.seg.every(s=>s.ko==='a'||(s.log.length&&s.log[s.log.length-1][6]<=0)))w++;}return w/N;},trlMons,trlStat,trlReward,trlAcc,trlEl,TR_T,trlFight,trlAct,trlQ,trlCycN,trlCycM,trlCycFrom};
 /* ================= 유물 도감 (v274 · 운영자 '신규 콘텐츠 공개 → 유물'을 켜야 보여요) =================
    - 90종 · 장비와 같은 6등급 · 등급마다 15종 · 가진 유물 효과는 전부 상시 적용 (순위 기록 포함)
    - 뽑기 1회 50코인 · 주 1회 10회 450코인 · 중복은 유물 가루 · 가루로 영웅/전설/신화 등급 골라 뽑기
@@ -7282,13 +7331,23 @@ const RL_DEF=[
  ['r71','부뚜막 모형',2,'att_fire',3],['r72','오리 모양 토기',2,'att_water',3],['r73','천마도 말다래',2,'att_wood',3],['r74','신라 금허리띠',2,'att_metal',3],['r75','해와 달 신 벽화 조각',2,'att_yy',3],
  ['r76','신기전 화차',3,'att_fire',4],['r77','자격루',3,'att_water',4],['r78','나전칠기 함',3,'att_wood',4],['r79','대동여지도 목판',3,'att_earth',4],['r80','앙부일구',3,'att_yy',4],
  ['r81','금제 불꽃 관모 장식',4,'att_fire',5],['r82','천년 은행나무 가지',4,'att_wood',5],['r83','성덕대왕신종',4,'att_metal',5],['r84','석굴암 본존불',4,'att_earth',5],['r85','일월오봉도 병풍',4,'att_yy',5],
- ['r86','주작의 깃털',5,'att_fire',10],['r87','현무의 등딱지',5,'att_water',10],['r88','신단수 가지',5,'att_wood',10],['r89','백호의 송곳니',5,'att_metal',10],['r90','황룡의 비늘',5,'att_earth',10]];
-const RL={};RL_DEF.forEach(([id,n,g,e,v])=>{RL[id]={id,n,g,e,v};});
+ ['r86','주작의 깃털',5,'att_fire',10],['r87','현무의 등딱지',5,'att_water',10],['r88','신단수 가지',5,'att_wood',10],['r89','백호의 송곳니',5,'att_metal',10],['r90','황룡의 비늘',5,'att_earth',10],
+ /* 탑 유물 (2026-12-15 · 구천탑 카드 대신) · 그림은 구천탑 카드 그림을 그대로 써요 (6번째 값 = 카드 키) · 다 모으면 예전 카드 최대치와 같아요 */
+ ['r91','날 선 발톱',0,'tw_atk',3,'atk_s'],['r92','단단한 비늘',0,'tw_def',3,'def_s'],['r93','선계 약수',0,'tw_heal',2,'heal_s'],
+ ['r94','맹수의 송곳니',1,'tw_atk',7,'atk_m'],['r95','선공의 깃털',1,'tw_first',20,'first'],['r96','주먹밥 보따리',1,'tw_hp',5,'heal_all'],
+ ['r97','용 비늘 갑옷',2,'tw_def',7,'def_s'],['r98','흡혈 부적',2,'tw_drain',5,'drain'],['r99','오행 공명',2,'tw_elem',5,'elem'],
+ ['r100','구미호의 구슬',3,'tw_atk',12,'fox'],['r101','봉황 깃털',3,'tw_first',30,'first'],['r102','영약 한 모금',3,'tw_heal',4,'heal_l'],
+ ['r103','현무 등갑',4,'tw_def',15,'def_s'],['r104','오행 대공명',4,'tw_elem',10,'elem'],['r105','큰 주먹밥 보따리',4,'tw_hp',10,'heal_all'],['r106','황금 두꺼비',4,'tw_coin',1,'toad'],
+ ['r107','천마의 송곳니',5,'tw_atk',18,'atk_m'],['r108','피의 부적',5,'tw_drain',10,'drain'],['r109','선계 영약',5,'tw_hmul',100,'revive']];
+const RL={};RL_DEF.forEach(([id,n,g,e,v,ck])=>{RL[id]={id,n,g,e,v,ck};});
 const RL_BYG=[0,1,2,3,4,5].map(g=>RL_DEF.filter(r=>r[2]===g).map(r=>r[0]));
+/* 탑 유물(tw_)은 2027-01 시즌(구천탑 어려움)부터 뽑기·도감에 나와요 */
+const rlLive=id=>{const r=RL[id];return !!r&&(!r.e.startsWith('tw_')||(typeof twSjOn==='function'&&twSjOn()));};
+const rlG=g=>RL_BYG[g].filter(rlLive),rlN=()=>RL_DEF.filter(r=>rlLive(r[0])).length;
 const RL_ELN={fire:'불',water:'물',wood:'나무',metal:'쇠',earth:'땅',yy:'음양'};
 function rlEffTxt(e,v){if(e.startsWith('ks_'))return RL_ELN[e.slice(3)]+'의 기운 생산 속도 +'+v+'%';if(e.startsWith('att_'))return '매일 출석 '+RL_ELN[e.slice(4)]+'의 기운 +'+v;
  return ({xp:'수련 경험치 1시간당 +'+v+' (9단계 이하)',great:'수련 대성공 +'+v+'%p (9단계 이하)',fail:'수련 실패 -'+v+'%p (9단계 이하)',kdbl:'기운 생산 2배 확률 +'+v+'%',vil:'마을 생산·제작·변환 시간 -'+v+'%',
-  ecoin:'심부름 1시간당 환수코인 +'+v,boss:'월드보스 토벌 전투력 +'+v+'%',tower:'구천탑·시련의탑 전투력 +'+v+'%',dghp:'도깨비 야행 기본 체력 +'+v+'%',dgspd:'도깨비 야행 기본 이동속도 +'+v+'%',
+  ecoin:'심부름 1시간당 환수코인 +'+v,boss:'월드보스 토벌 전투력 +'+v+'%',tower:((typeof twSjOn==='function'&&twSjOn())?'구천탑':'구천탑·시련의탑')+' 전투력 +'+v+'%',tw_atk:'구천탑 공격력 +'+v+'%',tw_def:'구천탑 받는 피해 -'+v+'%',tw_drain:'구천탑 준 피해의 '+v+'% 체력 회복',tw_first:'구천탑 첫 공격 피해 +'+v+'%',tw_elem:'구천탑 상성 유리 시 피해 +'+v+'%',tw_hp:'구천탑 최대 체력 +'+v+'%',tw_heal:'구천탑 층을 넘을 때마다 싸운 환수 체력 +'+v+'%',tw_hmul:'구천탑 5층·10층 회복량 +'+v+'%',tw_coin:'구천탑 층 첫 돌파 환수코인 +'+v,dghp:'도깨비 야행 기본 체력 +'+v+'%',dgspd:'도깨비 야행 기본 이동속도 +'+v+'%',
   krhp:'근두운 질주 기본 체력 +'+v+'칸',krcoin:'근두운 질주 코인 획득 +'+v+'%',krpeach:'근두운 질주 복숭아 점수 +'+v+'%',sjsc:'삼재여의주 점수 +'+v+'%',gmatk:'귀문방어전 단계 도전 타워 공격력 +'+v+'%',
   ue_v:'귀문 무한모드 진동형 타워 데미지 +'+v+'%',ue_x:'귀문 무한모드 폭발형 타워 데미지 +'+v+'%',ue_n:'귀문 무한모드 일반형 타워 데미지 +'+v+'%',rjjd:'환수장단 판정 범위 +'+v+'%'})[e]||e;}
 /* ----- 상태 ----- */
@@ -7299,7 +7358,7 @@ function rlSum(){const o=(acc&&acc.relic&&acc.relic.o)||{},nk=Object.keys(o).len
 function relicV(k){if(!acc||!rlOn())return 0;return rlSum()[k]||0;}
 function rlGain(id){const R=rlAcc(),r=RL[id];if(!r)return null;if(R.o[id]){R.d+=RL_DUST[r.g];return{id,dup:RL_DUST[r.g]};}R.o[id]=1;RLC=null;return{id,nw:1};}
 function rlPickG(R){R=R||rnd;let x=R(),g=0;while(g<5&&x>=RL_P[g]){x-=RL_P[g];g++;}return g;}
-const rlPickIn=(g,R)=>{const L=RL_BYG[g];return L[Math.floor((R||rnd)()*L.length)];};
+const rlPickIn=(g,R)=>{const L=rlG(g);return L[Math.floor((R||rnd)()*L.length)];};
 const rlWk10=()=>rlAcc().w===weekKey(now());
 /* 선계유람 보상: 최대 영웅 */
 function rlTourRoll(band,R){R=R||rnd;if(!rlOn()||!(R()<(RL_TOUR_P[band]||0)))return null;let x=R(),g=0;while(g<3&&x>=RL_TOUR_G[g]){x-=RL_TOUR_G[g];g++;}return rlPickIn(g,R);}
@@ -7310,9 +7369,13 @@ const rlAttTxt=ki=>Object.entries(ki).map(([e,n])=>ITEMS[KI[e]].n+' ×'+n).join(
 /* 기운 2배 (해태와 같이 판정하지 않음 · 2배가 터지면 해태 없음) */
 function relicDbl(k,n){if(!(n>0)||!String(k).startsWith('ki_'))return 0;const p=relicV('kdbl');return p&&rnd()*100<p?n:0;}
 /* 전투력 % (월드보스 'boss' · 구천탑·시련의탑 'tower') */
+/* 탑 유물 → 전투 버프 (구천탑·시련의탑) · 합계 상한 = 예전 카드 최대치 */
+function twRelBf(){const s=(typeof rlOn==='function'&&rlOn()&&typeof twSjOn==='function'&&twSjOn())?rlSum():{};const g=k=>(s[k]||0)/100;return{atk:Math.min(.4,g('tw_atk')),taken:-Math.min(.25,g('tw_def')),tdef:-Math.min(.25,g('tw_def')),tpen:0,drain:Math.min(.15,g('tw_drain')),first:Math.min(.5,g('tw_first')),elem:Math.min(.15,g('tw_elem')),hp:Math.min(.15,g('tw_hp')),heal:g('tw_heal'),hmul:g('tw_hmul'),coin:s.tw_coin||0};}
+/* 탑 전투용 스냅샷: 탑 전투력 유물 + 최대 체력 유물 */
+function twSnap(p){const A=rlSnap(p,'tower'),h=twRelBf().hp;if(!h)return A;const bs=Object.assign({},A.bs,{hp:Math.round(A.bs.hp*(1+h))});return Object.assign({},A,{bs,cp:powerOf(bs)});}
 function rlSnap(p,k){const s=petSnap(p),v=relicV(k);if(!v)return s;const m=1+v/100,bs={};for(const q in s.bs)bs[q]=Math.round(s.bs[q]*m);return Object.assign({},s,{bs,cp:powerOf(bs)});}
 /* ----- 화면 ----- */
-const rlImg=id=>'i/relic/'+id+'.png';
+const rlImg=id=>{const r=RL[id];return r&&r.ck&&typeof twcImg==='function'?twcImg(r.ck):'i/relic/'+id+'.png';};
 function rlIcon(id,own){const r=RL[id];if(!own)return '<span class="rlic unk"><img class="px" src="i/ui/relic_unknown.png" alt="" onerror="this.remove()"><b>?</b></span>';
  return '<span class="rlic"><img class="px" src="'+rlImg(id)+'" alt="" onerror="this.remove()"><b>'+esc(r.n.slice(0,2))+'</b></span>';}
 function rlCell(id){const r=RL[id],own=!!rlAcc().o[id];return '<button class="rlc rg'+r.g+(own?' own':'')+'" data-tip="rl:'+id+'" data-rltip="'+id+'">'+rlIcon(id,own)+'<small>'+(own?esc(r.n):'???')+'</small></button>';}
@@ -7323,20 +7386,21 @@ function rlSumHtml(){const s=rlSum(),L=[];const add=(k,f)=>{if(s[k])L.push(f(s[k
  ['fire','water','wood','metal','earth','yy'].forEach(e=>add('ks_'+e,v=>RL_ELN[e]+' 기운 생산 +'+v+'%'));add('kdbl',v=>'기운 2배 확률 '+v+'%');add('vil',v=>'마을 생산·제작·변환 -'+v+'%');add('ecoin',v=>'심부름 1시간당 코인 +'+v);
  const at=['fire','water','wood','metal','earth','yy'].filter(e=>s['att_'+e]).map(e=>RL_ELN[e]+' '+s['att_'+e]);if(at.length)L.push('매일 출석 기운: '+at.join(' · '));
  ['boss','tower','dghp','dgspd','krhp','krcoin','krpeach','sjsc','gmatk','ue_v','ue_x','ue_n','rjjd'].forEach(k=>add(k,v=>rlEffTxt(k,v)));
+ const CAP={tw_atk:40,tw_def:25,tw_drain:15,tw_first:50,tw_elem:15,tw_hp:15};['tw_atk','tw_def','tw_drain','tw_first','tw_elem','tw_hp','tw_heal','tw_hmul','tw_coin'].forEach(k=>add(k,v=>rlEffTxt(k,CAP[k]?Math.min(CAP[k],v):v)+(CAP[k]&&v>=CAP[k]?' (최대)':'')));
  return L.length?'<ul class="rlsum">'+L.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'<p class="muted">아직 효과가 없어요. 유물을 모으면 여기에 합계가 보여요.</p>';}
 function rlShopHtml(){const R=rlAcc(),own=Object.keys(R.o).filter(id=>RL[id]).length,w10=rlWk10(),c=acc.coins||0;
  const it=(img,t,sub,price,btn,fb)=>'<div class="item"><img class="px" src="'+img+'" alt="" onerror="this.onerror=null;this.src=\''+(fb||'i/ui/nav_relic.png')+'\'"><div class="t"><b>'+t+'</b><small>'+sub+'</small><small>'+price+'</small></div><div style="display:flex;flex-direction:column;gap:4px">'+btn+'</div></div>';
- return '<div class="catbody rlbody"><div class="card catcard rlshop"><h2>유물 뽑기</h2><div class="rlsub">모은 유물 <b>'+own+' / '+RL_DEF.length+'</b> · 가진 유물 효과는 전부 상시 적용돼요 <button class="btn soft sm" data-rldex="1">유물 도감 보기</button></div>'+
+ return '<div class="catbody rlbody"><div class="card catcard rlshop"><h2>유물 뽑기</h2><div class="rlsub">모은 유물 <b>'+own+' / '+rlN()+'</b> · 가진 유물 효과는 전부 상시 적용돼요 <button class="btn soft sm" data-rldex="1">유물 도감 보기</button></div>'+
   '<div class="items">'+it('i/ui/relic_box_1.png','유물 뽑기','무작위 유물 1개 · 중복이면 유물 가루',RL_PRICE+'환수코인 · 보유 '+fmt(c),'<button class="btn sm" data-rlpull="1" '+(c<RL_PRICE?'disabled':'')+'>1회</button>')+
   it('i/ui/relic_box_10.png','유물 10회 뽑기','주 1회 · 일요일 오전 6시에 다시 열려요',fmt(RL_P10)+'환수코인 (10% 할인)','<button class="btn sm" data-rlpull="10" '+(w10||c<RL_P10?'disabled':'')+'>'+(w10?'완료':'10회')+'</button>')+'</div>'+
   '<h2 class="rlh2">유물 가루 뽑기 <span class="rldi"><img class="px" src="i/relic_dust.png" alt="" onerror="this.remove()"><b>✦</b></span><small>가진 가루 <b>'+fmt(R.d)+'</b></small></h2>'+
-  '<div class="items">'+[3,4,5].map(g=>it('i/ui/relic_box_'+g+'.png',RL_GN[g]+' 유물 뽑기',RL_GN[g]+' '+RL_BYG[g].length+'종 중 1개 · 중복이면 가루 '+RL_DUST[g],'유물 가루 '+fmt(RL_DRAW[g]),'<button class="btn sm" data-rldust="'+g+'" '+(R.d<RL_DRAW[g]?'disabled':'')+'>뽑기</button>','i/ui/relic_frame_'+g+'.png')).join('')+'</div>'+
+  '<div class="items">'+[3,4,5].map(g=>it('i/ui/relic_box_'+g+'.png',RL_GN[g]+' 유물 뽑기',RL_GN[g]+' '+rlG(g).length+'종 중 1개 · 중복이면 가루 '+RL_DUST[g],'유물 가루 '+fmt(RL_DRAW[g]),'<button class="btn sm" data-rldust="'+g+'" '+(R.d<RL_DRAW[g]?'disabled':'')+'>뽑기</button>','i/ui/relic_frame_'+g+'.png')).join('')+'</div>'+
   '<details class="rlinfo"><summary>확률 · 유물 가루 안내</summary><p>일반 49.9% · 고급 30% · 희귀 14% · 영웅 5% · 전설 1% · 신화 0.1%<br>중복 유물 → 유물 가루: 일반 1 · 고급 2 · 희귀 5 · 영웅 20 · 전설 100 · 신화 500<br>선계유람에서도 가끔 영웅 이하 유물이 나와요.</p></details></div></div>';}
 function vRelic(){const R=rlAcc(),own=Object.keys(R.o).filter(id=>RL[id]).length;
- let h='<div class="catbody rlbody"><div class="card catcard rlhead"><div class="rlcnt"><b>'+own+' / '+RL_DEF.length+'</b><div class="stat" style="flex:1;margin:0"><div class="tr"><i style="width:'+own/RL_DEF.length*100+'%;background:linear-gradient(90deg,#7fdcff,#ffd36e)"></i></div></div></div>'+
+ let h='<div class="catbody rlbody"><div class="card catcard rlhead"><div class="rlcnt"><b>'+own+' / '+rlN()+'</b><div class="stat" style="flex:1;margin:0"><div class="tr"><i style="width:'+own/rlN()*100+'%;background:linear-gradient(90deg,#7fdcff,#ffd36e)"></i></div></div></div>'+
   '<div class="rldust"><span class="rldi"><img class="px" src="i/relic_dust.png" alt="" onerror="this.remove()"><b>✦</b></span><span>유물 가루 <b>'+fmt(R.d)+'</b></span><button class="btn teal sm" data-rlshop="1">상점에서 유물 뽑기</button></div>'+
   '<details class="rlinfo"><summary>지금 받는 효과 합계</summary>'+rlSumHtml()+'</details></div></div>';
- [5,4,3,2,1,0].forEach(g=>{const L=RL_BYG[g],n=L.filter(id=>R.o[id]).length;h+='<div class="rlg"><div class="rlgh rgt'+g+'"><b>'+RL_GN[g]+'</b><small>'+n+' / '+L.length+'</small></div><div class="rlgrid">'+L.map(rlCell).join('')+'</div></div>';});
+ [5,4,3,2,1,0].forEach(g=>{const L=rlG(g),n=L.filter(id=>R.o[id]).length;h+='<div class="rlg"><div class="rlgh rgt'+g+'"><b>'+RL_GN[g]+'</b><small>'+n+' / '+L.length+'</small></div><div class="rlgrid">'+L.map(rlCell).join('')+'</div></div>';});
  return h;}
 function rlResult(res,title){const L=document.getElementById('layer');const best=Math.max(...res.map(x=>RL[x.id].g));
  L.innerHTML='<div class="overlay" data-close="1"><div class="modal rlres rgm'+best+'" role="dialog" aria-label="유물 뽑기 결과"><b class="serif" style="font-size:22px;color:#ffd36e">'+esc(title)+'</b><div class="rlresg">'+
@@ -11363,7 +11427,7 @@ function testBar(){if(!TEST||!acc||document.getElementById('testbar'))return;
 (async function boot(){
  const app=document.getElementById('app');
  try{HS=(TEST||/[?&]mock/.test(location.search))?makeMock():await makeFirebase();if(TEST){db=HS.db;await testSeed();}}catch(e){app.innerHTML='<main><div class="card">서버에 연결하지 못했어요. 잠시 뒤 새로고침해 주세요.<br><small class="muted">'+esc(e&&e.message||e)+'</small></div></main>';return;}
- db=HS.db;if(TEST)window.__ADM={mailForm,readMail,aEggs,aMail,aCtl,adminHeader,AD,AS,CTL_ITEMS};if(TEST)window.__T={pvpAllowed,aEff,tmEff,arenaWk,tmWk,skyGot,skyCnt,spSettle,spRank,spPrev,spNote,get cfg(){return cfg;},bossSendUnclaimed,bossSaveLast,bossSuggest,BV,get db(){return db;},GRADE_N,repPet,bModal,RCP,vErrand,evoAnimA,evoAnimB,wanderTick,petStats,powerOf,simBoss,maxLv,ELOF,BOSSES,get acc(){return acc;},set acc(v){acc=v;},vilInit,render,commit,tickAll,bOf,vilTick,evoCheck,statsOf,cp,TMAP,ITEMS,FORMS,NAMES,newPet,gCap,set view(v){view=v;},get VS(){return VS;},get PV(){return PV;},get SO(){return SO;},pgSimon,pgCatch,pgMem,bossRank,podium,get XV(){return XV;},get TV(){return TV;}};if(/[?&]mock/.test(location.search))window.__dbg={evoCheck,newPet,cp,needP,isAdv,maxLv,statsOf,petStats,evoTargets};
+ db=HS.db;if(TEST)window.__ADM={aTower,aShop,aSpay,mailForm,readMail,aEggs,aMail,aCtl,adminHeader,AD,AS,CTL_ITEMS};if(TEST)window.__T={pvpAllowed,aEff,tmEff,arenaWk,tmWk,skyGot,skyCnt,spSettle,spRank,spPrev,spNote,get cfg(){return cfg;},bossSendUnclaimed,bossSaveLast,bossSuggest,BV,get db(){return db;},GRADE_N,repPet,bModal,RCP,vErrand,evoAnimA,evoAnimB,wanderTick,petStats,powerOf,simBoss,maxLv,ELOF,BOSSES,get acc(){return acc;},set acc(v){acc=v;},vilInit,render,commit,tickAll,bOf,vilTick,evoCheck,statsOf,cp,TMAP,ITEMS,FORMS,NAMES,newPet,gCap,set view(v){view=v;},get VS(){return VS;},get PV(){return PV;},get SO(){return SO;},pgSimon,pgCatch,pgMem,bossRank,podium,get XV(){return XV;},get TV(){return TV;}};if(/[?&]mock/.test(location.search))window.__dbg={evoCheck,newPet,cp,needP,isAdv,maxLv,statsOf,petStats,evoTargets};
  if(MODE==='admin'){try{const b=await db.doc('config/bootstrap').get();S.needBoot=!b.exists;}catch(e){S.needBoot=false;}}
  let first=true;
  HS.onAuth(async uid=>{

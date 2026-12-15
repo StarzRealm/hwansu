@@ -4397,3 +4397,16 @@ img.a7-baek{background-image:url(i/aura/aura_baek_f.png?a2),url(i/aura/aura_baek
 .rjskv img{height:100%;width:auto;object-fit:cover;object-position:center 92%;aspect-ratio:1/2;box-shadow:0 0 12px rgba(0,0,0,.5)}
 .rjskt b{display:block;color:#ffe9b0}.rjskt small{display:block;color:#c9d8d5;font-size:12px;line-height:1.35}
 .rjsks{font-size:13px;font-weight:700;color:#ffd36e;text-align:center;padding:6px 0}.rjsks.lock{color:#c9b9a0;font-weight:500}
+/* 구천탑 천지인 시즌 안내 */
+.twsjn{margin:4px auto 2px;max-width:420px;font-size:12.5px;line-height:1.45;text-align:center;padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.82);color:#3a3a52}
+.twsjn.on{background:rgba(40,24,70,.86);color:#f3e9ff;border:1px solid #b89cff}
+.twsjn b{color:inherit}
+@media (max-width:640px){.twsjn{font-size:11.5px;padding:3px 8px}}
+/* 구천탑 (어려움) 표시 */
+.twttl .twhard{display:inline-block;vertical-align:middle;font-size:.5em;padding:3px 10px;margin-left:6px;border-radius:999px;background:linear-gradient(180deg,#6a2a8a,#3a1050);color:#ffe7a0;border:1px solid #d9a6ff;letter-spacing:.05em}
+/* 구천탑 (어려움) 표시 */
+.twttl .twhard{display:inline-block;vertical-align:middle;font-size:.5em;padding:3px 10px;margin-left:6px;border-radius:999px;background:linear-gradient(180deg,#6a2a8a,#3a1050);color:#ffe7a0;border:1px solid #d9a6ff;letter-spacing:.05em}
+/* 운영자 구천탑 순위 난이도 표시 */
+.twadb{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#e9edf2;color:#4a5566;white-space:nowrap}
+.twadb.h{background:#3a1050;color:#ffe7a0}
+tr.twadh td{background:rgba(106,42,138,.06)}
