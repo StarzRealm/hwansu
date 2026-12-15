@@ -4504,3 +4504,45 @@ tr.twadh td{background:rgba(106,42,138,.06)}
 .grp .bn.bnd small{color:#f3dc9a;text-shadow:none}
 @keyframes bndGlow{0%,100%{box-shadow:0 0 5px rgba(255,210,100,.6),0 0 10px rgba(255,190,70,.25),inset 0 0 6px rgba(255,220,140,.2)}50%{box-shadow:0 0 9px rgba(255,220,120,.95),0 0 20px rgba(255,190,70,.45),inset 0 0 8px rgba(255,230,160,.35)}}
 @media (prefers-reduced-motion:reduce){.grp .bn.bnd{animation:none}}
+/* 2026-12-16 마을 펼침 메뉴 ([선계 마을 ▾] · [테마섬 ▾]) */
+.isltabs .vmw{position:relative;display:inline-flex}
+.isltabs .vdrop{font-style:normal;margin-left:6px;font-size:.85em;opacity:.85}
+.vmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:60;min-width:190px;max-width:min(280px,calc(100vw - 24px));display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:12px;background:linear-gradient(180deg,#fbf4e2,#f1e4c4);border:2px solid #c9a24a;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.vmenu button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;padding:8px 10px;border-radius:8px;color:#3a2a10;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.vmenu button:hover,.vmenu button:focus-visible{background:rgba(201,162,74,.22)}
+.vmenu button.on{background:#2a5a55;color:#ffe9a8}
+.vmenu .vmsep{margin:4px 2px 0;padding-top:6px;border-top:1px dashed #c9a24a;font-size:11px;color:#8a6a2a;font-weight:700}
+.vmenu .vmnote{margin:2px 4px;font-size:12px;color:#8a7a5a}
+.vmenu .gsepb{all:unset;box-sizing:border-box;display:flex;width:100%;padding:8px 10px;border-radius:8px;color:#3a2a10;font-weight:700;font-size:14px;cursor:pointer}
+.vmenu .gsepb:hover{background:rgba(201,162,74,.22)}
+.bmvil .bmvbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.bmvil .bmvbtns .btn{flex:1 1 120px}
+.vtool .isltabs{overflow:visible;flex-wrap:nowrap}
+.vmenu button.add{border:none;color:#2a5a55}
+/* 2026-12-16: 방이 그림(16:9)보다 길어져도 아래가 비지 않게 — 비율은 그대로, 넘치면 양옆만 살짝 잘림 (십이지 본영은 따로) */
+.groom:not(.gr-zd),.groom.gr-s1,.groom.gr-s2{background-size:cover;background-position:center top}
+/* 2026-12-16: 환수가 많으면 방이 아래로 늘어나게 (예전엔 16:9 높이에서 잘림) · 최소 높이는 16:9 그대로 */
+.groom:not(.gr-zd){aspect-ratio:auto}
+.groom:not(.gr-zd) .grpets{min-height:calc(56.25cqw - 40px)}
+/* ===== 마을 UI 새 그림 (v352 · i/ui5) ===== */
+.vic.vi5{image-rendering:auto;object-fit:contain}
+.vtool .vic.vi5{width:26px;height:26px;vertical-align:-8px;margin:-4px 0}
+.vmenu .vic.vi5{width:24px;height:24px;flex:0 0 24px}
+.bmvil .vic.vi5{width:22px;height:22px;vertical-align:-6px}
+.isltabs .vdrop{width:13px;height:16px;margin-left:5px;vertical-align:-3px;object-fit:contain;opacity:.95}
+/* 도구줄 버튼 판 (9-slice) */
+.vtool>.btn,.vtool>.btn.sm:not(.ghost),.vtool .isltabs .vmw>button{border-style:solid!important;border-color:transparent!important;border-width:9px 10px!important;border-image:url(i/ui5/btn_v.png?v1) 30 33 fill / 9px 10px stretch!important;background:none!important;color:#fff3d6!important;border-radius:0;box-shadow:none;padding:0 6px;height:auto;min-height:38px;font-weight:700;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.vtool .isltabs .vmw>button.on,.vtool>.btn.on{border-image-source:url(i/ui5/btn_v_on.png?v1)!important;color:#173a33!important;text-shadow:none}
+.vtool>.btn:hover:not(:disabled),.vtool .isltabs .vmw>button:hover{filter:brightness(1.12)}
+.vtool>.btn:disabled,.vtool>.btn.sm[disabled]{border-image-source:url(i/ui5/btn_v.png?v1)!important;color:#d8cbb0!important;filter:grayscale(.7) brightness(.85);opacity:.7}
+/* 펼침 메뉴 판 */
+.vmenu{border-style:solid;border-color:transparent;border-width:12px;border-image:url(i/ui5/menu_v.png?v1) 36 fill / 12px stretch;background:none;border-radius:0;padding:4px}
+/* 건물 창 테두리 · 제목 명패 */
+.modal.vbm{border-style:solid;border-color:transparent;border-width:22px 28px 42px;border-image:url(i/ui5/win_b.png?v1) 80 100 150 fill / 22px 28px 42px stretch;border-radius:0;padding:10px 6px 4px;background:linear-gradient(var(--deep),var(--deep)) no-repeat;background-origin:border-box;background-clip:border-box;background-position:5px 6px;background-size:calc(100% - 10px) calc(100% - 30px);box-shadow:none}
+.modal.vbm .bmh b.serif{display:inline-block;border-style:solid;border-color:transparent;border-width:11px 22px;border-image:url(i/ui5/win_title.png?v1) 40 70 fill / 11px 22px stretch;padding:0 6px;line-height:1.25;color:#ffe9a8!important;text-shadow:0 1px 0 #3a1a08}
+.bmp.add .q2{width:44px;height:44px;object-fit:contain;image-rendering:auto}
+@media (max-width:640px){
+ .vtool>.btn,.vtool>.btn.sm:not(.ghost),.vtool .isltabs .vmw>button{border-width:7px 8px!important;border-image-width:7px 8px!important;min-height:34px;padding:0 3px;font-size:12px}
+ .vtool .vic.vi5{width:21px;height:21px;vertical-align:-6px}
+ .modal.vbm{border-width:18px 20px 34px;border-image-width:18px 20px 34px;padding:8px 2px 4px;background-size:calc(100% - 8px) calc(100% - 25px);background-position:4px 5px}
+}
