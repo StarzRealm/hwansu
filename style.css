@@ -4546,3 +4546,67 @@ tr.twadh td{background:rgba(106,42,138,.06)}
  .vtool .vic.vi5{width:21px;height:21px;vertical-align:-6px}
  .modal.vbm{border-width:18px 20px 34px;border-image-width:18px 20px 34px;padding:8px 2px 4px;background-size:calc(100% - 8px) calc(100% - 25px);background-position:4px 5px}
 }
+/* ===== 화투알 ===== */
+.vclouds.ca.cl-hwatu,.vclouds.cc.cl-hwatu{background-image:url(v/isl/cloud_back_hwatu.webp)}
+.vclouds.cb.cl-hwatu{background-image:url(v/isl/cloud_mid_hwatu.webp)}
+.gcp.g4{background:rgba(200,50,40,.2)}
+.gcr.g4{box-shadow:0 0 0 2px #e0483a,0 0 24px #e0483a;background:rgba(224,72,58,.15)}
+.hwpop{text-align:center;align-items:center}
+.hwpop .hwpoph{font-size:24px;color:#ffd36e}
+.hwpop .hwpopi{width:112px;height:112px;object-fit:contain;border-radius:14px}
+.hwpop p{margin:0;color:#fff4d0;line-height:1.6}
+/* v353: 자유 배치(gfree) 방은 16:9 고정으로 되돌림 (v352에서 높이가 줄어 환수가 잘리던 문제) · 환수가 많은 방(13마리+)은 환수를 줄여 16:9 안에 */
+.groom.gfree:not(.gr-zd){aspect-ratio:16/9;min-height:0}
+@media (max-width:640px){.groom.gfree:not(.gr-zd){aspect-ratio:3/4}}
+.groom.gmany:not(.gr-zd){aspect-ratio:16/9}
+.groom.gmany .grpets{max-width:92cqw;padding-top:16cqw;gap:.8cqw 1.4cqw;min-height:0}
+.groom.gmany .grp{width:min(120px,9cqw);height:min(150px,11.5cqw)}
+.groom.gmany .grp img{width:min(112px,8.4cqw);height:min(112px,8.4cqw)}
+.groom.gmany .grp .bn{font-size:min(12px,1.15cqw);padding:1px 5px}
+.groom.gmany .grp .bn small{font-size:min(11px,1cqw)}
+@media (max-width:640px){.groom.gmany:not(.gr-zd){aspect-ratio:auto}.groom.gmany .grpets{max-width:none;padding-top:96px;gap:4px 4px}.groom.gmany .grp{width:22cqw;height:28cqw}.groom.gmany .grp img{width:20cqw;height:20cqw}.groom.gmany .grp .bn{font-size:10px;max-width:23cqw;overflow:hidden;text-overflow:ellipsis}.groom.gmany .grp .bn small{font-size:9px}}
+.gcp.g5{background:rgba(70,160,200,.18)}
+.gcr.g5{box-shadow:0 0 0 2px #5fc8e8,0 0 24px #5fc8e8;background:rgba(95,200,232,.15)}
+/* ===== 비광 노름판 (상점 · 알 탭) ===== */
+.bgbox h2{margin-bottom:8px}
+.bghall{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#1d1414 radial-gradient(ellipse at 50% 30%,#5a1c1c 0,#2a1010 55%,#140909 100%);background-size:cover;background-position:center 30%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:12px}
+.bghall.img{background-color:#140909}
+.bghfb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;pointer-events:none}
+.bgum{width:120px;height:60px;border-radius:120px 120px 0 0;background:repeating-conic-gradient(from 270deg at 50% 100%,#2f63b5 0 10deg,#e8c24a 10deg 20deg);position:relative;top:-40px;opacity:.9}
+.bgfan{position:relative;width:120px;height:110px;top:-30px}
+.bgfan i{position:absolute;bottom:0;left:44px;width:34px;height:52px;border-radius:4px;background:#a32d2d;border:2px solid #501313;outline:1px solid #ef9f27;outline-offset:-5px;transform-origin:50% 100%}
+.bgfan i:nth-child(1){transform:rotate(-34deg)}.bgfan i:nth-child(2){transform:rotate(-17deg)}.bgfan i:nth-child(4){transform:rotate(17deg)}.bgfan i:nth-child(5){transform:rotate(34deg)}
+.bgtt{position:absolute;left:14px;top:12px;display:flex;flex-direction:column;gap:2px;text-shadow:0 2px 4px rgba(0,0,0,.85),0 0 2px #000;color:#ffe9a8;max-width:60%}
+.bgtt b{font-size:clamp(16px,2.4vw,24px)}.bgtt small{color:#fff4d0;font-size:12px}
+.bggo{position:relative;z-index:1;margin-bottom:2%}
+.bgbtn{background:#a32d2d!important;color:#fff4d0!important;border:2px solid #ef9f27!important;font-size:15px;padding:10px 22px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.bgbtn:disabled{filter:grayscale(.6);opacity:.8}
+.bginfo{margin:8px 0 0;font-size:12px;color:#c9d8d5;text-align:center}
+.bgplay{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0}
+.bgmsg{margin:0;color:#ffe9a8;font-size:15px;min-height:1.4em;text-align:center}
+.bgcards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:100%;max-width:640px}
+.bgc{all:unset;cursor:pointer;aspect-ratio:2/3;perspective:700px;position:relative;display:block;border-radius:8px}
+.bgc:focus-visible{outline:2px solid #ffd36e;outline-offset:3px}
+.bgc:disabled{cursor:default}
+.bgin{position:absolute;inset:0;transition:transform .5s;transform-style:preserve-3d;display:block}
+.bgc.op .bgin{transform:rotateY(180deg)}
+.bgc:not(:disabled):hover .bgin{transform:translateY(-4px)}
+.bgb,.bgf{position:absolute;inset:0;border-radius:8px;backface-visibility:hidden;-webkit-backface-visibility:hidden;background-size:contain;background-repeat:no-repeat;background-position:center}
+.bgb{background-color:#a32d2d;border:3px solid #501313;outline:1.5px solid #ef9f27;outline-offset:-8px}
+.bgb.img,.bgf.img{border:0;outline:0;background-color:transparent}
+.bgf{transform:rotateY(180deg);background-color:#faeeda;border:2px solid #854f0b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#633806}
+.bgf img{width:44%;height:auto;max-width:56px}
+.bgf-hit{background-color:#791f1f;border-color:#ef9f27;color:#fac775}
+.bgsun{width:40%;aspect-ratio:1;border-radius:50%;background:#e24b4a;box-shadow:0 0 0 3px #fac775}
+.bglb{position:absolute;left:6%;right:6%;bottom:5%;display:flex;flex-direction:column;align-items:center;background:rgba(20,8,8,.72);color:#fff4d0;border-radius:6px;padding:2px 2px;font-size:11px;line-height:1.25;text-align:center}
+.bglb b{font-weight:700;font-size:12px}
+.bgf-hit .bglb{background:rgba(120,20,20,.85);color:#ffe08a}
+.bgc.pick{box-shadow:0 0 0 2px #ffd36e,0 0 22px rgba(255,211,110,.6)}
+.bgc.op.pick .bgf-hit{animation:bgHit 1.2s ease-out 1}
+@keyframes bgHit{0%{filter:brightness(1)}30%{filter:brightness(1.6)}100%{filter:brightness(1)}}
+.bgc.dim{opacity:.5}
+.bgact{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+@media (max-width:640px){.bghall{aspect-ratio:auto;min-height:300px;background-position:50% 30%}.bgcards{gap:6px}.bglb{font-size:10px}.bglb b{font-size:10.5px}.bgbtn{font-size:14px;padding:9px 16px}}
+@media (prefers-reduced-motion:reduce){.bgin{transition:none}.bgc.op.pick .bgf-hit{animation:none}}
+.bgact[hidden]{display:none!important}
+.bghall.img .bgtt{left:0;top:0;padding:10px 40px 14px 14px;border-radius:12px 0 24px 0;background:linear-gradient(100deg,rgba(10,4,4,.78) 0,rgba(10,4,4,.55) 70%,rgba(10,4,4,0) 100%)}
