@@ -556,6 +556,7 @@ const ITEMS={
  sec_xp50:{n:'경험의 비서 (50%)',p:0,img:'i/sec_xp50.png',cat:'운영자',d:'다음 수련(또는 진행 중인 수련) 경험치 +50%',admin:1},
  sec_gm:{n:'귀문충전비서',p:0,img:'i/sec_gm.png',cat:'운영자',d:'오늘 귀문방어전 단계 도전 또는 무한 모드 입장 +1 (가방·귀문방어전 화면에서 사용, 그 모드 입장을 다 썼을 때)',admin:1},
  sec_kr:{n:'근두운충전비서',p:0,img:'i/sec_kr.png',cat:'운영자',d:'오늘 근두운 질주 입장 +1 (가방·근두운 질주 화면에서 사용, 오늘 입장을 다 썼을 때)',admin:1},
+ sm_tk:{n:'심마니 입장권',p:0,img:'i/sm_tk.png',cat:'운영자',d:'백두산 심마니 입장 1번 (보관 최대치와 상관없이 쌓이고, 충전 입장권을 다 쓰면 심마니 화면에서 자동으로 써요)',admin:1},
  sec_dg:{n:'야행충전비서',p:0,img:'i/sec_dg.png',cat:'운영자',d:'오늘 도깨비 야행 입장 +1 (가방·도깨비 야행 화면에서 사용, 입장 이용권이 없을 때)',admin:1},
  sec_errand:{n:'심부름충전비서',p:0,img:'i/sec_errand.gif',cat:'운영자',d:'오늘 심부름 횟수 +1 (가방·심부름 화면에서 사용)',admin:1},
  sec_xp100:{n:'경험의 비서 (100%)',p:0,img:'i/sec_xp100.png',cat:'운영자',d:'다음 수련(또는 진행 중인 수련) 경험치 +100%',admin:1}
@@ -12105,19 +12106,21 @@ const SM_TK_WD=[1,3,5]; // 월·수·금 오전 6시
 function smTk(){const g=acc.sm=acc.sm||{},dk=dayKey(now()),mx=Math.max(1,smCfg().tkMax|0||3);if(g.tkDay==null){g.tk=1;g.tkDay=dk;return g.tk;}
  if(g.tkDay<dk){const d=new Date(g.tkDay+'T00:00:00Z');for(let i=0;i<60;i++){d.setUTCDate(d.getUTCDate()+1);if(d.toISOString().slice(0,10)>dk)break;if(SM_TK_WD.includes(d.getUTCDay()))g.tk=Math.min(mx,(g.tk||0)+1);}g.tkDay=dk;}return Math.max(0,g.tk||0);}
 function smExtra(){const d=accDaily();return Math.max(0,mgEv('smEnt')-(d.smx||0));}
-function smLeft(){return smTk()+smExtra();}
+/* 운영자 지급 '심마니 입장권'(가방 sm_tk) — 보관 최대치와 상관없이 쌓이고, 이벤트 추가·충전 입장권을 다 쓴 뒤 자동으로 써요 */
+function smItk(){return Math.max(0,(acc.inv&&acc.inv.sm_tk)|0);}
+function smLeft(){return smTk()+smExtra()+smItk();}
 function smNextTk(){const dk=dayKey(now()),d=new Date(dk+'T00:00:00Z');for(let i=1;i<8;i++){d.setUTCDate(d.getUTCDate()+1);if(SM_TK_WD.includes(d.getUTCDay()))return '일월화수목금토'[d.getUTCDay()];}return '';}
 function smEvC(){return{evRew:mgM('smRew')};}
 function smPc(){try{return rjPc();}catch(e){return innerWidth>=720;}}
 const smClock=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 
 /* ===== 입장 화면 ===== */
-function vSm(){if(!smOpen())return krClosed('백두산 심마니');smSettle();const C=smCfg(),tk=smTk(),ex=smExtra(),left=tk+ex,pc=smPc(),R=acc.sm||{},mx=C.tkMax||3;
+function vSm(){if(!smOpen())return krClosed('백두산 심마니');smSettle();const C=smCfg(),tk=smTk(),ex=smExtra(),left=tk+ex+smItk(),pc=smPc(),R=acc.sm||{},mx=C.tkMax||3;
  const row=(ic,t,d)=>'<li><span class="smri">'+ic+'</span><span><b>'+t+'</b>'+d+'</span></li>';
  const btn=SMV.G&&!SMV.done?'<button class="btn teal smgo" data-sm="start">이어하기</button>':!pc?'<button class="btn smgo" disabled>PC에서만 할 수 있어요</button>':!left?'<button class="btn smgo" disabled>입장권이 없어요</button>':'<button class="btn teal smgo" data-sm="start">입산하기</button>';
  return '<section class="card smcard"><div class="smhero"><div class="smttl"><img class="px" src="sm/sm_title.webp?'+IMG_V+'" alt="" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"><h2 class="serif">백두산 심마니</h2></div><p>약초를 캐서 엽전을 벌고, 더 좋은 도구로 더 높이. 1시간 안에 장군봉의 산군호랑이를 넘어 천지의 만년산삼을 캐 보세요.</p></div>'+
  '<div class="smbody">'+(pc?'':'<p class="smpc">⌨️ 백두산 심마니는 <b>PC(키보드·마우스) 전용</b>이에요. 컴퓨터에서 접속해 주세요.</p>')+
- '<div class="smmeta"><div><small>입장권</small><b>'+tk+' <i>/ '+mx+'</i>'+(ex?' <i>+'+ex+'</i>':'')+'</b></div><div><small>최고 높이</small><b>'+fmt(R.bestM||0)+'m</b></div><div><small>최고 탈 강화</small><b>+'+(R.bestSlot||0)+'</b></div><div><small>완주</small><b>'+(R.clears||0)+'번'+(R.bestClr?' <i>· 최단 '+smClock(R.bestClr)+'</i>':'')+'</b></div></div>'+btn+
+ '<div class="smmeta"><div><small>입장권</small><b>'+tk+' <i>/ '+mx+'</i>'+(ex+smItk()?' <i>+'+(ex+smItk())+'</i>':'')+'</b></div><div><small>최고 높이</small><b>'+fmt(R.bestM||0)+'m</b></div><div><small>최고 탈 강화</small><b>+'+(R.bestSlot||0)+'</b></div><div><small>완주</small><b>'+(R.clears||0)+'번'+(R.bestClr?' <i>· 최단 '+smClock(R.bestClr)+'</i>':'')+'</b></div></div>'+btn+
  '<h3 class="smh3 serif">보상</h3><ul class="smlist">'+
  row('<img class="px" src="i/ui/icon_coin.png" alt="">','환수코인','엽전 '+fmt(C.baseMin)+' 이상 벌면 기본 '+C.cBase+'개 + 번 엽전(쓴 돈 포함) '+fmt(C.cDiv)+'마다 1개 · 최대 '+C.cMax+' · 완주하면 +'+C.cClr)+
  row('<img class="px" src="i/ui/icon_ki_fire.png" alt="">','기운세트','기본 '+C.kBase+'세트 + 번 엽전 '+fmt(C.kDiv)+'마다 1세트 (6가지 기운 1개씩) · 최대 '+C.kMax+' · 완주하면 +'+C.kClr)+
@@ -12130,7 +12133,7 @@ function vSm(){if(!smOpen())return krClosed('백두산 심마니');smSettle();co
 
 /* ===== 시작 ===== */
 function smStart(){if(SMV.G){if(!document.getElementById('smc')&&!SMV.done)smMount();return;}if(!smPc())return toast('백두산 심마니는 PC에서만 할 수 있어요.');if(!smLeft())return toast('입장권이 없어요. 월·수·금 오전 6시에 1장씩 충전돼요.');
- const d=accDaily();if(smExtra()>0)d.smx=(d.smx||0)+1;else{acc.sm=acc.sm||{};acc.sm.tk=Math.max(0,smTk()-1);}acc.sm=acc.sm||{};acc.sm.runs=(acc.sm.runs||0)+1;
+ const d=accDaily();if(smExtra()>0)d.smx=(d.smx||0)+1;else if(smTk()>0){acc.sm=acc.sm||{};acc.sm.tk=Math.max(0,smTk()-1);}else if(!take('sm_tk'))return;acc.sm=acc.sm||{};acc.sm.runs=(acc.sm.runs||0)+1;
  const C=Object.assign({},smCfg(),smEvC()),G=smNew({cfg:C});SMV.G=G;acc.sm.run=Object.assign(smSnap(G),{day:dayKey(now()),st:Date.now(),evRew:C.evRew||1});save();
  Object.assign(SMV,{pause:0,win:'',keys:{},hold:0,actQ:0,hudT:0,runT:5,saveT:30,done:0,ban:'',banT:0,shopTab:'sell'});
  ['sm_char_base.webp','sm_items_1.webp','sm_items_2.webp','sm_items_3.webp','sm_items_4.webp','sm_items_5.webp','sm_mob_badger.webp','sm_mob_crow.webp','sm_mob_dhole.webp','sm_mob_goral.webp','sm_mob_eagle.webp','sm_atk_yangban.webp','sm_atk_imae.webp','sm_atk_baekjeong.webp','sm_atk_gaksi.webp','sm_atk_malttugi.webp','sm_atk_chwibari.webp','sm_atk_saja.webp','sm_obj_1.webp','sm_obj_2.webp','sm_icons_ui.webp','sm_icons_tools.webp','sm_shop_base.webp','sm_shop_mid.webp','sm_waterfall.webp','sm_cheonji.webp','sm_bubble.webp','sm_fx_tools.webp','sm_fx_tal1.webp','sm_fx_tal2.webp','sm_fx_state.webp','sm_fx_boss.webp','sm_panel.webp','sm_mapframe.webp'].concat([1,2,3,4,5,6].map(i=>'sm_ground_'+i+'.webp')).forEach(smI);
