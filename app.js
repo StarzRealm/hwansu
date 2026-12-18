@@ -11626,7 +11626,7 @@ const SM_TALSAY={yangban:'에헴, 이 몸이 직접 캐야 쓰겠느냐!',imae:'
 
 /* ===== 수치 기본값 (운영자 cfg.sm 으로 덮어쓰기) — Firestore 때문에 배열 안 배열은 쓰지 않아요 ===== */
 function smDef(){const H=(n,p,rg,hp,z)=>({n,p,rg,hp,z});return{open:1,tkMax:3,
- cDiv:400,cMax:250,kDiv:1500,kMax:75,cBase:50,kBase:10,baseMin:3000,cClr:20,kClr:2,eggClr:10,
+ healT:5,cDiv:400,cMax:250,kDiv:1500,kMax:75,cBase:50,kBase:10,baseMin:3000,cClr:20,kClr:2,eggClr:10,
  egg:[{s:10000,p:1},{s:20000,p:2},{s:30000,p:3},{s:45000,p:4},{s:60000,p:5}],
  spd:128,hp0:100,inv:.6,
  herb:{gosari:H('고사리',3,45,3,0),gobi:H('고비',4,45,4,0),chwi:H('참취',5,60,5,0),darae:H('다래',6,60,6,0),meoru:H('머루',6,60,7,0),pyogo:H('표고버섯',8,60,8,0),
@@ -11826,7 +11826,8 @@ function smStep(G,dt,I){if(G.end)return;I=I||{};dt=Math.min(dt,.05);G.t+=dt;cons
  // 안개 걷기 · 본 곳 이름
  if((G.fogT-=dt)<=0){G.fogT=.25;smReveal(G);}
  // 채집물 리젠 (바로 옆에 서 있으면 안 자라요)
- for(const n of G.N){if(n.alive||!(n.rt>0))continue;if(((n.x+.5)*SM_TS-p.x)**2+((n.y+.5)*SM_TS-p.y)**2<(2.2*SM_TS)**2&&!G.sc)continue;n.rt-=dt;if(n.rt<=0)smRegrow(G,n);}
+ /* 캐다 만 채집물: healT초 동안 안 캐면 체력이 다시 꽉 차요 (캐는 중인 것은 제외) */
+ for(const n of G.N){if(n.alive&&n.hp<n.mhp&&G.t-(n.lh||0)>(C.healT||5)&&!(p.mine&&p.mine.n===n.id)){n.hp=n.mhp;}if(n.alive||!(n.rt>0))continue;if(((n.x+.5)*SM_TS-p.x)**2+((n.y+.5)*SM_TS-p.y)**2<(2.2*SM_TS)**2&&!G.sc)continue;n.rt-=dt;if(n.rt<=0)smRegrow(G,n);}
  // 약수터 다시 차기
  for(const s of G.SP)if(s.rt>0)s.rt-=dt;
  // 몬스터 · 보스
@@ -11856,19 +11857,19 @@ function smMobNear(G,r){const p=G.p;let b=null,bd=r*r;for(const e of G.E){if(!e.
 function smGateNear(G){if(G.sc)return -1;const p=G.p,T=SM_TS;for(let i=0;i<G.GT.length;i++){const g=G.M.GT[i];if(G.GT[i].open||g.k==='fog')continue;const cx=Math.max(g.x0*T,Math.min((g.x1+1)*T,p.x)),cy=Math.max(g.y0*T,Math.min((g.y1+1)*T,p.y));if((cx-p.x)**2+(cy-p.y)**2<(1.3*T)**2)return i;}return -1;}
 const SM_ARANGE=62;
 function smAct(G){const p=G.p;
- if(G.tal&&smMobNear(G,SM_ARANGE)){if(!p.atk){p.atk=1;p.atkT=0;p.mine=null;}return;}
- const gi=smGateNear(G);if(gi>=0){p.mine={gate:gi};p.mineT=0;return;}
+ if(G.tal&&smMobNear(G,SM_ARANGE)){if(!p.atk){p.atk=1;p.atkT=smCdLeft(G);p.mine=null;}return;}
+ const gi=smGateNear(G);if(gi>=0){p.mine={gate:gi};p.mineT=smCdLeft(G);return;}
  const n=smNodeAt(G);if(!n)return;if(n.k!=='mannyeon'&&smBagN(G)>=smBagCap(G)){smSay(G,'더는 못 들어간다…');smEv(G,'full');return;}
- p.mine={n:n.id};p.mineT=0;}
+ p.mine={n:n.id};p.mineT=smCdLeft(G);}
 function smMineTick(G){const p=G.p,C=G.C,m=p.mine;if(!m)return;
  if(m.gate!=null){const g=G.M.GT[m.gate],S=G.GT[m.gate];if(S.open){p.mine=null;return;}let dmg=0;
   if(g.need==='tal'){if(!G.tal){smSay(G,'맨손으로는 꿈쩍도 안 한다… 탈의 힘이 필요해!');p.mine=null;return;}dmg=smTalDmg(G);}
   else if(!G.tal&&G.tool<g.need){smSay(G,'흠집만 났다');smEv(G,'nope');smBounce(G,(g.x0+g.x1+1)/2*SM_TS,(g.y0+g.y1+1)/2*SM_TS);p.mine=null;return;}else dmg=smDigDmg(G);
-  S.hp-=dmg;p.mineT=g.need==='tal'?C.tal[G.tal].iv:smMineIv(G);smFx(G,'hit',p.x+p.fx*20,p.y+p.fy*20,{v:Math.round(dmg)});smEv(G,'mine',{tool:G.tool,tal:G.tal});
+  S.hp-=dmg;p.mineT=g.need==='tal'?C.tal[G.tal].iv:smMineIv(G);p.nx=G.t+p.mineT;smFx(G,'hit',p.x+p.fx*20,p.y+p.fy*20,{v:Math.round(dmg)});smEv(G,'mine',{tool:G.tool,tal:G.tal});
   if(S.hp<=0){S.open=1;S.seg=smGateSeg(g,Math.floor(p.x/SM_TS));p.mine=null;smEv(G,'gate',{g:g.k});smSay(G,g.n+'을(를) 치웠다!');}return;}
  const n=G.N.find(q=>q.id===m.n);if(!n||!n.alive){p.mine=null;return;}
  const need=n.k==='mannyeon'?0:C.zNeed[Math.min(4,smHerb(C,n.look).z)];if(!G.tal&&G.tool<need){smSay(G,'흠집만 났다');smEv(G,'nope');smBounce(G,(n.x+.5)*SM_TS,(n.y+.5)*SM_TS);p.mine=null;return;}
- const d=smDigDmg(G);n.hp-=d;p.mineT=smMineIv(G);smEv(G,'mine',{tool:G.tool,tal:G.tal});smFx(G,'chip',(n.x+.5)*SM_TS,(n.y+.5)*SM_TS);
+ const d=smDigDmg(G);n.hp-=d;n.lh=G.t;p.mineT=smMineIv(G);p.nx=G.t+p.mineT;smEv(G,'mine',{tool:G.tool,tal:G.tal});smFx(G,'chip',(n.x+.5)*SM_TS,(n.y+.5)*SM_TS);
  if(n.hp>0)return;p.mine=null;n.alive=0;
  if(n.k==='mannyeon'){G.clear=1;smSay(G,'심봤다!',4);smEv(G,'shim');return smEnd(G);}
  if(smBagN(G)>=smBagCap(G)){n.alive=1;n.hp=1;smSay(G,'더는 못 들어간다…');smEv(G,'full');return;}
@@ -11881,7 +11882,7 @@ function smMineTick(G){const p=G.p,C=G.C,m=p.mine;if(!m)return;
  smFx(G,'got',(n.x+.5)*SM_TS,(n.y+.5)*SM_TS,{k:n.k,life:.9});}
 function smBounce(G,x,y){const p=G.p,dx=p.x-x,dy=p.y-y,d=Math.hypot(dx,dy)||1;smMove(G,p,dx/d*10,dy/d*10,10);}
 function smAttackTick(G){const p=G.p,C=G.C,T=C.tal[G.tal];if(!T){p.atk=0;return;}const tg=smMobNear(G,SM_ARANGE);if(!tg){p.atk=0;return;}
- p.atkT=T.iv;p.swT=G.t;G.lastFight=G.t;const dmg=smTalDmg(G),dx=tg.x-p.x,dy=tg.y-p.y,d=Math.hypot(dx,dy)||1;p.fx=dx/d;p.fy=dy/d;p.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);
+ p.atkT=T.iv;p.nx=G.t+T.iv;p.swT=G.t;G.lastFight=G.t;const dmg=smTalDmg(G),dx=tg.x-p.x,dy=tg.y-p.y,d=Math.hypot(dx,dy)||1;p.fx=dx/d;p.fy=dy/d;p.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);
  const L=T.aoe?G.E.filter(e=>e.alive&&!e.hid&&!(e.air&&!(e.low>0))&&(e.x-p.x)**2+(e.y-p.y)**2<(SM_ARANGE+16)**2).concat(tg===G.B?[G.B]:[]):[tg];
  for(const e of L)smHitMob(G,e,dmg);smEv(G,'atk',{tal:G.tal});smFx(G,'slash',p.x+p.fx*24,p.y+p.fy*24,{a:Math.atan2(p.fy,p.fx),tal:G.tal,life:.3});}
 function smHitMob(G,e,v){const p=G.p,C=G.C,T=C.tal[G.tal]||{};if(e===G.B){if(e.hid)return;v*=1+(T.boss||0);e.hp-=v;smFx(G,'num',e.x,e.y-30,{v:Math.round(v),life:.6});if(e.hp<=0)smBossDie(G);return;}
@@ -11895,6 +11896,8 @@ function smHurt(G,v,noInv){const p=G.p;if(p.inv>0&&!noInv)return false;p.hp-=v;G
 function smMv(G,e,T,dx,dy){if(T.fly){e.x=Math.max(SM_TS,Math.min((G.M.W-1)*SM_TS,e.x+dx));e.y=Math.max(SM_TS,Math.min((G.M.H-3)*SM_TS,e.y+dy));return 1;}return smMove(G,e,dx,dy,T.r*.7);}
 function smPack(G,e){if(!e.grp)return;for(const o of G.E)if(o!==e&&o.grp===e.grp&&o.alive&&o.st!=='chase'){o.st='chase';o.hid=0;}}
 const SM_FRUIT=['darae','meoru','jat','sandal','omija','magamok'];
+/* 스페이스 연타 막기: 캐기·공격·길막 깨기는 마지막으로 친 때부터 간격이 지나야 다음 한 번 */
+function smCdLeft(G){return Math.max(0,(G.p.nx||0)-G.t);}
 function smMobs(G,dt){const p=G.p,C=G.C,safeP=smSafe(G,p.x,p.y);
  for(const e of G.E){const T=C.mob[e.k];
   if(!e.alive){if(G.t>=e.rsp){const a=G.rnd()*6.28,r=G.rnd()*3*SM_TS;e.x=e.hx;e.y=e.hy;const nx=e.hx+Math.cos(a)*r,ny=e.hy+Math.sin(a)*r;if(smFree(G,G.M,nx,ny,T.r*.7)){e.x=nx;e.y=ny;}e.alive=1;e.hp=e.mhp;e.st='idle';e.hid=T.amb?1:0;e.cd=1;e.dv=null;e.low=0;}continue;}
