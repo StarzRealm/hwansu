@@ -4757,3 +4757,66 @@ main.v-code .row>.card.codc h2{margin:16px 0 6px!important}
 .codh{margin-top:10px;display:flex;flex-direction:column;gap:5px;max-height:260px;overflow:auto}.codh>b{font-size:13px;color:#5a3a1a}
 .codrow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:7px 10px;border-radius:10px;background:rgba(120,70,20,.12);font-size:13px;color:#3a2414}
 .codrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.codrow b{color:#a0442a}.codrow small{grid-column:1/-1;font-size:11px;color:#7a6a58}
+/* 크리스마스 하위 탭(선물 배달·양말 출석·트리 꾸미기)도 설화 던전과 같은 겨울 배경·어두운 카드 */
+main.v-xd,main.v-xs,main.v-xt{background:#0a0e1c url(i/ui4/xm_page_bg.webp) center top/cover fixed;max-width:none;min-height:calc(100vh - 100px);box-sizing:border-box}
+main.v-xd>*,main.v-xs>*,main.v-xt>*{max-width:1240px;margin-left:auto;margin-right:auto;box-sizing:border-box;width:100%}
+:is(main.v-xd,main.v-xs,main.v-xt) .card{background:rgba(14,18,30,.72);border:1px solid rgba(240,195,90,.4);color:#f3ead8;backdrop-filter:blur(2px)}
+:is(main.v-xd,main.v-xs,main.v-xt) .card h2{color:#ffe3a0}:is(main.v-xd,main.v-xs,main.v-xt) .muted{color:#cfc5b0!important}
+.xdtop{position:relative;padding:14px 24px!important;background-size:cover!important;background-position:center 30%!important;min-height:150px}
+.xdtop .xdttl{flex:0 1 420px;width:420px;max-width:100%;margin:0;aspect-ratio:3/1}
+.xdtop .xdttl span{position:absolute;left:48%;top:60%;transform:translate(-50%,-50%);white-space:nowrap;font-size:clamp(17px,2.6vw,28px)}
+.xdttl span{position:absolute;left:48%;top:60%;transform:translate(-50%,-50%);white-space:nowrap}
+.xdtop .twstat b small{font-size:13px;color:#cfc5b0;margin-left:2px}.xdtop .twstat b i{font-size:12px;color:#9fe0b0;margin-left:4px;font-style:normal}
+.xdhow{text-align:center}.xdhow p{margin:4px 0}.xdhow .xddaily{color:#ffe3a0;font-size:14px}
+:is(main.v-xd) .xdkeys kbd{background:#2a2438;border-color:#5a4a70;color:#fff}
+.xdtiercard .xdtt b{color:#ffe3a0;font-size:17px}
+:is(main.v-xd) .xdtl div{background:rgba(255,255,255,.06);border:1px solid rgba(240,195,90,.25);color:#e8dcc4}
+:is(main.v-xd) .xdtl div small{color:#cfc5b0}:is(main.v-xd) .xdtl div b{color:#ffe3a0}
+:is(main.v-xd) .xdtl div.ok{background:rgba(70,150,90,.35);border-color:#8fd0a0;color:#e8ffe8}
+:is(main.v-xd) .xdtl div.cur{background:rgba(255,200,90,.18);border:2px solid #f0c35a}
+:is(main.v-xt) .xtrow{background:rgba(255,255,255,.06);color:#f3ead8}:is(main.v-xt) .xtrow.cur{background:rgba(255,200,90,.16);border-color:#f0c35a}:is(main.v-xt) .xtrow.done{background:rgba(70,150,90,.3)}
+:is(main.v-xt) .xtbar{background:rgba(255,255,255,.12)}
+@media(max-width:700px){.xdtop{justify-content:center!important}.xdtop .xdttl{width:100%}.xdtop .twstat{justify-content:center}}
+/* 크리스마스 전용 UI 그림 (파일이 있을 때만 html.xu-* 클래스가 붙어요) */
+.xdsi{display:none}
+html.xu-sf main.v-xd .xdtop .twstat span{position:relative;width:150px;aspect-ratio:3/2;box-sizing:border-box;padding:4% 11% 6%;justify-content:center;background:url(xd/xd_stat_frame.webp?5) center/100% 100% no-repeat!important;border:0!important;border-radius:0;backdrop-filter:none;color:#5a3418;font-weight:700;font-size:11px;image-rendering:pixelated}
+html.xu-sf main.v-xd .xdtop .twstat b{color:#fff3cf;font-size:20px;text-shadow:0 2px 0 #5a2a14,0 0 4px rgba(0,0,0,.5)}
+html.xu-sf main.v-xd .xdtop .twstat b small{color:#f3dcb0}
+html.xu-si main.v-xd .xdsi{display:block;position:absolute;left:-8px;top:-10px;width:34px;height:34px;background:url(xd/xd_stat_icons.webp?5) 0 0/200% 200% no-repeat;image-rendering:pixelated;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.xdsi[data-i="1"]{background-position:100% 0!important}.xdsi[data-i="2"]{background-position:0 100%!important}.xdsi[data-i="3"]{background-position:100% 100%!important}
+html.xu-tf main.v-xd .xdtl{gap:6px}
+html.xu-tf main.v-xd .xdtl div{aspect-ratio:2/3;box-sizing:border-box;padding:16% 10% 12%;justify-content:center;gap:2px;border:0!important;border-radius:0;background:url(xd/xd_tier_frames.webp?5) 0 0/200% 200% no-repeat!important;image-rendering:pixelated;color:#e8dcc4}
+html.xu-tf main.v-xd .xdtl div.cur{background-position:100% 0!important}
+html.xu-tf main.v-xd .xdtl div.ok{background-position:0 100%!important}
+html.xu-tf main.v-xd .xdtl div.last:not(.ok){background-position:100% 100%!important}
+html.xu-tf main.v-xd .xdtl div:not(.ok):not(.cur):not(.last){opacity:.85}
+@media(max-width:700px){html.xu-tf main.v-xd .xdtl div{padding:15% 6% 10%;font-size:10px}html.xu-tf main.v-xd .xdtl div span{font-size:9px}}
+/* 트리 꾸미기 새 화면 */
+.xtree2{padding:10px!important}
+.xtscene{position:relative;aspect-ratio:3/2;background-size:100% 100%;background-repeat:no-repeat;border-radius:12px;overflow:hidden;image-rendering:pixelated}
+.xtttl{position:absolute;left:0;right:0;top:4%;margin:0;text-align:center;color:#fff4d8!important;font-size:clamp(18px,3vw,30px);text-shadow:0 2px 0 #3a1a40,0 0 10px rgba(0,0,0,.6)}
+.xtpic2{position:absolute;left:50%;top:18%;height:55%;aspect-ratio:1/1;transform:translateX(-50%);background-size:300% 200%;background-repeat:no-repeat;image-rendering:pixelated}
+.xtslots{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.2%;width:68%;margin:-16% auto 0}
+.xtslot{position:relative;aspect-ratio:2/3;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;padding:8% 8% 9%;border-radius:10px;background:rgba(20,16,40,.85);border:2px solid rgba(240,195,90,.35);color:#f3ead8}
+html.xu-sl .xtslot{border:0;border-radius:0;background:url(xd/xt_slot_frames.webp?5) 0 0/200% 200% no-repeat;image-rendering:pixelated}
+html.xu-sl .xtslot.s-collect{background-position:100% 0}html.xu-sl .xtslot.s-ready{background-position:0 100%}html.xu-sl .xtslot.s-done{background-position:100% 100%}
+html:not(.xu-sl) .xtslot.s-ready{border-color:#f0c35a;box-shadow:0 0 10px rgba(255,210,100,.5)}html:not(.xu-sl) .xtslot.s-done{background:rgba(50,110,70,.85);border-color:#8fd0a0}
+.xtslot.s-lock .xtsic,.xtslot.s-lock .xtstx{opacity:.6}
+.xtsic{height:40%;display:flex;align-items:center;justify-content:center}.xtsic .xdic.big{width:min(64px,80%);height:auto;aspect-ratio:1/1}
+.xtstx{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0}
+.xtstx b{font-size:12px;color:#ffe3a0;text-shadow:0 1px 0 #000}.xtstx em{font-style:normal;font-size:14px;font-weight:700;color:#fff;text-shadow:0 1px 0 #000}.xtstx small{font-size:10px;line-height:1.2;color:#e8dcc4;text-shadow:0 1px 0 #000}
+.xtstx .btn{margin-top:3px;padding:3px 10px;font-size:12px}
+.xtdesc{text-align:center;margin:10px 0 2px}
+@media(max-width:900px){.xtslots{width:84%;margin-top:-14%}}
+@media(max-width:700px){.xtslots{width:100%;margin-top:10px;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.xtslot{padding:9% 8% 10%}}
+html.xu-sf main.v-xd .xdtop .twstat{flex:1 1 auto;justify-content:center}
+html.xu-sf main.v-xd .xdtop .twstat span{flex:0 0 150px}
+@media(max-width:700px){html.xu-sf main.v-xd .xdtop .twstat span{flex-basis:44%}}
+.xtsic{width:100%}
+html.xu-sf main.v-xd .xdtop .twstat span{padding:8px 16px 10px}
+html.xu-sf main.v-xd .xdtop .twstat span{color:#f6e2b8;text-shadow:0 1px 0 #3a1a0c}
+/* 받은 그림에 맞춘 위치 (트리 받침 윗면 ≈ 배경 높이 67%) */
+.xtpic2{top:10.3%;height:60%}
+.xtttl{top:3%}
+html.xu-sl .xtslot{padding:15% 9% 10%}
+html.xu-sl .xtsic{height:36%}

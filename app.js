@@ -12487,7 +12487,7 @@ function xdDef(){return{open:1,s:'2026-12-18',e:'2026-12-24',so:'2026-12-25',se:
  /* 양말: 채울 때마다 무작위 보상 하나 (w 확률%, i 아이템 · coin 코인 · rk 무작위 기운) · 채운 날이 누적 3·5·7일이 되면 추가 보상 (연속 아니어도 됨) */
  sTab:[{w:25,i:'egg_n',n:1},{w:10,i:'rk',n:30},{w:20,i:'egg_x',n:1},{w:5,i:'coin',n:100},{w:25,i:'coin',n:50},{w:10,i:'sec_active',n:1},{w:5,i:'egg_dk',n:1}],
  sBon:{3:{i:'wish_note',n:1},5:{i:'wish_note',n:1},7:{i:'wish_note',n:1}},
- tNeed:{wreath:25,bauble:30,cane:25,bell:20,star:3},tRew:{wreath:{k:30},bauble:{c:100},cane:{i:'sus_s',n:25},bell:{e:5},star:{c:300}}};}
+ tNeed:{wreath:25,bauble:30,cane:40,bell:35,star:8},tRew:{wreath:{k:30},bauble:{c:100},cane:{i:'sus_s',n:25},bell:{e:5},star:{c:300}}};}
 function xdCfg(){return Object.assign(xdDef(),(typeof cfg!=='undefined'&&cfg&&cfg.xd)||{});}
 const xdTest=()=>typeof TEST!=='undefined'&&!!TEST;
 function xdOpen(){return !!(xdCfg().open||xdTest());}
@@ -12579,20 +12579,22 @@ function vXs(){if(!xdOn())return krClosed('양말 출석');const C=xdCfg(),A=xdA
  const slots=days.map((k,i)=>{const g=A.sk[k],got=!!g,today=k===d,it=g&&g.i?xdItImg(g.i):'';return '<div class="xdday'+(got?' got':today?' today':'')+'"><b>'+k.slice(8)+'일</b>'+(got?(it?'<img class="px xdgi" src="'+it+'" alt="">':xdIcon(13,'big')):xdIcon(12,'big dim'))+'<small>'+(got&&g.i?xdItN(g.i,g.n):got?'선물':today?'오늘':'')+'</small></div>';}).join(''),cnt=Object.keys(A.sk).length,BN=C.sBon||{};
 const bon='<div class="xdbon">'+Object.keys(BN).map(n=>'<span class="'+(cnt>=+n?'ok':'')+'">'+n+'일 출석 · '+xdItN(BN[n].i,BN[n].n)+(cnt>=+n?' ✓':'')+'</span>').join('')+'</div>',res=0&&A.res?'<div class="xdres"><b>양말을 열었어요!</b><div class="xdrl">'+A.res.L.map(r=>r.k==='coin'?'<span>'+xdIcon(6)+'코인 '+r.v+'</span>':r.k==='ki'?'<span>'+xdIcon(7)+'기운세트 '+r.v+'</span>':r.k==='egg'?'<span class="egg"><img class="px" src="h/221.webp" alt="">성탄알 '+r.v+'</span>':'<span class="coal">'+xdIcon(11)+'석탄</span>').join('')+'</div><small>합계: 코인 +'+A.res.coins+' · 기운세트 +'+A.res.ki+(A.res.egg?' · 성탄알 +'+A.res.egg:'')+'</small></div>':'';
  const xsn=(acc.inv.xs_tk|0),miss=xdMissed(),sockBtn=(play&&!A.sk[d]?'<button class="btn teal" data-xd="fill">오늘 양말 채우기</button>':play?'<button class="btn soft" disabled>오늘은 채웠어요</button>':'')+(xsn>0&&miss.length?'<button class="btn soft" data-xd="fillpast">🧦 양말 채우기권으로 '+miss[0].slice(8)+'일 채우기 ('+xsn+'장)</button>':'');
- return '<div class="pgtitle serif">양말 출석</div>'+
+ return ''+
  '<section class="card xdsock" style="background-image:linear-gradient(rgba(30,18,24,.55),rgba(30,18,24,.72)),url(xd/xd_bg_sock.webp?'+IMG_V+')"><h2 class="serif">산타 양말</h2>'+
  '<p class="xdsub">'+C.s.slice(5).replace('-','/')+' ~ '+C.e.slice(5).replace('-','/')+' 하루 한 번 양말을 채우면 선물이 바로 들어와요 · 채운 날이 모두 '+Object.keys(BN).join('·')+'일이 되면 추가 선물 (빠진 날이 있어도 괜찮아요)</p>'+
  '<div class="xddays">'+slots+'</div>'+bon+'<div class="xdact">'+sockBtn+'</div></section>';}
-function vXdGame(){const C=xdCfg(),A=xdA(),play=xdPlayOn(),left=xdLeft();
- return '<div class="pgtitle serif">선물 배달</div><section class="card xdgame"><div class="xdttl" style="background-image:url(xd/xd_title.webp?'+IMG_V+')"><span class="serif">루돌프 선물 배달</span></div>'+
- '<p>길 위 선물상자를 주워서, 불 켜진 집(양말·등롱이 걸린 집)에 던져 넣어요. 잠든 집에 던지면 감점 · 장애물은 줄을 옮겨 피하기 · 길에 떨어진 트리 장식도 주워요!</p>'+
+function vXdGame(){const C=xdCfg(),A=xdA(),play=xdPlayOn(),left=xdLeft(),tk=acc.inv.xd_tk|0;
+ return '<div class="twtop xmtop xdtop" style="background-image:linear-gradient(90deg,rgba(10,8,30,.15),rgba(10,8,30,.55)),url(xd/xd_sky.webp?'+IMG_V+')"><div class="xdttl" style="background-image:url(xd/xd_title.webp?'+IMG_V+')"><span class="serif">루돌프 선물 배달</span></div>'+
+ '<div class="twstat xdst"><span><i class="xdsi" data-i="0"></i>오늘 남은 배달<b>'+xdDayLeft()+'<small>/'+C.day+'</small>'+(tk?'<i>+'+tk+'</i>':'')+'</b></span><span><i class="xdsi" data-i="1"></i>최고 점수<b>'+fmt(A.best||0)+'</b></span><span><i class="xdsi" data-i="2"></i>누적 점수<b>'+fmt(A.tot||0)+'</b></span><span><i class="xdsi" data-i="3"></i>오늘의 보상<b>'+(A.dd===xdD()?'받음 ✓':'<small>'+fmt(C.dMin)+'점↑</small>')+'</b></span></div></div>'+
+ '<section class="card xdhow"><p>길 위 선물상자를 주워서, 불 켜진 집(양말·등롱이 걸린 집)에 던져 넣어요. 잠든 집에 던지면 감점 · 장애물은 줄을 옮겨 피하기 · 길에 떨어진 트리 장식도 주워요!</p>'+
  '<div class="xdkeys"><span><kbd>←</kbd><kbd>→</kbd> 줄 옮기기</span><span><kbd>Space</kbd> 가까운 집에 선물 던지기</span><span class="mob">모바일: 화면 왼쪽·오른쪽 = 줄 옮기기 · 가운데 = 던지기</span></div>'+
- '<div class="xdmeta"><div><small>오늘 남은 배달</small><b>'+xdDayLeft()+' / '+C.day+((acc.inv.xd_tk|0)?' <i>+'+(acc.inv.xd_tk|0)+'장</i>':'')+'</b></div><div><small>최고 점수</small><b>'+fmt(A.best||0)+'</b></div><div><small>오늘의 배달 보상</small><b>'+(A.dd===xdD()?'받았어요 ✓':fmt(C.dMin)+'점 넘기면 코인 '+C.dCoin+' · 무작위 기운 '+C.dRk+'개')+'</b></div></div>'+xdTierH(C,A)+
- '<div class="xdact">'+(play?'<button class="btn teal big" data-xd="start" '+(left>0?'':'disabled')+'>🛷 배달 출발</button>':'<span class="muted">배달은 '+C.e.slice(5).replace('-','/')+'까지였어요.</span>')+'</div></section>';}
+ '<p class="xddaily">오늘의 배달 보상: 그날 처음 '+fmt(C.dMin)+'점을 넘기면 환수코인 '+C.dCoin+' · 무작위 기운 '+C.dRk+'개</p>'+
+ '<div class="xdact">'+(play?'<button class="btn teal big" data-xd="start" '+(left>0?'':'disabled')+'>🛷 배달 출발</button>':'<span class="muted">배달은 '+C.e.slice(5).replace('-','/')+'까지였어요.</span>')+'</div></section>'+
+ '<section class="card xdtiercard">'+xdTierH(C,A)+'</section>';}
 function xdTierRw(t){return [t.c?'코인 '+t.c:'',t.e?'성탄알 '+t.e:'',t.k?'기운세트 '+t.k:'',t.y?'음양기운 '+t.y:''].filter(Boolean);}
-function xdTierH(C,A){const T=C.tiers||[],tot=A.tot||0,tc=A.tc|0,nx=T[tc];
- return '<div class="xdtier"><div class="xdtt"><b>누적 점수 '+fmt(tot)+'</b><small>'+(nx?'다음 '+(tc+1)+'단계까지 '+fmt(nx.s-tot):'모든 단계 달성!')+'</small></div><div class="xdtl">'+
-  T.map((t,i)=>'<div class="'+(i<tc?'ok':i===tc?'cur':'')+'"><b>'+(i+1)+'</b><small>'+fmt(t.s)+'</small><span>'+xdTierRw(t).join('<br>')+'</span></div>').join('')+'</div></div>';}
+function xdTierH(C,A){const T=C.tiers||[],tot=A.tot||0,tc=A.tc|0,nx=T.find(t=>t.s>tot);
+ return '<div class="xdtier"><div class="xdtt"><b>누적 점수 '+fmt(tot)+'</b><small>'+(nx?'다음 '+(T.indexOf(nx)+1)+'단계까지 '+fmt(nx.s-tot):'모든 단계 달성!')+'</small></div><div class="xdtl">'+
+  T.map((t,i)=>'<div class="'+(i<tc?'ok':i===tc?'cur':'')+(i===T.length-1?' last':'')+'"><b>'+(i+1)+'</b><small>'+fmt(t.s)+'</small><span>'+xdTierRw(t).join('<br>')+'</span></div>').join('')+'</div></div>';}
 /* --- 트리 꾸미기: 장식을 정해진 개수만큼 모으면 트리에 달 수 있어요 (리스 → 방울 → 지팡이 사탕 → 금빛 종 → 꼭대기 별 순서) --- */
 function xdTreeNext(){const A=xdA();return XD_ORN[A.tr]||null;}
 function xdTreeHang(){const A=xdA(),C=xdCfg(),k=xdTreeNext();if(!k)return;const need=C.tNeed[k]|0;if((A.orn[k]||0)<need)return toast(XD_ORNN[k]+' 장식이 모자라요 ('+(A.orn[k]||0)+'/'+need+')');
@@ -12600,9 +12602,10 @@ function xdTreeHang(){const A=xdA(),C=xdCfg(),k=xdTreeNext();if(!k)return;const 
  SFX.play(A.tr>=XD_ORN.length?'fanfare':'magic');toast('🎄 트리에 '+XD_ORNN[k]+'을(를) 달았어요! '+xdRewTxt(R));save();render();}
 function xdRewTxt(R){return [R.c?'코인 +'+R.c:'',R.k?'기운세트 +'+R.k:'',R.e?'성탄알 +'+R.e:'',R.i?xdItN(R.i,R.n|0):''].filter(Boolean).join(' · ');}
 function vXt(){if(!xdOn())return krClosed('트리 꾸미기');const A=xdA(),C=xdCfg(),tb=xdI('xd_tree.webp');
+ if(XDU.bg)return vXt2(A,C);
  const rows=XD_ORN.map((k,i)=>{const need=C.tNeed[k]|0,have=A.orn[k]||0,done=i<A.tr,cur=i===A.tr;return '<div class="xtrow'+(done?' done':cur?' cur':'')+'"><span class="xtic">'+xdOrnIc(i)+'</span><div class="xtmid"><b>'+XD_ORNN[k]+'</b><div class="xtbar"><i style="width:'+(done?100:Math.min(100,have/need*100))+'%"></i></div><small>'+(done?'달았어요 ✓':have+' / '+need)+' · 보상 '+xdRewTxt(C.tRew[k]||{})+'</small></div>'+(cur?'<button class="btn teal sm" data-xd="hang" '+(have>=need?'':'disabled')+'>달기</button>':'')+'</div>';}).join('');
- return '<div class="pgtitle serif">트리 꾸미기</div><section class="card xtree"><div class="xtimg"><div class="xtpic" style="background-image:url(xd/xd_tree.webp?'+IMG_V+');background-position:'+(A.tr%3)*50+'% '+(A.tr>=3?100:0)+'%"></div></div>'+
- '<div class="xtlist"><p class="muted">선물 배달 중 길에 떨어진 장식을 주워 모아요 (한 판에 최대 '+XD_ORNMAX+'개). 개수가 다 차면 순서대로 트리에 달 수 있어요. 금빛 종을 달면 성탄알 5개!</p>'+rows+'</div></section>';}
+ return '<section class="card xtree"><div class="xtimg"><div class="xtpic" style="background-image:url(xd/xd_tree.webp?'+IMG_V+');background-position:'+(A.tr%3)*50+'% '+(A.tr>=3?100:0)+'%"></div></div>'+
+ '<div class="xtlist"><h2 class="serif">트리 꾸미기</h2><p class="muted">선물 배달 중 길에 떨어진 장식을 주워 모아요 (한 판에 최대 '+XD_ORNMAX+'개). 개수가 다 차면 순서대로 트리에 달 수 있어요. 금빛 종을 달면 성탄알 5개!</p>'+rows+'</div></section>';}
 function xdOrnIc(i){return '<span class="xdic big" style="background-image:url(xd/xd_orn.webp?'+IMG_V+');background-size:400% 200%;background-position:'+(i%4)*33.333+'% '+(i>=4?100:0)+'%"></span>';}
 /* 게임 시작·끝 */
 function xdStart(){if(XDV.G)return;if(!xdPlayOn())return toast('지금은 배달 기간이 아니에요.');if(xdLeft()<=0)return toast('오늘 배달은 다 했어요. 내일 또 와요!');const A=xdA(),d=xdD();if(A.g.d!==d)A.g={d,n:0};if(xdDayLeft()>0)A.g.n++;else if(!take('xd_tk'))return;A.runs=(A.runs||0)+1;save();
@@ -12702,6 +12705,16 @@ Object.assign(AD,{
   cfg.xd=Object.assign({},cfg.xd||{},{s:v('xdS'),e:v('xdE'),so:v('xdSo'),se:v('xdSe'),day:n('xdDay'),dMin:n('xdDm'),dCoin:n('xdDc'),dRk:n('xdDk'),tiers:v('xdTi').split('\n').map(l=>l.split(',').map(x=>+x.trim()||0)).filter(a=>a[0]>0).map(([s,c,k,e,y])=>{const o={s};if(c)o.c=c;if(k)o.k=k;if(e)o.e=e;if(y)o.y=y;return o;}).sort((a,b)=>a.s-b.s),sTab:v('xdSt').split('\n').map(l=>l.split(',').map(x=>x.trim())).filter(a=>a.length>=3&&+a[0]>0).map(a=>({w:+a[0],i:a[1],n:+a[2]||1})),sBon:Object.fromEntries(v('xdSb').split('\n').map(l=>l.split(',').map(x=>x.trim())).filter(a=>a.length>=3&&+a[0]>0).map(a=>[+a[0],{i:a[1],n:+a[2]||1}]))});
   await saveGlobal('성탄 선물 설정 변경');}});
 if(/[?&](test|mock)/.test(location.search))window.__XD={XDV,xdTreeHang,xdNear,aXdCfg,xdTierH,xdA,xdCfg,xdNew,xdStep,xdBot,xdSim,xdReward,xdFill,xdStart,xdFinish,xdLeft,xdDays,get G(){return XDV.G;}};
+
+/* --- 크리스마스 전용 UI 그림: 파일이 올라와 있으면 자동으로 새 틀을 써요 (없으면 지금 모양 그대로) ---
+   xd/xd_stat_frame.webp(3:2) · xd_stat_icons.webp(2×2) · xd_tier_frames.webp(2×2, 칸 2:3) · xt_bg.webp(3:2) · xt_slot_frames.webp(2×2, 칸 2:3) */
+const XDU={},XDU_F={sf:'xd_stat_frame',si:'xd_stat_icons',tf:'xd_tier_frames',bg:'xt_bg',sl:'xt_slot_frames'};
+(function xdUiChk(){if(typeof Image==='undefined'||typeof document==='undefined')return;for(const k in XDU_F){const im=new Image();im.onload=()=>{XDU[k]=1;document.documentElement.classList.add('xu-'+k);try{if(acc&&(view==='xd'||view==='xt')&&!XDV.G)render();}catch(e){}};im.src='xd/'+XDU_F[k]+'.webp?'+IMG_V;}})();
+function vXt2(A,C){
+ const slots=XD_ORN.map((k,i)=>{const need=C.tNeed[k]|0,have=A.orn[k]||0,done=i<A.tr,cur=i===A.tr,st=done?'done':cur?(have>=need?'ready':'collect'):'lock';
+  return '<div class="xtslot s-'+st+'"><div class="xtsic">'+xdOrnIc(i)+'</div><div class="xtstx"><b>'+XD_ORNN[k]+'</b><em>'+(done?'달았어요 ✓':Math.min(have,need)+' / '+need)+'</em><small>'+xdRewTxt(C.tRew[k]||{})+'</small>'+(cur?'<button class="btn teal sm" data-xd="hang" '+(have>=need?'':'disabled')+'>달기</button>':'')+'</div></div>';}).join('');
+ return '<section class="card xtree2"><div class="xtscene" style="background-image:url(xd/xt_bg.webp?'+IMG_V+')"><h2 class="serif xtttl">트리 꾸미기</h2><div class="xtpic2" style="background-image:url(xd/xd_tree.webp?'+IMG_V+');background-position:'+(A.tr%3)*50+'% '+(A.tr>=3?100:0)+'%"></div></div>'+
+ '<div class="xtslots">'+slots+'</div><p class="muted xtdesc">선물 배달 중 길에 떨어진 장식을 주워 모아요 (한 판에 최대 '+XD_ORNMAX+'개). 개수가 다 차면 리스부터 순서대로 트리에 달 수 있어요.</p></section>';}
 /* ================= 착불 거래 (유저 ↔ 유저) =================
    판매자가 가방 아이템 + 가격을 우편으로 보내요 → 받는 사람이 가격만큼 환수코인을 내면 아이템을 받고, 낸 코인은 판매자에게 코인 선물로 가요.
    · gifts 컬렉션을 같이 써요 (kind:'cod') — 새 저장 공간 없음
