@@ -4820,3 +4820,9 @@ html.xu-sf main.v-xd .xdtop .twstat span{color:#f6e2b8;text-shadow:0 1px 0 #3a1a
 .xtttl{top:3%}
 html.xu-sl .xtslot{padding:15% 9% 10%}
 html.xu-sl .xtsic{height:36%}
+/* 심마니: 산군호랑이 체력 막대 */
+.smboss{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:440px;max-width:60%;text-align:center;color:#ffe9c0;font-weight:700;font-size:15px;text-shadow:0 1px 2px #000,0 0 6px #000;pointer-events:none;z-index:3}
+.smboss[hidden]{display:none}
+.smbbar{position:relative;height:18px;margin-top:3px;background:rgba(20,8,8,.75);border:2px solid #e8b860;border-radius:9px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.smbbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ff8a5a,#c8301a);transition:width .15s}
+.smbbar span{position:relative;font-size:12px;line-height:14px;color:#fff}
