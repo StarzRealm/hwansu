@@ -4826,3 +4826,8 @@ html.xu-sl .xtsic{height:36%}
 .smbbar{position:relative;height:18px;margin-top:3px;background:rgba(20,8,8,.75);border:2px solid #e8b860;border-radius:9px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .smbbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ff8a5a,#c8301a);transition:width .15s}
 .smbbar span{position:relative;font-size:12px;line-height:14px;color:#fff}
+/* 심마니: 체온 막대 */
+.smtmp{display:flex;align-items:center;gap:6px;margin-top:4px}.smtmp[hidden]{display:none}
+.smtmp span{font-size:11px;font-weight:700;color:#cfe8ff;text-shadow:0 1px 2px #000;width:24px}
+.smbar.tmp{width:176px;height:14px}.smbar.tmp i{background:linear-gradient(#7ac8ff,#2a7ad8)}.smbar.tmp b{font-size:10px}
+.smbbar i.enr{background:linear-gradient(#ff4a8a,#8a0a2a);animation:smEnr .6s infinite alternate}@keyframes smEnr{from{filter:brightness(1)}to{filter:brightness(1.5)}}
