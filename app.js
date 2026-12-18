@@ -12487,7 +12487,7 @@ function xdDef(){return{open:1,s:'2026-12-18',e:'2026-12-24',so:'2026-12-25',se:
  /* 양말: 채울 때마다 무작위 보상 하나 (w 확률%, i 아이템 · coin 코인 · rk 무작위 기운) · 채운 날이 누적 3·5·7일이 되면 추가 보상 (연속 아니어도 됨) */
  sTab:[{w:25,i:'egg_n',n:1},{w:10,i:'rk',n:30},{w:20,i:'egg_x',n:1},{w:5,i:'coin',n:100},{w:25,i:'coin',n:50},{w:10,i:'sec_active',n:1},{w:5,i:'egg_dk',n:1}],
  sBon:{3:{i:'wish_note',n:1},5:{i:'wish_note',n:1},7:{i:'wish_note',n:1}},
- tNeed:{wreath:20,bauble:25,cane:20,bell:15,star:2},tRew:{wreath:{k:30},bauble:{c:100},cane:{i:'sus_s',n:25},bell:{e:5},star:{c:300}}};}
+ tNeed:{wreath:25,bauble:30,cane:25,bell:20,star:3},tRew:{wreath:{k:30},bauble:{c:100},cane:{i:'sus_s',n:25},bell:{e:5},star:{c:300}}};}
 function xdCfg(){return Object.assign(xdDef(),(typeof cfg!=='undefined'&&cfg&&cfg.xd)||{});}
 const xdTest=()=>typeof TEST!=='undefined'&&!!TEST;
 function xdOpen(){return !!(xdCfg().open||xdTest());}
@@ -12510,18 +12510,22 @@ const XD_W=480,XD_H=800,XD_DUR=180,XD_LW=120,XD_HL=300,XD_HX=330,XD_AMMO=9;
 const XD_ORN=['wreath','bauble','cane','bell','star'],XD_ORNN={wreath:'리스',bauble:'방울',cane:'지팡이 사탕',bell:'금빛 종',star:'꼭대기 별'};
 function xdRng(s){s=s>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
 function xdNew(o){o=o||{};const seed=o.seed!=null?o.seed:(Math.random()*4294967296)>>>0,R=xdRng(seed);
- return{seed,R,t:0,dist:0,spd:520,lives:3,score:0,combo:0,deliv:0,miss:0,woke:0,lane:0,lx:0,inv:0,hurt:0,thr:0,thrS:1,tcd:0,star:0,end:0,clear:0,ammo:3,orn:{},
+ return{seed,R,t:0,dist:0,spd:600,lives:3,score:0,combo:0,deliv:0,miss:0,woke:0,lane:0,lx:0,inv:0,hurt:0,thr:0,thrS:1,tcd:0,star:0,end:0,clear:0,ammo:3,orn:{},
   H:[],O:[],F:[],msg:null,nL:260,nR:420,nO:900,seq:1};}
 function xdSpawn(G){const R=G.R,top=G.dist+2600;
  for(const side of [-1,1]){let n=side>0?G.nR:G.nL;while(n<top){const tg=R()<.55;G.H.push({id:G.seq++,side,wz:n,ty:Math.floor(R()*4),tg,st:0});n+=XD_HL+40+R()*260;}if(side>0)G.nR=n;else G.nL=n;}
  while(G.nO<top){const z=G.nO,r=R();
-  const lv=Math.min(1.6,G.t/240);if(r<.45+.15*lv){const k=[0,1,3,4,5,2][Math.floor(R()*6)],l1=Math.floor(R()*3)-1;G.O.push({id:G.seq++,k,wz:z,lane:l1});if(R()<Math.min(.9,.3+.5*lv)){let l2;do{l2=Math.floor(R()*3)-1;}while(l2===l1);G.O.push({id:G.seq++,k:[0,1,3,4][Math.floor(R()*4)],wz:z,lane:l2});}}
-  else if(r<.86){const l=Math.floor(R()*3)-1,n=3+Math.floor(R()*3);for(let i=0;i<n;i++)G.O.push({id:G.seq++,k:6+Math.floor(R()*3),wz:z+i*90,lane:l,gift:1});}
-  else if(r<.95){const p=R(),o=p<.3?'wreath':p<.57?'bauble':p<.77?'cane':p<.95?'bell':'star';G.O.push({id:G.seq++,k:-1,orn:o,wz:z,lane:Math.floor(R()*3)-1});}
+  const lv=Math.min(1.6,G.t/150);if(r<.5+.2*lv){const k=[0,1,3,4,5,2][Math.floor(R()*6)],l1=Math.floor(R()*3)-1;G.O.push({id:G.seq++,k,wz:z,lane:l1});if(R()<Math.min(.9,.4+.5*lv)){let l2;do{l2=Math.floor(R()*3)-1;}while(l2===l1);G.O.push({id:G.seq++,k:[0,1,3,4][Math.floor(R()*4)],wz:z,lane:l2});}}
+  else if(r<.86||(r>=.905&&r<.95)||(r<.95&&xdOrnN(G)>=XD_ORNMAX)){const l=Math.floor(R()*3)-1,n=3+Math.floor(R()*3);for(let i=0;i<n;i++)G.O.push({id:G.seq++,k:6+Math.floor(R()*3),wz:z+i*90,lane:l,gift:1});}
+  else if(r<.905){const p=R(),o=p<.3?'wreath':p<.57?'bauble':p<.77?'cane':p<.95?'bell':'star';G.O.push({id:G.seq++,k:-1,orn:o,wz:z,lane:Math.floor(R()*3)-1});}
   else G.O.push({id:G.seq++,k:R()<.6?9:10,wz:z,lane:Math.floor(R()*3)-1});
   G.nO+=G.spd*(.7+R()*.7)*Math.max(.45,1-.4*lv);}}
 /* 속도: 처음 520 → 1분 790 → 2분 1060 → 3분 1330 → 그 뒤에도 조금씩 계속 빨라져요 (끝 없음, 아주 높은 곳에서만 2400에 멈춤) */
-function xdSpd(t){return Math.min(2400,520+t*4.5+Math.max(0,t-180)*2);}
+/* 2차 조정(12/18): 처음 600 → 1분 960 → 2분 1440 → 3분 1980 · 더 빨리 빨라지고 장애물도 더 일찍 촘촘해져요 */
+function xdSpd(t){return Math.min(2600,600+t*6+Math.max(0,t-60)*2+Math.max(0,t-150)*3);}
+function xdMul(G){return 1+Math.min(2,Math.floor(G.combo/10));}
+/* 장식: 길에 나오는 양을 절반으로 · 한 판에 최대 XD_ORNMAX개까지 주우면 그 판엔 더 안 나와요 */
+const XD_ORNMAX=10;function xdOrnN(G){let n=0;for(const k in G.orn)n+=G.orn[k]|0;return n;}
 function xdSay(G,t,c){G.msg={t,c:c||'#fff',life:1.1};}
 /* 던질 집: 썰매 옆에 걸쳐 있는 집 중 가장 가까운 집 (양쪽이면 가운데가 더 가까운 쪽) */
 function xdNear(G){let b=null,bd=1e9;for(const h of G.H){if(h.st!==0)continue;const z0=h.wz-G.dist,z1=z0+XD_HL;if(z1<-40||z0>220)continue;const d=Math.abs(z0+XD_HL/2-60)+Math.abs(G.lx-h.side)*60;if(d<bd){bd=d;b=h;}}return b;}
@@ -12532,14 +12536,14 @@ function xdStep(G,dt,I){if(G.end)return;I=I||{};dt=Math.min(dt,.05);G.t+=dt;
  if(I.l)G.lane=Math.max(-1,G.lane-1);if(I.r)G.lane=Math.min(1,G.lane+1);G.lx+=(G.lane-G.lx)*Math.min(1,dt*14);
  if(I.th&&G.tcd<=0){if(G.ammo<=0){xdSay(G,'선물이 없어요! 길에서 주워요','#cfd8ff');G.tcd=.3;}else{const h=xdNear(G);if(!h){xdSay(G,'근처에 집이 없어요','#cfd8ff');G.tcd=.3;}else{G.ammo--;G.tcd=.25;G.thr=.22;G.thrS=h.side;h.st=4;G.F.push({h,t:0,T:.28,x0:G.lx});}}}
  for(const f of G.F){f.t+=dt;if(f.t<f.T||f.done)continue;f.done=1;const h=f.h;
-  if(h.tg){h.st=1;G.combo++;G.deliv++;const m=1+Math.min(4,Math.floor(G.combo/5)),v=100*m*(G.star>0?2:1);G.score+=v;h.v=v;}
+  if(h.tg){h.st=1;G.combo++;G.deliv++;const m=xdMul(G),v=100*m*(G.star>0?2:1);G.score+=v;h.v=v;}
   else{h.st=2;G.woke++;G.combo=0;G.score=Math.max(0,G.score-50);xdSay(G,'쉿! 자는 집을 깨웠어요','#ffb0a0');}}
  G.F=G.F.filter(f=>!f.done);
  for(const h of G.H){if(h.st===0&&h.tg&&h.wz+XD_HL-G.dist<-60){h.st=3;G.miss++;if(G.combo>=5)xdSay(G,'콤보 끊김…','#cfd8ff');G.combo=0;}}
  const pl=Math.round(G.lx);
  for(const o of G.O){if(o.hit)continue;const z=o.wz-G.dist;if(z>30||z<-30||o.lane!==pl)continue;
   if(o.gift){o.hit=1;if(G.ammo<XD_AMMO)G.ammo++;G.score+=10;continue;}
-  if(o.orn){o.hit=1;G.orn[o.orn]=(G.orn[o.orn]||0)+1;xdSay(G,XD_ORNN[o.orn]+' 장식 +1','#c8ffd0');continue;}
+  if(o.orn){o.hit=1;if(xdOrnN(G)>=XD_ORNMAX)continue;G.orn[o.orn]=(G.orn[o.orn]||0)+1;xdSay(G,XD_ORNN[o.orn]+' 장식 +1'+(xdOrnN(G)>=XD_ORNMAX?' (이번 판 장식 다 모았어요!)':''),'#c8ffd0');continue;}
   if(o.k===9){o.hit=1;if(G.lives<3){G.lives++;xdSay(G,'쿠키와 우유! 목숨 +1','#ffe58a');}else{G.score+=200;xdSay(G,'쿠키와 우유! +200','#ffe58a');}continue;}
   if(o.k===10){o.hit=1;G.star=6;G.inv=Math.max(G.inv,6);xdSay(G,'반짝 별! 잠깐 무적 · 점수 2배','#fff3a0');continue;}
   if(G.inv>0)continue;o.hit=1;G.lives--;G.inv=1.4;G.hurt=.8;G.combo=0;xdSay(G,'꽈당!','#ffb0a0');if(G.lives<=0){G.end=1;return;}}
@@ -12598,7 +12602,7 @@ function xdRewTxt(R){return [R.c?'코인 +'+R.c:'',R.k?'기운세트 +'+R.k:'',R
 function vXt(){if(!xdOn())return krClosed('트리 꾸미기');const A=xdA(),C=xdCfg(),tb=xdI('xd_tree.webp');
  const rows=XD_ORN.map((k,i)=>{const need=C.tNeed[k]|0,have=A.orn[k]||0,done=i<A.tr,cur=i===A.tr;return '<div class="xtrow'+(done?' done':cur?' cur':'')+'"><span class="xtic">'+xdOrnIc(i)+'</span><div class="xtmid"><b>'+XD_ORNN[k]+'</b><div class="xtbar"><i style="width:'+(done?100:Math.min(100,have/need*100))+'%"></i></div><small>'+(done?'달았어요 ✓':have+' / '+need)+' · 보상 '+xdRewTxt(C.tRew[k]||{})+'</small></div>'+(cur?'<button class="btn teal sm" data-xd="hang" '+(have>=need?'':'disabled')+'>달기</button>':'')+'</div>';}).join('');
  return '<div class="pgtitle serif">트리 꾸미기</div><section class="card xtree"><div class="xtimg"><div class="xtpic" style="background-image:url(xd/xd_tree.webp?'+IMG_V+');background-position:'+(A.tr%3)*50+'% '+(A.tr>=3?100:0)+'%"></div></div>'+
- '<div class="xtlist"><p class="muted">선물 배달 중 길에 떨어진 장식을 주워 모아요. 개수가 다 차면 순서대로 트리에 달 수 있어요. 금빛 종을 달면 성탄알 5개!</p>'+rows+'</div></section>';}
+ '<div class="xtlist"><p class="muted">선물 배달 중 길에 떨어진 장식을 주워 모아요 (한 판에 최대 '+XD_ORNMAX+'개). 개수가 다 차면 순서대로 트리에 달 수 있어요. 금빛 종을 달면 성탄알 5개!</p>'+rows+'</div></section>';}
 function xdOrnIc(i){return '<span class="xdic big" style="background-image:url(xd/xd_orn.webp?'+IMG_V+');background-size:400% 200%;background-position:'+(i%4)*33.333+'% '+(i>=4?100:0)+'%"></span>';}
 /* 게임 시작·끝 */
 function xdStart(){if(XDV.G)return;if(!xdPlayOn())return toast('지금은 배달 기간이 아니에요.');if(xdLeft()<=0)return toast('오늘 배달은 다 했어요. 내일 또 와요!');const A=xdA(),d=xdD();if(A.g.d!==d)A.g={d,n:0};if(xdDayLeft()>0)A.g.n++;else if(!take('xd_tk'))return;A.runs=(A.runs||0)+1;save();
@@ -12674,7 +12678,7 @@ function xdDraw(c,G,T){const W=XD_W,H=XD_H;c.clearRect(0,0,W,H);
  // 남은 선물 · 장식
  c.fillStyle='rgba(20,24,44,.55)';c.fillRect(10,H-58,150,46);if(ob)xdCell(c,ob,4,4,6,36,H-14,38,38);c.fillStyle=G.ammo?'#fff':'#ff9a8a';c.font='bold 22px sans-serif';c.textAlign='left';c.fillText('× '+G.ammo,60,H-26);
  const ok=Object.keys(G.orn).filter(k=>G.orn[k]);if(ok.length){c.font='bold 13px sans-serif';c.fillStyle='#c8ffd0';c.textAlign='right';c.fillText('장식 '+ok.map(k=>XD_ORNN[k]+' '+G.orn[k]).join(' · '),W-12,H-24);}
- if(G.combo>=2){const m=1+Math.min(4,Math.floor(G.combo/5));c.textAlign='left';c.font='bold 16px sans-serif';c.fillStyle='#ffe58a';c.fillText(G.combo+' 콤보 ×'+m+(G.star>0?' ×2':''),14,74);}
+ if(G.combo>=2){const m=xdMul(G);c.textAlign='left';c.font='bold 16px sans-serif';c.fillStyle='#ffe58a';c.fillText(G.combo+' 콤보 ×'+m+(G.star>0?' ×2':''),14,74);}
  const nh=xdNear(G);if(nh&&G.ammo>0){const z=nh.wz-G.dist+XD_HL*.35,p=xdP(z),x=W/2+nh.side*XD_HX*p.s;c.strokeStyle=nh.tg?'rgba(255,230,120,.9)':'rgba(200,210,255,.6)';c.lineWidth=3;c.beginPath();c.arc(x,p.y-150*p.s,26*p.s+6,0,6.283);c.stroke();}
  if(G.msg){c.textAlign='center';c.font='bold 20px sans-serif';c.globalAlpha=Math.min(1,G.msg.life*2);c.fillStyle='rgba(20,24,44,.6)';const tw=c.measureText(G.msg.t).width;c.fillRect(W/2-tw/2-12,H*.3-24,tw+24,36);c.fillStyle=G.msg.c;c.fillText(G.msg.t,W/2,H*.3);c.globalAlpha=1;}
  if(G.t<3){c.textAlign='center';c.font='bold 15px sans-serif';c.fillStyle='rgba(20,24,44,.7)';c.fillRect(30,96,W-60,52);c.fillStyle='#fff';c.fillText(innerWidth<720?'화면 왼쪽·오른쪽 = 줄 옮기기 · 가운데 = 선물 던지기':'← → 줄 옮기기 · Space 가까운 집에 선물 던지기',W/2,120);c.font='13px sans-serif';c.fillText('길 위 선물상자를 주워야 던질 수 있어요',W/2,138);}}
