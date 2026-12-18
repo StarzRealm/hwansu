@@ -12619,14 +12619,17 @@ function xdNew(o){o=o||{};const seed=o.seed!=null?o.seed:(Math.random()*42949672
 function xdSpawn(G){const R=G.R,top=G.dist+2600;
  for(const side of [-1,1]){let n=side>0?G.nR:G.nL;while(n<top){const tg=R()<.55;G.H.push({id:G.seq++,side,wz:n,ty:Math.floor(R()*4),tg,st:0});n+=XD_HL+40+R()*260;}if(side>0)G.nR=n;else G.nL=n;}
  while(G.nO<top){const z=G.nO,r=R();
-  const lv=Math.min(1.6,G.t/150);if(r<.5+.2*lv){const k=[0,1,3,4,5,2][Math.floor(R()*6)],l1=Math.floor(R()*3)-1;G.O.push({id:G.seq++,k,wz:z,lane:l1});if(R()<Math.min(.9,.4+.5*lv)){let l2;do{l2=Math.floor(R()*3)-1;}while(l2===l1);G.O.push({id:G.seq++,k:[0,1,3,4][Math.floor(R()*4)],wz:z,lane:l2});}}
-  else if(r<.86||(r>=.905&&r<.95)||(r<.95&&xdOrnN(G)>=XD_ORNMAX)){const l=Math.floor(R()*3)-1,n=3+Math.floor(R()*3);for(let i=0;i<n;i++)G.O.push({id:G.seq++,k:6+Math.floor(R()*3),wz:z+i*90,lane:l,gift:1});}
+  const lv=Math.min(1.6,G.t/150);if(r<.5+.2*lv){const k=[0,1,3,4,5,2][Math.floor(R()*6)],l1=Math.floor(R()*3)-1;const mvP=G.t>200?Math.min(.4,(G.t-200)/500):0;if(R()<mvP){const to=l1===0?(R()<.5?-1:1):0;G.O.push({id:G.seq++,k:[0,1,3,4][Math.floor(R()*4)],wz:z,lane:l1,mv:to});}else{G.O.push({id:G.seq++,k,wz:z,lane:l1});if(R()<Math.min(.9,.4+.5*lv)){let l2;do{l2=Math.floor(R()*3)-1;}while(l2===l1);G.O.push({id:G.seq++,k:[0,1,3,4][Math.floor(R()*4)],wz:z,lane:l2});}}}
+  else if(r<.86||(r>=.905&&r<.95)||(r<.95&&xdOrnN(G)>=XD_ORNMAX)){const l=Math.floor(R()*3)-1,n=3+Math.floor(R()*3);for(let i=0;i<n;i++)G.O.push({id:G.seq++,k:6+Math.floor(R()*3),wz:z+i*90,lane:l,gift:1});
+   /* 후반 함정: 선물 줄 맨 끝에 장애물 (2분 30초부터 점점 자주, 최대 60%) — 끝까지 줍지 말고 미리 빠져야 해요 */
+   if(G.t>150&&R()<Math.min(.6,(G.t-150)/300)&&n*90+120<G.spd*.3)G.O.push({id:G.seq++,k:[0,1,3,4][Math.floor(R()*4)],wz:z+(n-1)*90+120,lane:l});}
   else if(r<.905){const p=R(),o=p<.3?'wreath':p<.57?'bauble':p<.77?'cane':p<.95?'bell':'star';G.O.push({id:G.seq++,k:-1,orn:o,wz:z,lane:Math.floor(R()*3)-1});}
-  else G.O.push({id:G.seq++,k:R()<.6?9:10,wz:z,lane:Math.floor(R()*3)-1});
+  else{const q=R();if(q<.6)G.O.push({id:G.seq++,k:q<.2?9:10,wz:z,lane:Math.floor(R()*3)-1});}/* 쿠키와 우유(9)는 예전의 1/3로 줄임 · 반짝 별(10)은 그대로 */
   G.nO+=G.spd*(.7+R()*.7)*Math.max(.45,1-.4*lv);}}
 /* 속도: 처음 520 → 1분 790 → 2분 1060 → 3분 1330 → 그 뒤에도 조금씩 계속 빨라져요 (끝 없음, 아주 높은 곳에서만 2400에 멈춤) */
 /* 2차 조정(12/18): 처음 600 → 1분 960 → 2분 1440 → 3분 1980 · 더 빨리 빨라지고 장애물도 더 일찍 촘촘해져요 */
-function xdSpd(t){return Math.min(2600,600+t*6+Math.max(0,t-60)*2+Math.max(0,t-150)*3);}
+/* 후반(약 4분 뒤 2600 도달)에도 초당 약 3씩 계속 빨라져 3600까지 */
+function xdSpd(t){const r=600+t*6+Math.max(0,t-60)*2+Math.max(0,t-150)*3;return r<=2600?r:Math.min(3600,2600+(r-2600)*.27);}
 function xdMul(G){return 1+Math.min(2,Math.floor(G.combo/10));}
 /* 장식: 길에 나오는 양을 절반으로 · 한 판에 최대 XD_ORNMAX개까지 주우면 그 판엔 더 안 나와요 */
 const XD_ORNMAX=10;function xdOrnN(G){let n=0;for(const k in G.orn)n+=G.orn[k]|0;return n;}
@@ -12644,6 +12647,7 @@ function xdStep(G,dt,I){if(G.end)return;I=I||{};dt=Math.min(dt,.05);G.t+=dt;
   else{h.st=2;G.woke++;G.combo=0;G.score=Math.max(0,G.score-50);xdSay(G,'쉿! 자는 집을 깨웠어요','#ffb0a0');}}
  G.F=G.F.filter(f=>!f.done);
  for(const h of G.H){if(h.st===0&&h.tg&&h.wz+XD_HL-G.dist<-60){h.st=3;G.miss++;if(G.combo>=5)xdSay(G,'콤보 끊김…','#cfd8ff');G.combo=0;}}
+ for(const o of G.O){if(o.mv!=null&&!o.sw&&!o.hit&&o.wz-G.dist<G.spd*.7){o.sw=1;o.fl=o.lane;o.lane=o.mv;o.swT=G.t;}}
  const pl=Math.round(G.lx);
  for(const o of G.O){if(o.hit)continue;const z=o.wz-G.dist;if(z>30||z<-30||o.lane!==pl)continue;
   if(o.gift){o.hit=1;if(G.ammo<XD_AMMO)G.ammo++;G.score+=10;continue;}
@@ -12763,10 +12767,11 @@ function xdDraw(c,G,T){const W=XD_W,H=XD_H;c.clearRect(0,0,W,H);
    if(h.st===1){c.fillStyle='#fff';c.font='bold '+Math.max(10,Math.round(26*p.s))+'px sans-serif';c.textAlign='center';c.fillText('♥ +'+(h.v||100),x,p.y-sz*.7);}
    if(h.st===2){c.font=Math.max(10,Math.round(34*p.s))+'px sans-serif';c.textAlign='center';c.fillText('💢',x,p.y-sz*.7);}
    continue;}
-  const o=it.o,x=W/2+o.lane*XD_LW*p.s,small=o.gift||o.orn||o.k>=9,sz=(o.k===2?170:small?84:130)*p.s,bob=small?Math.sin(T*5+o.id)*6*p.s:0;
+  const o=it.o,ol=o.sw?o.fl+(o.lane-o.fl)*Math.min(1,(G.t-o.swT)/.22):o.lane,x=W/2+ol*XD_LW*p.s,small=o.gift||o.orn||o.k>=9,sz=(o.k===2?170:small?84:130)*p.s,bob=small?Math.sin(T*5+o.id)*6*p.s:0;
   c.fillStyle='rgba(40,50,80,.16)';c.beginPath();c.ellipse(x,p.y,sz*.4,sz*.1,0,0,6.283);c.fill();
   if(o.orn){const i=XD_ORN.indexOf(o.orn);if(on)xdCell(c,on,4,2,i,x,p.y-sz*.1+bob,sz,sz);else{c.fillStyle=['#2e8a4a','#d83a3a','#f0f0f0','#e8b830','#ffe060'][i];c.beginPath();c.arc(x,p.y-sz*.45+bob,sz*.3,0,6.283);c.fill();}}
-  else if(ob)xdCell(c,ob,4,4,o.k,x,p.y+sz*.08+bob,sz,sz);else{c.fillStyle=XD_OCOL[o.k];c.fillRect(x-sz*.35,p.y-sz*.7+bob,sz*.7,sz*.65);}}
+  else if(ob)xdCell(c,ob,4,4,o.k,x,p.y+sz*.08+bob,sz,sz);else{c.fillStyle=XD_OCOL[o.k];c.fillRect(x-sz*.35,p.y-sz*.7+bob,sz*.7,sz*.65);}
+  if(o.mv!=null&&!o.sw&&it.z<2200){const d=o.mv-o.lane,ax=x+d*sz*.2,ay=p.y-sz*.95,a=Math.max(6,22*p.s);c.fillStyle='rgba(255,'+(90+60*Math.sin(T*12))+',60,.95)';c.beginPath();c.moveTo(ax+d*a,ay);c.lineTo(ax-d*a*.4,ay-a*.7);c.lineTo(ax-d*a*.4,ay+a*.7);c.closePath();c.fill();c.strokeStyle='rgba(60,10,10,.7)';c.lineWidth=2;c.stroke();}}
  // 던진 선물
  for(const f of G.F){const k=Math.min(1,f.t/f.T),z=f.h.wz-G.dist+XD_HL*.35,p=xdP(z),pp=xdP(0),x0=W/2+f.x0*XD_LW,x1=W/2+f.h.side*XD_HX*p.s,y0=pp.y-70,y1=p.y-60*p.s,x=x0+(x1-x0)*k,y=y0+(y1-y0)*k-Math.sin(k*Math.PI)*70,s=50+(30*p.s-50)*k;
   if(ob)xdCell(c,ob,4,4,6+f.h.id%3,x,y+s/2,s,s);else{c.fillStyle='#d83a3a';c.fillRect(x-s/3,y-s/3,s*.66,s*.66);}}
