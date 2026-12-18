@@ -1370,7 +1370,7 @@ function vGear(){const sa=S.synA&&gearOf(S.synA);if(S.synA&&!sa)S.synA=null;cons
  const list=acc.gear.filter(g=>ft==='all'||g.t===ft).slice().sort((x,y)=>y.g-x.g||y.p-x.p);
  const pp=P(),eqp=pp?'<div class="geqwrap"><div class="geqhead"><img class="px" src="'+img(pp.no)+'" alt=""><div><b class="serif">'+esc(NAMES[pp.no])+'</b><small>장착 중인 장비 · 칸을 누르면 자세히 볼 수 있어요</small></div></div><div class="geqpan">'+GT.map(t=>{const u=pp.eq&&pp.eq[t],g=u&&gearOf(u);return '<button class="geslot'+(g?' on g'+g.g:'')+'" '+(g?'data-gpick="'+g.u+'" title="'+esc(gearName(g)+' +'+g.p+'\n'+gearShort(g))+'"':'disabled title="'+TN[t]+' 비어 있음"')+'>'+(g?'<img class="px" src="'+gearImg(g)+'" alt="">'+gxFx(g)+'<b>+'+g.p+'</b>':'<img class="px" src="i/ui3/gear_slot_'+t+'.png" alt="'+TN[t]+'">')+'<small>'+TN[t]+'</small></button>';}).join('')+'</div></div>':'';
  return '<div class="pgtitle t-gear serif">장비</div>'+slotsBar()+banner+eqp+'<div class="row"><section class="grow"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><h2 style="margin:0">보유 장비 ('+acc.gear.length+')</h2><div class="tmode" style="margin:0">'+[['all','전체']].concat(GT.map(t=>[t,TN[t]])).map(([k,n])=>'<button class="'+(ft===k?'on':'')+'" data-gft="'+k+'">'+n+'</button>').join('')+'</div></div><div class="gearlist">'+(list.length?list.map(g=>{const e=equippedBy(g.u),on=e!=null&&petAt(e);return '<div class="gwrap">'+gearCard(g,on?NAMES[petAt(e).no]+(e>=IP_BASE?' (테마섬 창고)':e>=1000?' (전용 공간)':e>=500?' (마을)':'')+' 장착 중':'')+(on&&!S.synA?'<button class="btn soft sm gun" data-unequip="'+g.u+'">해제</button>':'')+'</div>';}).join(''):'<p class="muted">장비가 없어요. 심부름·수련 인카운트·월드보스에서 얻을 수 있어요.</p>')+'</div></div></section><aside class="side"><div class="card"><h2>장비 안내</h2><p class="muted" style="margin:0">· <b>무기</b>: 공격력·직격 · <b>방어구</b>: 방어력·체력·생활 수치 감소 완화<br>· <b>보조무기</b>: 치명·회피·행동력 회복·경험치<br>· <b>노리개</b>: 방어/치명/회피/직격 중 주 옵션 + 희귀부터 추가 옵션<br>· <b>방울</b>: 생산·심부름·수련 중 하나의 시간 감소<br>· 강화 1단계마다 무기·방어구 +10%, 나머지 +5%<br>· <b class="c6">신물·신기</b>: 같은 부위 신화 +9강 2개 합성 (방울 제외)<br>· 지금 선택한 환수: <b>'+(P()?NAMES[P().no]:'없음')+'</b>'+(P()&&(P().train||P().errand)?'<br><b style="color:#c8281e">이 환수는 '+(P().train?'수련':'심부름')+' 중이라 장비를 바꿀 수 없어요.</b>':'')+'</p></div></aside></div>';}
-function vCode(){return '<div class="pgtitle t-code serif">코드</div><div class="row"><div class="card" style="flex:1 1 360px"><h2>환수 코드 (게임 → 웹)</h2><p class="muted">게임에서 <b>/trigger hwansu</b>로 받은 [환수 코드]를 입력하세요. 금화 2개 = 환수코인 1개예요. 하루 첫 교환 때는 보너스 코인 '+COIN_DAY_BONUS+'개를 더 드려요'+(acc.coinDay===dayKey(now())?' (오늘은 받았어요)':'')+'.</p><form data-form="coin" style="display:flex;gap:8px;flex-wrap:wrap"><label class="f" style="flex:1">환수 코드<input type="text" name="code" placeholder="3-7-10-4821" required></label><button class="btn teal" style="align-self:flex-end">입력</button></form><p class="muted">연결된 플레이어 번호: '+(acc.playerNo||'아직 없음 (첫 코드로 연결돼요)')+'</p></div><div class="card" style="flex:1 1 360px"><h2>알 코드</h2><form data-form="egg" style="display:flex;gap:8px;flex-wrap:wrap"><label class="f" style="flex:1">알 코드<input type="text" name="code" placeholder="EGG-XXXX-XXXX" required></label><button class="btn teal" style="align-self:flex-end">알 받기</button></form><p class="muted">가방에 알이 들어와요.</p></div><div class="card" style="flex:1 1 360px"><h2>인게임 코드 (웹 → 게임)</h2><p class="muted">동패·은패 같은 인게임 아이템은 가방의 [코드화]에서 코드로 바꿔요.</p><button class="btn teal" data-view="bag" data-bagtab2="ig">코드화 열기</button></div>'+giftCard()+'</div>';}
+function vCode(){return '<div class="pgtitle t-code serif">코드</div><div class="row"><div class="card" style="flex:1 1 360px"><h2>환수 코드 (게임 → 웹)</h2><p class="muted">게임에서 <b>/trigger hwansu</b>로 받은 [환수 코드]를 입력하세요. 금화 2개 = 환수코인 1개예요. 하루 첫 교환 때는 보너스 코인 '+COIN_DAY_BONUS+'개를 더 드려요'+(acc.coinDay===dayKey(now())?' (오늘은 받았어요)':'')+'.</p><form data-form="coin" style="display:flex;gap:8px;flex-wrap:wrap"><label class="f" style="flex:1">환수 코드<input type="text" name="code" placeholder="3-7-10-4821" required></label><button class="btn teal" style="align-self:flex-end">입력</button></form><p class="muted">연결된 플레이어 번호: '+(acc.playerNo||'아직 없음 (첫 코드로 연결돼요)')+'</p></div><div class="card" style="flex:1 1 360px"><h2>알 코드</h2><form data-form="egg" style="display:flex;gap:8px;flex-wrap:wrap"><label class="f" style="flex:1">알 코드<input type="text" name="code" placeholder="EGG-XXXX-XXXX" required></label><button class="btn teal" style="align-self:flex-end">알 받기</button></form><p class="muted">가방에 알이 들어와요.</p></div><div class="card" style="flex:1 1 360px"><h2>인게임 코드 (웹 → 게임)</h2><p class="muted">동패·은패 같은 인게임 아이템은 가방의 [코드화]에서 코드로 바꿔요.</p><button class="btn teal" data-view="bag" data-bagtab2="ig">코드화 열기</button></div>'+giftCard()+codCard()+'</div>';}
 function gradeTag(no,cls){const g=gradeOf(no),k=GRADE_KEY[g],fb=GTAG_NEW[k];return '<img class="gtag'+(cls?' '+cls:'')+'" src="i/tag_'+k+'.png?'+IMG_V+'" alt="'+g+'" title="'+g+' 등급"'+(g==='팔괘운'?' onerror="this.onerror=null;this.src=\'i/tag_guest.webp\'"':fb?' data-fb="'+WP('i/tag_'+fb+'.png')+'" onerror="this.onerror=null;this.src=\''+WP('i/tag_'+fb+'.png')+'\'"':'')+'>';}
 function elName(el){return String(el).split('|').map(x=>ELK[x]).join('·');}
 function elTag(el){if(el&&String(el).indexOf('|')>=0)return String(el).split('|').map(elTag).join('');if(!ELK[el])return '';return '<span class="eltag" style="background:'+ELBG[el]+';color:'+ELC[el]+';border-color:'+ELC[el]+'">'+(el==='neutral'?'':'<img src="i/'+el+'.svg" alt="">')+ELK[el]+'</span>';}
@@ -2864,7 +2864,7 @@ async function loadAccount(uid){
  if(MODE==='player'){tickAll();try{dgSettle();}catch(e){}try{smSettle();}catch(e){}render();save();
   arenaKey=null;PV.list=null;PV.logs=null;PV.loaded=false;syncArena();
   {const st=attCheck();if(st){save();render();attModal(true);}passLoad();}
-  try{if(typeof giftStart==='function'&&MODE==='player')giftStart();}catch(e){}try{if(typeof gmFeedListen==='function')setTimeout(gmFeedListen,3000);}catch(e){}if(unsubMe)unsubMe();unsubMe=db.doc('accounts/'+uid).onSnapshot(s=>{if(!s.exists||!acc||s.metadata&&s.metadata.hasPendingWrites)return;const r=s.data();if(MODE==='player'&&r.sess&&r.sess!==SESS){if(!S.kicked){S.kicked=true;acc=normAcc(r);acc.uid=uid;vilInit();render();kickModal();}return;}if((r.rev||0)>(acc.rev||0)){if(r.banned){toast('정지된 계정이에요.');return logout();}const before=(acc.mail||[]).length;acc=normAcc(r);acc.uid=uid;S.clC=acc.coins;vilInit();tickAll();render();if(acc.mail.length>before){SFX.play('egg');toast('우편이 도착했어요! 우편함을 확인해 주세요.');}else toast('계정 정보가 새로 바뀌었어요.');}else if(MODE==='player')mailSnap(r.mail||[]);},()=>{});}
+  try{if(typeof giftStart==='function'&&MODE==='player')giftStart();}catch(e){}try{if(typeof codStart==='function'&&MODE==='player')codStart();}catch(e){}try{if(typeof gmFeedListen==='function')setTimeout(gmFeedListen,3000);}catch(e){}if(unsubMe)unsubMe();unsubMe=db.doc('accounts/'+uid).onSnapshot(s=>{if(!s.exists||!acc||s.metadata&&s.metadata.hasPendingWrites)return;const r=s.data();if(MODE==='player'&&r.sess&&r.sess!==SESS){if(!S.kicked){S.kicked=true;acc=normAcc(r);acc.uid=uid;vilInit();render();kickModal();}return;}if((r.rev||0)>(acc.rev||0)){if(r.banned){toast('정지된 계정이에요.');return logout();}const before=(acc.mail||[]).length;acc=normAcc(r);acc.uid=uid;S.clC=acc.coins;vilInit();tickAll();render();if(acc.mail.length>before){SFX.play('egg');toast('우편이 도착했어요! 우편함을 확인해 주세요.');}else toast('계정 정보가 새로 바뀌었어요.');}else if(MODE==='player')mailSnap(r.mail||[]);},()=>{});}
  else{render();if(isAdmin()){AD.loadList();setTimeout(spAuto,2000);setTimeout(()=>{try{rjSettle();}catch(e){}},4000);setTimeout(()=>{try{jpSettle();}catch(e){}},6000);}}
 }
 async function logout(){if(unsubMe){unsubMe();unsubMe=null;}acc=null;AS.tgt=null;AS.list=null;try{await HS.signOut();}catch(e){}render();}
@@ -6889,7 +6889,7 @@ function giftHist(){if(!GF.hist){giftLoad();return '<p class="muted">선물 기�
  return '<div class="gifth"><b>최근 선물 기록</b>'+GF.hist.slice(0,10).map(x=>{const out=x.from===acc.uid;return '<div class="gifti '+(out?'gout':'gin')+'" title="'+esc(new Date(x.t).toLocaleString('ko-KR')+(x.msg?' · '+x.msg:''))+'"><span>'+(out?'보냄 → '+esc(x.toNick||x.toId):'받음 ← '+esc(x.fromNick||x.fromId))+'</span><b>'+(out?'-':'+')+fmt(x.c)+'</b><small>'+new Date(x.t).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})+(x.msg?' · '+esc(x.msg):'')+(out&&!x.st?' · 아직 안 받음':'')+'</small></div>';}).join('')+'</div>';}
 async function giftLoad(force){if(!db||!acc||GF.loading)return;if(GF.hist&&!force)return;GF.loading=1;
  try{const [a,b]=await Promise.all([db.collection('gifts').where('from','==',acc.uid).get(),db.collection('gifts').where('to','==',acc.uid).get()]);
-  GF.hist=a.docs.concat(b.docs).map(d=>Object.assign({_id:d.id},d.data())).sort((x,y)=>y.t-x.t).slice(0,30);}catch(e){GF.hist=[];}
+  GF.hist=a.docs.concat(b.docs).map(d=>Object.assign({_id:d.id},d.data())).filter(x=>x.kind!=='cod').sort((x,y)=>y.t-x.t).slice(0,30);}catch(e){GF.hist=[];}
  GF.loading=0;if(view==='code')render();}
 async function giftFind(q){const tries=[['id',q],['nick',q]];
  for(const [f,v] of tries){try{const r=await db.collection('villages').where(f,'==',v).get();const us=r.docs.map(d=>d.data()).filter(u=>u&&u.uid);if(us.length===1)return us[0];if(us.length>1)return {many:1};}catch(e){}}
@@ -6918,7 +6918,7 @@ async function giftCheck(){if(!db||!acc||MODE!=='player'||S.kicked)return;const 
  if(!r||!r.docs.length)return;const ms=[];
  for(const d of r.docs){const x=d.data();if(!x||!(x.c>0))continue;
   try{await db.doc('gifts/'+d.id).update({st:1,ct:Date.now()});}catch(e){continue;}
-  ms.push(stampMail({gift:1,title:'🎁 '+(x.fromNick||x.fromId)+'님의 선물',from:x.fromNick||x.fromId,msg:x.msg||'환수코인을 선물했어요!',coins:x.c}));}
+  ms.push(stampMail({gift:1,title:x.kind==='codpay'?'💰 '+(x.fromNick||x.fromId)+'님의 착불 대금':'🎁 '+(x.fromNick||x.fromId)+'님의 선물',from:x.fromNick||x.fromId,msg:x.msg||'환수코인을 선물했어요!',coins:x.c}));}
  if(!ms.length)return;acc.mail=(acc.mail||[]).concat(ms);await commit();SFX.play('egg');
  giftArrive(ms);GF.hist=null;}
 function giftArrive(ms){const L=document.getElementById('layer');if(!L||L.innerHTML.trim()||document.getElementById('ocw')){toast('🎁 선물이 '+ms.length+'개 도착했어요! 우편함을 확인해 주세요.');return;}
@@ -12698,6 +12698,78 @@ Object.assign(AD,{
   cfg.xd=Object.assign({},cfg.xd||{},{s:v('xdS'),e:v('xdE'),so:v('xdSo'),se:v('xdSe'),day:n('xdDay'),dMin:n('xdDm'),dCoin:n('xdDc'),dRk:n('xdDk'),tiers:v('xdTi').split('\n').map(l=>l.split(',').map(x=>+x.trim()||0)).filter(a=>a[0]>0).map(([s,c,k,e,y])=>{const o={s};if(c)o.c=c;if(k)o.k=k;if(e)o.e=e;if(y)o.y=y;return o;}).sort((a,b)=>a.s-b.s),sTab:v('xdSt').split('\n').map(l=>l.split(',').map(x=>x.trim())).filter(a=>a.length>=3&&+a[0]>0).map(a=>({w:+a[0],i:a[1],n:+a[2]||1})),sBon:Object.fromEntries(v('xdSb').split('\n').map(l=>l.split(',').map(x=>x.trim())).filter(a=>a.length>=3&&+a[0]>0).map(a=>[+a[0],{i:a[1],n:+a[2]||1}]))});
   await saveGlobal('성탄 선물 설정 변경');}});
 if(/[?&](test|mock)/.test(location.search))window.__XD={XDV,xdTreeHang,xdNear,aXdCfg,xdTierH,xdA,xdCfg,xdNew,xdStep,xdBot,xdSim,xdReward,xdFill,xdStart,xdFinish,xdLeft,xdDays,get G(){return XDV.G;}};
+/* ================= 착불 거래 (유저 ↔ 유저) =================
+   판매자가 가방 아이템 + 가격을 우편으로 보내요 → 받는 사람이 가격만큼 환수코인을 내면 아이템을 받고, 낸 코인은 판매자에게 코인 선물로 가요.
+   · gifts 컬렉션을 같이 써요 (kind:'cod') — 새 저장 공간 없음
+   · 보내는 순간 아이템이 판매자 가방에서 빠져요 (두 번 팔 수 없음)
+   · 1일 안에 안 사거나 거절하면 아이템은 판매자 우편함으로 돌아가요 · 하루 판매 5회 · 가격 자유 */
+const COD={day:5,ttl:24*3600e3,maxKind:1};
+const CV={inb:null,out:null,loading:0,last:0,pend:null};
+function codToday(){const d=dayKey(now()),g=acc.cod||{};return g.d===d?g:{d,n:0};}
+function codSellable(k){const it=ITEMS[k];return !!(it&&!it.admin&&it.cat!=='운영자'&&(acc.inv[k]|0)>0);}
+function codCard(){const g=codToday(),left=Math.max(0,COD.day-g.n),ks=Object.keys(acc.inv||{}).filter(codSellable).sort((a,b)=>(ITEMS[a].cat||'').localeCompare(ITEMS[b].cat||'')||ITEMS[a].n.localeCompare(ITEMS[b].n));
+ return '<div class="card codc" style="flex:1 1 360px"><h2>착불 거래</h2><p class="muted">가방 아이템을 우편으로 팔아요. 받는 사람이 정한 가격만큼 <b>환수코인</b>을 내야 아이템을 받고, 낸 코인은 나에게 와요. 1일 안에 안 사면 아이템은 돌아와요.</p>'+
+ '<form data-form="cod" class="giftf"><label class="f giftto">받는 사람<input type="text" name="to" placeholder="아이디 또는 닉네임" maxlength="40" required></label>'+
+ '<label class="f">아이템<select name="k" required>'+(ks.length?ks.map(k=>'<option value="'+k+'">'+esc(ITEMS[k].n)+' (보유 '+fmt(acc.inv[k])+')</option>').join(''):'<option value="">팔 수 있는 아이템이 없어요</option>')+'</select></label>'+
+ '<label class="f">개수<input type="number" name="n" min="1" step="1" value="1" required></label>'+
+ '<label class="f">가격 (환수코인)<input type="number" name="p" min="0" step="1" placeholder="예: 300" required></label>'+
+ '<button class="giftsend"'+(left&&ks.length?'':' disabled')+'><b>착불로 보내기</b></button></form>'+
+ '<p class="muted">오늘 남은 판매 '+left+'/'+COD.day+'회 · 운영자 아이템은 팔 수 없어요.</p>'+codLists()+'</div>';}
+function codItemTxt(x){return Object.entries(x.items||{}).map(([k,n])=>(ITEMS[k]?ITEMS[k].n:k)+' '+fmt(n)+'개').join(', ');}
+function codLeftTxt(x){const r=x.exp-Date.now();if(r<=0)return '기한 지남';const h=Math.floor(r/3600e3),m=Math.floor(r%3600e3/60e3);return h?h+'시간 '+m+'분 남음':m+'분 남음';}
+function codLists(){if(!CV.inb){codLoad();return '<p class="muted">착불 우편을 불러오는 중…</p>';}
+ const inb=CV.inb.filter(x=>x.st===0&&x.exp>Date.now()),out=CV.out.slice(0,10);
+ let h='';
+ if(inb.length)h+='<div class="codh"><b>받은 착불 우편</b>'+inb.map(x=>'<div class="codrow"><span>'+esc(x.fromNick||x.fromId)+' → '+esc(codItemTxt(x))+'</span><b>'+fmt(x.price)+'코인</b><small>'+codLeftTxt(x)+'</small><div class="codb"><button class="btn teal sm" data-cod="buy" data-cid="'+x._id+'">사서 받기</button><button class="btn soft sm" data-cod="no" data-cid="'+x._id+'">거절</button></div></div>').join('')+'</div>';
+ if(out.length)h+='<div class="codh"><b>보낸 착불 우편</b>'+out.map(x=>'<div class="codrow out"><span>→ '+esc(x.toNick||x.toId)+' · '+esc(codItemTxt(x))+'</span><b>'+fmt(x.price)+'코인</b><small>'+(x.st===1?'팔렸어요 ✓':x.st===2?'거절됨 · 아이템 돌려받음':x.st===3?'기한 지남 · 아이템 돌려받음':x.exp<=Date.now()?'기한 지남 · 곧 돌려받아요':'기다리는 중 · '+codLeftTxt(x))+'</small></div>').join('')+'</div>';
+ return h;}
+async function codLoad(force){if(!db||!acc||CV.loading)return;if(CV.inb&&!force)return;CV.loading=1;
+ try{const [a,b]=await Promise.all([db.collection('gifts').where('to','==',acc.uid).where('st','==',0).get(),db.collection('gifts').where('from','==',acc.uid).get()]);
+  CV.inb=a.docs.map(d=>Object.assign({_id:d.id},d.data())).filter(x=>x.kind==='cod').sort((x,y)=>y.t-x.t);
+  CV.out=b.docs.map(d=>Object.assign({_id:d.id},d.data())).filter(x=>x.kind==='cod').sort((x,y)=>y.t-x.t);}catch(e){CV.inb=[];CV.out=[];}
+ CV.loading=0;await codReturn();if(view==='code')render();}
+/* 보내기 */
+async function codSubmit(fd){const q=String(fd.get('to')||'').trim(),k=String(fd.get('k')||''),n=Math.floor(Number(fd.get('n'))),p=Math.floor(Number(fd.get('p')));
+ if(!q)return toast('받는 사람을 적어 주세요.');if(!codSellable(k))return toast('팔 아이템을 골라 주세요.');
+ if(!(n>=1))return toast('개수를 1 이상으로 적어 주세요.');if((acc.inv[k]|0)<n)return toast(ITEMS[k].n+'이(가) '+fmt(acc.inv[k]|0)+'개뿐이에요.');
+ if(!(p>=0))return toast('가격을 적어 주세요.');if(codToday().n>=COD.day)return toast('오늘은 더 팔 수 없어요. 내일 다시 보내 주세요.');
+ const u=await giftFind(q);
+ if(!u)return toast('그런 환수지기를 찾지 못했어요. 아이디를 확인해 주세요. (마을을 한 번이라도 연 사람만 받을 수 있어요)');
+ if(u.many)return toast('같은 닉네임이 여러 명이에요. 아이디로 적어 주세요.');if(u.uid===acc.uid)return toast('나에게는 보낼 수 없어요.');
+ CV.pend={u,k,n,p};const L=document.getElementById('layer');L.innerHTML='<div class="overlay"><div class="giftmodal" role="dialog" aria-label="착불 거래"><b class="serif">착불로 보내기</b><p><b>'+esc(u.nick||u.id)+'</b> <small>('+esc(u.id)+')</small>님에게<br>'+esc(ITEMS[k].n)+' <em>'+fmt(n)+'</em>개를 <em>'+fmt(p)+'</em>코인에 보낼까요?</p><small class="muted">보내는 순간 아이템이 가방에서 빠져요. 1일 안에 안 사면 우편함으로 돌아와요.</small><div class="giftmb"><button class="giftsend" data-codok="1"><b>보내기</b></button><button class="btn ghost" data-giftno="1">취소</button></div></div></div>';}
+async function codSend(c){if(busy)return;busy=true;try{const {u,k,n,p}=c;
+ if((acc.inv[k]|0)<n)return toast('아이템이 모자라요.');const g=codToday();if(g.n>=COD.day)return toast('오늘은 더 팔 수 없어요.');
+ acc.inv[k]-=n;acc.cod={d:g.d,n:g.n+1};await commit();const t=Date.now();
+ const doc={kind:'cod',from:acc.uid,fromId:acc.id,fromNick:acc.nick||acc.id,to:u.uid,toId:u.id,toNick:u.nick||u.id,items:{[k]:n},price:p,t,exp:t+COD.ttl,st:0};
+ try{await db.collection('gifts').add(doc);}catch(e){acc.inv[k]=(acc.inv[k]|0)+n;acc.cod={d:g.d,n:g.n};await commit();return toast('보내지 못했어요. 아이템은 돌려드렸어요.');}
+ SFX.play('coins');toast('📦 '+(u.nick||u.id)+'님에게 착불 우편을 보냈어요!');CV.inb=null;render();
+}finally{busy=false;}}
+/* 사기 · 거절 */
+async function codBuy(id){if(busy)return;const x=(CV.inb||[]).find(q=>q._id===id);if(!x)return;if(x.exp<=Date.now())return toast('기한이 지났어요.');if(acc.coins<x.price)return toast('환수코인이 부족해요. ('+fmt(x.price)+'코인 필요)');
+ busy=true;let ok=0;try{await db.tx(async T=>{const s=await T.get('gifts/'+id);if(!s.exists)throw new Error('없는 우편이에요.');const d=s.data();if(d.st!==0)throw new Error('이미 처리된 우편이에요.');if(d.exp<=Date.now())throw new Error('기한이 지났어요.');T.update('gifts/'+id,{st:1,bt:Date.now()});});ok=1;}
+ catch(e){toast(String(e&&e.message||'사지 못했어요.'));}
+ if(ok){acc.coins-=x.price;for(const [k,n] of Object.entries(x.items||{}))if(ITEMS[k])acc.inv[k]=(acc.inv[k]|0)+n;await commit();
+  if(x.price>0){try{await db.collection('gifts').add({from:acc.uid,fromId:acc.id,fromNick:acc.nick||acc.id,to:x.from,toId:x.fromId,toNick:x.fromNick,c:x.price,msg:'착불 대금 · '+codItemTxt(x).slice(0,20),t:Date.now(),st:0,kind:'codpay'});}catch(e){}}
+  try{S.clTag='cod';}catch(e){}SFX.play('egg');toast('📦 '+codItemTxt(x)+'을(를) 받았어요! (-'+fmt(x.price)+'코인)');}
+ busy=false;CV.inb=null;render();}
+async function codNo(id){if(busy)return;busy=true;try{await db.tx(async T=>{const s=await T.get('gifts/'+id);if(!s.exists)return;if(s.data().st!==0)return;T.update('gifts/'+id,{st:2,nt:Date.now()});});toast('거절했어요. 아이템은 보낸 사람에게 돌아가요.');}catch(e){toast('거절하지 못했어요.');}busy=false;CV.inb=null;render();}
+/* 판매자: 거절됐거나 기한이 지난 아이템을 우편함으로 돌려받기 */
+async function codReturn(){if(!db||!acc||!CV.out)return;const ms=[];
+ for(const x of CV.out){if(x.ret)continue;const back=x.st===2||(x.st===0&&x.exp<=Date.now());if(!back)continue;let got=0;
+  try{await db.tx(async T=>{const s=await T.get('gifts/'+x._id);if(!s.exists)return;const d=s.data();if(d.ret)return;if(!(d.st===2||(d.st===0&&d.exp<=Date.now())))return;T.update('gifts/'+x._id,{st:d.st===2?2:3,ret:1,rt:Date.now()});got=1;});}catch(e){}
+  if(got){x.ret=1;if(x.st===0)x.st=3;ms.push(stampMail({title:'📦 착불 우편이 돌아왔어요',from:'선계 우체국',msg:(x.toNick||x.toId)+'님이 '+(x.st===2?'거절했어요':'1일 안에 받지 않았어요'),items:Object.assign({},x.items)}));}}
+ if(ms.length){acc.mail=(acc.mail||[]).concat(ms);await commit();toast('📦 착불 우편 '+ms.length+'개가 돌아왔어요. 우편함을 확인해 주세요.');}}
+/* 받는 사람 알림: 새 착불 우편이 오면 한 번 알려요 */
+async function codCheck(){if(!db||!acc||MODE!=='player'||S.kicked)return;const t=Date.now();if(t-CV.last<20000)return;CV.last=t;
+ try{const r=await db.collection('gifts').where('to','==',acc.uid).where('st','==',0).get();const L=r.docs.map(d=>Object.assign({_id:d.id},d.data())).filter(x=>x.kind==='cod'&&x.exp>t);acc.codSeen=acc.codSeen||[];const nw=L.filter(x=>!acc.codSeen.includes(x._id));
+  if(nw.length){acc.codSeen=acc.codSeen.concat(nw.map(x=>x._id)).slice(-50);save();toast('📦 착불 우편이 '+nw.length+'개 왔어요! [코드] 화면에서 확인해 주세요.');}}catch(e){}
+ try{const r=await db.collection('gifts').where('from','==',acc.uid).get();CV.out=r.docs.map(d=>Object.assign({_id:d.id},d.data())).filter(x=>x.kind==='cod').sort((x,y)=>y.t-x.t);await codReturn();}catch(e){}}
+let codTimer=0;function codStart(){if(codTimer)return;codTimer=setInterval(()=>{if(document.visibilityState==='visible')codCheck();},180000);setTimeout(codCheck,4000);}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-cod],[data-codok]');if(!t||t.disabled)return;e.preventDefault();
+ if(t.dataset.codok){const c=CV.pend;CV.pend=null;closeLayer();if(c)codSend(c);return;}
+ if(t.dataset.cod==='buy'){const x=(CV.inb||[]).find(q=>q._id===t.dataset.cid);if(!x)return;confirmBox('착불 우편 받기',(x.fromNick||x.fromId)+'님의 '+codItemTxt(x)+'을(를) 환수코인 '+fmt(x.price)+'개에 살까요?',()=>codBuy(t.dataset.cid));return;}
+ if(t.dataset.cod==='no')codNo(t.dataset.cid);});
+if(/[?&](test|mock)/.test(location.search))window.__COD={CV,codSubmit,codSend,codBuy,codNo,codReturn,codCheck,codLoad,codToday,codSellable};
 /* ================= 이벤트 ================= */
 document.addEventListener('submit',async ev=>{const f=ev.target;ev.preventDefault();const fd=new FormData(f),k=f.dataset.form;if(busy)return;busy=true;try{
  if(k==='login'){const id=String(fd.get('id')).trim();if(!/^[A-Za-z0-9_-]{1,40}$/.test(id)){S.loginMsg='아이디 또는 비밀번호가 틀렸어요.';return render();}
@@ -12708,6 +12780,7 @@ document.addEventListener('submit',async ev=>{const f=ev.target;ev.preventDefaul
   await db.doc('accounts/'+uid).set(blankAcc(id,uid,'main',nick||id));await db.doc('config/bootstrap').set({by:id,t:Date.now()});S.needBoot=false;toast('메인 운영자를 만들었어요!');await loadAccount(uid);}
  if(!acc)return;
  if(k==='gift'){await giftSubmit(fd);return;}
+ if(k==='cod'){await codSubmit(fd);return;}
  if(k==='egg'){const code=String(fd.get('code')).trim().toUpperCase();if(!/^EGG-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code))return toast('알 코드 형식이 아니에요.');const d=await db.doc('eggcodes/'+code).get();if(!d.exists)return toast('없는 알 코드예요.');const e=d.data();if(e.used)return toast('이미 사용한 알 코드예요.');if(e.target&&e.target!==acc.id)return toast('다른 사람 전용 알 코드예요.');
   try{await db.doc('eggcodes/'+code).set(Object.assign({},e,{used:true,by:acc.id,byUid:acc.uid,usedT:Date.now()}));}catch(er){return toast('알 코드를 쓰지 못했어요.');}
   giveEgg(e.kind==='yy'?146:e.kind==='pd'?1000:e.kind==='kk'?1074:0);SFX.play('egg');toast('알을 받았어요! 가방에 보관했어요. 가방에서 원하는 슬롯에 부화시켜 주세요.');await commit();}

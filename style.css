@@ -4751,3 +4751,9 @@ html.xdon,html.xdon body{overflow:hidden}
 .xdbon{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}.xdbon span{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.1);font-size:12px}.xdbon span.ok{background:rgba(70,150,90,.75);color:#fff;font-weight:700}
 @media(max-width:600px){.xdday .xdgi{width:32px;height:32px}.xdday small{font-size:9px}}
 .gx-s08 i{color:#ff9ab8}.gx-s08 i:nth-child(even){color:#ffd27a}.gx-s08 i:nth-child(3){color:#fff}
+.codc select{min-width:160px}.codi{grid-template-columns:1fr auto}.codb{grid-column:1/-1;display:flex;gap:6px;margin-top:4px}
+main.v-code .row>.card.codc{background:none!important;border:30px solid transparent!important;border-image:url(i/ui4/code_card_2.png?v=2) 30 fill/30px stretch!important;padding:34px 0 0!important;min-height:0;height:auto}
+main.v-code .row>.card.codc h2{margin:16px 0 6px!important}
+.codh{margin-top:10px;display:flex;flex-direction:column;gap:5px;max-height:260px;overflow:auto}.codh>b{font-size:13px;color:#5a3a1a}
+.codrow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:7px 10px;border-radius:10px;background:rgba(120,70,20,.12);font-size:13px;color:#3a2414}
+.codrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.codrow b{color:#a0442a}.codrow small{grid-column:1/-1;font-size:11px;color:#7a6a58}
