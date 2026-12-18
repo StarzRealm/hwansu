@@ -4831,3 +4831,7 @@ html.xu-sl .xtsic{height:36%}
 .smtmp span{font-size:11px;font-weight:700;color:#cfe8ff;text-shadow:0 1px 2px #000;width:24px}
 .smbar.tmp{width:176px;height:14px}.smbar.tmp i{background:linear-gradient(#7ac8ff,#2a7ad8)}.smbar.tmp b{font-size:10px}
 .smbbar i.enr{background:linear-gradient(#ff4a8a,#8a0a2a);animation:smEnr .6s infinite alternate}@keyframes smEnr{from{filter:brightness(1)}to{filter:brightness(1.5)}}
+.vclouds.ca.cl-yang,.vclouds.cc.cl-yang{background-image:url(v/isl/cloud_back_yang.webp)}.vclouds.cb.cl-yang{background-image:url(v/isl/cloud_mid_yang.webp)}
+.vclouds.ca.cl-yin,.vclouds.cc.cl-yin{background-image:url(v/isl/cloud_back_yin.webp)}.vclouds.cb.cl-yin{background-image:url(v/isl/cloud_mid_yin.webp)}
+.vclouds.ca.cl-wood,.vclouds.cc.cl-wood{background-image:url(v/isl/cloud_back_wood.webp)}.vclouds.cb.cl-wood{background-image:url(v/isl/cloud_mid_wood.webp)}
+.vclouds.ca.cl-fire,.vclouds.cc.cl-fire{background-image:url(v/isl/cloud_back_fire.webp)}.vclouds.cb.cl-fire{background-image:url(v/isl/cloud_mid_fire.webp)}

@@ -1439,7 +1439,7 @@ function gridSvg(){const [lo,hi]=islBounds();let M='',m='';const P=v=>v[0].toFix
 const xmSky=()=>curIsl()==='main'&&acc.vil&&(acc.vil.skin||'base')==='xm';
 /* 구름 색은 미리 칠한 이미지로 (CSS filter는 모바일에서 큰 레이어 깜빡임 원인) */
 /* 구름은 움직이지 않음 (큰 레이어 애니메이션이 모바일에서 깜빡임·튕김 원인) */
-function skyHtml(){const k=curIsl(),tk=THEMES[k]?k:(xmSky()?'snow':curIsl()==='main'&&(SKINS[acc.vil.skin||'base']||{}).cl||''),ck=tk&&tk!=='main'&&(['snow','blossom','moon','maple','earth','metal','water'].includes(tk)||tk==='hwatu'&&hwA('v/isl/cloud_back_hwatu.webp')&&hwA('v/isl/cloud_mid_hwatu.webp'))?' cl-'+tk:'';
+function skyHtml(){const k=curIsl(),tk=THEMES[k]?k:(xmSky()?'snow':curIsl()==='main'&&(SKINS[acc.vil.skin||'base']||{}).cl||''),ck=tk&&tk!=='main'&&((['snow','blossom','moon','maple','earth','metal','water'].includes(tk)||['yang','yin','wood','fire'].includes(tk)&&hwA('v/isl/cloud_back_'+tk+'.webp')&&hwA('v/isl/cloud_mid_'+tk+'.webp'))||tk==='hwatu'&&hwA('v/isl/cloud_back_hwatu.webp')&&hwA('v/isl/cloud_mid_hwatu.webp'))?' cl-'+tk:'';
  return ['ca','cb','cc'].map(c=>'<div class="vclouds '+c+ck+'"></div>').join('');}
 function skyFront(){const k=curIsl(),T=THEMES[k],f=T?T.cloud:'none';return '';}
 const skyBg=()=>{const T=THEMES[curIsl()]||(xmSky()?THEMES.snow:null);return T?T.sky:curIsl()==='main'&&(SKINS[acc.vil.skin||'base']||{}).sky?SKINS[acc.vil.skin].sky:'linear-gradient(180deg,#f3b9d6 0%,#e9cdf3 45%,#d9d4f5 75%,#cfd8f5 100%)';};
@@ -1639,7 +1639,12 @@ const SKINS={base:{n:'기본 선계 마을',bg:'v/bg.webp'},xm:{n:'동지 설화
  earth:{n:'황토 선계 마을',isl:'earth_main_',path:'earth',cl:'earth',wx:'leaf',sky:'linear-gradient(180deg,#f2b96a 0%,#f6d39a 45%,#fbe6c2 75%,#fdf1dc 100%)',icon:'v/isl/t_earth.webp',shop:{c:50,ki:{earth:50},to:'2026-12-06'}},
  metal:{n:'백은 선계 마을',isl:'metal_main_',path:'metal',cl:'metal',wx:'spark',sky:'linear-gradient(180deg,#9fb3c8 0%,#c9d6e3 45%,#e6edf4 75%,#f5f8fb 100%)',icon:'v/isl/t_metal.webp',shop:{c:50,ki:{metal:50},from:'2026-12-06',to:'2026-12-13'}},
  gwang:{n:'오광 화투 마을',isl:'gwang_main_',path:'gwang',cl:'',wx:'petal',sky:'linear-gradient(180deg,#b8322c 0%,#e5805e 45%,#f6c99a 75%,#fdebd2 100%)',icon:'v/isl/t_gwang.webp',rel:'hw',how:'화투 족보 컬렉션 「오광」 보상'},
- water:{n:'청류 선계 마을',isl:'water_main_',path:'water',cl:'water',wx:'bubble',sky:'linear-gradient(180deg,#5f9fc9 0%,#8ec4e0 45%,#bfe0ef 75%,#e3f2f8 100%)',icon:'v/isl/t_water.webp',shop:{c:50,ki:{water:50},from:'2026-12-13'}}};
+ water:{n:'청류 선계 마을',isl:'water_main_',path:'water',cl:'water',wx:'bubble',sky:'linear-gradient(180deg,#5f9fc9 0%,#8ec4e0 45%,#bfe0ef 75%,#e3f2f8 100%)',icon:'v/isl/t_water.webp',shop:{c:50,ki:{water:50},from:'2026-12-13',to:'2026-12-20'}},
+ /* 남은 주간 속성 스킨 — 그림(v/isl/{k}_main_1~4 · cloud_back/mid_{k} · t_{k} · v/path/{k}_1~4)만 넣으면 돼요 · 그림이 없으면 기본 섬으로 보여요 */
+ yang:{n:'태양 선계 마을',isl:'yang_main_',path:'yang',cl:'yang',wx:'spark',sky:'linear-gradient(180deg,#ffb84a 0%,#ffd77a 40%,#fff0b8 72%,#fffbe8 100%)',icon:'v/isl/t_yang.webp',shop:{c:50,ki:{yy:50},from:'2026-12-20',to:'2026-12-27'}},
+ yin:{n:'유현 선계 마을',isl:'yin_main_',path:'yin',cl:'yin',wx:'firefly',sky:'linear-gradient(180deg,#1a1630 0%,#2e2850 40%,#4a4470 72%,#6e6a90 100%)',icon:'v/isl/t_yin.webp',shop:{c:50,ki:{yy:50},from:'2026-12-27',to:'2027-01-03'}},
+ wood:{n:'청목 선계 마을',isl:'wood_main_',path:'wood',cl:'wood',wx:'leaf',sky:'linear-gradient(180deg,#7fc8a0 0%,#a9dcb8 40%,#d4efd8 72%,#effaf0 100%)',icon:'v/isl/t_wood.webp',shop:{c:50,ki:{wood:50},from:'2027-01-03',to:'2027-01-10'}},
+ fire:{n:'염화 선계 마을',isl:'fire_main_',path:'fire',cl:'fire',wx:'spark',sky:'linear-gradient(180deg,#5a1a1a 0%,#a8381e 38%,#e8763a 70%,#ffc27a 100%)',icon:'v/isl/t_fire.webp',shop:{c:50,ki:{fire:50},from:'2027-01-10',to:'2027-01-17'}}};
 /* 마을 스킨 판매 기간: shop.from(포함)~shop.to(미포함) · 주간 기준(일요일 오전 6시) */
 function skinSale(s){if(!s||!s.shop)return false;const wk=weekKey(now());return (!s.shop.from||wk>=s.shop.from)&&(!s.shop.to||wk<s.shop.to);}
 const VS={z:null};
@@ -12189,7 +12194,7 @@ function smHaz(G,dt){const H=G.C.haz;if(!H)return;const p=G.p,TS=SM_TS,z=smZone(
   if(h.k==='av'){smFx(G,'aval',h.x,h.y0,{len:h.y1-h.y0,w:h.w,life:.7});if(Math.abs(p.x-h.x)<h.w/2+6&&p.y>h.y0-6&&p.y<h.y1+6&&!smSafe(G,p.x,p.y)&&smHurt(G,H.av.dmg,1)){p.slow=Math.max(p.slow,H.av.slow);for(let k=0;k<8;k++)smMove(G,p,0,H.av.push/8,10);G.path=null;p.mine=null;smSay(G,'눈사태에 휩쓸렸다!',2);}}
   else if(h.k==='rk'){smFx(G,'rock',h.x,h.y,{r:h.r,life:.45});if(Math.hypot(p.x-h.x,p.y-h.y)<h.r&&!smSafe(G,p.x,p.y))smHurt(G,H.rock.dmg,1);}}
  {const Cc=G.C.cold;if(Cc){if(p.tmp==null)p.tmp=100;const cold=z>=4&&!smShelter(G),warm=G.bf&&G.bf.warm&&G.bf.warm.e>G.t;
-  if(cold&&!warm){p.tmp=Math.max(0,p.tmp-Cc.dr*dt);if(p.tmp<=0){smHurt(G,Cc.dmg*dt,1);if(!G.frzSay||G.t-G.frzSay>12){G.frzSay=G.t;smSay(G,'너무 춥다… 몸이 얼어붙는다! (체온 0)',2.5);}}else if(p.tmp<30&&!G.coldSay2){G.coldSay2=1;smSay(G,'점점 추워진다… 바위굴이나 체온 약초를 찾아!',2.5);}}
+  if(cold&&!warm){p.tmp=Math.max(0,p.tmp-Cc.dr*dt);if(p.tmp<=0){/* 조용히 깎여요 (소리·빨간 번쩍임 없이 · 1초마다 숫자만) */p.hp-=Cc.dmg*dt;G.stat.hurt+=Cc.dmg*dt;G.coldN=(G.coldN||0)+Cc.dmg*dt;if(G.coldN>=Cc.dmg){smFx(G,'hurt',p.x,p.y-26,{v:Math.round(G.coldN),life:.7});G.coldN=0;}if(p.hp<=0){p.hp=0;G.dead=1;smEnd(G);}if(!G.frzSay||G.t-G.frzSay>12){G.frzSay=G.t;smSay(G,'너무 춥다… 몸이 얼어붙는다! (체온 0)',2.5);}}else if(p.tmp<30&&!G.coldSay2){G.coldSay2=1;smSay(G,'점점 추워진다… 바위굴이나 체온 약초를 찾아!',2.5);}}
   else if(!cold){p.tmp=Math.min(100,p.tmp+Cc.up*dt);if(p.tmp>60)G.coldSay2=0;}else if(smShelter(G))p.tmp=Math.min(100,p.tmp+Cc.up*dt);}}
  {const nn=smNightOn(G);if(G.wasN==null)G.wasN=nn;else if(nn!==G.wasN){G.wasN=nn;smSay(G,nn?'해가 졌다… 반딧불을 따라가면 빛나는 약초가 있을지도!':'날이 밝았다!',2.5);}}
  const Hr=H.rain;if(Hr){if(S.rn==null)S.rn=G.t+rr(Hr.iv);if(G.t>=S.rn){S.rn=G.t+Hr.dur+rr(Hr.iv);S.rnE=G.t+Hr.dur;if(z<4)smSay(G,'비가 쏟아진다… 땅이 미끄러워!',2.5);}}
