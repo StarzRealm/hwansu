@@ -7321,7 +7321,7 @@ function vRj(){if(!rjOpen())return krClosed('환수장단');rjLoadSongs();const 
  let h='<section class="card rjcard"><div class="rjhero"><h2 class="serif">환수장단</h2><p>선계의 장단에 맞춰 <b>'+esc(rjKTxt())+'</b> 일곱 줄을 두드려요.</p></div>';
  if(!rjPc())h+='<div class="rjpc">⌨️ 환수장단은 <b>PC 키보드 전용</b>이에요. 컴퓨터에서 접속해 주세요. (곡 목록과 순위는 볼 수 있어요)</div>';
  h+='<div class="rjinfo"><span class="rjday'+(rjLeft()?'':' done')+'">오늘의 보상 · 어떤 난이도든 곡을 끝까지 치면 <b>무작위 기운 '+C.ki+'개</b> <em>'+(rjLeft()?'남은 '+rjDayLeft()+'회'+(R.x?' + 추가 '+R.x+'회':''):'오늘 다 받았어요')+'</em></span><span class="muted">정확도 '+C.acc+'% 이상일 때 받아요 · 매일 오전 6시 초기화</span></div>'+(RJV.songs&&RJV.songs.length?'<div class="rjinfo rjwtl">🎵 이번 주 장단 (주간 순위 보상 대상): <b>'+rjTDTxt(rjWk())+'</b></div>':'');
- h+='<div class="rjset">'+rjSkPickHtml()+'<span>노트 속도 <button class="rjpm" data-rj="spd" data-v="-1">−</button><b>'+R.spd.toFixed(1)+'</b><button class="rjpm" data-rj="spd" data-v="1">+</button></span><span>싱크 <button class="rjpm" data-rj="off" data-v="-10">−</button><b>'+(R.off>0?'+':'')+R.off+'ms</b><button class="rjpm" data-rj="off" data-v="10">+</button><small class="muted">노트가 소리보다 늦게 맞는 느낌이면 +</small></span>'+(rjPc()?'<span><button class="rjpm rjkbtn'+(RJV.kset?' on':'')+'" data-rj="kset">⌨️ 키 설정</button></span>':'')+'</div>'+(RJV.kset&&rjPc()?rjKSetHtml():'')+'</section>';
+ h+='<div class="rjset">'+rjSkPickHtml()+'<span>노트 속도 <button class="rjpm" data-rj="spd" data-v="-1">−</button><b>'+R.spd.toFixed(1)+'</b><button class="rjpm" data-rj="spd" data-v="1">+</button></span><span>싱크 <button class="rjpm rjpw" data-rj="off" data-v="-10">−10</button><button class="rjpm" data-rj="off" data-v="-1">−1</button><b>'+(R.off>0?'+':'')+R.off+'ms</b><button class="rjpm" data-rj="off" data-v="1">+1</button><button class="rjpm rjpw" data-rj="off" data-v="10">+10</button><small class="muted">노트가 소리보다 늦게 맞는 느낌이면 +</small></span>'+(rjPc()?'<span><button class="rjpm rjkbtn'+(RJV.kset?' on':'')+'" data-rj="kset">⌨️ 키 설정</button></span>':'')+'</div>'+(RJV.kset&&rjPc()?rjKSetHtml():'')+'</section>';
  if(!L)return h+'<div class="card"><p class="muted">곡을 불러오는 중…</p></div>';
  if(!L.length)return h+'<div class="card"><p class="muted">아직 곡이 없어요.</p></div>';
  const s=rjSong(RJV.sel)||L[0];
@@ -7354,7 +7354,9 @@ async function rjStart(){const s=rjSong(RJV.sel),d=RJV.d;if(!s||!rjPc())return;
   const src=ac.createBufferSource();src.buffer=RJV.bufs[s.id];src.connect(ac.destination);const lead=2.2;RJV.t0=ac.currentTime+lead;src.start(RJV.t0);RJV.src=src;
   rjKeysOn();cancelAnimationFrame(RJV.raf);RJV.raf=requestAnimationFrame(rjLoop);
  }catch(e){console.warn(e);RJV.G=null;L.innerHTML='';toast('곡을 불러오지 못했어요. 잠시 뒤 다시 해 주세요.');}finally{RJV.busy=0;}}
-function rjNow(){return (RJV.ac.currentTime-RJV.t0)*1000-rjAcc().off;}
+/* 지금 스피커에서 나오는 소리의 곡 시각(ms) · 출력 지연(블루투스·드라이버)까지 반영 · 싱크 값만큼 더 늦추기 */
+function rjClock(){const ac=RJV.ac;try{if(ac.getOutputTimestamp){const o=ac.getOutputTimestamp();if(o&&o.contextTime>0&&o.performanceTime>0)return o.contextTime+(performance.now()-o.performanceTime)/1000;}}catch(e){}return ac.currentTime-(ac.outputLatency||ac.baseLatency||0);}
+function rjNow(){return (rjClock()-RJV.t0)*1000-rjAcc().off;}
 function rjKeysOn(){rjKeysOff();RJV.keyH=e=>{if(!RJV.G||RJV.res)return;if(e.code==='Escape'){e.preventDefault();return rjQuit();}const l=rjKeys().indexOf(e.code);if(l<0){if(['Space','Enter','NumpadEnter','Tab','ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.code)){e.preventDefault();e.stopPropagation();}return;}e.stopPropagation();e.preventDefault();if(e.repeat||RJV.G.down[l])return;rjPress(RJV.G,l,rjNow());};
  RJV.keyU=e=>{if(!RJV.G||RJV.res)return;const l=rjKeys().indexOf(e.code);if(l<0)return;e.preventDefault();rjRelease(RJV.G,l,rjNow());};
  addEventListener('keydown',RJV.keyH,true);addEventListener('keyup',RJV.keyU,true);RJV.blur=()=>{if(RJV.G)for(let l=0;l<RJ_N;l++)if(RJV.G.down[l])rjRelease(RJV.G,l,rjNow());};addEventListener('blur',RJV.blur);}
@@ -7423,7 +7425,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-rj]');if(!
  if(a==='dif'){RJV.d=t.dataset.d;SFX.play('tap');return render();}
  if(a==='tab'){RJV.tab=t.dataset.t;return render();}
  if(a==='spd'){R.spd=Math.max(1,Math.min(8,Math.round((R.spd+(+t.dataset.v)*.5)*10)/10));commit();return render();}
- if(a==='off'){R.off=Math.max(-300,Math.min(300,R.off+(+t.dataset.v)));commit();return render();}
+ if(a==='off'){R.off=Math.max(-300,Math.min(300,Math.round(R.off+(+t.dataset.v))));clearTimeout(RJV.offT);RJV.offT=setTimeout(()=>save(),900);return render();}
  if(a==='kset'){RJV.kset=!RJV.kset;rjKCapOff();SFX.play('tap');return render();}
  if(a==='kcap'){const l=+t.dataset.l;if(RJV.kcap===l){rjKCapOff();return render();}RJV.kcap=l;rjKCapOn();SFX.play('tap');return render();}
  if(a==='kdef'){delete R.keys;rjKCapOff();commit();toast('키를 기본(S D F · 스페이스 · J K L)으로 되돌렸어요');return render();}
