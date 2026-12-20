@@ -7213,6 +7213,17 @@ Object.assign(AD,{async ocSave(){cfg.oc=Object.assign({},cfg.oc||{},{betMax:Math
 if(/[?&](test|mock)/.test(location.search))window.__OC={OCV,ocNew,ocAct,ocCan,ocBot,ocHostStep,ocJoin,ocEnter,ocExit,ocCreate,db:()=>db};
 // ===== 환수장단 (7키 리듬게임: S D F 스페이스 J K L) · 곡: rj/songs.json · 채보: rj/k7/<id>.json (예전 6키: rj/<id>.json) · 음원: rj/<id>.mp3 · 그림(선택): i/rj/ =====
 const RJ_KEYS=['KeyS','KeyD','KeyF','Space','KeyJ','KeyK','KeyL'],RJ_KL=['S','D','F','SPACE','J','K','L'],RJ_N=7;
+/* 키 설정: 유저마다 acc.rj.keys(7개 e.code)에 저장 · 없거나 잘못되면 기본(S D F 스페이스 J K L) */
+const RJ_KBAN=['Escape','Tab','MetaLeft','MetaRight','OSLeft','OSRight','ContextMenu','CapsLock','NumLock','ScrollLock','Pause','PrintScreen','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12'];
+function rjKeyName(c){if(!c)return '?';if(/^Key[A-Z]$/.test(c))return c.slice(3);if(/^Digit\d$/.test(c))return c.slice(5);if(/^Numpad\d$/.test(c))return 'N'+c.slice(6);
+ const M={Space:'SPACE',ShiftLeft:'L-SHIFT',ShiftRight:'R-SHIFT',ControlLeft:'L-CTRL',ControlRight:'R-CTRL',AltLeft:'L-ALT',AltRight:'R-ALT',Enter:'ENTER',NumpadEnter:'N-ENTER',Backspace:'BKSP',
+  ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\',BracketLeft:'[',BracketRight:']',Minus:'-',Equal:'=',Backquote:'`',
+  NumpadAdd:'N+',NumpadSubtract:'N-',NumpadMultiply:'N*',NumpadDivide:'N/',NumpadDecimal:'N.',Insert:'INS',Delete:'DEL',Home:'HOME',End:'END',PageUp:'PGUP',PageDown:'PGDN',Lang1:'한/영',Lang2:'한자',IntlRo:'RO',IntlYen:'¥'};
+ return M[c]||c.replace(/^(Key|Digit)/,'').toUpperCase().slice(0,6);}
+function rjKOk(a){return Array.isArray(a)&&a.length===RJ_N&&a.every(k=>typeof k==='string'&&k&&!RJ_KBAN.includes(k))&&new Set(a).size===RJ_N;}
+function rjKeys(){const R=acc&&acc.rj;return R&&rjKOk(R.keys)?R.keys:RJ_KEYS;}
+function rjKL(){return rjKeys().map(rjKeyName);}
+function rjKTxt(){const L=rjKL();return L.slice(0,3).join(' ')+' · '+L[3]+' · '+L.slice(4).join(' ');}
 /* 7키 기어(i/rj/gear7.webp 768×1536) 위의 칸 경계(레인 영역 40~727px 안에서) · 판정선 · 패드 높이 */
 const RJ_GB=[0,92,183.5,275.5,410.5,502.5,595,687],RJ_G7={x0:40,w:687,iw:768,jy:1312/1536,py:1419/1536};
 /* 7키로 바뀐 주(이 주부터 최고 기록·주간 순위를 새로 시작) */
@@ -7299,17 +7310,17 @@ async function rjRankLoad(wk,id,d,force){if(typeof d==='boolean'){force=d;d='m';
  if(view==='rj'||(MODE==='admin'&&AS.tab==='rjcfg'))render();}
 function rjThumb(s,cls){return s&&s.thumb?'<img class="'+(cls||'rjth')+'" src="rj/'+s.id+'.webp?'+IMG_V+'" alt="">':'<span class="'+(cls||'rjth')+' rjth0">♪</span>';}
 function vRj(){if(!rjOpen())return krClosed('환수장단');rjLoadSongs();const C=rjCfg(),R=rjAcc(),L=RJV.songs;
- let h='<section class="card rjcard"><div class="rjhero"><h2 class="serif">환수장단</h2><p>선계의 장단에 맞춰 <b>S D F · 스페이스 · J K L</b> 일곱 줄을 두드려요.</p></div>';
+ let h='<section class="card rjcard"><div class="rjhero"><h2 class="serif">환수장단</h2><p>선계의 장단에 맞춰 <b>'+esc(rjKTxt())+'</b> 일곱 줄을 두드려요.</p></div>';
  if(!rjPc())h+='<div class="rjpc">⌨️ 환수장단은 <b>PC 키보드 전용</b>이에요. 컴퓨터에서 접속해 주세요. (곡 목록과 순위는 볼 수 있어요)</div>';
  h+='<div class="rjinfo"><span class="rjday'+(rjLeft()?'':' done')+'">오늘의 보상 · 어떤 난이도든 곡을 끝까지 치면 <b>무작위 기운 '+C.ki+'개</b> <em>'+(rjLeft()?'남은 '+rjDayLeft()+'회'+(R.x?' + 추가 '+R.x+'회':''):'오늘 다 받았어요')+'</em></span><span class="muted">정확도 '+C.acc+'% 이상일 때 받아요 · 매일 오전 6시 초기화</span></div>'+(RJV.songs&&RJV.songs.length?'<div class="rjinfo rjwtl">🎵 이번 주 장단 (주간 순위 보상 대상): <b>'+rjTDTxt(rjWk())+'</b></div>':'');
- h+='<div class="rjset">'+rjSkPickHtml()+'<span>노트 속도 <button class="rjpm" data-rj="spd" data-v="-1">−</button><b>'+R.spd.toFixed(1)+'</b><button class="rjpm" data-rj="spd" data-v="1">+</button></span><span>싱크 <button class="rjpm" data-rj="off" data-v="-10">−</button><b>'+(R.off>0?'+':'')+R.off+'ms</b><button class="rjpm" data-rj="off" data-v="10">+</button><small class="muted">노트가 소리보다 늦게 맞는 느낌이면 +</small></span></div></section>';
+ h+='<div class="rjset">'+rjSkPickHtml()+'<span>노트 속도 <button class="rjpm" data-rj="spd" data-v="-1">−</button><b>'+R.spd.toFixed(1)+'</b><button class="rjpm" data-rj="spd" data-v="1">+</button></span><span>싱크 <button class="rjpm" data-rj="off" data-v="-10">−</button><b>'+(R.off>0?'+':'')+R.off+'ms</b><button class="rjpm" data-rj="off" data-v="10">+</button><small class="muted">노트가 소리보다 늦게 맞는 느낌이면 +</small></span>'+(rjPc()?'<span><button class="rjpm rjkbtn'+(RJV.kset?' on':'')+'" data-rj="kset">⌨️ 키 설정</button></span>':'')+'</div>'+(RJV.kset&&rjPc()?rjKSetHtml():'')+'</section>';
  if(!L)return h+'<div class="card"><p class="muted">곡을 불러오는 중…</p></div>';
  if(!L.length)return h+'<div class="card"><p class="muted">아직 곡이 없어요.</p></div>';
  const s=rjSong(RJV.sel)||L[0];
  h+='<div class="row rjrow"><section class="card grow rjlist"><h3 class="serif">곡 선택</h3>'+L.map(x=>{const on=x.id===s.id;return '<button class="rjsong'+(on?' on':'')+'" data-rj="sel" data-id="'+esc(x.id)+'">'+rjThumb(x)+'<span class="rjst"><b>'+(rjIsT(x.id)?'<i class="rjwt">이번 주 장단'+(rjWk()>=RJ_DIFW?' '+RJ_DIF[rjTD().find(y=>y.id===x.id).d]:'')+'</i>':'')+esc(x.title)+'</b><small>'+esc(x.artist||'')+' · BPM '+x.bpm+' · '+dgClock(Math.round(x.dur))+'</small><span class="rjlv">'+RJ_DK.map(d=>'<i class="rjd rjd-'+d+'">'+RJ_DIF[d][0]+' '+rjM(x).lv[d]+'</i>').join('')+'</span></span></button>';}).join('')+'</section>';
  // 선택한 곡
  h+='<section class="card rjsel"><div class="rjselh">'+rjThumb(s,'rjthb')+'<div><h3 class="serif">'+esc(s.title)+'</h3><p class="muted">'+esc(s.artist||'')+' · BPM '+s.bpm+'</p></div></div><div class="rjdiffs">'+RJ_DK.map(d=>{const b=R.best[s.id+'_'+d+'_7'];return '<button class="rjdb rjd-'+d+(RJV.d===d?' on':'')+'" data-rj="dif" data-d="'+d+'"><b>'+RJ_DIF[d]+'</b><small>Lv.'+rjM(s).lv[d]+' · 노트 '+(rjM(s).nn[d]||'')+'</small><em>'+(b?rjRank(b.a/100)+' · '+fmt(b.s):'기록 없음')+'</em></button>';}).join('')+'</div>'+
-  '<button class="btn rjgo" data-rj="go" '+(rjPc()?'':'disabled')+'>▶ '+RJ_DIF[RJV.d]+' 시작</button><p class="muted rjkey">S D F · 스페이스 · J K L · 길게 이어진 노트는 끝까지 누르고 있기 · Esc 그만두기</p></section></div>';
+  '<button class="btn rjgo" data-rj="go" '+(rjPc()?'':'disabled')+'>▶ '+RJ_DIF[RJV.d]+' 시작</button><p class="muted rjkey">'+esc(rjKTxt())+' · 길게 이어진 노트는 끝까지 누르고 있기 · Esc 그만두기</p></section></div>';
  // 주간 순위: NORMAL · HARD · MAXIMUM 세 칸 나란히 (7키 전 주는 MAXIMUM만)
  const wk=RJV.tab==='prev'?wkPrev(rjWk()):rjWk(),DS=wk<RJ_DIFW?['m']:RJ_DK;DS.forEach(d=>rjRankLoad(wk,s.id,d));
  const col=d=>{const RK=RJV.rank[rjRkKey(wk,s.id,d)],tg=C.wk.some(n=>n>0)&&rjIsT(s.id,wk,d);
@@ -7336,8 +7347,8 @@ async function rjStart(){const s=rjSong(RJV.sel),d=RJV.d;if(!s||!rjPc())return;
   rjKeysOn();cancelAnimationFrame(RJV.raf);RJV.raf=requestAnimationFrame(rjLoop);
  }catch(e){console.warn(e);RJV.G=null;L.innerHTML='';toast('곡을 불러오지 못했어요. 잠시 뒤 다시 해 주세요.');}finally{RJV.busy=0;}}
 function rjNow(){return (RJV.ac.currentTime-RJV.t0)*1000-rjAcc().off;}
-function rjKeysOn(){rjKeysOff();RJV.keyH=e=>{if(!RJV.G||RJV.res)return;if(e.code==='Escape'){e.preventDefault();return rjQuit();}const l=RJ_KEYS.indexOf(e.code);if(l<0){if(['Space','Enter','NumpadEnter','Tab','ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.code)){e.preventDefault();e.stopPropagation();}return;}e.stopPropagation();e.preventDefault();if(e.repeat||RJV.G.down[l])return;rjPress(RJV.G,l,rjNow());};
- RJV.keyU=e=>{if(!RJV.G||RJV.res)return;const l=RJ_KEYS.indexOf(e.code);if(l<0)return;e.preventDefault();rjRelease(RJV.G,l,rjNow());};
+function rjKeysOn(){rjKeysOff();RJV.keyH=e=>{if(!RJV.G||RJV.res)return;if(e.code==='Escape'){e.preventDefault();return rjQuit();}const l=rjKeys().indexOf(e.code);if(l<0){if(['Space','Enter','NumpadEnter','Tab','ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.code)){e.preventDefault();e.stopPropagation();}return;}e.stopPropagation();e.preventDefault();if(e.repeat||RJV.G.down[l])return;rjPress(RJV.G,l,rjNow());};
+ RJV.keyU=e=>{if(!RJV.G||RJV.res)return;const l=rjKeys().indexOf(e.code);if(l<0)return;e.preventDefault();rjRelease(RJV.G,l,rjNow());};
  addEventListener('keydown',RJV.keyH,true);addEventListener('keyup',RJV.keyU,true);RJV.blur=()=>{if(RJV.G)for(let l=0;l<RJ_N;l++)if(RJV.G.down[l])rjRelease(RJV.G,l,rjNow());};addEventListener('blur',RJV.blur);}
 function rjKeysOff(){if(RJV.keyH)removeEventListener('keydown',RJV.keyH,true);if(RJV.keyU)removeEventListener('keyup',RJV.keyU,true);if(RJV.blur)removeEventListener('blur',RJV.blur);RJV.keyH=RJV.keyU=RJV.blur=null;}
 function rjStop(){cancelAnimationFrame(RJV.raf);try{RJV.src&&RJV.src.stop();}catch(e){}RJV.src=null;rjKeysOff();}
@@ -7372,7 +7383,7 @@ function rjDraw(G,tm){const c=document.getElementById('rjc');if(!c)return;const 
    const hy=n.hold?JY:y;if(HH)dn(HH,24,0,464,118,lx,hy-LW*118/464/2,lw,LW*118/464);if(!I.hold_h) rjNote(x,lx+3,hy,lw-6,Math.max(12,LW*.28),'#b8ffe0');}
   else if(NI[l]){const SP=rjSpr(NI[l],l===3&&SPT,GL&&GL[NMn[l]]);if(SP)dn(SP,24,21,464,86,lx,y-nh/2,lw,nh);}else rjNote(x,lx+3,y,lw-6,Math.max(12,LW*.28),col);}}
  // 키 글자 (패드 위)
- x.font='800 '+Math.round(LW*.26)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';for(let l=0;l<RJ_N;l++){x.fillStyle=G.down[l]?'#ffd36e':KC;if(l===3){x.save();x.font='800 '+Math.round(LW*.19)+'px sans-serif';}x.fillText(RJ_KL[l],LX(l)+LWd(l)/2,padY);if(l===3)x.restore();}
+ x.font='800 '+Math.round(LW*.26)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';{const KL=rjKL();for(let l=0;l<RJ_N;l++){x.fillStyle=G.down[l]?'#ffd36e':KC;const t=KL[l];let fs=Math.round(LW*(t.length>1?.19:.26));x.save();x.font='800 '+fs+'px sans-serif';const mw=LWd(l)*.88,tw=x.measureText(t).width;if(tw>mw){fs=Math.max(8,Math.floor(fs*mw/tw));x.font='800 '+fs+'px sans-serif';}x.fillText(t,LX(l)+LWd(l)/2,padY);x.restore();}}
  // 타격 이펙트
  G.fx=G.fx.filter(f=>tm-f.t<280);G.fx.forEach(f=>{const age=tm-f.t,cx=LX(f.l)+LWd(f.l)/2;if(I.hit){const fr=Math.min(7,Math.floor(age/280*8)),sz=LW*1.9;x.drawImage(I.hit,fr*256,0,256,256,cx-sz/2,JY-sz/2,sz,sz);}else{const a=1-age/280,r=LW*(.35+.5*(1-a));x.strokeStyle='rgba(255,226,140,'+a+')';x.lineWidth=3;x.beginPath();x.arc(cx,JY,r,0,Math.PI*2);x.stroke();}});
  // 판정 글자 · 콤보
@@ -7405,7 +7416,22 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-rj]');if(!
  if(a==='tab'){RJV.tab=t.dataset.t;return render();}
  if(a==='spd'){R.spd=Math.max(1,Math.min(8,Math.round((R.spd+(+t.dataset.v)*.5)*10)/10));commit();return render();}
  if(a==='off'){R.off=Math.max(-300,Math.min(300,R.off+(+t.dataset.v)));commit();return render();}
- if(a==='go'){SFX.play('tap');return rjStart();}},true);
+ if(a==='kset'){RJV.kset=!RJV.kset;rjKCapOff();SFX.play('tap');return render();}
+ if(a==='kcap'){const l=+t.dataset.l;if(RJV.kcap===l){rjKCapOff();return render();}RJV.kcap=l;rjKCapOn();SFX.play('tap');return render();}
+ if(a==='kdef'){delete R.keys;rjKCapOff();commit();toast('키를 기본(S D F · 스페이스 · J K L)으로 되돌렸어요');return render();}
+ if(a==='go'){rjKCapOff();SFX.play('tap');return rjStart();}},true);
+/* ---- 키 설정: 칸을 누르고 → 원하는 키 누르기 · 이미 쓰는 키면 두 칸을 서로 바꿈 · Esc 취소 ---- */
+function rjKSetHtml(){const K=rjKeys(),L=rjKL(),cap=RJV.kcap;
+ return '<div class="rjkset"><div class="rjkrow">'+K.map((k,l)=>'<button class="rjkk'+(l===3?' sp':'')+(cap===l?' cap':'')+'" data-rj="kcap" data-l="'+l+'"><small>'+(l+1)+'번 줄</small><b>'+(cap===l?'키를 누르세요':esc(L[l]))+'</b></button>').join('')+'</div>'+
+  '<p class="muted">바꿀 줄을 누른 다음 원하는 키를 누르세요. 다른 줄에서 쓰는 키를 고르면 두 줄의 키가 서로 바뀌어요. Esc는 취소예요(Esc·Tab·F1~F12는 쓸 수 없어요).</p>'+
+  '<button class="rjpm rjkbtn" data-rj="kdef">기본값으로</button></div>';}
+function rjKCapOff(){if(RJV.kcapH)removeEventListener('keydown',RJV.kcapH,true);RJV.kcapH=null;RJV.kcap=null;}
+function rjKCapOn(){if(RJV.kcapH)removeEventListener('keydown',RJV.kcapH,true);
+ RJV.kcapH=e=>{if(RJV.kcap==null||view!=='rj'||RJV.G){rjKCapOff();return;}e.preventDefault();e.stopPropagation();const c=e.code,l=RJV.kcap;
+  if(!c||c==='Escape'){rjKCapOff();return render();}
+  if(RJ_KBAN.includes(c)){toast(rjKeyName(c)+' 키는 쓸 수 없어요');return;}
+  const R=rjAcc(),K=rjKeys().slice(),o=K.indexOf(c);if(o>=0&&o!==l)K[o]=K[l];K[l]=c;R.keys=K;commit();SFX.play('tap');rjKCapOff();render();};
+ addEventListener('keydown',RJV.kcapH,true);}
 // ---- 운영자 ----
 function aRjCfg(){const C=rjCfg();if(!RJV.songs)rjLoadSongs().then(()=>{if(MODE==='admin'&&AS.tab==='rjcfg')render();});const L=RJV.songs||[],sid=AS.rjS||(L[0]&&L[0].id),wk=AS.rjwk||rjWk(),df=wk<RJ_DIFW?'m':(AS.rjD||'m');if(sid)rjRankLoad(wk,sid,df);const RK=sid?RJV.rank[rjRkKey(wk,sid,df)]:null;const NW=rjWk()>=RJ_DIFW,cur=rjTD(rjWk());
  return '<div class="card adm"><h2>별구름 너머 (점프맵)</h2>'+admOpenRow('jp',jpCfg().open)+'<p class="muted">열면 미니게임 메뉴에 보여요 · 주간 보상은 운영자 접속 때 자동 정산 (연습 주간 '+JP_NORANK.join(', ')+' 제외)</p></div>'+'<div class="card adm"><h2>환수장단</h2>'+admOpenRow('rj',C.open)+

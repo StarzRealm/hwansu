@@ -4978,3 +4978,15 @@ html.xu-sl .xtsic{height:36%}
  .cdopen.fr .cdintro{inset:6.25%}
 }
 .modal.cdopen.fr.big .cdog{align-content:start;padding:6px}
+/* 환수장단 키 설정 */
+.rjpm.rjkbtn{width:auto;padding:0 12px;white-space:nowrap}.rjkbtn.on{background:#2e6b5e;color:#fff;border-color:#2e6b5e}
+.rjkset{margin:0 20px 16px;padding:12px;border:1px solid rgba(201,163,74,.5);border-radius:12px;background:rgba(0,0,0,.22)}
+.rjkset .muted{margin:8px 0;font-size:12.5px}
+.rjkrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:6px}
+.rjkk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;border:1px solid #c9a34a;background:rgba(255,255,255,.08);color:#ffe9a8;cursor:pointer;min-width:0}
+.rjkk small{font-size:11px;color:#b9c4d6}.rjkk b{font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rjkk:hover{background:rgba(255,211,110,.2)}
+.rjkk.cap{background:#ffd36e;color:#3a2a10;border-color:#ffd36e;animation:rjkblink 1s infinite}.rjkk.cap small{color:#5a4520}.rjkk.cap b{font-size:12px}
+@keyframes rjkblink{50%{opacity:.65}}
+@media (max-width:900px){.rjkset{margin:0 10px 14px;padding:10px}.rjkk{padding:6px 2px}.rjkk b{font-size:14px}}
+.rjkset .muted{color:#b9c4d6!important}
