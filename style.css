@@ -4978,6 +4978,20 @@ html.xu-sl .xtsic{height:36%}
  .cdopen.fr .cdintro{inset:6.25%}
 }
 .modal.cdopen.fr.big .cdog{align-content:start;padding:6px}
+/* ===== 백두산 심마니 2차 (도감 · HUD 줄 · 의뢰 · 운영자 2차 설정) ===== */
+.smx2{display:flex;flex-wrap:wrap;gap:4px;max-width:330px}
+.smx2c{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.45);border-radius:8px;padding:2px 8px;font-size:12px;line-height:18px}
+.smx2c b{color:#ffe08a}.smx2c.ok{background:rgba(30,90,50,.75)}.smx2c.done{opacity:.6}.smx2c.rb{background:rgba(120,60,140,.7)}.smx2c.bad{background:rgba(120,30,30,.75)}
+.smx2b{position:relative;display:inline-block;width:44px;height:6px;border-radius:3px;background:rgba(0,0,0,.6);overflow:hidden}.smx2b i{position:absolute;left:0;top:0;bottom:0;background:#7fd07a}
+.smqbox{display:flex;flex-direction:column;gap:3px;background:#fff3d6;border:1px solid #e2c88a;border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.smqbox span{font-weight:700}.smqbox small{color:#6a5a48;font-size:12px}.smqbox .btn{align-self:flex-start;margin-top:4px}.smqbox.done{opacity:.65}
+.smdxts{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}.smdxt{font-size:12px;padding:2px 8px;border-radius:999px;background:#ece3cc;color:#6a5a48}.smdxt.on{background:#2f8f6a;color:#fff}
+.smdxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px}
+.smdx{display:flex;flex-direction:column;align-items:flex-start;gap:1px;background:#fffaf0;border:1px solid #e2d6b8;border-radius:10px;padding:6px 8px;color:#2c2418}
+.smdx .smic{width:30px;height:30px}.smdx b{font-size:13px}.smdx small{font-size:11px;color:#6a5a48}.smdx em{font-style:normal;font-size:11px;color:#2f6f4a;font-weight:700}.smdx.no{opacity:.6}
+.smdexp{margin:10px 0;padding:10px;border-radius:12px;background:rgba(255,255,255,.55)}.smdxb{margin-top:8px}
+.smwin.smdex{width:min(680px,94%)}
+.smadm2{display:flex;flex-direction:column;gap:6px}.smadm2r{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.03)}
 /* 환수장단 키 설정 */
 .rjpm.rjkbtn{width:auto;padding:0 12px;white-space:nowrap}.rjkbtn.on{background:#2e6b5e;color:#fff;border-color:#2e6b5e}
 .rjkset{margin:0 20px 16px;padding:12px;border:1px solid rgba(201,163,74,.5);border-radius:12px;background:rgba(0,0,0,.22)}
@@ -4990,7 +5004,6 @@ html.xu-sl .xtsic{height:36%}
 @keyframes rjkblink{50%{opacity:.65}}
 @media (max-width:900px){.rjkset{margin:0 10px 14px;padding:10px}.rjkk{padding:6px 2px}.rjkk b{font-size:14px}}
 .rjkset .muted{color:#b9c4d6!important}
-
 /* ===== 선계 보물고 ===== */
 .bqcard{background:#14254a url(i/bogo/bg.png) center bottom/cover no-repeat;image-rendering:pixelated;color:#fff8e6;border:4px solid #e0b85a;box-shadow:inset 0 0 0 4px #ffffff33}
 .bqcard .muted{color:#e6eefc!important}
@@ -5079,4 +5092,18 @@ td.g-common,td.g-rare,td.g-advanced,td.g-hero,td.g-legend,td.g-mythic{font-weigh
 .bqhead p{display:inline-block;padding:3px 12px;background:#0b1730c0;border-radius:6px}
 .bqcard .bqtools .btn,.bqarena .bqtools .btn{background:#fffdf3e6;color:#6a3a10;border:2px solid #e0b85a}
 .bqclose{background:#3aa58e!important;color:#fff!important;border-color:#0f3a33!important}
+
+/* 심마니 3차 4단계: 명성 */
+.smfame{background:rgba(60,90,50,.08);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.smfh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.smfh b{font-size:17px;color:#24341f}.smfh small{color:#5d6a55;font-size:12px}
+.smfbar{height:10px;border-radius:999px;background:rgba(0,0,0,.1);overflow:hidden;margin:6px 0}.smfbar i{display:block;height:100%;background:linear-gradient(90deg,#c89a3a,#f0c860);border-radius:999px}
+.smfame .smmuted{margin:4px 0;font-size:12px}
+.smfboss{list-style:none;padding:0;margin:6px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.smfboss li{background:rgba(0,0,0,.06);border-radius:8px;padding:6px;text-align:center;opacity:.55}.smfboss li.on{opacity:1;background:rgba(200,154,58,.16)}
+.smfboss b{display:block;font-size:13px;color:#24341f}.smfboss small,.smfboss em{display:block;font-size:11px;color:#5d6a55;font-style:normal}
+.smrw li.smrfame{font-size:14px;flex-wrap:wrap;justify-content:center;text-align:center}.smrw li.smrfame small{font-weight:500;color:#6b7a62}.smrw li.smrlv{color:#c07a10}
+@media (max-width:560px){.smfboss{grid-template-columns:repeat(2,1fr)}}
 .rjpm.rjpw{width:auto;padding:0 7px;font-size:13px}
+/* 심마니 도감: 채집 난이도 표시 */
+.smdg{font-style:normal;font-size:10px;padding:0 4px;border-radius:6px;margin-right:2px;color:#fff;background:#8a9a7a}
+.smdg-n{background:#5b8bb0}.smdg-h{background:#b07a3c}.smdg-r{background:#9b4fb3}
