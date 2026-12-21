@@ -11725,7 +11725,7 @@ function smDef(){const H=(n,p,rg,hp,z)=>({n,p,rg,hp,z});return smDef2({open:1,tk
   // 체온 약초 (sm_items_6 칸 3~5) — tmp 체온 회복 · warm 초 동안 체온이 안 떨어져요
   ondam:Object.assign(H('온담초',250,420,160,4),{b:{tmp:40,warm:60}}),seoljm:Object.assign(H('설중매',180,420,130,4),{b:{tmp:25,warm:40}}),hongsh:Object.assign(H('홍설화',420,540,220,4),{b:{tmp:60,warm:90}})},
  // 밤: cyc초마다 하루 · st초부터 len초 동안 밤(앞뒤 fade초 동안 어두워지고 밝아짐) · 한 판(60분)에 밤 3번 · nightN 구간별 밤 채집물 수
- night:{cyc:1200,st:780,len:360,fade:60},nightN:[6,6,5,5,0],
+ night:{cyc:1800,st:1080,len:360,fade:60},wxIv:600,nightN:[6,6,5,5,0],
  // 산삼 캐기 미니게임: 뿌리 5가닥마다 움직이는 표시가 초록 칸에 왔을 때 스페이스 · w 초록 칸 너비(0~1) · sp 왕복 속도 · 맞힌 수에 따라 값 배율(q) · 만년산삼은 맞힌 수 × mnB 엽전 덤(다 맞히면 mnAll)
  dig:{seolsam:{w:.22,sp:1.3},sansam:{w:.2,sp:1.45},cheonjong:{w:.15,sp:1.8},mannyeon:{w:.12,sp:2.1}},digQ:[.5,.7,1,1.2,1.5,2],mnB:1000,mnAll:6000,
  snowN:{seolsam:4,seollyeon:4,bingseol:6,ondam:3,seoljm:3,hongsh:2},
@@ -11740,7 +11740,7 @@ function smDef(){const H=(n,p,rg,hp,z)=>({n,p,rg,hp,z});return smDef2({open:1,tk
   // 큰 눈사태: 설산에 있으면 iv초마다 · warn초 경고 뒤 꼭대기에서 눈 더미가 spd(px/초)로 중턱(설산 아래 끝)까지 쓸고 내려가요 · 바위굴(sh개, 서로 gap칸 이상 떨어짐) 안에 있으면 무사 · 맞으면 dmg 피해 + push px 아래로 밀림 + root초 파묻힘
   big:{iv:[300,480],warn:8,spd:220,dmg:90,push:160,root:2,sh:7,gap:16},
   // 비: 상단까지(설산 제외) iv초마다 dur초 · 바닥이 미끄러워 가속 acc·감속 fr로 미끄러져요
-  rain:{iv:[150,260],dur:40,acc:2.4,fr:1.4}},
+  rain:{iv:[360,600],dur:60,acc:2.4,fr:1.4}},
  buffN:[4,4,5,5,8],
  // 독초: as = 위장하는 채집물 (z3 = 상단 약초 중 무작위) · dmg 체력 감소 · slow 느려지는 초
  poison:{dongui:{n:'동의나물',as:'gomchwi',dmg:8,slow:0},baksae:{n:'박새',as:'sanmaneul',dmg:0,slow:10},gwangdae:{n:'광대버섯',as:'songi',dmg:20,slow:0},tugu:{n:'투구꽃',as:'z3',dmg:45,slow:3},
@@ -11776,7 +11776,7 @@ function smDef(){const H=(n,p,rg,hp,z)=>({n,p,rg,hp,z});return smDef2({open:1,tk
  respawn:[120,180],robCd:90,warmP:.08,
  // 산군: potMul 싸우는 동안 물약 회복 배율 · enrT 싸움 시작 뒤 이 초가 지나면 광폭(피해 enrMul배·더 빠름) · regen 밖으로 나가 있으면 초당 최대체력의 이 비율만큼 회복(광폭도 풀림) · quake 2페이즈 지진 낙석 피해
  boss:{n:'산군호랑이',hp:20000,claw:55,chg:100,spd:160,cn:3000,potMul:.6,enrT:150,enrMul:1.5,regen:.02,quake:70,howlR:300,howlS:4,sumTg:2000},// howl 위압 포효(반경 안이면 느려짐) · sumTg 2페이즈에 부르는 호랑이 체력
- nodes:[30,34,30,48,36],peakN:3,poisonN:[2,4,0,3],trapN:[0,8,8,12,8],
+ nodes:[80,34,50,48,55]/* 3차 넓어진 맵에 맞춰 초입·중턱·설산 늘림 (예전 30,34,30,48,36) */,peakN:3,poisonN:[2,4,0,3],trapN:[0,8,8,12,8],
  trap:{snare:{n:'올무',root:1.5},pit:{n:'구덩이',dmg:30},thorn:{n:'가시덤불',dmg:2}}});}
 function smMerge(d,o){if(!o||typeof o!=='object'||Array.isArray(o))return o===undefined?d:o;if(!d||typeof d!=='object'||Array.isArray(d))return o;const r=Object.assign({},d);for(const k in o)r[k]=smMerge(d[k],o[k]);return r;}
 function smHerb(C,k){return C.herb[k]||C.poison[k];}
@@ -12293,7 +12293,10 @@ function smHaz(G,dt){const H=G.C.haz;if(!H)return;const p=G.p,TS=SM_TS,z=smZone(
   if(cold&&!warm){p.tmp=Math.max(0,p.tmp-Cc.dr*dt);if(p.tmp<=0){/* 조용히 깎여요 (소리·빨간 번쩍임 없이 · 1초마다 숫자만) */p.hp-=Cc.dmg*dt;G.stat.hurt+=Cc.dmg*dt;G.coldN=(G.coldN||0)+Cc.dmg*dt;if(G.coldN>=Cc.dmg){smFx(G,'hurt',p.x,p.y-26,{v:Math.round(G.coldN),life:.7});G.coldN=0;}if(p.hp<=0){p.hp=0;G.dead=1;smEnd(G);}if(!G.frzSay||G.t-G.frzSay>12){G.frzSay=G.t;smSay(G,'너무 춥다… 몸이 얼어붙는다! (체온 0)',2.5);}}else if(p.tmp<30&&!G.coldSay2){G.coldSay2=1;smSay(G,'점점 추워진다… 바위굴이나 체온 약초를 찾아!',2.5);}}
   else if(!cold){p.tmp=Math.min(100,p.tmp+Cc.up*dt);if(p.tmp>60)G.coldSay2=0;}else if(smShelter(G))p.tmp=Math.min(100,p.tmp+Cc.up*dt);}}
  {const nn=smNightOn(G);if(G.wasN==null)G.wasN=nn;else if(nn!==G.wasN){G.wasN=nn;smSay(G,nn?'해가 졌다… 반딧불을 따라가면 빛나는 약초가 있을지도!':'날이 밝았다!',2.5);}}
- const Hr=H.rain;if(Hr){if(S.rn==null)S.rn=G.t+rr(Hr.iv);if(G.t>=S.rn){S.rn=G.t+Hr.dur+rr(Hr.iv);S.rnE=G.t+Hr.dur;if(z<4)smSay(G,'비가 쏟아진다… 땅이 미끄러워!',2.5);}}
+ // 날씨 차례 (wxIv초마다 한 번 · 비 또는 안개 중 하나): 구간마다 종류와 시작 시각을 정하고, 그 외엔 비·안개가 안 오게 막아요
+ {const W2=G.wx;if(W2&&H.rain&&(G.C.wxIv|0)>0){const WI=G.C.wxIv,k=Math.floor(G.t/WI);if(W2.wk!==k){W2.wk=k;const fo=smOn(G,'fog')&&G.C.fog;W2.wt=fo&&G.rnd()<.5?'fog':'rain';const d=W2.wt==='rain'?H.rain.dur:G.C.fog.dur;W2.ws=k*WI+60+G.rnd()*Math.max(0,WI-120-d);}
+  S.rn=W2.wt==='rain'&&G.t<=W2.ws+1?W2.ws:1e12;if(!(W2.fgE>0))W2.fgN=W2.wt==='fog'&&G.t<=W2.ws+1?W2.ws:1e12;}}
+ const Hr=H.rain;if(Hr){if(S.rn==null)S.rn=G.t+rr(Hr.iv);if(G.t>=S.rn&&G.wx&&(G.wx.fgE>G.t||G.t<(G.wx.fgEnd||-99)+60))S.rn=G.t+30;/* 안개 중·안개 끝난 직후엔 비를 미뤄요 */if(G.t>=S.rn){S.rn=G.t+Hr.dur+rr(Hr.iv);S.rnE=G.t+Hr.dur;if(z<4)smSay(G,'비가 쏟아진다… 땅이 미끄러워!',2.5);}}
  for(const s of G.SH||[])if(s.trap&&!s.tr&&Math.hypot((s.x+.5)*TS-p.x,(s.y+.5)*TS-p.y)<TS*1.4){s.tr=1;const e=smMob(G,s.trap,s.x,s.y,4);if(e){smMobSpot(G,e,4);e.once=1;e.st='chase';e.hid=0;smFx(G,'pop',e.x,e.y);}smSay(G,'바위굴 안에 '+G.C.mob[s.trap].n+'이(가) 있었다!',2.5);smEv(G,'ambush',{m:s.trap});}
  const Hb=H.big;if(Hb&&S.big==null)S.big=G.t+rr(Hb.iv);
  if(S.bg&&S.bg.fan)smBigStep(G,dt,Hb);else if(S.bg){const B=S.bg;if(B.w>0){B.w-=dt;}else{B.y+=Hb.spd*dt;const end=SM_ZS*TS;
@@ -12381,7 +12384,7 @@ function smDef2(d){const H=(n,p,rg,hp,z,o)=>Object.assign({n,p,rg,hp,z},o);
   // 번개: 비 오는 동안 iv초마다 p 확률 · warn초 예고 · 반경 r칸 피해 = 최대체력×dmg · 벽조목 pBj(나머지 뇌공버섯) · 비 그치고 life초 뒤 사라짐 · 캐는 중 shockIv초마다 shock 감전 · reIv초마다 re 확률로 같은 나무 재낙뢰
   bolt:{on:1,tree:.02,iv:10,p:.5,warn:1.5,r:2,dmg:.25,pBj:.4,life:90,shock:6,shockIv:2,re:.15,reIv:10},
   rainbow:{on:1,p:.35,life:300,minT:1200},// 비가 그친 직후 p 확률 · 쌍무지개봉 근처 무지개산삼 life초
-  fog:{on:1,iv:[160,280],dur:45,r:3.5,n:[2,4]},// 설산 아래 · iv초 간격으로 dur초 · 시야 반경 r칸 · 안개 채집물 구간별 n개(최소~최대)
+  fog:{on:1,iv:[420,660],dur:60,r:3.5,n:[2,4]},// 설산 아래 · iv초 간격으로 dur초 · 시야 반경 r칸 · 안개 채집물 구간별 n개(최소~최대)
   hive:{on:1,n:[0,3,2,2],sw:[3,5],chase:25},// 구간별 벌집 수(초입~상단) · 말벌 떼 수 · 쫓는 초
   mud:{on:1,slow:.4,sink:4,spc:18,dmg:.25,minari:4,changpo:3,sunchae:2,leech:2,jige:8},// 진흙 이동 -slow · 늪 sink초에 다 가라앉음 · 스페이스 1번 -spc · 다 가라앉으면 최대체력×dmg · 지대마다 작물·거머리 수 · 보부상 지게 행낭 +jige
   cliff:{on:1,brk:1.2,rec:45,fallHp:.5,fallBag:.5,n:10,stone:[1,2],falcon:2},// 부서지는 칸 brk초 뒤 부서짐 · rec초 뒤 복구 · 추락: 현재 체력×fallHp 감소, 행낭×fallBag(올림) 소실 · 절벽 작물 n개 · 석청 수 · 송골매 수
@@ -12389,7 +12392,7 @@ function smDef2(d){const H=(n,p,rg,hp,z,o)=>Object.assign({n,p,rg,hp,z},o);
   mob2:{on:1},mobN2:{z0:{mole:1},z1:{squirrel:1,raccoon:1,goran:1,mole:1,owl:1},z2:{goran:1,mole:1,owl:1},z3:{owl:1}},
   sgob:{pk:[2,3],n:[4,5]},// 눈도깨비 무리 수 · 무리당 마리 수
   chukji:{on:1,uses:3,cd:3,dist:5,drop:.12,pack:1},// 축지부적: 1장 uses회 · 쿨타임 · 최대 거리(칸) · 눈도깨비 처치마다 drop · 무리 전멸 pack장 확정
-  quest:{on:1,m:[1.5,2,1.7,1.8,1.5],vilV:1200,chain:1,cN:10,cM:1.5,hintR:12},// chain: 판마다 의뢰 3개(1·2는 초입·하단 약초 심부름 + 양반탈 힌트) · cN 심부름 개수 · cM 보상 배율 · hintR 지도 동그라미 반지름(칸)// 의뢰 종류별 보상 배율 (일반·날씨·지역·꿀·산적) · 산적 의뢰 기준 값
+  quest:{on:1,m:[1.5,2,1.7,1.8,1.5],vilV:1200,chain:1,cN:5,cM:1.5,hintR:12},// chain: 판마다 의뢰 3개(1·2는 초입·하단 약초 심부름 + 양반탈 힌트) · cN 심부름 개수 · cM 보상 배율 · hintR 지도 동그라미 반지름(칸)// 의뢰 종류별 보상 배율 (일반·날씨·지역·꿀·산적) · 산적 의뢰 기준 값
   // 도감 단계 필요 수: 채집 난이도(g)별 · e 쉬움(t) · n 보통 · h 어려움 · r 희귀 · g에 없는 약초는 쉬움
   dex:{on:1,t:[100,250,500,750,1000],tg:{n:[50,100,200,300,500],h:[25,50,100,150,250],r:[5,10,15,25,50]},g:{doraji:'n',hwanggi:'n',danggwi:'n',ogalpi:'n',cheonma:'n',neungi:'n',omija:'n',sanghwang:'n',ipsae:'n',deuljjuk:'n',gujeol:'n',manbyeong:'n',chaga:'n',yeongji:'n',yangguibi:'n',hasuo:'n',dongchung:'n',ffmush:'n',wolgwang:'n',yagwang:'n',kkul:'n',minari:'n',changpo:'n',budeul:'n',taeksa:'n',seokchang:'n',kkeun:'n',nyeongji:'n',bawisol:'n',bucheo:'n',byeolbit:'h',angae:'h',unmu:'h',sunchae:'h',seogi:'h',seokgok:'h',siromi:'h',wolgyul:'h',hongg:'h',magamok:'h',buchu:'h',seolsam:'h',seollyeon:'h',bingseol:'h',ondam:'h',seoljm:'h',hongsh:'h',hwasan:'h',onsal:'h',yuhwang:'h',seori:'h',damjari:'h',geummae:'h',bingjeong:'h',bjmok:'r',noegong:'r',mujigae:'r',seokcheong:'r',geomin:'r',seokjong:'r',sansam:'r',cheonjong:'r',heukyo:'r',seoriyeon:'r',nmanbyeong:'r',cheongbing:'r',bingsam:'r'},m:[1.1,1.2,1.3,1.5,2],pid:[.25,.25,.5,.5,1],pp:[0,.3,.3,1,1.5]},// 약초 단계 판매 배율 · 독초 구분 확률 · 독초 판매가(닮은 약초 정가 비율)
   ttl:{t1:{k:10,n:100},t2:{k:30,n:100},t3:{n:500},t4:{k:10,n:1000},t5:{n:250}},// 칭호 조건 (k 종류 수 · n 개수)
@@ -12606,8 +12609,8 @@ function smWx2(G,dt){const C=G.C,S=G.hz,W2=G.wx,p=G.p,TS=SM_TS;if(!S)return;cons
  if(W2.rb){const n=G.N.find(q=>q.id===W2.rb.id);if(!n||!n.alive)W2.rb=null;}
  // 안개
  if(smOn(G,'fog')){if(W2.fgN==null)W2.fgN=G.t+rr(C.fog.iv);
-  if(W2.fgE>0&&G.t>=W2.fgE){W2.fgE=0;for(const n of G.N)if(n.fogN&&n.alive){n.gone=1;n.alive=0;if(p.mine&&p.mine.n===n.id)p.mine=null;}smEv(G,'fogend');smSay(G,'안개가 걷혔다',1.8);}
-  if(!(W2.fgE>0)&&G.t>=W2.fgN){if(z>=4||G.sc)W2.fgN=G.t+15;else{W2.fgE=G.t+C.fog.dur;W2.fgN=W2.fgE+rr(C.fog.iv);smFogStart(G);}}}}
+  if(W2.fgE>0&&G.t>=W2.fgE){W2.fgE=0;W2.fgEnd=G.t;for(const n of G.N)if(n.fogN&&n.alive){n.gone=1;n.alive=0;if(p.mine&&p.mine.n===n.id)p.mine=null;}smEv(G,'fogend');smSay(G,'안개가 걷혔다',1.8);}
+  if(!(W2.fgE>0)&&G.t>=W2.fgN){if(z>=4||G.sc)W2.fgN=G.t+15;else if(S&&(S.rnE>G.t-60||S.rn<G.t+60))W2.fgN=G.t+30;/* 비 오는 중·전후 1분엔 안개를 미뤄요 */else{W2.fgE=G.t+C.fog.dur;W2.fgN=W2.fgE+rr(C.fog.iv);smFogStart(G);}}}}
 function smFogStart(G){const C=G.C,M=G.M,W=M.W,R=G.rnd,N=C.fog.n||[2,4];const occ=new Set(G.N.filter(n=>n.alive).map(n=>n.y*W+n.x));
  for(let z=0;z<4;z++){const L=M.cand[z]||[],n=N[0]+Math.floor(R()*((N[1]||N[0])-N[0]+1)),k=z<2?'angae':'unmu';for(let j=0;j<n&&L.length;j++){for(let t=0;t<30;t++){const i=L[Math.floor(R()*L.length)];if(occ.has(i))continue;occ.add(i);const nd=smNode(G,k,i%W,(i-i%W)/W,z);nd.once=1;nd.fogN=1;G.N.push(nd);break;}}}
  smEv(G,'fog');smSay(G,'짙은 안개가 내려앉는다… 안개 속에만 자라는 버섯이 있다던데',3);}
@@ -14704,12 +14707,14 @@ function smDrawSky(c,G,T,cv,s,cx,cy){const [a,b,f]=smSkyIdx(G);smSkyLayer(c,G,a,
  if(G.hz&&G.hz.bzE>G.t){c.fillStyle='rgba(238,242,248,.45)';c.fillRect(0,0,W,H);}}
 
 /* ----- 지형 조각 (16×16칸을 화면 밖 캔버스에 한 번 그려 두고 붙여요) ----- */
+const SM_CHOV=2;// 조각 겹침(px)
 function smT2Cache(G){const M=G.M,q=Math.max(1,Math.min(1.5,SMV.sc*SMV.dpr*SM_ZOOM)),sig=smT2ImgSig(),key=(M.v|0)+(M.cave?'c':'')+':'+(M.L?1:0)+':'+q.toFixed(2)+':'+sig;let K=SMV.t2;if(!K||K.key!==key)K=SMV.t2={key,q,m:new Map(),draws:0};return K;}
 // 칸이 바뀌면(무너지는 다리·깨진 얼음) 그 조각만 다시 그려요
-function smT2Dirty(G,x,y){const K=SMV.t2;if(!K)return;const n=smS3(G).chunk||16;K.m.delete(Math.floor(x/n)+','+Math.floor(y/n));}
+function smT2Dirty(G,x,y){const K=SMV.t2;if(!K)return;const n=smS3(G).chunk||16,cx=Math.floor(x/n),cy=Math.floor(y/n);/* 조각마다 오른쪽·아래 1칸을 겹쳐 그려서 왼쪽·위 조각도 같이 지워요 */for(const [a,b] of [[0,0],[-1,0],[0,-1],[-1,-1]])K.m.delete((cx+a)+','+(cy+b));}
 function smChunk(G,cxk,cyk){const K=smT2Cache(G),k=cxk+','+cyk;let ch=K.m.get(k);if(ch){K.m.delete(k);K.m.set(k,ch);return ch;}
- const M=G.M,n=smS3(G).chunk||16,TS=SM_TS,px=n*TS,cv=document.createElement('canvas');cv.width=Math.ceil(px*K.q);cv.height=Math.ceil(px*K.q);const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.setTransform(K.q,0,0,K.q,-cxk*px*K.q,-cyk*px*K.q);
- const wm=smChunkPaint(c,G,M,cxk*n,cyk*n,n);ch={cv,sky:0,wm};for(let y=cyk*n;y<Math.min(M.H,cyk*n+n)&&!ch.sky;y++)for(let x=cxk*n;x<Math.min(M.W,cxk*n+n);x++)if(M.T[y*M.W+x]===9){ch.sky=1;break;}
+ // 조각 경계 검은 줄 방지: 오른쪽·아래로 1칸(SM_TS) 더 그려 두고, 붙일 때 2px 겹쳐 붙여요
+ const M=G.M,n=smS3(G).chunk||16,TS=SM_TS,px=n*TS,cv=document.createElement('canvas');cv.width=Math.ceil((px+TS)*K.q);cv.height=Math.ceil((px+TS)*K.q);const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.setTransform(K.q,0,0,K.q,-cxk*px*K.q,-cyk*px*K.q);
+ const wm=smChunkPaint(c,G,M,cxk*n,cyk*n,n+1);ch={cv,sky:0,wm};for(let y=cyk*n;y<Math.min(M.H,cyk*n+n)&&!ch.sky;y++)for(let x=cxk*n;x<Math.min(M.W,cxk*n+n);x++)if(M.T[y*M.W+x]===9){ch.sky=1;break;}
  K.m.set(k,ch);K.draws++;const cap=Math.min(smS3(G).chunkMax||64,Math.max(24,Math.floor(192e6/(cv.width*cv.height*4))));while(K.m.size>cap)K.m.delete(K.m.keys().next().value);return ch;}
 // 바닥 무늬 (지도 좌표에 맞춰 이어져요)
 // 구간 바닥 한 장 채우기 (그림 → 옛 그림+색 덮기 → 색) · rect(c)가 실제 칸/블록을 칠해요
@@ -14856,7 +14861,7 @@ function smT2DrawChunks(c,G,x0,x1,y0,y1){const M=G.M,n=smS3(G).chunk||16,px=n*SM
  for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){vis++;if(!K.m.has(cx+','+cy))miss++;}
  const all=miss===vis;let baked=0;const can=()=>all||!baked||performance.now()-t0<6;
  for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){const has=K.m.has(cx+','+cy);if(!has&&!can()){c.fillStyle=SM_GCOL[Math.min(5,smZoneM(smRowM(cy*n+n/2)))]||'#5e8a48';c.fillRect(cx*px,cy*px,px,px);continue;}
-  if(!has)baked++;const ch=smChunk(G,cx,cy);c.drawImage(ch.cv,cx*px,cy*px,px,px);if(ch.sky)sky=1;}
+  if(!has)baked++;const ch=smChunk(G,cx,cy),ov=SM_CHOV;c.drawImage(ch.cv,0,0,(px+ov)*K.q,(px+ov)*K.q,cx*px,cy*px,px+ov,px+ov);if(ch.sky)sky=1;}
  if(!baked&&performance.now()-t0<4){const NX=Math.ceil(M.W/n),NY=Math.ceil(M.H/n);let done=0;for(let cy=cy0-1;cy<=cy1+1&&!done;cy++)for(let cx=cx0-1;cx<=cx1+1&&!done;cx++){if(cx<0||cy<0||cx>=NX||cy>=NY||K.m.has(cx+','+cy))continue;smChunk(G,cx,cy);done=1;}}
  return sky;}
 function smT2SkyVis(G,x0,x1,y0,y1){const M=G.M;for(let y=Math.max(0,y0);y<=Math.min(M.H-1,y1);y++)for(let x=Math.max(0,x0);x<=Math.min(M.W-1,x1);x++)if(M.T[y*M.W+x]===9)return true;return false;}
