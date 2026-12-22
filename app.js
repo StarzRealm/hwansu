@@ -327,6 +327,10 @@ const TRAITN={gong:'공력',do:'도력',yeong:'영력',jeong:'정화력',seup:'�
 const GBASE=600,GBASE_OLD=282,GOLD_N=33,GSER=[['s1',21],['s2',12],['s03',10],['s04',19],['s05',37],['s06',25],['s07',17],['s08',18]],GUEST_ST=9,GUEST_MAX=99,G_DUAL_W=.1,G_EGG_LV=10,G_BABY_LV=30;
 /* 렐름 아케이드(s06)부터는 도감 번호를 750~ 따로 써요 (700~715는 초월 번호라 겹치면 안 돼요) */
 const G1N=99,G2BASE=750,G_RARE={'s06-24':.4};
+/* 12등급 급 게스트: 능력치만 12단계로 계산해요 (단계·최대 레벨·수련·주막 등은 다른 게스트와 같이 9단계 그대로) · 새 12등급 게스트는 여기에 추가 */
+const G12=['s07-14','s07-15','s07-16'];
+/* 게스트대전에서만 쓰는 12등급 세기: 9등급과 12등급 능력치 차이의 몇 배를 더할지 (.3 = 9등급보다 약 +25% · 1이면 12등급 그대로) */
+const G12_TM=.3;let G12K=1;
 const GUEST_INFO={
  /* s07 스타즈렐름 특공대 (2026-12-17 · 그림 h/s07-00~16.webp) — 알 → 견습 대원 → 15종 중 하나 (대원 12 · 빌런 3) */
  's07-00':['특공대 알','neutral'],'s07-01':['견습 대원','neutral'],
@@ -732,7 +736,8 @@ const maxEn=p=>100;
 const hearts=p=>HEART_T.filter(x=>p.aff>=x).length;
 /* ===== 전투 스탯 ===== */
 function baseAt(st,lv){const i=Math.max(1,Math.min(12,st))-1,s=ST_START[i],g=ST_G[i],r={};for(const k in BASE)r[k]=s[k]+(lv-1)*GROW[k]*g;return r;}
-function petStats(no,st,lv,star){const bd=isBd(no),guest=isGuest(no)&&!bd,g0=guest||bd?0:(GRADE_N[no]||0),gr=bd?4:grTier(g0),gx=bd?BD_X(no):(GRADE_X[g0]||1)*lineX(no,guest),b=baseAt(st,lv),mx=baseAt(st,maxLv(st)),r={};
+function petStats(no,st,lv,star){if(st===GUEST_ST&&isGuest(no)&&G12.includes(gidOf(no))){const lo=petStats0(no,st,lv,star),hi=petStats0(no,12,lv,star);for(const k in lo)lo[k]+=(hi[k]-lo[k])*G12K;return lo;}return petStats0(no,st,lv,star);}
+function petStats0(no,st,lv,star){const bd=isBd(no),guest=isGuest(no)&&!bd,g0=guest||bd?0:(GRADE_N[no]||0),gr=bd?4:grTier(g0),gx=bd?BD_X(no):(GRADE_X[g0]||1)*lineX(no,guest),b=baseAt(st,lv),mx=baseAt(st,maxLv(st)),r={};
  for(const k in BASE)r[k]=(b[k]+mx[k]*GRADE_PCT[gr])*gx;
  ['eva','pen','crit'].forEach(k=>{r[k]=(3*st+GRADE_RATE[gr])*gx;});
  const els=String(ELOF[no]||'neutral').split('|').filter(e=>EL_STAT[e]),w=els.length>1?.6:1;
@@ -2198,8 +2203,12 @@ function pvpAllowed(myCp,list,eff){eff=eff||aEff;const C=pvpCfg(),L=(list||[]).f
 let arenaKey=null;
 function sunKey(t){const d=new Date(dayKey(t)+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-d.getUTCDay());return d.toISOString().slice(0,10);}
 // 대전 주 키: 일요일 기준 + 운영자가 주 중간에 초기화하면 r1, r2… 붙음
-function arenaWk(t){const s=sunKey(t),R=cfg&&cfg.pvpRst;return R&&R.wk===s&&R.n?s+'r'+R.n:s;}
-function aEff(a){return a&&a.week===arenaWk(now())?{m:a.medals,w:a.w||0,l:a.l||0,dw:a.dw||0,dl:a.dl||0}:{m:100,w:0,l:0,dw:0,dl:0};}
+/* 1.0.025: 3판 2선으로 바뀌면서 12-20 주의 무혼패·승패를 100부터 다시 (주 키 뒤에 b) · 이 주에만 적용 */
+const PV_RS='2026-12-20';
+function arenaWk(t){const s=sunKey(t),b=s===PV_RS?s+'b':s,R=cfg&&cfg.pvpRst;return R&&R.wk===s&&R.n?b+'r'+R.n:b;}
+/* mk: 새 버전이 같이 적어 두는 사본 — 새로고침 안 한 옛 버전이 week·medals를 덮어써도 점수가 안 날아가요 */
+const aMk=o=>Object.assign(o,{mk:{week:o.week,medals:o.medals,w:o.w,l:o.l,dw:o.dw,dl:o.dl}});
+function aEff(a){const wk=arenaWk(now());if(a&&a.week!==wk&&a.mk&&a.mk.week===wk)a=a.mk;return a&&a.week===wk?{m:a.medals,w:a.w||0,l:a.l||0,dw:a.dw||0,dl:a.dl||0}:{m:100,w:0,l:0,dw:0,dl:0};}
 function atkPetGet(){const i=atkIdx();if(i==='rep'){const r=repPet();return r?r.p:null;}return i>=0?acc.slots[i]:null;}
 // 보여주기용 대표 환수: 마을에서 따로 지정 (약하거나 귀여운 환수도 OK). 안 정하면 대전 1번.
 function showPet(){const id=acc.showRep;if(id!=null){const p=allPets().find(q=>q.born===id);if(p)return p;}const L=pvLine();return L[0]||null;}
@@ -2212,13 +2221,14 @@ function showSnap(){const p=showPet();return p?{no:p.no,st:p.st||1,lv:p.lv||1}:n
 function repPet(){const id=acc.arenaRep;if(id==null)return null;const i=acc.slots.findIndex(q=>q&&q.born===id);if(i>=0)return{i,p:acc.slots[i]};const p=(acc.vil&&acc.vil.pets||[]).find(q=>q.born===id);return p?{i:-1,p}:null;}
 function repModal(keep){const L=document.getElementById('layer'),all=acc.slots.map((p,i)=>p?{p,w:'성장 슬롯 '+(i+1)}:null).filter(Boolean).concat(vilPets().map(p=>({p,w:p.vb?(BLD[(bOf(p.vb)||{}).k]||{n:'건물'}).n+'에서 일하는 중':'마을'})));
  if(!keep)PV.pick=pvLine().map(p=>p.born);const pk=PV.pick||[];
- const top='<div class="pvpk">'+[0,1,2].map(k=>{const q=all.find(x=>x.p.born===pk[k]);return '<div class="pvpks'+(q?' on':'')+'"><span class="pvn">'+(k+1)+'</span>'+(q?'<img class="px" src="'+img(q.p)+'" alt=""><small>'+esc(NAMES[q.p.no])+'</small>':'<small>'+(k===0?'대표':'숨김')+'</small>')+'</div>';}).join('')+'</div>';
- const nw=pvNew(),ban=pvBan(),pkL=pk.map(b=>all.find(x=>x.p.born===b)).filter(Boolean).map(x=>x.p),err=pvLineErr(pkL),old=pvLine(),lw=lnFree('pv',old.map(p=>p.born),pk,false,!!pvLineErr(old)),lb=lnBlock('pv',lw);
- L.innerHTML='<div class="overlay" data-close="1"><div class="modal" role="dialog" aria-label="출전 순서 정하기"><b class="serif" style="font-size:20px">개인전 출전 순서</b><p class="muted" style="margin:0">누른 순서대로 1·2·3번이 돼요. 다시 누르면 빠져요. '+(nw?'<b>3마리를 모두 넣어야 출전할 수 있어요.</b> 출전 환수는 모두 전투에서 나올 때 공개되고, 목록에는 마을에서 정한 대표 환수가 보여요.':'1번(대표)만 다른 유저에게 보이고, 2·3번은 전투에서 나올 때 공개돼요.')+' 스타즈렐름·게스트 등급은 고를 수 없어요.</p>'+
+ const bo=pvBo(),seat=bo?pvSeat(pk.map(b=>(all.find(x=>x.p.born===b)||{}).p)):[];
+ const top='<div class="pvpk">'+[0,1,2].map(k=>{const q=bo?(seat[k]?{p:seat[k]}:null):all.find(x=>x.p.born===pk[k]);return '<div class="pvpks'+(q?' on':'')+'"><span class="pvn">'+(bo?PV_SEAT[k]:k+1)+'</span>'+(q?'<img class="px" src="'+img(q.p)+'" alt=""><small>'+esc(NAMES[q.p.no])+'</small>':'<small>'+(bo?PV_SEAT[k]+'단계 칸':k===0?'대표':'숨김')+'</small>')+'</div>';}).join('')+'</div>';
+ const nw=pvNew(),ban=pvBan(),pkL=pk.map(b=>all.find(x=>x.p.born===b)).filter(Boolean).map(x=>x.p),err=pvLineErr(pkL),old=pvLine(),lw=lnFree('pv',old.map(p=>p.born),pvNorm(pk,old.map(p=>p.born)),false,!!pvLineErr(old)),lb=lnBlock('pv',lw);
+ L.innerHTML='<div class="overlay" data-close="1"><div class="modal" role="dialog" aria-label="출전 환수 정하기"><b class="serif" style="font-size:20px">'+(bo?'개인전 출전 환수':'개인전 출전 순서')+'</b><p class="muted" style="margin:0">'+(bo?'6 → 9 → 12단계 칸 순서로 1:1로 싸우고, <b>먼저 2승</b>하면 이겨요. 고르면 단계에 맞는 칸에 자동으로 들어가요. 다시 누르면 빠져요. ':'누른 순서대로 1·2·3번이 돼요. 다시 누르면 빠져요. ')+(nw?'<b>3마리를 모두 넣어야 출전할 수 있어요.</b> 출전 환수는 모두 전투에서 나올 때 공개되고, 목록에는 마을에서 정한 대표 환수가 보여요.':'1번(대표)만 다른 유저에게 보이고, 2·3번은 전투에서 나올 때 공개돼요.')+' 스타즈렐름·게스트 등급은 고를 수 없어요.</p>'+
   (nw?'<div class="pvrule"><span><b>단계 칸</b> '+PV_SLOT.map(n=>'<i>'+n+'↓</i>').join('')+'<small>큰 단계부터 차례로 칸에 넣어 봐요 (예: 9·9·6 가능 · 12·12·6 불가)</small></span><span><b>금지 속성</b> '+(ban?elTag(ban):'<small>이번 주 없음</small>')+'</span></div>':'')+top+(err?'<p class="pvwarn">'+esc(err)+(/모두 넣어야/.test(err)?'':' — 빼고 다시 골라 주세요.')+'</p>':'')+(err?'':lnNote('pv',lw))+'<div class="bmlist">'+
-  all.map(({p,w})=>{if(!p.born)p.born=Date.now()+Math.floor(Math.random()*1e6);const k=pk.indexOf(p.born),why=noArena(p.no)?'대전 불가 등급':stLock(p)?'조각상에 배치됨':k<0?pvPickWhy(p,pk):(nw&&ban&&pvMainEl(p)===ban?'이번 주 금지 속성 ('+ELK[ban]+') · 눌러서 빼 주세요':''),no=!!why&&k<0;return '<button class="btn '+(k>=0?'teal':'soft')+' bmrow'+(why?' pvno':'')+'" data-pvpick="'+p.born+'" '+(no?'disabled':'')+'><img class="px" src="'+img(p)+'" alt=""><span>'+(k>=0?'<b class="pvbadge">'+(k+1)+'번</b> ':'')+esc(NAMES[p.no])+' · '+stN(p)+(nw?' '+elTag(pvMainEl(p)):'')+' · 전투력 '+fmt(cp(p))+'<small>'+w+(p.sick!=null?' · 아픔':'')+(why?' · <b class="pvwhy">'+why+'</b>':'')+'</small></span></button>';}).join('')+'</div><div style="display:flex;gap:8px;justify-content:center"><button class="btn teal" data-pvsave="1" '+(pk.length&&!err&&!lb?'':'disabled')+'>저장</button><button class="btn ghost" data-close="1">닫기</button></div></div></div>';}
+  all.map(({p,w})=>{if(!p.born)p.born=Date.now()+Math.floor(Math.random()*1e6);const k=pk.indexOf(p.born),why=noArena(p.no)?'대전 불가 등급':stLock(p)?'조각상에 배치됨':k<0?pvPickWhy(p,pk):(nw&&ban&&pvMainEl(p)===ban?'이번 주 금지 속성 ('+ELK[ban]+') · 눌러서 빼 주세요':''),no=!!why&&k<0;return '<button class="btn '+(k>=0?'teal':'soft')+' bmrow'+(why?' pvno':'')+'" data-pvpick="'+p.born+'" '+(no?'disabled':'')+'><img class="px" src="'+img(p)+'" alt=""><span>'+(k>=0?'<b class="pvbadge">'+(bo&&seat.includes(p)?PV_SEAT[seat.indexOf(p)]+'단계 칸':(k+1)+'번')+'</b> ':'')+esc(NAMES[p.no])+' · '+stN(p)+(nw?' '+elTag(pvMainEl(p)):'')+' · 전투력 '+fmt(cp(p))+'<small>'+w+(p.sick!=null?' · 아픔':'')+(why?' · <b class="pvwhy">'+why+'</b>':'')+'</small></span></button>';}).join('')+'</div><div style="display:flex;gap:8px;justify-content:center"><button class="btn teal" data-pvsave="1" '+(pk.length&&!err&&!lb?'':'disabled')+'>저장</button><button class="btn ghost" data-close="1">닫기</button></div></div></div>';}
 function pvPick(b){const all=pvAll(),q=all.find(p=>String(p.born)===String(b));if(!q||noArena(q.no))return;PV.pick=PV.pick||[];const k=PV.pick.indexOf(q.born);if(k>=0)PV.pick.splice(k,1);else if(PV.pick.length<PV_N){const why=pvPickWhy(q,PV.pick);if(why)return toast(why);PV.pick.push(q.born);}else return toast('최대 '+PV_N+'마리까지 고를 수 있어요. 먼저 하나를 빼 주세요.');SFX.play('tap');repModal(1);}
-async function pvSave(){const pk=(PV.pick||[]).slice(0,PV_N);if(!pk.length)return;{const all=pvAll(),e=pvLineErr(pk.map(b=>all.find(q=>q.born===b)).filter(Boolean));if(e)return toast(e);}const old=pvLine(),lw=lnFree('pv',old.map(p=>p.born),pk,false,!!pvLineErr(old)),lb=lnBlock('pv',lw);if(lb)return toast(lb);lnUse('pv',lw);acc.pvLine=pk;acc.arenaRep=pk[0];closeLayer();SFX.play('equip');toast('출전 순서를 저장했어요.');await commit();await syncArena(true);loadArena();render();}
+async function pvSave(){const pk=pvNorm((PV.pick||[]).slice(0,PV_N),pvLine().map(p=>p.born));if(!pk.length)return;{const all=pvAll(),e=pvLineErr(pk.map(b=>all.find(q=>q.born===b)).filter(Boolean));if(e)return toast(e);}const old=pvLine(),lw=lnFree('pv',old.map(p=>p.born),pk,false,!!pvLineErr(old)),lb=lnBlock('pv',lw);if(lb)return toast(lb);lnUse('pv',lw);acc.pvLine=pk;acc.arenaRep=pk[0];closeLayer();SFX.play('equip');toast(pvBo()?'출전 환수를 저장했어요.':'출전 순서를 저장했어요.');await commit();await syncArena(true);loadArena();render();}
 async function setRep(born){PV.pick=[Number(born)].concat((pvLine().map(p=>p.born)).filter(b=>String(b)!==String(born))).slice(0,PV_N);return pvSave();}
 // 스타즈렐름·게스트 등급은 대전에 나갈 수 없어요 (방어·공격 모두)
 const noArena=no=>isGuest(no)||GRADE_N[no]===-2||(typeof isYs==='function'&&isYs(no));
@@ -2229,6 +2239,15 @@ const noArena=no=>isGuest(no)||GRADE_N[no]===-2||(typeof isYs==='function'&&isYs
    · 목록에는 출전 1번 대신 마을에서 정한 대표 환수(show)가 보여요 (안 정했으면 1번) */
 const PV_NEW='2026-12-20',PV_SLOT=[12,9,6],PV_BANS=['fire','water','wood','earth','metal','yin','yang','cheon','ji','in'];
 function pvNew(){return sunKey(now())>=PV_NEW;}
+/* 개인전 3판 2선 (1.0.025부터 바로 적용 · 단계 칸 12·9·6은 12-20 주부터라 기존 라인업 그대로 사용)
+   · 6단계 칸 → 9단계 칸 → 12단계 칸끼리 1:1 · 먼저 2승하면 끝 · 매 판 체력 가득 · 선공은 판마다 번갈아 (1·3판 공격한 쪽, 2판 수비한 쪽)
+   · 칸은 자동 배정: 낮은 단계부터 들어갈 수 있는 가장 작은 칸으로 (단계가 같으면 전투력이 낮은 쪽이 작은 칸) */
+const PV_BO='2026-12-20',PV_SEAT=[6,9,12];
+function pvBo(){return sunKey(now())>=PV_BO;}
+const pvBtnN=()=>pvBo()?'[출전 환수 정하기]':'[순서 정하기]';
+function pvSeat(L){const C=x=>x.cp!=null&&x.bs?x.cp:cp(x),o=[null,null,null];L.filter(Boolean).map(x=>[x,x.st||1,C(x)]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).forEach(([x,st])=>{const i=PV_SEAT.findIndex((n,k)=>!o[k]&&st<=n);if(i>=0)o[i]=x;});return o;}
+// 고른 환수가 그대로면 순서만 다른 건 바꾼 것으로 안 쳐요 (칸이 자동이라)
+function pvNorm(pk,old){return pvBo()&&pk.length===old.length&&pk.every(b=>old.includes(b))?old.slice():pk;}
 function pvSeed(str){let h=2166136261;for(let i=0;i<str.length;i++)h=Math.imul(h^str.charCodeAt(i),16777619)>>>0;return h>>>0;}
 function pvBanBase(wk){return PV_BANS[Math.floor(seeded(pvSeed('pvban'+wk))()*PV_BANS.length)];}
 // 자동 금지 속성: 주 키(일요일)로 정해요 · 지난주 자동값과 겹치면 다른 속성으로
@@ -2296,13 +2315,22 @@ function simChain(AL,DL,seed,bf){const R=seeded(seed),SA=AL.map(snapStats),SD=DL
   let ko;if(y<=0)ko='d';else if(x<=0)ko='a';else ko=(x/SA[ia].hp)>(y/SD[id].hp)?'d':'a';
   ha[ia]=ko==='a'?0:x;hd[id]=ko==='d'?0:y;seg.push({ia,id,a0,d0,log,ko});if(ko==='a')ia++;else id++;}
  return{seg,win:id>=SD.length,hpA:SA.map(x=>x.hp),hpD:SD.map(x=>x.hp)};}
+/* 3판 2선: 칸끼리 1:1 · AL·DL은 pvSeat 순서 (6·9·12) */
+function simBo3(AL,DL,seed){const R=seeded(seed),SA=AL.map(snapStats),SD=DL.map(snapStats),seg=[];let wa=0,wd=0;
+ for(let j=0;j<3&&wa<2&&wd<2;j++){let x=SA[j].hp,y=SD[j].hp,turn=0;const log=[];
+  while(x>0&&y>0&&turn<40){const aT=(turn+j)%2===0,r=hitCalc(aT?SA[j]:SD[j],aT?SD[j]:SA[j],R);if(aT){y=Math.max(0,y-r.dmg);if(r.back)x=Math.max(0,x-r.back);}else{x=Math.max(0,x-r.dmg);if(r.back)y=Math.max(0,y-r.back);}log.push([aT?0:1,r.dmg,r.crit,r.miss,r.adv,x,y,r.back||0]);turn++;}
+  const ko=y<=0?'d':x<=0?'a':(x/SA[j].hp)>(y/SD[j].hp)?'d':'a';if(ko==='d')wa++;else wd++;seg.push({ia:j,id:j,a0:SA[j].hp,d0:SD[j].hp,log,ko});}
+ return{seg,win:wa>wd,wa,wd,hpA:SA.map(x=>x.hp),hpD:SD.map(x=>x.hp)};}
 function pvAnim(b,role){if(!b.segS)return battleAnim(b,role);const seg=JSON.parse(b.segS),AL=b.a.line||[b.a.pet],DL=b.d.line||[b.d.pet];
  const hid='<img src="i/pv/pv_hidden.png?'+IMG_V+'" alt="숨은 환수">';
- const bar=i=>{const sg=seg[i],side=(L,cur,hide)=>L.map((p,j)=>'<span class="pvb'+(j===cur?' cur':'')+(j<cur?' dead':'')+'">'+(hide&&j>cur?hid:'<img class="px" src="'+pim(p)+'" alt="">')+'</span>').join('');
+ const bo=b.kind==='bo3',sc=i=>[0,1].map(k=>seg.slice(0,i).filter(s=>s.ko===(k?'a':'d')).length);
+ const bar=i=>{if(bo){const n=sc(i),side=(L,me,hide)=>L.map((p,j)=>'<span class="pvb'+(j===i?' cur':'')+(j<i?(seg[j].ko===me?' dead':' won'):'')+'">'+(hide&&j>i?hid:'<img class="px" src="'+pim(p)+'" alt="">')+'</span>').join('');
+   return '<div class="pvbar bo"><div class="pvside a">'+side(AL,'a',role==='def')+'</div><b>'+n[0]+' : '+n[1]+'<small>'+PV_SEAT[i]+'단계전</small></b><div class="pvside d">'+side(DL,'d',role==='atk')+'</div></div>';}
+  const sg=seg[i],side=(L,cur,hide)=>L.map((p,j)=>'<span class="pvb'+(j===cur?' cur':'')+(j<cur?' dead':'')+'">'+(hide&&j>cur?hid:'<img class="px" src="'+pim(p)+'" alt="">')+'</span>').join('');
   return '<div class="pvbar"><div class="pvside a">'+side(AL,sg.ia,role==='def')+'</div><b>'+(i+1)+'전</b><div class="pvside d">'+side(DL,sg.id,role==='atk'&&!b.showAll)+'</div></div>';};
  const play=(i,inst)=>{const sg=seg[i],pv=seg[i-1],last=i===seg.length-1;
   const o=Object.assign({},b,{a:{nick:b.a.nick,pet:AL[sg.ia]},d:{nick:b.d.nick,pet:DL[sg.id]},hpA:(b.hpAL||[])[sg.ia]||b.hpA,hpD:(b.hpDL||[])[sg.id]||b.hpD,hpA0:sg.a0,hpD0:sg.d0,logS:JSON.stringify(sg.log),chainBar:bar(i),
-   chain:{i,last,ko:sg.ko,instant:!!inst,who:pv?(pv.ko==='a'?b.a.nick:b.d.nick):'',next:()=>play(i+1),skip:()=>play(seg.length-1,true)}});battleAnim(o,role);};
+   chain:{i,last,ko:sg.ko,instant:!!inst,bo:bo?{i,n0:sc(i),n1:sc(i+1)}:null,who:pv?(pv.ko==='a'?b.a.nick:b.d.nick):'',next:()=>play(i+1),skip:()=>play(seg.length-1,true)}});battleAnim(o,role);};
  play(0);}
 function pvDLine(dd){return Array.isArray(dd.line)&&dd.line.length?dd.line:dd.pet?[dd.pet]:[];}
 async function loadArena(){if(!acc)return;PV.loaded=true;try{const wk=arenaWk(now());const q=await db.collection('arena').get();PV.list=q.docs.map(d=>d.data()).filter(a=>a&&a.pet);
@@ -2315,20 +2343,21 @@ async function fight(uid,re){if(PV.busy)return;const ad=accDaily();
  if(re){if(!(acc.inv.sec_pvp>0))return toast('대전재도전비서가 없어요. 상점에서 살 수 있어요.');}
  else{if((ad.pvp||0)>=PVP_DAILY)return toast('오늘 공격 횟수를 다 썼어요. 내일 오전 6시에 다시 할 수 있어요.');
  if((ad.pvpTo||[]).includes(uid))return toast('같은 상대는 하루에 한 번만 도전할 수 있어요. (대전재도전비서로 한 번 더 할 수 있어요)');}
- if(autoRep())save();const ML=pvLine().filter(p=>p.sick==null);if(!pvLine().length)return toast('대전에 나갈 수 있는 환수가 없어요.');if(!ML.length)return toast('출전 순서의 환수가 모두 아파요. 치료하거나 순서를 바꿔 주세요.');{const e=pvLineErr(pvLine());if(e)return toast(e+' — [순서 정하기]에서 다시 골라 주세요.');}
+ if(autoRep())save();const ML=pvLine().filter(p=>p.sick==null);if(!pvLine().length)return toast('대전에 나갈 수 있는 환수가 없어요.');if(!ML.length)return toast('출전 순서의 환수가 모두 아파요. 치료하거나 순서를 바꿔 주세요.');if(pvBo()&&ML.length<pvLine().length)return toast('아픈 환수가 있어요. 세 칸이 모두 나가야 하니 치료하거나 바꿔 주세요.');{const e=pvLineErr(pvLine());if(e)return toast(e+' — '+pvBtnN()+'에서 다시 골라 주세요.');}
  PV.busy=true;try{
   const dRef=db.doc('arena/'+uid),ds=await dRef.get();if(!ds.exists||!ds.data().pet){toast('상대 정보를 찾지 못했어요.');return;}const dd=ds.data();if(!pvDocOk(dd)){toast('상대가 이번 주 규칙에 맞게 출전 순서를 다시 짜는 중이에요.');return;}
   const myRef=db.doc('arena/'+acc.uid);let ms=await myRef.get();if(!ms.exists){await syncArena(true);ms=await myRef.get();}const mine=ms.exists?ms.data():null;
-  const AL=ML.map(pvSnap),DL=pvDLine(dd),A=AL[0],D=DL[0],aT=AL.reduce((x,q)=>x+q.cp,0),dT=dd.tcp||DL.reduce((x,q)=>x+(q.cp||0),0);
+  const bo=pvBo(),AL=bo?pvSeat(ML.map(pvSnap)):ML.map(pvSnap),DL=bo?pvSeat(pvDLine(dd)):pvDLine(dd);if(bo&&(AL.some(x=>!x)||DL.some(x=>!x))){toast('출전 칸이 비어 있어서 싸울 수 없어요.');return;}
+  const A=AL[0],D=DL[0],aT=AL.reduce((x,q)=>x+q.cp,0),dT=dd.tcp||DL.reduce((x,q)=>x+(q.cp||0),0);
   if(!pvpAllowed(aT,(PV.list||[]).map(a=>a.uid===uid?dd:a).concat((PV.list||[]).some(a=>a.uid===uid)?[]:[dd]).filter(a=>a.uid===acc.uid||pvDocOk(a))).has(uid)){toast('전투력 차이가 너무 커서 도전할 수 없어요. (내 전투력의 '+pvpCfg().range+'% 이상'+(sunKey(now())>=PVP_UP_FROM?'이거나 나보다 무혼패가 많은 상대만)':'인 상대만)'));return;}
-  const res=simChain(AL,DL,Math.floor(rnd()*4294967296)),T=pvpTier(pvpRatio(aT,dT)),C=pvpCfg(),today=dayKey(now());
+  const res=(bo?simBo3:simChain)(AL,DL,Math.floor(rnd()*4294967296)),T=pvpTier(pvpRatio(aT,dT)),C=pvpCfg(),today=dayKey(now());
   const dc=dd.dcap&&dd.dcap.d===today?dd.dcap.n:0,shield=res.win&&dc>=C.cap;/* 오늘 방어로 메달 잃은 횟수가 상한이면 보호막 */
   const wk=arenaWk(now()),ea=aEff(mine),ed=aEff(dd),na=Math.max(0,ea.m+(res.win?T[1]:-PVP_LOSE)),nd=Math.max(0,ed.m+(res.win?(shield?0:-T[2]):DEF_WIN));
   if(re){acc.inv.sec_pvp--;ad.pvpRe=(ad.pvpRe||0)+1;if(!(ad.pvpTo||[]).includes(uid))ad.pvpTo=(ad.pvpTo||[]).concat([uid]);}else{ad.pvp=(ad.pvp||0)+1;ad.pvpTo=(ad.pvpTo||[]).concat([uid]);}await save();
   if(res.win)acc.pvpWins=(acc.pvpWins||0)+1;
-  await myRef.update({week:wk,medals:na,w:ea.w+(res.win?1:0),l:ea.l+(res.win?0:1),dw:ea.dw,dl:ea.dl});
-  await dRef.update({week:wk,medals:nd,w:ed.w,l:ed.l,dw:ed.dw+(res.win?0:1),dl:ed.dl+(res.win?1:0),dcap:{d:today,n:dc+(res.win&&!shield?1:0)}});
-  const b={t:Date.now(),week:wk,kind:'chain',auid:acc.uid,duid:uid,a:{nick:acc.nick||acc.id,pet:A,line:AL},d:{nick:dd.nick,pet:D,line:DL},win:res.win,da:na-ea.m,dd:nd-ed.m,shield:shield?1:0,ma:na,md:nd,hpA:res.hpA[0],hpD:res.hpD[0],hpAL:res.hpA,hpDL:res.hpD,segS:JSON.stringify(res.seg)};
+  await myRef.update(aMk({week:wk,medals:na,w:ea.w+(res.win?1:0),l:ea.l+(res.win?0:1),dw:ea.dw,dl:ea.dl}));
+  await dRef.update(aMk({week:wk,medals:nd,w:ed.w,l:ed.l,dw:ed.dw+(res.win?0:1),dl:ed.dl+(res.win?1:0),dcap:{d:today,n:dc+(res.win&&!shield?1:0)}}));
+  const b={t:Date.now(),week:wk,kind:bo?'bo3':'chain',auid:acc.uid,duid:uid,a:{nick:acc.nick||acc.id,pet:A,line:AL},d:{nick:dd.nick,pet:D,line:DL},win:res.win,da:na-ea.m,dd:nd-ed.m,shield:shield?1:0,ma:na,md:nd,hpA:res.hpA[0],hpD:res.hpD[0],hpAL:res.hpA,hpDL:res.hpD,segS:JSON.stringify(res.seg)};
   try{await db.collection('battles').add(b);}catch(e){}
   render();pvAnim(b,'atk');
  }catch(e){toast('대전에 실패했어요: '+(e&&e.message||e));}finally{PV.busy=false;}}
@@ -2337,19 +2366,19 @@ function vArena(){if(!PV.loaded)setTimeout(loadArena,0);if(SO.users==null)setTim
  const MP='<img class="px mp" src="i/ui2/muhon_pae.png" alt="무혼패">';
  let h='<div class="duel"><div class="dban"><b class="serif">무혼 대전장</b></div><div class="dtop"><span class="dmp">'+MP+'<b>'+e.m+'</b><small>이번 주 무혼패</small></span><span class="dleft"><img src="i/ui2/icon_duel.png" alt=""> 남은 도전 <b>'+left+'/'+PVP_DAILY+'</b></span><span class="dhs"><img src="i/ui2/icon_heart_on.png" alt=""> 오늘 남은 하트 <b>'+(5-heartsToday().length)+'/5</b></span><span class="muted">매주 일요일 오전 6시 무혼패 초기화 (기본 100)</span></div>';
  if(nw)h+='<div class="pvrule wk"><span><b>이번 주 금지 속성</b> '+(ban?elTag(ban)+'<small>주속성이 '+ELK[ban]+'인 환수는 공격·수비 모두 못 나가요</small>':'<small>이번 주는 없어요</small>')+'</span><span><b>단계 칸</b> '+PV_SLOT.map(n=>'<i>'+n+'↓</i>').join('')+'<small>세 마리 단계를 큰 순서로 세워 12·9·6단계 이하</small></span></div>';
- const LN=pvLine();
- h+='<div class="dgrid"><div class="dleftcol"><div class="dcaph">개인전 출전 순서 <small>· 이 순서로 공격·방어에 나가요</small></div><div class="dcard pvline">';
- if(LN.length){h+=[0,1,2].map(k=>{const q=LN[k];if(!q)return '<div class="pvl empty"><span class="pvn">'+(k+1)+'</span><small>비어 있음</small></div>';const sn=petSnap(q);return '<div class="pvl'+(k===0&&!nw?' rep':'')+(q.sick!=null?' sick':'')+'"><span class="pvn">'+(k+1)+'</span><img class="px" src="'+img(sn)+'" alt=""><div><b>'+esc(NAMES[sn.no])+'</b><small>'+elTag(sn.el)+' '+stN(sn)+' · 전투력 '+fmt(sn.cp)+(q.sick!=null?' · 아픔':'')+'</small><small class="pvtag">'+(nw?'숨김 · 전투에서 공개':k===0?'대표 · 상대에게 보여요':'숨김 · 전투에서 공개')+'</small></div></div>';}).join('')+
+ const bo=pvBo(),LN=bo&&!lerr?pvSeat(pvLine()):pvLine();
+ h+='<div class="dgrid"><div class="dleftcol"><div class="dcaph">'+(bo?'개인전 출전 환수 <small>· 공격·방어 모두 이 셋이 나가요</small>':'개인전 출전 순서 <small>· 이 순서로 공격·방어에 나가요</small>')+'</div><div class="dcard pvline">';
+ if(LN.length){h+=[0,1,2].map(k=>{const q=LN[k];if(!q)return '<div class="pvl empty"><span class="pvn">'+(k+1)+'</span><small>비어 있음</small></div>';const sn=petSnap(q);return '<div class="pvl'+(k===0&&!nw?' rep':'')+(q.sick!=null?' sick':'')+'"><span class="pvn">'+(bo&&!lerr?PV_SEAT[k]:k+1)+'</span><img class="px" src="'+img(sn)+'" alt=""><div><b>'+esc(NAMES[sn.no])+'</b><small>'+elTag(sn.el)+' '+stN(sn)+' · 전투력 '+fmt(sn.cp)+(q.sick!=null?' · 아픔':'')+'</small><small class="pvtag">'+(nw?'숨김 · 전투에서 공개':k===0?'대표 · 상대에게 보여요':'숨김 · 전투에서 공개')+'</small></div></div>';}).join('')+
   '<div class="pvsum">팀 전투력 <b>'+fmt(pvTcp(LN))+'</b>'+tPlate(acc.title,1)+'<small class="dc-rec">공격 '+e.w+'승 '+e.l+'패 · 방어 '+e.dw+'승 '+e.dl+'패</small></div>';}
- else h+=[0,1,2].map(k=>'<div class="pvl empty"><span class="pvn">'+(k+1)+'</span><small>비어 있음</small></div>').join('')+'<div class="pvsum"><small>[순서 정하기]에서 출전할 환수를 골라 주세요.</small></div>';
- h+='</div>'+(lerr?'<p class="pvwarn">이번 주 규칙에 안 맞아요. '+esc(lerr)+'<br>다시 고르기 전까지 공격할 수 없고, 다른 유저 목록에도 내 수비 팀이 나오지 않아요.</p>':'')+'<button class="btn soft dgo" data-repmodal="1"><img src="i/ui2/icon_go_village.png" alt=""> 순서 정하기</button>';
+ else h+=[0,1,2].map(k=>'<div class="pvl empty"><span class="pvn">'+(k+1)+'</span><small>비어 있음</small></div>').join('')+'<div class="pvsum"><small>'+pvBtnN()+'에서 출전할 환수를 골라 주세요.</small></div>';
+ h+='</div>'+(lerr?'<p class="pvwarn">이번 주 규칙에 안 맞아요. '+esc(lerr)+'<br>다시 고르기 전까지 공격할 수 없고, 다른 유저 목록에도 내 수비 팀이 나오지 않아요.</p>':'')+'<button class="btn soft dgo" data-repmodal="1"><img src="i/ui2/icon_go_village.png" alt=""> '+(bo?'출전 환수 정하기':'순서 정하기')+'</button>';
  if(nw){const sp=showPet();h+='<div class="pvshow"><span class="muted">목록에 보이는 환수</span>'+(sp?'<img class="px" src="'+img(sp)+'" alt=""><b>'+esc(NAMES[sp.no])+'</b>'+(acc.showRep==null?'<small class="muted">(대표 미지정 → 1번)</small>':''):'<small class="muted">없음</small>')+'<button class="btn soft sm" data-vshow="1">바꾸기</button></div>';}
- h+='<p class="muted dnote pgdesc" style="margin:6px 2px 0">연전 방식: 1번끼리 먼저 싸우고, 이긴 환수는 <b>남은 체력 그대로</b> 상대 다음 환수와 싸워요. 한쪽 환수가 모두 쓰러지면 끝나요.</p>';
+ h+=bo?'<p class="muted dnote pgdesc" style="margin:6px 2px 0">3판 2선: <b>6 → 9 → 12단계 칸</b> 순서로 1:1로 싸워요. 매 판 체력이 가득 찬 채로 시작하고, 선공은 판마다 번갈아 가져요. 먼저 2승하면 이겨요.</p>':'<p class="muted dnote pgdesc" style="margin:6px 2px 0">연전 방식: 1번끼리 먼저 싸우고, 이긴 환수는 <b>남은 체력 그대로</b> 상대 다음 환수와 싸워요. 한쪽 환수가 모두 쓰러지면 끝나요.</p>';
  h+='</div><div class="drightcol"><div class="dtabs">'+[['rec','추천 상대','icon_recommend'],['all','전체 유저','icon_users'],['rank','순위','icon_rank'],['log','대전 기록','icon_history']].map(([k,n,ic])=>'<button class="'+(tab===k?'on':'')+'" data-dtab="'+k+'"><img src="i/ui2/'+ic+'.png" alt="">'+n+'</button>').join('')+'<button class="btn soft sm" data-pvprefresh="1" style="margin-left:auto">새로고침</button></div>';
  const users={};(SO.users||[]).forEach(u=>{users[u.uid]=u;});
  const atkEl=r?ELOF[r.no]:null;
  const myCp=pvTcp(pvLine()),OKL=(PV.list||[]).filter(a=>a.uid===acc.uid||pvDocOk(a)),allow=pvpAllowed(myCp,OKL);
- const fightBtn=a=>{if(!r||!a.pet)return '';if(!pvDocOk(a))return '<button class="btn soft sm dbtn" disabled title="이번 주 규칙에 맞게 출전 순서를 다시 짜야 해요">수비 정비 중</button>';if(lerr)return '<button class="btn soft sm dbtn" disabled title="내 출전 순서를 먼저 고쳐 주세요">순서 고치기 필요</button>';if(!allow.has(a.uid))return '<button class="btn soft sm dbtn" disabled title="내 전투력의 '+pvpCfg().range+'% 미만인 상대예요">너무 약한 상대</button>';const gm=pvpTier(pvpRatio(myCp,a.tcp||a.pet.cp||0))[1];if((ad.pvpTo||[]).includes(a.uid))return (acc.inv.sec_pvp||0)>0?'<button class="btn sm dbtn" data-refight="'+esc(a.uid)+'" '+(PV.busy?'disabled':'')+'><img src="'+ITEMS.sec_pvp.img+'" alt=""> 재도전</button>':'<button class="btn soft sm dbtn" disabled>오늘 도전함</button>';
+ const fightBtn=a=>{if(!r||!a.pet)return '';if(!pvDocOk(a))return '<button class="btn soft sm dbtn" disabled title="이번 주 규칙에 맞게 출전 순서를 다시 짜야 해요">수비 정비 중</button>';if(lerr)return '<button class="btn soft sm dbtn" disabled title="내 출전 환수를 먼저 고쳐 주세요">'+(bo?'출전 고치기 필요':'순서 고치기 필요')+'</button>';if(!allow.has(a.uid))return '<button class="btn soft sm dbtn" disabled title="내 전투력의 '+pvpCfg().range+'% 미만인 상대예요">너무 약한 상대</button>';const gm=pvpTier(pvpRatio(myCp,a.tcp||a.pet.cp||0))[1];if((ad.pvpTo||[]).includes(a.uid))return (acc.inv.sec_pvp||0)>0?'<button class="btn sm dbtn" data-refight="'+esc(a.uid)+'" '+(PV.busy?'disabled':'')+'><img src="'+ITEMS.sec_pvp.img+'" alt=""> 재도전</button>':'<button class="btn soft sm dbtn" disabled>오늘 도전함</button>';
   if(used)return (acc.inv.sec_pvp||0)>0?'<button class="btn sm dbtn" data-refight="'+esc(a.uid)+'" '+(PV.busy?'disabled':'')+'><img src="'+ITEMS.sec_pvp.img+'" alt=""> 추가 도전</button>':'';return '<button class="btn sm dbtn" data-fight="'+esc(a.uid)+'" '+(PV.busy?'disabled':'')+'><img src="i/ui2/icon_duel.png" alt=""> 도전 <small class="dgain">+'+gm+'</small></button>';};
  const rowH=(uid,a,extra,rk,sh)=>{const u=users[uid]||{},pet0=a&&a.pet,s0=a&&a.show,same=!s0||!pet0||(s0.no===pet0.no&&s0.st===pet0.st&&s0.lv===pet0.lv),own=nw&&!same,shw=(sh||nw)&&s0,pet=own?null:pet0,me2=uid===acc.uid,adv=pet&&atkEl?(isAdv(atkEl,pet.el)?'<span class="advg">상성 유리</span>':isAdv(pet.el,atkEl)?'<span class="advb">상성 불리</span>':''):'';
   const pim=shw?'<img class="px" src="'+img(shw)+'" alt="">':pet?'<img class="px" src="'+img(pet)+'" alt="">':'<img src="i/ui2/icon_users.png" alt="" style="opacity:.6">';
@@ -2392,19 +2421,20 @@ function battleAnim(b,role){const L=document.getElementById('layer'),log=JSON.pa
  const hp=(ha,hd)=>{[['hA',ha,b.hpA],['hD',hd,b.hpD]].forEach(([id,v,m])=>{const e=$(id);if(!e)return;const w=Math.max(0,v/m*100);e.style.width=w+'%';e.style.background=w>50?'#4caf50':w>20?'#f0b429':'#e5484d';$(id+'n').textContent=fmt(Math.ceil(v))+' / '+fmt(m);});};
  const num=(target,txt,cls)=>{const t=$(target),f=$('abfx');if(!t||!f)return;const box=$('abf').getBoundingClientRect(),r=t.getBoundingClientRect();const n=document.createElement('div');n.className='abdmg '+(cls||'');n.textContent=txt;n.style.left=(r.left-box.left+r.width/2)+'px';n.style.top=(r.top-box.top+6)+'px';f.appendChild(n);setTimeout(()=>n.remove(),1000);};
  hp(b.hpA0!=null?b.hpA0:b.hpA,b.hpD0!=null?b.hpD0:b.hpD);
- msg(b.chain&&b.chain.i>0?'<b>'+esc(b.chain.who)+'</b>의 '+esc(pnm(b.chain.who===b.a.nick?A:D))+' 등장! 남은 체력 그대로 이어서 싸운다!':tw?'<b>'+esc(b.lbl)+'</b> · '+esc(pnm(A))+'이(가) <b>'+esc(pnm(D))+'</b>에게 맞선다!':boss?'<b>'+esc(b.a.nick)+'</b>의 '+esc(pnm(A))+'이(가) 월드보스 <b>'+esc(pnm(D))+'</b>에게 맞선다!':'<b>'+esc(b.a.nick)+'</b>의 '+esc(pnm(A))+'이(가) <b>'+esc(b.d.nick)+'</b>의 '+esc(pnm(D))+'에게 도전했다!');
+ const BO=b.chain&&b.chain.bo;
+ msg(BO?'<b>'+(BO.i+1)+'판 · '+PV_SEAT[BO.i]+'단계전</b> '+esc(b.a.nick)+'의 '+esc(pnm(A))+' 대 '+esc(b.d.nick)+'의 '+esc(pnm(D))+(BO.i===2?' — 마지막 승부!':'!'):b.chain&&b.chain.i>0?'<b>'+esc(b.chain.who)+'</b>의 '+esc(pnm(b.chain.who===b.a.nick?A:D))+' 등장! 남은 체력 그대로 이어서 싸운다!':tw?'<b>'+esc(b.lbl)+'</b> · '+esc(pnm(A))+'이(가) <b>'+esc(pnm(D))+'</b>에게 맞선다!':boss?'<b>'+esc(b.a.nick)+'</b>의 '+esc(pnm(A))+'이(가) 월드보스 <b>'+esc(pnm(D))+'</b>에게 맞선다!':'<b>'+esc(b.a.nick)+'</b>의 '+esc(pnm(A))+'이(가) <b>'+esc(b.d.nick)+'</b>의 '+esc(pnm(D))+'에게 도전했다!');
  function finish(quick){if(done||!ok())return;done=true;const last=log[log.length-1]||[0,0,0,0,0,b.hpA,b.hpD];hp(last[5],last[6]);
   if(last[6]<=0||(b.chain&&b.chain.ko==='d'))$('pD').classList.add('faint');if(last[5]<=0||(b.chain&&b.chain.ko==='a'))$('pA').classList.add('faint');
-  if(b.chain&&!b.chain.last){const fl=b.chain.ko==='d'?D:A,who=b.chain.ko==='d'?b.d.nick:b.a.nick;msg((last[5]>0&&last[6]>0?'시간 초과! ':'')+'<b>'+esc(who)+'</b>의 '+esc(pnm(fl))+'이(가) 쓰러졌다!');const bt0=$('abBtns');if(bt0)bt0.style.visibility='hidden';setTimeout(()=>{if(alive)b.chain.next();},quick?120:1200);return;}
+  if(b.chain&&!b.chain.last){const fl=b.chain.ko==='d'?D:A,who=b.chain.ko==='d'?b.d.nick:b.a.nick;msg((last[5]>0&&last[6]>0?'시간 초과! ':'')+'<b>'+esc(who)+'</b>의 '+esc(pnm(fl))+'이(가) '+(BO&&last[5]>0&&last[6]>0?'졌다! (남은 체력 비율)':'쓰러졌다!')+(BO?' <b style="color:#ffd36e">'+BO.n1[0]+' : '+BO.n1[1]+'</b>':''));const bt0=$('abBtns');if(bt0)bt0.style.visibility='hidden';setTimeout(()=>{if(alive)b.chain.next();},quick?120:1200);return;}
   if(boss)msg(last[6]<=0?'<b style="color:#c8281e">'+esc(pnm(D))+'</b>이(가) 쓰러졌다! 토벌 성공!':last[5]<=0?esc(pnm(A))+'이(가) 쓰러졌다…':'공격 시간이 끝났다! '+esc(pnm(A))+'이(가) 물러난다.');
   else if(tw)msg(b.win?'<b style="color:#ffd36e">'+esc(pnm(D))+'</b>을(를) 쓰러뜨렸다!':esc(pnm(A))+'이(가) 쓰러졌다…');
-  else msg((last[5]>0&&last[6]>0?'시간 초과! 남은 체력 비율이 높은 쪽이 이겼어요. ':'')+'<b>'+esc(b.win?b.a.nick:b.d.nick)+'</b>의 승리!');
+  else msg((last[5]>0&&last[6]>0?'시간 초과! 남은 체력 비율이 높은 쪽이 이겼어요. ':'')+'<b>'+esc(b.win?b.a.nick:b.d.nick)+'</b>의 승리!'+(BO?' <b style="color:#ffd36e">'+BO.n1[0]+' : '+BO.n1[1]+'</b>':''));
   const bt=$('abBtns');if(bt)bt.innerHTML='';
   setTimeout(()=>{if(!ok())return;const res=document.createElement('div');res.className='abres';
    if(tw){SFX.play(b.win?'fanfare':'sad');res.innerHTML='<span class="serif" style="font-size:36px;font-weight:700;color:'+(b.win?'#ffd36e':'#c9d8d5')+'">'+(b.win?esc(b.wtxt):'쓰러졌어요…')+'</span>'+(b.win&&b.reward?'<div style="color:#e8fff8;font-size:16px">'+esc(b.rlbl||'보상')+': <b style="color:#ffd36e">'+esc(b.reward)+'</b></div>':'')+(b.win?'':'<div style="color:#e8fff8;font-size:15px">'+esc(pnm(A))+'은(는) 이번 등반에서 쉬어야 해요.</div>')+'<small style="color:#c9d8d5">'+(b.endTxt||(b.ended?'출전할 환수가 없어 도전이 끝났어요.':b.win?'다음 화면에서 보상을 하나 골라요.':'남은 환수 '+b.left+'마리로 계속 도전할 수 있어요.'))+'</small><button class="btn" id="abOk" style="background:#f0c75e;margin-top:8px">확인</button>';}
    else if(boss){SFX.play(b.killed?'fanfare':'ok');res.innerHTML='<span class="serif" style="font-size:34px;font-weight:700;color:#ffd36e">'+(b.killed?'토벌 성공!':'공격 완료')+'</span><div style="color:#e8fff8;font-size:18px">이번 공격 데미지 <b style="color:#ffd36e;font-size:30px">'+fmt(b.dealt)+'</b></div><small style="color:#c9d8d5">내 누적 데미지 '+fmt(b.myTotal)+' · 남은 보스 체력 '+fmt(Math.max(0,last[6]))+'</small><button class="btn" id="abOk" style="background:#f0c75e;margin-top:8px">확인</button>';}
    else{const meWin=role==='atk'?b.win:!b.win,delta=role==='atk'?b.da:b.dd,total=role==='atk'?b.ma:b.md;SFX.play(meWin?'fanfare':'sad');
-    res.innerHTML='<span class="serif" style="font-size:40px;font-weight:700;color:'+(meWin?'#ffd36e':'#c9d8d5')+'">'+(meWin?'승리!':'패배…')+'</span><div style="display:flex;align-items:center;gap:10px;justify-content:center"><img class="px" src="i/ui2/muhon_pae.png" alt="" width="56" height="56"><b style="font-size:28px;color:'+(delta>=0?'#ffd36e':'#ff8a7a')+'">'+(delta>=0?'+':'')+delta+'</b><span style="color:#e8fff8">→ 무혼패 '+total+'</span></div><small style="color:#c9d8d5">'+(role==='atk'?'공격':'방어')+' 기록 · '+new Date(b.t).toLocaleString('ko-KR')+'</small><button class="btn" id="abOk" style="background:#f0c75e;margin-top:8px">확인</button>';}
+    res.innerHTML='<span class="serif" style="font-size:40px;font-weight:700;color:'+(meWin?'#ffd36e':'#c9d8d5')+'">'+(meWin?'승리!':'패배…')+'</span>'+(BO?'<b style="font-size:22px;color:#e8fff8">'+(role==='def'?BO.n1[1]+' : '+BO.n1[0]:BO.n1[0]+' : '+BO.n1[1])+'</b>':'')+'<div style="display:flex;align-items:center;gap:10px;justify-content:center"><img class="px" src="i/ui2/muhon_pae.png" alt="" width="56" height="56"><b style="font-size:28px;color:'+(delta>=0?'#ffd36e':'#ff8a7a')+'">'+(delta>=0?'+':'')+delta+'</b><span style="color:#e8fff8">→ 무혼패 '+total+'</span></div><small style="color:#c9d8d5">'+(role==='atk'?'공격':'방어')+' 기록 · '+new Date(b.t).toLocaleString('ko-KR')+'</small><button class="btn" id="abOk" style="background:#f0c75e;margin-top:8px">확인</button>';}
    document.querySelector('.abox').appendChild(res);$('abOk').onclick=()=>{alive=false;closeLayer();if(tw)render();else if(boss)loadBoss();else if(role==='atk')loadArena();};},quick?150:700);}
  function step(){if(done||!ok())return;if(i>=log.length)return finish();const [w,dmg,crit,miss,adv,ha,hd,bk]=log[i++],P=w?D:A,T=w?'pA':'pD',me=w?'pD':'pA',sk=skillOf(P),pc=(PAL[sk.pal]||PAL.fire)[2];
   msg((tw&&w?'':esc(w?b.d.nick:b.a.nick)+'의 ')+esc(pnm(P))+'의 <b style="color:'+pc+'">'+esc(sk.n)+'</b>!');
@@ -3532,7 +3562,7 @@ const AD={
 
  async loadArenaT(){const t=AS.tgt;if(!t)return;try{const s=await db.doc('arena/'+t.uid).get();if(AS.tgt&&AS.tgt.uid===t.uid){AS.tgtArena=s.exists?s.data():null;render();}}catch(e){AS.tgtArena=null;render();}},
  async medalSave(nv,what){const a=AS.tgtArena;if(!a)return toast('대전에 참여하지 않은 유저예요.');const e=aEff(a),m=document.getElementById('xMemo').value;nv=Math.max(0,Math.round(nv));
-  await db.doc('arena/'+AS.tgt.uid).update({week:arenaWk(now()),medals:nv,w:e.w,l:e.l,dw:e.dw,dl:e.dl});log(AS.tgt.id+': 무혼패 '+what+' '+e.m+'→'+nv+(m?' ('+m+')':''));toast('무혼패를 '+nv+'(으)로 바꿨어요.');await AD.loadArenaT();},
+  await db.doc('arena/'+AS.tgt.uid).update(aMk({week:arenaWk(now()),medals:nv,w:e.w,l:e.l,dw:e.dw,dl:e.dl}));log(AS.tgt.id+': 무혼패 '+what+' '+e.m+'→'+nv+(m?' ('+m+')':''));toast('무혼패를 '+nv+'(으)로 바꿨어요.');await AD.loadArenaT();},
  medalAdd(){const n=Math.abs(+document.getElementById('xMedal').value||0);return AD.medalSave(aEff(AS.tgtArena).m+n,'+'+n);},
  medalSub(){const n=Math.abs(+document.getElementById('xMedal').value||0);return AD.medalSave(aEff(AS.tgtArena).m-n,'-'+n);},
  medalSet(){return AD.medalSave(+document.getElementById('xMedal').value||0,'설정');},
@@ -5430,7 +5460,7 @@ function spHas(r){return !!(r&&(r.coins||r.evc||r.eggs||r.yyEggs||Object.keys(r.
 // 지난 시즌 키
 function spPrev(k){return k==='a'?arenaWk(now()-7*24*H):k==='m'?sunKey(now()-7*24*H):k==='s'||k==='g'?wkPrev(weekKey(now())):twPrevSeason();}
 function spCur(k){return k==='a'?arenaWk(now()):k==='m'?sunKey(now()):k==='s'||k==='g'?weekKey(now()):twSeason();}
-function spLabel(k,key){if(k==='t'||k==='th')return key.replace('-','년 ')+'월';const d=key.split('-');return (+d[1])+'월 '+(+d[2])+'일 주';}
+function spLabel(k,key){if(k==='t'||k==='th')return key.replace('-','년 ')+'월';const d=key.split('-');return (+d[1])+'월 '+parseInt(d[2],10)+'일 주';}
 // 순위 계산: [{uid,nick,val,part}]
 async function spRank(k,key){
  if(k==='g'){const q=await db.collection('gmweek/V'+key+'/s').get();return q.docs.map(d=>d.data()).filter(r=>r.uid&&r.w>0).sort(gmRkCmp).map(r=>({uid:r.uid,nick:r.nick||'',val:r.w,part:true}));}
@@ -5689,7 +5719,7 @@ function tmWhy(p){if(tmNew()){if(!isGuest(p.no))return '게스트 환수만';if(
 // 출전 후보: 새 규칙은 게스트 전용 공간도 포함
 function tmAll(){return tmNew()?pvAll().concat(...GS_L.map(gspOf)).filter((p,i,a)=>p&&a.indexOf(p)===i):pvAll();}
 // 게스트대전 스냅: 장비 효과 빼고 (기본 능력치 + 상성)
-function tmSnap(p){return tmNew()?pvSnap(Object.assign({},p,{eq:{}})):pvSnap(p);}
+function tmSnap(p){if(!tmNew())return pvSnap(p);G12K=G12_TM;try{return pvSnap(Object.assign({},p,{eq:{}}));}finally{G12K=1;}}
 function tmTeam(){const T=acc.tmTeam&&typeof acc.tmTeam==='object'?acc.tmTeam:{b:[null,null,null],tac:1};if(!Array.isArray(T.b))T.b=[null,null,null];T.tac=[1,2,3].includes(T.tac)?T.tac:1;
  if(tmNew()&&T.b.some(b=>b!=null)){const all=tmAll();T.b=T.b.map(b=>{if(b==null)return null;const p=all.find(q=>q.born===b);return p&&!isGuest(p.no)?null:b;});}/* 일반 환수는 비우기 */
  acc.tmTeam=T;return T;}
