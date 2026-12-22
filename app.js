@@ -13973,7 +13973,9 @@ function smBotDodge(G,I){const B=G.B,p=G.p,TS=SM_TS;if(!B||B.hp<=0||B.st!=='figh
    그림은 sm/ 폴더에 들어오면 새로고침만으로 바로 써요. 없으면 도형·색 블록으로 그려요 (비율은 늘리거나 찌그러뜨리지 않아요). */
 const SMV={dexTab:0,dexOn:0,mw:null,G:null,raf:0,pause:0,win:'',keys:{},hold:0,actQ:0,last:0,hudT:0,runT:0,saveT:0,done:0,cv:null,ctx:null,sc:1,dpr:1,imgV:0,ban:'',banT:0,shopTab:'sell',sim:null,simOut:'',bgm:null,bgmK:'',cam:{x:0,y:0},mapC:null};
 const SMI={};
-function smI(f){let o=SMI[f];if(!o){o=SMI[f]={im:new Image(),ok:0};o.im.onload=()=>{o.ok=1;SMV.imgV++;};o.im.onerror=()=>{o.ok=-1;};o.im.src='sm/'+f+'?'+IMG_V;}return o.ok===1?o.im:null;}
+// 그림을 다 받으면 입장 화면(도감 등)을 다시 그려 글자 대신 그림이 나오게 · 실패하면 3초 뒤 2번까지 다시 받아요
+function smI(f){let o=SMI[f];if(!o){o=SMI[f]={im:new Image(),ok:0,tr:0};o.im.onload=()=>{o.ok=1;SMV.imgV++;smImgRe();};o.im.onerror=()=>{if(o.tr<2){o.tr++;setTimeout(()=>{o.im.src='sm/'+f+'?'+IMG_V+'&r='+o.tr;},3000);}else o.ok=-1;};o.im.src='sm/'+f+'?'+IMG_V;}return o.ok===1?o.im:null;}
+function smImgRe(){if(SMV.G&&!SMV.done)return;clearTimeout(SMV.imgRT);SMV.imgRT=setTimeout(()=>{try{if(view==='sm'&&(!SMV.G||SMV.done))render();}catch(e){}},250);}
 // 시트의 한 칸을 상자(w×h) 안에 비율 그대로 그려요 · cx 가운데, by 아래쪽 기준
 function smCell(c,im,cols,rows,col,row,cx,by,w,h,flip){const cw=im.width/cols,ch=im.height/rows,s=Math.min(w/cw,h/ch),dw=cw*s,dh=ch*s;
  if(flip){c.save();c.translate(cx,0);c.scale(-1,1);c.drawImage(im,col*cw,row*ch,cw,ch,-dw/2,by-dh,dw,dh);c.restore();}else c.drawImage(im,col*cw,row*ch,cw,ch,cx-dw/2,by-dh,dw,dh);}
