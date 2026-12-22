@@ -2204,9 +2204,10 @@ let arenaKey=null;
 function sunKey(t){const d=new Date(dayKey(t)+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-d.getUTCDay());return d.toISOString().slice(0,10);}
 // 대전 주 키: 일요일 기준 + 운영자가 주 중간에 초기화하면 r1, r2… 붙음
 /* 1.0.025: 3판 2선으로 바뀌면서 12-20 주의 무혼패·승패를 100부터 다시 (주 키 뒤에 b) · 이 주에만 적용 */
-const PV_RS='2026-12-20';
-function arenaWk(t){const s=sunKey(t),b=s===PV_RS?s+'b':s,R=cfg&&cfg.pvpRst;return R&&R.wk===s&&R.n?b+'r'+R.n:b;}
-/* mk: 새 버전이 같이 적어 두는 사본 — 새로고침 안 한 옛 버전이 week·medals를 덮어써도 점수가 안 날아가요 */
+const PV_RS='2026-12-20';/* 1.0.026: 도전이 막혔던 동안 내 점수만 바뀐 기록이 있어서 키를 b → c로 (한 번 더 100부터) */
+function arenaWk(t){const s=sunKey(t),b=s===PV_RS?s+'c':s,R=cfg&&cfg.pvpRst;return R&&R.wk===s&&R.n?b+'r'+R.n:b;}
+/* 내 문서에만 써요! 상대 문서는 보안 규칙이 medals·week·w·l·dw·dl·dcap만 허용해서 새 칸을 쓰면 도전이 통째로 막혀요
+   mk: 새 버전이 같이 적어 두는 사본 — 새로고침 안 한 옛 버전이 week·medals를 덮어써도 점수가 안 날아가요 */
 const aMk=o=>Object.assign(o,{mk:{week:o.week,medals:o.medals,w:o.w,l:o.l,dw:o.dw,dl:o.dl}});
 function aEff(a){const wk=arenaWk(now());if(a&&a.week!==wk&&a.mk&&a.mk.week===wk)a=a.mk;return a&&a.week===wk?{m:a.medals,w:a.w||0,l:a.l||0,dw:a.dw||0,dl:a.dl||0}:{m:100,w:0,l:0,dw:0,dl:0};}
 function atkPetGet(){const i=atkIdx();if(i==='rep'){const r=repPet();return r?r.p:null;}return i>=0?acc.slots[i]:null;}
@@ -2339,7 +2340,9 @@ async function loadArena(){if(!acc)return;PV.loaded=true;try{const wk=arenaWk(no
  catch(e){PV.list=PV.list||[];PV.logs=PV.logs||[];toast('대전 정보를 불러오지 못했어요.');}
  if(view==='pvp'&&!document.getElementById('layer').innerHTML)render();}
 async function setRep_old(i){const q=acc.slots[i];if(!q)return;if(!q.born)q.born=Date.now()+i;acc.arenaRep=q.born;SFX.play('equip');toast(NAMES[q.no]+'을(를) 대표 환수로 정했어요.');await commit();await syncArena(true);loadArena();}
-async function fight(uid,re){if(PV.busy)return;const ad=accDaily();
+/* 1.0.025에서 도전이 막혀 횟수만 줄었던 것 보상: 오늘 개인전 도전 횟수를 한 번 다시 채워요 (계정당 1번 · 12-20 주에만) */
+function pvFix26(){if(!acc||MODE!=='player'||acc.pvFix26||sunKey(now())!==PV_RS)return;const ad=accDaily();ad.pvp=0;ad.pvpTo=[];acc.pvFix26=1;}
+async function fight(uid,re){if(PV.busy)return;pvFix26();const ad=accDaily();
  if(re){if(!(acc.inv.sec_pvp>0))return toast('대전재도전비서가 없어요. 상점에서 살 수 있어요.');}
  else{if((ad.pvp||0)>=PVP_DAILY)return toast('오늘 공격 횟수를 다 썼어요. 내일 오전 6시에 다시 할 수 있어요.');
  if((ad.pvpTo||[]).includes(uid))return toast('같은 상대는 하루에 한 번만 도전할 수 있어요. (대전재도전비서로 한 번 더 할 수 있어요)');}
@@ -2353,15 +2356,16 @@ async function fight(uid,re){if(PV.busy)return;const ad=accDaily();
   const res=(bo?simBo3:simChain)(AL,DL,Math.floor(rnd()*4294967296)),T=pvpTier(pvpRatio(aT,dT)),C=pvpCfg(),today=dayKey(now());
   const dc=dd.dcap&&dd.dcap.d===today?dd.dcap.n:0,shield=res.win&&dc>=C.cap;/* 오늘 방어로 메달 잃은 횟수가 상한이면 보호막 */
   const wk=arenaWk(now()),ea=aEff(mine),ed=aEff(dd),na=Math.max(0,ea.m+(res.win?T[1]:-PVP_LOSE)),nd=Math.max(0,ed.m+(res.win?(shield?0:-T[2]):DEF_WIN));
+  await dRef.update({week:wk,medals:nd,w:ed.w,l:ed.l,dw:ed.dw+(res.win?0:1),dl:ed.dl+(res.win?1:0),dcap:{d:today,n:dc+(res.win&&!shield?1:0)}});/* 상대 기록 먼저: 실패하면 내 횟수·점수는 그대로 */
   if(re){acc.inv.sec_pvp--;ad.pvpRe=(ad.pvpRe||0)+1;if(!(ad.pvpTo||[]).includes(uid))ad.pvpTo=(ad.pvpTo||[]).concat([uid]);}else{ad.pvp=(ad.pvp||0)+1;ad.pvpTo=(ad.pvpTo||[]).concat([uid]);}await save();
   if(res.win)acc.pvpWins=(acc.pvpWins||0)+1;
   await myRef.update(aMk({week:wk,medals:na,w:ea.w+(res.win?1:0),l:ea.l+(res.win?0:1),dw:ea.dw,dl:ea.dl}));
-  await dRef.update(aMk({week:wk,medals:nd,w:ed.w,l:ed.l,dw:ed.dw+(res.win?0:1),dl:ed.dl+(res.win?1:0),dcap:{d:today,n:dc+(res.win&&!shield?1:0)}}));
+  
   const b={t:Date.now(),week:wk,kind:bo?'bo3':'chain',auid:acc.uid,duid:uid,a:{nick:acc.nick||acc.id,pet:A,line:AL},d:{nick:dd.nick,pet:D,line:DL},win:res.win,da:na-ea.m,dd:nd-ed.m,shield:shield?1:0,ma:na,md:nd,hpA:res.hpA[0],hpD:res.hpD[0],hpAL:res.hpA,hpDL:res.hpD,segS:JSON.stringify(res.seg)};
   try{await db.collection('battles').add(b);}catch(e){}
   render();pvAnim(b,'atk');
  }catch(e){toast('대전에 실패했어요: '+(e&&e.message||e));}finally{PV.busy=false;}}
-function vArena(){if(!PV.loaded)setTimeout(loadArena,0);if(SO.users==null)setTimeout(loadUsers,0);titleCheck();
+function vArena(){pvFix26();if(!PV.loaded)setTimeout(loadArena,0);if(SO.users==null)setTimeout(loadUsers,0);titleCheck();
  const r=pvLine()[0]||null,me=(PV.list||[]).find(a=>a.uid===acc.uid),e=aEff(me),ad=accDaily(),used=(ad.pvp||0)>=PVP_DAILY,left=Math.max(0,PVP_DAILY-(ad.pvp||0)),tab=SO.tab||'rec',nw=pvNew(),ban=pvBan(),lerr=pvLineErr(pvLine());
  const MP='<img class="px mp" src="i/ui2/muhon_pae.png" alt="무혼패">';
  let h='<div class="duel"><div class="dban"><b class="serif">무혼 대전장</b></div><div class="dtop"><span class="dmp">'+MP+'<b>'+e.m+'</b><small>이번 주 무혼패</small></span><span class="dleft"><img src="i/ui2/icon_duel.png" alt=""> 남은 도전 <b>'+left+'/'+PVP_DAILY+'</b></span><span class="dhs"><img src="i/ui2/icon_heart_on.png" alt=""> 오늘 남은 하트 <b>'+(5-heartsToday().length)+'/5</b></span><span class="muted">매주 일요일 오전 6시 무혼패 초기화 (기본 100)</span></div>';
