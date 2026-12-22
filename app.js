@@ -707,7 +707,7 @@ function flOn(p,k,t){const f=p&&p.fl;t=t==null?now():t;return f&&f.k===k&&t<f.e&
 function enNow(p){return p&&p.restAt?restEn(p):(p?p.en:0);}
 function enUse(p,n){if(p.restAt){p.en=Math.max(0,restEn(p)-n);p.enAt=now();}else p.en-=n;}
 function restOut(p,regen){const d=Math.max(0,now()-(p.restAt||now()));if(regen)p.en=restEn(p);['ts','sleep','fix','fixS','sick','lastPat'].forEach(k=>{if(typeof p[k]==='number'&&p[k])p[k]+=d;});delete p.restAt;delete p.enAt;}
-function moveBlock(p){if(!p)return '';if(p.train)return '수련 중인 환수는 옮길 수 없어요.';if(p.errand)return '심부름 중인 환수는 옮길 수 없어요.';if(p.result||p.errandResult)return '먼저 결과를 확인해 주세요.';if(p.sick!=null)return '아픈 환수는 옮길 수 없어요. 먼저 치료해 주세요.';return '';}
+function moveBlock(p){if(!p)return '';if(exOn(p))return '탐험 중인 환수는 옮길 수 없어요.';if(p.train)return '수련 중인 환수는 옮길 수 없어요.';if(p.errand)return '심부름 중인 환수는 옮길 수 없어요.';if(p.result||p.errandResult)return '먼저 결과를 확인해 주세요.';if(p.sick!=null)return '아픈 환수는 옮길 수 없어요. 먼저 치료해 주세요.';return '';}
 const GSP_MAX=30,GSP={s1:{no:'01',n:'우주비행사 정거장',bg:'i/gsp_s1.webp',c:'#2a4a9a'},s2:{no:'02',n:'말랑 친구들의 방',bg:'i/gsp_s2.webp',c:'#d0608a'},s03:{no:'03',n:'팔괘운 구름정원',bg:'i/gsp_s03.webp',c:'#5a8ab0'},s04:{no:'04',n:'타로 별빛 살롱',bg:'i/gsp_s04.webp',c:'#4a2a6a'},s05:{no:'05',n:'북두칠성 별의 정원',bg:'i/gsp_s05.webp',c:'#26306a'},s06:{no:'06',n:'렐름 아케이드 오락실',bg:'i/gsp_s06.webp',c:'#4a2a7a'},sx:{no:'🎄',n:'선계 성탄 마을',bg:'i/gsp_sx.webp',c:'#1e5a3a',ev:1},zd:{no:'🛡',n:'십이지 수비대 본영',bg:'i/gsp_zd.webp',c:'#6a4a20'},s07:{no:'07',n:'스타즈렐름 특공대 ‘최종 결전’',bg:'i/gsp_s07.webp',c:'#2a2f5a'},s08:{no:'08',n:'고양이가 세상을 구한다 ‘햇살 고양이 골목’',bg:'i/gsp_s08.webp',c:'#c0703a'}};
 /* 십이지 수비대 본영: 띠별 초소 자리 (그림 기준 % · 환수 칸의 가운데) — 뒷줄 쥐·소·호랑이·토끼·용·뱀 / 앞줄 말·양·원숭이·닭·개·돼지 · 알·새싹은 가운데 계단 */
 const ZD_POST=[[17.6,44],[30.2,44],[42.7,44],[57.3,44],[70,44],[82.5,44],[11,79],[26.8,79],[42.2,79],[58,79],[73.4,79],[88.8,79]],ZD_MID=[50,57];
@@ -1052,7 +1052,7 @@ function gspFxLoop(ts){const c=GFX.el;if(!c||!c.isConnected){GFX.run=0;return;}r
 /* ================= 행동 ================= */
 const P=()=>acc.slots[sel];
 function take(id,n=1){if((acc.inv[id]||0)<n){toast(ITEMS[id].n+'이(가) 부족해요.');return false;}acc.inv[id]-=n;return true;}
-function guard(p,opt={}){if(!p)return false;if(p.errand&&!opt.errand){toast('심부름 중이에요. '+fmtDur(p.errand.end-now())+' 뒤에 돌아와요.');return false;}if(p.train&&!opt.train){toast('수련 중이에요.');return false;}if(p.sleep&&!opt.sleep){toast('자는 중이에요. 먼저 깨워 주세요.');return false;}return true;}
+function guard(p,opt={}){if(!p)return false;if(exOn(p)){toast('탐험 중이에요. [환수 탐험]에서 이어서 하거나 끝낸 뒤에 할 수 있어요.');return false;}if(p.errand&&!opt.errand){toast('심부름 중이에요. '+fmtDur(p.errand.end-now())+' 뒤에 돌아와요.');return false;}if(p.train&&!opt.train){toast('수련 중이에요.');return false;}if(p.sleep&&!opt.sleep){toast('자는 중이에요. 먼저 깨워 주세요.');return false;}return true;}
 const TCUT={tal_time:30,sec_t60:60,sec_t180:180,sec_t300:300,sec_t480:480};
 const A={
  food(k){const p=P();if(!guard(p))return;if(!ITEMS[k]||!take(k))return;const full=Math.round(p.hu)>=100,v=FOOD[+k.slice(5)].hu;
@@ -1122,8 +1122,8 @@ async function commit(){render();await save();syncArena();syncVillage();}
 function evoAnim(p,target){return (Math.random()<.5?evoAnimA:evoAnimB)(p,target);}
 function evoFinish(p,target,box,a,say){
  p.prev=JSON.parse(JSON.stringify(Object.assign({},p,{prev:null})));
- const oldName=NAMES[p.no],same=target===p.no,oldSt=p.st;p.no=target;p.st=same?p.st+1:FORMS[target].st;p.lv=1;p.exp=0;p.en=maxEn(p);p.g=newGauge();p.gT=newGauge();p.star=0;dexAdd(target);
- SFX.play('fanfare');say.style.cssText='';say.className='say';say.innerHTML='축하합니다!<br>'+(same?esc(oldName)+'이(가) <b>'+p.st+'단계</b>로 성장했다!':esc(oldName)+'은(는) <b>'+esc(NAMES[target])+'</b>(으)로 진화했다!')+'<br><small style="color:#2b5a5e">행동력이 가득 찼어요! 오행 게이지는 0부터 다시 채워요.</small><div style="margin-top:10px;text-align:right"><button class="btn" id="evoOk">확인</button></div>';
+ const oldName=NAMES[p.no],same=target===p.no,oldSt=p.st;p.no=target;p.st=same?p.st+1:FORMS[target].st;p.lv=1;p.exp=0;p.en=exOn(p)?p.en:maxEn(p);p.g=newGauge();p.gT=newGauge();p.star=0;dexAdd(target);
+ SFX.play('fanfare');say.style.cssText='';say.className='say';say.innerHTML='축하합니다!<br>'+(same?esc(oldName)+'이(가) <b>'+p.st+'단계</b>로 성장했다!':esc(oldName)+'은(는) <b>'+esc(NAMES[target])+'</b>(으)로 진화했다!')+'<br><small style="color:#2b5a5e">'+(exOn(p)?'':'행동력이 가득 찼어요! ')+'오행 게이지는 0부터 다시 채워요.</small><div style="margin-top:10px;text-align:right"><button class="btn" id="evoOk">확인</button></div>';
  document.getElementById('evoOk').onclick=closeLayer;commit();}
 function evoAnimA(p,target){
  const L=document.getElementById('layer');const oldS=img(p),newS=img(target);let cancelled=false;
@@ -1227,10 +1227,10 @@ function claimMail(id){const list=acc.mail||[];const want=id==='*'?list.slice().
 
 /* ================= 화면: 상단 · 성장 슬롯 · 탐험 ================= */
 // 메뉴 묶음: 성장(성장·수련·심부름) · 대전(개인전·게스트대전(12-20 전 단체전)·깐부대전) · 미니게임(도깨비 야행·근두운 질주·삼재여의주)
-const NAV_G={grow:{n:'성장',ic:'nav_grow',m:[['home','성장'],['train','수련','train'],['train','심부름','errand']]},pvp:{n:'대전',ic:'nav_pvp',m:[['pvp','개인전'],['team','단체전'],['kb','깐부대전']]},mg:{n:'미니게임',ic:'../mg/nav_mg',m:[['dgn','도깨비 야행'],['kr','근두운 질주'],['sj','삼재여의주'],['gm','귀문방어전'],['oc','원카드'],['rj','환수장단'],['jp','별구름 너머'],['sm','백두산 심마니'],['bogo','선계 보물고']]},xm:{n:'크리스마스',ic:'nav_event',m:[['xmas','설화 던전'],['xd','선물 배달'],['xs','양말 출석'],['xt','트리 꾸미기']]}};
+const NAV_G={grow:{n:'성장',ic:'nav_grow',m:[['home','성장'],['train','수련','train'],['train','심부름','errand'],['ex','환수 탐험']]},pvp:{n:'대전',ic:'nav_pvp',m:[['pvp','개인전'],['team','단체전'],['kb','깐부대전']]},mg:{n:'미니게임',ic:'../mg/nav_mg',m:[['dgn','도깨비 야행'],['kr','근두운 질주'],['sj','삼재여의주'],['gm','귀문방어전'],['oc','원카드'],['rj','환수장단'],['jp','별구름 너머'],['sm','백두산 심마니'],['bogo','선계 보물고']]},xm:{n:'크리스마스',ic:'nav_event',m:[['xmas','설화 던전'],['xd','선물 배달'],['xs','양말 출석'],['xt','트리 꾸미기']]}};
 const NAV=[['village','마을','nav_village'],['g_grow'],['gear','장비','nav_gear'],['bag','가방','nav_bag'],['shop','상점','nav_shop'],['dex','도감','nav_dex'],['g_pvp'],['boss','토벌','nav_boss'],['tower','구천탑','nav_tower'],['yg','원정대','nav_yg'],['g_mg'],['lotto','복권','nav_lotto']];
 const NAV_FB={nav_support:'nav_shop',nav_dgn:'nav_boss',nav_kr:'nav_tower','../kb/nav_kb':'nav_team','../mg/nav_mg':'nav_dgn'};
-function navOk(k){return !(k==='isle'&&!(typeof isleOpen==='function'&&isleOpen()))&&!(k==='dgn'&&!dgOpen())&&!(k==='kr'&&!krOpen())&&!(k==='lotto'&&!ltOpen())&&!(k==='sj'&&!sjOpen())&&!(k==='team'&&!tmOpen())&&!(k==='kb'&&!kbOpen())&&!(k==='gm'&&!gmOpen())&&!(k==='oc'&&!ocOpen())&&!(k==='rj'&&!rjOpen())&&!(k==='jp'&&!jpOpen())&&!(k==='sm'&&!smOpen())&&!(k==='bogo'&&!bqOpen())&&!(k==='xmas'&&!xmOn())&&!((k==='xd'||k==='xs'||k==='xt')&&!(typeof xdOn==='function'&&xdOn()))&&!(k==='yg'&&!ygOpen())&&!(k==='pr'&&typeof prOpen==='function'&&!prOpen());}
+function navOk(k){return !(k==='isle'&&!(typeof isleOpen==='function'&&isleOpen()))&&!(k==='ex'&&!exOpen())&&!(k==='dgn'&&!dgOpen())&&!(k==='kr'&&!krOpen())&&!(k==='lotto'&&!ltOpen())&&!(k==='sj'&&!sjOpen())&&!(k==='team'&&!tmOpen())&&!(k==='kb'&&!kbOpen())&&!(k==='gm'&&!gmOpen())&&!(k==='oc'&&!ocOpen())&&!(k==='rj'&&!rjOpen())&&!(k==='jp'&&!jpOpen())&&!(k==='sm'&&!smOpen())&&!(k==='bogo'&&!bqOpen())&&!(k==='xmas'&&!xmOn())&&!((k==='xd'||k==='xs'||k==='xt')&&!(typeof xdOn==='function'&&xdOn()))&&!(k==='yg'&&!ygOpen())&&!(k==='pr'&&typeof prOpen==='function'&&!prOpen());}
 /* v350: 대전 메뉴 '단체전' → 2026-12-20 주부터 '게스트대전' (이름은 tmName()이 정해요) */
 {const e=NAV_G.pvp.m.find(x=>x[0]==='team');if(e)Object.defineProperty(e,1,{get:()=>typeof tmName==='function'&&acc?tmName():'게스트대전',enumerable:true});}
 function navGrp(v){for(const g in NAV_G)if(NAV_G[g].m.some(x=>x[0]===v))return g;return null;}
@@ -1244,7 +1244,7 @@ function header(){
  ((evBanner().length||cfg.notice)?'<div class="banner">'+(evBanner().length?'<span class="tag">이벤트</span><span>'+evBanner().map(esc).join(' · ')+'</span>':'')+(cfg.notice?'<span>[공지] '+esc(cfg.notice)+'</span>':'')+'</div>':'')+
  (acc.offset?'<div class="banner" style="background:#7a4512">테스트 시간 +'+(acc.offset/H).toFixed(1)+'시간 앞당겨진 상태예요</div>':'')+'</header>';}
 function slotsBar(){return '<div class="slots" role="tablist" aria-label="성장 슬롯">'+acc.slots.map((_,i)=>{const p=acc.slots[i];if(!p)return '<button role="tab" class="slot'+(sel===i?' on':'')+'" data-sel="'+i+'"><img class="px" src="i/q2.png" alt="" style="padding:8px;object-fit:contain"><span><b>빈 슬롯</b><small>알을 부화하거나 마을에서 데려와요</small></span></button>';
-const st=p.errandResult?'🎁 심부름 완료!':p.result?'📜 수련 완료!':p.errand?'심부름 · '+fmtDur(p.errand.end-now()):p.train?'수련 · '+fmtDur(p.train.end-now()):p.sick!=null?'아파요!':p.sleep?'자는 중':stN(p)+' · Lv '+p.lv;
+const st=exOn(p)?'탐험 중 · '+acc.ex.r+'라운드':p.errandResult?'🎁 심부름 완료!':p.result?'📜 수련 완료!':p.errand?'심부름 · '+fmtDur(p.errand.end-now()):p.train?'수련 · '+fmtDur(p.train.end-now()):p.sick!=null?'아파요!':p.sleep?'자는 중':stN(p)+' · Lv '+p.lv;
  return '<button role="tab" class="slot'+(sel===i?' on':'')+'" data-sel="'+i+'"><img class="px" src="'+img(p)+'" alt=""><span><b>'+NAMES[p.no]+'</b><small>'+st+'</small>'+(typeof ogFlTag==='function'?ogFlTag(p):'')+'</span></button>';}).join('')+(acc.slots.length<MAX_SLOTS?'<button class="slot lockslot" data-slotadd="1"><img class="px" src="i/sec_slot.gif" alt=""><span><b>슬롯 추가</b><small>'+((acc.inv.sec_slot||0)>0?'성장슬롯추가비서 ('+acc.inv.sec_slot+')':slotPrice()+'환수코인')+'</small></span></button>':'')+'</div>'+doneBar();}
 function enTip(p,html){const away=!!(p.train||p.errand),r=EN_REGEN*(away?EN_AWAY:1)*(1+(gearSum(p).regen+flOn(p,'en'))/100),mx=maxEn(p),ax=away?' (수련·심부름 중 절반)':'';let tip;
  if(p.en>=mx)tip='행동력이 가득 찼어요 · 시간당 +'+r.toFixed(2).replace(/\.?0+$/,'')+ax;
@@ -1303,6 +1303,118 @@ function vHome(){
  '<div class="card"><h2 style="margin:0 0 6px">전투 능력치</h2>'+statBlock(p)+'</div>'+
  '<div class="card"><div style="display:flex;justify-content:space-between"><h2 style="margin:0 0 8px">장비</h2><button class="btn soft sm" data-view="gear">장비 관리</button></div><div class="eqrow">'+GT.map(t=>{const g=p.eq[t]?gearOf(p.eq[t]):null;return g?'<button class="gear g'+g.g+'" data-gpick="'+g.u+'"><img class="px" src="'+gearImg(g)+'" alt=""><b class="c'+g.g+'" style="font-size:11px">'+GN[g.g]+' +'+g.p+'</b><small class="muted">'+TN[t]+'</small></button>':'<button class="gear" data-view="gear"><div class="geq0 muted">비어 있음</div><small class="muted">'+TN[t]+'</small></button>';}).join('')+'</div></div></aside></div>';
 }
+/* ================= 환수 탐험 (2026-12-22) =================
+   환수 1마리로 끝없이 나아가는 자동 전투 · 하루 3번 · 환수마다 하루 1번 · 행동력 100
+   acc.ex = 진행 중인 탐험 {b:환수 born, i:슬롯, s:씨앗, r:이긴 라운드, hp:남은 체력 비율, c:출발 전투력, ...} · acc.exb = 최고 기록 · accDaily().exb = 오늘 다녀온 환수
+   저장: 출발·쉼터(5라운드)·기운·진화·끝날 때만. 라운드 결과는 씨앗+라운드 번호로 정해져서 새로고침해도 똑같아요. */
+const EX_DAY=3,EX_COST=100,EX_REST=5,EX_GATE=10,EX_WARM=[.05,.12,.22],EX_S0=.35,EX_GR=1.04,EX_HEAL=.5,EX_XP=.5,EX_DROP=.12;
+const EXV={tok:0,sp:1,log:[],busy:false};
+try{EXV.sp=localStorage.getItem('hs_ex_sp')==='3'?3:1;}catch(e){}
+function exOpen(){const c=cfg&&cfg.ex;return !(c&&c.open===0);}
+function exPet(){const X=acc&&acc.ex;if(!X)return null;const q=acc.slots[X.i];if(q&&q.born===X.b)return q;const i=acc.slots.findIndex(z=>z&&z.born===X.b);if(i<0)return null;X.i=i;return acc.slots[i];}
+function exOn(p){return !!(p&&acc&&acc.ex&&acc.ex.b===p.born);}
+/* 탐험 중인 환수는 탐험 화면에서만 돌봐요 */
+['food','dew','soap','pat','play','sleep','elixir','sus','energy','resetKi','awaken','admItem','train','evolve','transcend','liberate','home','toVil'].forEach(k=>{const f=A[k];if(f)A[k]=function(v){if(exOn(P()))return toast('탐험 중인 환수예요. [환수 탐험]에서 이어서 하거나 끝낸 뒤에 할 수 있어요.');return f.call(A,v);};});
+/* 몬스터 표: 도감에 공개된 환수를 단계별 레벨 30·60·90%로 놓고 전투력 순으로 줄 세워요 */
+let EX_T=null,EX_TK='';
+function exTable(){const k=dexOrder().length+(relOn('pd')?'p':'')+(relOn('kk')?'k':'');if(EX_T&&EX_TK===k)return EX_T;const T=[];
+ dexOrder().forEach(no=>{const f=FORMS[no];if(!f||noArena(no)||isTr(no)||isXmasNo(no)||(isPd(no)&&!relOn('pd'))||(isKk(no)&&!relOn('kk')))return;
+  [.3,.6,.9].forEach(q=>{const lv=Math.max(1,Math.round(maxLv(f.st)*q)),bs=petStats(no,f.st,lv,0);T.push({no,st:f.st,lv,bs,cp:powerOf(bs),el:ELOF[no]});});});
+ T.sort((a,b)=>a.cp-b.cp);EX_TK=k;return EX_T=T;}
+const exGate=r=>r%EX_GATE===0,exRest=r=>r%EX_REST===0,exSeed=(X,r,k)=>seeded((X.s+r*7919+k*104729)>>>0);
+function exMon(X,r){const R=exSeed(X,r,1),T=exTable(),g=exGate(r);let c=X.c*(r<=EX_WARM.length?EX_WARM[r-1]:EX_S0*Math.pow(EX_GR,r-EX_WARM.length-1))*(g?1.2:1);
+ if(r===1){const E=T.filter(m=>m.st===1&&m.cp<=Math.max(c,T[0].cp*3)),m=(E.length?E:T.slice(0,3))[Math.floor(R()*(E.length||3))];return Object.assign({},m,{k:Math.max(.12,Math.min(1,c/m.cp))});}
+ let lo=0,hi=T.length;while(lo<hi){const m=lo+hi>>1;if(T[m].cp<c)lo=m+1;else hi=m;}
+ const w=Math.max(6,T.length*.012|0),a=Math.max(0,lo-w),b=Math.min(T.length-1,lo+w),m=T[a+Math.floor(R()*(b-a+1))],top=T[T.length-1].cp;return Object.assign({},m,{k:c>top?c/m.cp:m.cp>c*1.15?Math.max(.12,c/m.cp):1},{gate:g?1:0});}
+/* 한 라운드 싸움 (먼저 때리는 쪽은 내 환수) */
+function exFight(X,p,r){const m=exMon(X,r),R=exSeed(X,r,2),me=Object.assign({},statsOf(p),{el:ELOF[p.no],dv:dvOf(p)}),e=Object.assign({},m.bs,{el:m.el});['hp','atk','def'].forEach(q=>{e[q]=Math.max(1,Math.round(e[q]*m.k));});
+ let x=Math.max(1,me.hp*X.hp),y=e.hp,t=0;const log=[];while(x>0&&y>0&&t<60){const at=t%2===0,h=hitCalc(at?me:e,at?e:me,R);if(at){y=Math.max(0,y-h.dmg);if(h.back)x=Math.max(0,x-h.back);}else{x=Math.max(0,x-h.dmg);if(h.back)y=Math.max(0,y-h.back);}log.push([at?0:1,h.dmg,h.crit,h.miss,h.adv,x,y,h.back||0]);t++;}
+ return{m,log,win:y<=0&&x>0,hp:x/me.hp,mx:me.hp,my:e.hp,x0:Math.max(1,me.hp*X.hp)};}
+/* 한 마리 경험치 = 지금 단계 만렙까지 필요한 양 ÷ (만렙-1) × EX_XP → 단계가 달라도 오르는 느낌이 비슷해요 */
+const EX_XC={};
+function exXp(p){const mx=maxLvP(p),k=p.no+'_'+p.st;if(EX_XC[k]==null){let s=0;for(let l=1;l<mx;l++)s+=needP(Object.assign({},p,{lv:l}));EX_XC[k]=Math.max(1,Math.round(s/Math.max(1,mx-1)*EX_XP));}return EX_XC[k];}
+function exDrop(X,r,full){const R=exSeed(X,r,3),g=exGate(r);if(!g&&R()>=EX_DROP*(full?1.5:1))return null;const q=R(),n=(a,b)=>a+Math.floor(R()*(b-a+1)),ki=()=>KI[GAUGES[Math.floor(R()*6)]];
+ if(g)return q<.4?{k:ki(),n:n(6,10)}:q<.65?{c:n(12,20)}:q<.85?{k:'sus_s',n:2}:q<.95?{k:'tal_time',n:1}:{k:'sus_m',n:1};
+ return q<.42?{k:ki(),n:n(2,4)}:q<.7?{c:n(3,8)}:q<.94?{k:'sus_s',n:1}:{k:'sus_m',n:1};}
+const exDropN=d=>d.c?'환수코인 '+d.c+'개':ITEMS[d.k].n+' ×'+d.n,exDropI=d=>d.c?'i/ui/icon_coin.png':ITEMS[d.k].img;
+/* 이긴 라운드 정리: 경험치·아이템·쉼터 */
+function exWin(X,p,r,F){const full=p.lv>=maxLvP(p),l0=p.lv,xp=full?0:exXp(p);X.r=r;X.hp=F.hp;if(xp){addExp(p,xp);X.xp=(X.xp||0)+xp;X.lv=(X.lv||0)+p.lv-l0;}
+ const d=exDrop(X,r,full);if(d){X.got=X.got||{};if(d.c){acc.coins+=d.c;X.got.coins=(X.got.coins||0)+d.c;}else{acc.inv[d.k]=(acc.inv[d.k]||0)+d.n;X.got[d.k]=(X.got[d.k]||0)+d.n;}}
+ let heal=0;if(exRest(r)){const h0=X.hp;X.hp=Math.min(1,X.hp+EX_HEAL);heal=X.hp-h0;}return{xp,l0,l1:p.lv,d,heal,full};}
+/* 기운이 없어도 진화할 수 있는 환수: 게스트(스타즈렐름) · 이탈 분기 풀이 있는 분기점 */
+function exFree(p){const T=evoTargets(p);return T.done||T.stuck?'':T.guest?'g':T.pool?'p':'';}
+function exEvoWait(X,p){return p.lv>=maxLvP(p)&&!evoCheck(p).done&&!X.skip;}
+function exWhy(p){if(!p)return '성장 슬롯에서 환수를 골라 주세요.';const d=accDaily(),L=d.exb||[];if(acc.ex)return '이미 탐험 중인 환수가 있어요.';if(L.length>=EX_DAY)return '오늘 탐험을 모두 다녀왔어요. 내일 오전 6시에 다시 채워져요.';if(L.includes(p.born))return '이 환수는 오늘 이미 다녀왔어요. 다른 환수를 보내 주세요.';
+ if(p.st<2)return '알은 아직 탐험할 수 없어요. 2단계부터 갈 수 있어요.';if(p.sick!=null)return '아픈 환수는 탐험할 수 없어요.';if(p.train)return '수련 중이에요.';if(p.errand)return '심부름 중이에요.';if(p.sleep)return '자는 중이에요. 먼저 깨워 주세요.';if(p.result||p.errandResult)return '먼저 수련·심부름 결과를 확인해 주세요.';if(p.en<EX_COST)return '행동력이 '+EX_COST+' 필요해요 (지금 '+Math.floor(p.en)+').';return '';}
+function exStart(){const p=P(),w=exWhy(p);if(w)return toast(w);if(!p.born||acc.slots.some(q=>q&&q!==p&&q.born===p.born))p.born=Date.now()+Math.floor(rnd()*1000);const d=accDaily();d.exb=(d.exb||[]).concat(p.born);p.en-=EX_COST;
+ acc.ex={b:p.born,i:sel,s:Math.floor(rnd()*4294967296),r:0,hp:1,c:cp(p),xp:0,lv:0,evo:0,got:{},no0:p.no,st0:p.st,l0:p.lv};EXV.log=[];SFX.play('whoosh');commit();exShow();}
+/* ----- 화면 ----- */
+function vEx(){const p=P(),X=acc.ex,d=accDaily(),L=d.exb||[],left=Math.max(0,EX_DAY-L.length),B=acc.exb,q=exPet(),w=exWhy(p);
+ const dots=[...Array(EX_DAY)].map((_,i)=>'<i class="'+(i<left?'on':'')+'"></i>').join('');
+ const rule=[['i/ui/nav_boss.png','약한 몬스터부터 점점 강하게','알부터 시작해 끝없이 이어져요. 상성이 좋으면 더 멀리 가요.'],['i/act_dew.png','체력은 샘터에서만 회복','5라운드마다 샘터가 나와 체력을 절반 채워요.'],['i/act_evolve.png','만렙이면 멈춰서 진화','아래 기운 창에서 기운을 먹여 진화해요. 나머지는 모두 자동이에요.'],[ITEMS.sus_s.img,'얻은 건 전부 내 것','쓰러지거나 포기해도 경험치와 아이템은 그대로예요. 10라운드마다 수문장이 아이템을 줘요.']];
+ return '<div class="pgtitle t-train serif">환수 탐험</div>'+slotsBar()+'<div class="exlob"><section class="exhero" style="background-image:url('+TMAP[0].img+')">'+
+  (X&&q?'<img class="px expv" src="'+img(q)+'" alt=""><div class="exhb"><b class="serif">'+NAMES[q.no]+' 탐험 중</b><span>'+X.r+'라운드까지 이겼어요 · 체력 '+Math.round(X.hp*100)+'%</span><button class="btn teal" data-ex="resume">이어서 탐험하기</button></div>':
+   (p?'<img class="px expv" src="'+img(p)+'" alt=""><div class="exhb"><b class="serif">'+NAMES[p.no]+'</b><span>'+stN(p)+' · Lv '+p.lv+' · 행동력 '+Math.floor(p.en)+'/'+maxEn(p)+'</span>':'<div class="exhb"><b class="serif">빈 슬롯이에요</b>')+
+   '<button class="btn teal" data-ex="start" '+(w?'disabled':'')+'>탐험 떠나기 <small>행동력 -'+EX_COST+'</small></button>'+(w?'<em>'+w+'</em>':'')+'</div>')+
+  '<div class="exleft"><span>오늘 남은 탐험</span><b>'+left+' / '+EX_DAY+'</b><span class="exdots">'+dots+'</span><small>환수마다 하루 1번</small></div></section>'+
+  '<section class="card exrule"><h2>탐험 안내</h2>'+rule.map(r=>'<div class="exru"><img class="px" src="'+r[0]+'" alt=""><div><b>'+r[1]+'</b><small>'+r[2]+'</small></div></div>').join('')+(B?'<p class="exbest">최고 기록 <b>'+B.r+'라운드</b> <span class="muted">'+esc(NAMES[B.no]||'')+'</span></p>':'')+'</section></div>';}
+const exEl=id=>document.getElementById(id);
+function exShow(){const X=acc.ex,p=exPet();if(!X)return;if(!p){acc.ex=null;commit();return toast('탐험하던 환수를 찾을 수 없어 탐험을 끝냈어요.');}
+ let w=exEl('exw');if(w)w.remove();w=document.createElement('div');w.id='exw';w.innerHTML='<div class="extop"><b class="serif">환수 탐험</b><span id="exPl"></span><div class="exsp"><button data-ex="sp1">×1</button><button data-ex="sp3">×3</button></div><button class="exquit" data-ex="quit">포기하기</button></div><div class="exroute" id="exRt"></div>'+
+  '<div class="exgrid"><aside class="expet" id="exPt"></aside><section class="exmid"><div class="exstage" id="exSt"><div class="exbgi" id="exBg"></div><div class="explate me" id="exPm"></div><div class="explate op" id="exPo"></div><img class="px abpet abpet-a" id="exA" alt=""><img class="px abpet abpet-d" id="exD" alt=""><div id="abfx"></div><div class="exban" id="exBn"></div></div><div class="exmsg" id="exMs"></div></section><aside class="exlog"><h3>탐험 기록</h3><div id="exLg"></div></aside><section class="exki" id="exKi"></section></div>';
+ document.body.appendChild(w);document.documentElement.classList.add('exon');w.addEventListener('click',exClick);exDraw();exRun();}
+function exHide(){EXV.tok++;const w=exEl('exw');if(w)w.remove();document.documentElement.classList.remove('exon');}
+function exLogAdd(t,c){EXV.log.unshift([t,c||'']);EXV.log.length=Math.min(40,EXV.log.length);const e=exEl('exLg');if(e)e.innerHTML=EXV.log.map(l=>'<p class="'+l[1]+'">'+l[0]+'</p>').join('');}
+const exHpC=w=>w>50?'#4caf50':w>20?'#f0b429':'#e5484d';
+function exHpBar(id,v,m){const e=exEl(id);if(!e)return;const w=Math.max(0,Math.min(100,v/m*100));e.style.width=w+'%';e.style.background=exHpC(w);const n=exEl(id+'n');if(n)n.textContent=fmt(Math.ceil(v))+' / '+fmt(Math.ceil(m));}
+function exMe(){const X=acc.ex,p=exPet();if(!X||!p)return;const mx=maxLvP(p),s=statsOf(p),h=X.hp*s.hp,full=p.lv>=mx,ew=full?100:p.exp/needP(p)*100,e=exEl('exPt');
+ if(e)e.innerHTML='<div class="exph"><img class="px" src="'+img(p)+'" alt=""><div><b>'+NAMES[p.no]+'</b><small>'+stN(p)+' '+elTag(ELOF[p.no])+'</small></div></div><div class="exlv"><b>Lv '+p.lv+'</b><small>/ '+mx+'</small>'+(X.lv?'<em>+'+X.lv+'</em>':'')+'</div><div class="exvb hpb"><span>체력</span><div><i style="width:'+Math.max(0,X.hp*100)+'%;background:'+exHpC(X.hp*100)+'"></i></div><small>'+fmt(Math.ceil(h))+'/'+fmt(s.hp)+'</small></div><div class="exvb"><span>경험치</span><div><i style="width:'+ew+'%;background:#5aa9e8"></i></div><small>'+(full?'MAX':Math.floor(ew)+'%')+'</small></div><div class="exkv"><span>전투력 <b>'+fmt(cp(p))+'</b></span><span>진화 <b>'+(X.evo||0)+'번</b></span></div>';
+ const a=exEl('exA'),src=img(p);if(a&&a.getAttribute('src')!==src)a.src=src;const pm=exEl('exPm');if(pm)pm.innerHTML='<div><b>'+NAMES[p.no]+'</b><small>Lv '+p.lv+'</small></div><div class="exhp"><i id="exHA"></i></div><small id="exHAn"></small>';exHpBar('exHA',h,s.hp);}
+function exRoute(){const X=acc.ex,e=exEl('exRt');if(!X||!e)return;const cur=X.r+1,b=Math.floor((cur-1)/EX_GATE)*EX_GATE;let h='';
+ for(let r=b+1;r<=b+EX_GATE;r++){h+='<span class="exn'+(r<cur?' done':r===cur?' cur':'')+(exGate(r)?' gate':'')+'" title="'+(exGate(r)?'수문장':r+'라운드')+'">'+(exGate(r)?'<img class="px" src="i/ui/nav_boss.png" alt="수문장">':r)+'</span>';if(exRest(r))h+='<span class="exn rest'+(r<cur?' done':'')+'" title="샘터"><img class="px" src="i/act_dew.png" alt="샘터"></span>';}
+ e.innerHTML='<b>'+cur+'라운드</b><div class="exnl">'+h+'</div>';const z=Math.floor(X.r/EX_REST),bg=exEl('exBg'),pl=exEl('exPl'),m=TMAP[z%12];if(pl)pl.textContent=m.n;if(bg){const u='url("'+m.img+'")';if(bg.dataset.u!==u){bg.dataset.u=u;bg.style.backgroundImage=u;}bg.style.backgroundPosition=(X.r%EX_REST)/(EX_REST-1)*100+'% 100%';}}
+function exKi(){const e=exEl('exKi'),X=acc.ex,p=exPet();if(!e||!X||!p)return;const cap=gCapP(p),E=evoCheck(p),nd=gEls(p.no),mx=p.lv>=maxLvP(p);
+ const st=E.done?'최종 형태예요. 만렙이면 경험치 대신 아이템이 더 잘 나와요.':E.ok?({g:'기운이 필요 없는 환수예요. 바로 진화할 수 있어요!',p:'지금 바로 진화할 수 있어요! 기운을 먹이면 다른 갈래로 진화할 수도 있어요.'}[exFree(p)]||'진화할 수 있어요!'):mx?'기운을 먹여 진화 조건을 채워 주세요.':'Lv '+maxLvP(p)+'이 되면 멈춰서 진화할 수 있어요. 기운은 미리 먹여도 돼요.';
+ e.classList.toggle('hot',!!X.wait);e.innerHTML='<div class="exkh"><b>기운</b><span>'+st+'</span>'+(E.done?'':'<button class="exevo" data-ex="evo" '+(E.ok?'':'disabled')+'>진화하기</button>')+(X.wait?'<button class="exgo" data-ex="skip">진화하지 않고 계속</button>':'')+'</div><div class="exkg">'+GAUGES.map(k=>{const v=p.g[k]||0,hv=acc.inv[KI[k]]||0,no=!cap||v>=cap||!hv;return '<div class="exkr"><img class="px" src="'+ITEMS[KI[k]].img+'" alt=""><div class="exkm"><div><b style="color:'+ELC[k]+'">'+ELK[k]+'</b>'+(nd.includes(k)?'<em>주 속성</em>':'')+'<small>'+v+'/'+cap+'</small></div><div class="exkb"><i style="width:'+(cap?v/cap*100:0)+'%;background:linear-gradient(90deg,'+ELG[k]+')"></i></div><small>보유 '+fmt(hv)+'</small></div><div class="exkx"><button data-ex="ki" data-k="'+k+'" data-n="1" '+(no?'disabled':'')+'>+1</button><button data-ex="ki" data-k="'+k+'" data-n="999" '+(no?'disabled':'')+'>가득</button></div></div>';}).join('')+'</div>';}
+function exSpUi(){const w=exEl('exw');if(w)w.querySelectorAll('.exsp button').forEach(b=>b.classList.toggle('on',b.dataset.ex==='sp'+EXV.sp));}
+const exMsg=t=>{const e=exEl('exMs');if(e)e.innerHTML=t;};
+function exDraw(){exMe();exRoute();exKi();exSpUi();const e=exEl('exLg');if(e)e.innerHTML=EXV.log.map(l=>'<p class="'+l[1]+'">'+l[0]+'</p>').join('');}
+function exBan(h,c){const e=exEl('exBn');if(!e)return;e.className='exban on '+(c||'');e.innerHTML=h;}
+function exBanOff(){const e=exEl('exBn');if(e)e.className='exban';}
+function exNum(t,x,c){const f=exEl('abfx'),b=exEl('exSt');if(!t||!f||!b)return;const B=b.getBoundingClientRect(),r=t.getBoundingClientRect(),n=document.createElement('div');n.className='abdmg '+(c||'');n.textContent=x;n.style.left=(r.left-B.left+r.width/2)+'px';n.style.top=(r.top-B.top+r.height*.1)+'px';f.appendChild(n);setTimeout(()=>n.remove(),1000);}
+/* 자동 진행 */
+async function exRun(){const tok=++EXV.tok,ok=()=>tok===EXV.tok&&!!exEl('exw')&&!!acc&&!!acc.ex&&!S.kicked;
+ const W=async ms=>{let t=ms;while(t>0&&tok===EXV.tok){const q=Math.min(60,t/EXV.sp);await new Promise(r=>setTimeout(r,q));t-=q*EXV.sp;}return ok();};
+ try{while(ok()){const X=acc.ex,p=exPet(),id=X.s;if(!p){acc.ex=null;commit();return exHide();}
+  if(exEvoWait(X,p)){X.wait=1;exDraw();const e=evoCheck(p);exEl('exD').classList.add('gone');exEl('exPo').classList.add('off');exBan('<b>'+NAMES[p.no]+' 만렙!</b><span>'+(e.ok?'진화하기를 눌러 주세요':'아래에서 기운을 먹여 진화해 주세요')+'</span>','evw');exMsg(e.ok?'진화할 수 있어요! <b>진화하기</b>를 눌러 주세요.':'진화하려면 기운이 필요해요. 진화하지 않고 계속 가도 되지만, 만렙이라 경험치는 오르지 않아요.');SFX.play('mystic');return;}
+  X.wait=0;exBanOff();const r=X.r+1,F=exFight(X,p,r),m=F.m,D=exEl('exD'),a=exEl('exA'),el=ELOF[p.no];exDraw();fxPreload([p.no,m.no]);
+  a.className='px abpet abpet-a walk';D.className='px abpet abpet-d gone'+(m.gate?' big':'');D.src=img0(m.no);exEl('exPo').className='explate op off';exMsg(r===1?'탐험을 떠나요!':'다음 상대를 찾아 나아가는 중…');if(!await W(1250))return;
+  a.classList.remove('walk');D.classList.remove('gone');exEl('exPo').className='explate op'+(m.gate?' gate':'');exEl('exPo').innerHTML='<div><b>'+NAMES[m.no]+'</b>'+elTag(m.el)+'<small>'+(m.gate?'수문장':m.st+'단계 Lv '+m.lv)+'</small></div><div class="exhp"><i id="exHD"></i></div><small id="exHDn"></small>';exHpBar('exHD',F.my,F.my);
+  const good=isAdv(el,m.el),bad=isAdv(m.el,el);if(m.gate)SFX.play('thud');exMsg((m.gate?'<b class="gt">수문장</b> ':'야생의 ')+'<b>'+NAMES[m.no]+'</b>이(가) 나타났다!'+(good?' <b class="gd">상성 유리!</b>':'')+(bad?' <b class="bd">상성 불리…</b>':''));if(!await W(m.gate?1900:1500))return;
+  const PA={no:p.no,el},PD={no:m.no,el:m.el};
+  for(const [w,dmg,crit,miss,adv,ha,hd,bk] of F.log){const Q=w?PD:PA,me=w?D:a,to=w?a:D,sk=skillOf(Q),pc=(PAL[sk.pal]||PAL.fire)[2],base=esc(NAMES[Q.no])+'의 <b style="color:'+pc+'">'+esc(sk.n)+'</b>!';exMsg(base);me.classList.remove('lunge-a','lunge-d');void me.offsetWidth;me.classList.add(w?'lunge-d':'lunge-a');let hit=320;try{const hs=fxSprite(Q,sk,exEl('exSt'),me,to);hit=hs!=null?hs:skillFx(sk,exEl('exSt'),me,to)||320;}catch(e){}
+   if(!await W(hit))return;if(miss){exNum(to,'빗나감','miss');exMsg(base+' 하지만 빗나갔다!');}else{to.classList.remove('shake');void to.offsetWidth;to.classList.add('shake');exNum(to,'-'+fmt(dmg),crit?'crit':adv?'adv':'');SFX.play(crit?'up':'clank');exMsg(base+(crit?' <b class="gt">치명타!</b>':'')+(adv?' <b class="gd">효과가 굉장했다!</b>':''));}if(bk)exNum(me,'-'+fmt(bk),'');
+   exHpBar('exHA',ha,F.mx);exHpBar('exHD',hd,F.my);if(!await W(950))return;}
+  if(!acc.ex||acc.ex.s!==id||acc.ex.r+1!==r)continue;const X2=acc.ex,p2=exPet();if(!p2)continue;
+  if(!F.win){a.classList.add('faint');X2.hp=0;SFX.play('sad');exMsg(NAMES[p2.no]+'이(가) 지쳐 쓰러졌다…');exLogAdd('<b>'+r+'라운드</b> '+NAMES[m.no]+'에게 쓰러졌어요','bd');if(!await W(1300))return;return exEnd(false,m.no);}
+  D.classList.add('faint');const o=exWin(X2,p2,r,F);exLogAdd('<b>'+r+'</b> '+NAMES[m.no]+' 승리'+(o.xp?' · 경험치 +'+fmt(o.xp):''),m.gate?'gt':'');exMe();
+  exMsg('<b>'+NAMES[m.no]+'</b>을(를) 이겼다!'+(o.xp?' 경험치 +'+fmt(o.xp):''));if(o.l1>o.l0){exNum(a,'레벨 업!','adv');SFX.play('up');exLogAdd('Lv '+o.l0+' → <b>Lv '+o.l1+'</b>','gd');}if(!await W(1350))return;
+  if(o.d){D.classList.add('gone');exEl('exPo').classList.add('off');exBan('<img class="px" src="'+exDropI(o.d)+'" alt=""><span>'+(m.gate?'수문장이 남긴 보물!':'길에서 반짝이는 것을 발견했다!')+'</span><b>'+exDropN(o.d)+'</b>','drop');SFX.play(o.d.c?'coins':'magic');exLogAdd((m.gate?'수문장 보물 ':'발견 ')+'<b>'+exDropN(o.d)+'</b>','it');exKi();if(!await W(2000))return;exBanOff();}
+  if(exRest(r)){D.classList.add('gone');exEl('exPo').classList.add('off');exBan('<img class="px" src="i/act_dew.png" alt=""><span>맑은 샘터에 도착했다!</span><b>'+(o.heal<.005?'체력이 가득해요':'체력 +'+Math.round(o.heal*100)+'%')+'</b>','rest');SFX.play('heal');exLogAdd((o.heal<.005?'샘터에서 쉬었어요':'샘터에서 체력 +'+Math.round(o.heal*100)+'%'),'rs');save();if(!await W(2000))return;exBanOff();}
+ }}catch(e){console.error(e);if(tok===EXV.tok){exHide();toast('탐험 화면에 문제가 생겼어요. [이어서 탐험하기]를 눌러 주세요.');render();}}}
+function exEnd(gave){const X=acc.ex,p=exPet();if(!X)return exHide();EXV.tok++;const rec=!acc.exb||X.r>acc.exb.r;if(rec&&X.r>0)acc.exb={r:X.r,no:p?p.no:X.no0};acc.ex=null;commit();const g=Object.entries(X.got||{}),w=exEl('exw');if(!w)return;
+ const E=document.createElement('div');E.className='exres';E.innerHTML='<div class="exrb"><b class="serif">'+(gave?'탐험을 마쳤어요':'여기까지!')+'</b>'+(p?'<img class="px" src="'+img(p)+'" alt="">':'')+'<div class="exrr"><strong>'+X.r+'</strong>라운드'+(rec&&X.r>0?'<em>최고 기록</em>':'')+'</div><div class="exrs"><span>레벨 <b>+'+(X.lv||0)+'</b></span><span>진화 <b>'+(X.evo||0)+'번</b></span><span>경험치 <b>+'+fmt(X.xp||0)+'</b></span></div>'+(g.length?'<div class="exrg">'+g.map(([k,n])=>'<span><img class="px" src="'+(k==='coins'?'i/ui/icon_coin.png':ITEMS[k].img)+'" alt=""><small>'+(k==='coins'?'환수코인':ITEMS[k].n)+'</small><b>×'+n+'</b></span>').join('')+'</div>':'<p>이번에는 발견한 아이템이 없어요.</p>')+'<button class="btn teal" data-ex="done">확인</button></div>';w.appendChild(E);SFX.play(X.r>=10?'fanfare':'ok');}
+function exEvolve(){const X=acc.ex,p=exPet();if(!X||!p||EXV.busy)return;const e=evoCheck(p);if(!e.ok)return toast(e.reason);EXV.tok++;EXV.busy=true;sel=X.i;const n0=p.no,s0=p.st,id=X.s;exBanOff();
+ if(!nlEvolve(p,e)){if(typeof ysEvoPay==='function')ysEvoPay(p,e);const to=evoPick(e);if(typeof ysTierToast==='function')ysTierToast(to);evoAnim(p,to);}
+ /* 진화 창이 닫히면 이어서 */
+ const iv=setInterval(()=>{if(exEl('layer').innerHTML)return;clearInterval(iv);EXV.busy=false;if(!acc||!acc.ex||acc.ex.s!==id||!exEl('exw'))return;const q=exPet();if(q&&(q.no!==n0||q.st!==s0)){acc.ex.evo=(acc.ex.evo||0)+1;acc.ex.skip=0;acc.ex.wait=0;exLogAdd('<b>'+NAMES[q.no]+'</b>(으)로 진화했어요!','ev');save();}exRun();},250);}
+function exClick(ev){const t=ev.target.closest('[data-ex]');if(!t||t.disabled)return;const k=t.dataset.ex,X=acc.ex;
+ if(k==='sp1'||k==='sp3'){EXV.sp=k==='sp3'?3:1;try{localStorage.setItem('hs_ex_sp',String(EXV.sp));}catch(e){}return exSpUi();}
+ if(k==='done'){exHide();view='ex';return render();}if(!X||EXV.busy)return;
+ if(k==='quit')return confirmBox('탐험 포기하기','여기서 탐험을 끝낼까요?\n지금까지 얻은 경험치와 아이템은 모두 가져가요. 오늘 이 환수는 다시 탐험할 수 없어요.',()=>{closeLayer();if(acc.ex)exEnd(true);});
+ if(k==='skip'){X.skip=1;X.wait=0;return exRun();}if(k==='evo')return exEvolve();
+ if(k==='ki'){const p=exPet(),g=t.dataset.k,id=KI[g];if(!p||!id)return;const use=Math.min(+t.dataset.n||1,gCapP(p)-(p.g[g]||0),acc.inv[id]||0);if(use<=0)return;acc.inv[id]-=use;addG(p,g,use);SFX.play('magic');clearTimeout(EXV.sv);EXV.sv=setTimeout(()=>{if(acc)save();},1500);exKi();if(X.wait){const e=evoCheck(p);if(e.ok)exMsg('진화할 수 있어요! <b>진화하기</b>를 눌러 주세요.');}}}
+document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-ex]');if(!t||t.disabled||t.closest('#exw'))return;if(t.dataset.ex==='start')exStart();if(t.dataset.ex==='resume'){SFX.play('whoosh');exShow();}});
 /* ================= 수련 · 심부름 ================= */
 function vTrainHub(){const m=S.tmode==='errand'?'errand':'train';return '<div class="pgtitle t-'+m+' serif">'+(m==='errand'?'선계 심부름':'선계수련')+'</div><div class="tmode">'+[['train','선계수련'],['errand','선계 심부름']].map(([k,n])=>'<button class="'+(m===k?'on':'')+'" data-tmode="'+k+'">'+n+'</button>').join('')+'</div>'+slotsBar()+(m==='errand'?vErrand():vTrain());}
 function vTrain(){const p=P();
@@ -2894,7 +3006,7 @@ function render(){if(TEST)setTimeout(testBar,0);
  if(!acc){app.innerHTML=loginView(S.loginMsg||'');return;}
  if(MODE==='admin'){const ov=document.querySelector('.admvv'),osc=ov?[ov.scrollLeft,ov.scrollTop,AS.tgt&&AS.tgt.uid]:null;app.innerHTML=isAdmin()?adminHeader()+'<main>'+adminBody()+'</main>':'<main><div class="card">운영자 계정이 아니에요. <button class="btn sm" data-a2="logout">로그아웃</button></div></main>';if(isAdmin()){admIcons();admVvScroll(osc);}return;}
  const keep=document.activeElement&&document.activeElement.id;
- const body={village:vVillage,home:vHome,train:vTrainHub,gear:vGear,bag:vBag,shop:vShop,code:vCode,dex:vDex,pvp:vArena,boss:vBoss,tower:vTower,xmas:vXmas,xd:vXd,xs:vXs,xt:vXt,visit:vVisit,guest:vGuest,mail:vMail,support:vSupport,dgn:vDgn,kr:vKr,lotto:vLotto,sj:vSj,team:vTeam,kb:vKb,gm:vGm,oc:vOc,rj:vRj,bogo:vBogo,jp:vJp,sm:vSm,yg:vYg,trial:vTrial,pr:vPr,jm:vJm,isle:vIsle}[view]||vVillage;
+ const body={village:vVillage,home:vHome,train:vTrainHub,ex:vEx,gear:vGear,bag:vBag,shop:vShop,code:vCode,dex:vDex,pvp:vArena,boss:vBoss,tower:vTower,xmas:vXmas,xd:vXd,xs:vXs,xt:vXt,visit:vVisit,guest:vGuest,mail:vMail,support:vSupport,dgn:vDgn,kr:vKr,lotto:vLotto,sj:vSj,team:vTeam,kb:vKb,gm:vGm,oc:vOc,rj:vRj,bogo:vBogo,jp:vJp,sm:vSm,yg:vYg,trial:vTrial,pr:vPr,jm:vJm,isle:vIsle}[view]||vVillage;
  let inner;try{inner=subNav()+body();}catch(e){console.error(e);inner='<div class="card"><b>화면을 그리는 중 문제가 생겼어요.</b><p class="muted">'+esc(String(e&&e.message||e))+'</p><button class="btn sm" data-view="home">환수 화면으로</button></div>';}
  const sv0=document.getElementById('vview'),ks=sv0&&view==='village'?[sv0.scrollLeft,sv0.scrollTop]:null,wy=window.scrollY,same=S._lastView===view;if(!same&&view==='village')S._vEnter=1;S._lastView=view;
  patchHTML(app,header()+'<main class="v-'+view+'">'+inner+'</main>'+resultOverlay()+errandOverlay(),!same);
@@ -3680,6 +3792,7 @@ const CTL_ITEMS=[
  ['rel_card','신규 공개','카드팩','상점 카드팩 탭 · 도감 카드 탭 · 카드 보너스 · 우주비행사 스킨 (가격·확률은 아래 카드팩 설정)',...ctlRel('card')],
  ['rel_kk','신규 공개','선계꼬물이알','도감 · 진 초월 (알 지급·부화는 꺼져 있어도 돼요)',...ctlRel('kk')],
  ['isle_on','선계 마을','아랫마을 섬살이','끄면 운영자 계정만 들어가요',()=>!!(cfg.isle&&cfg.isle.on),v=>{cfg.isle=Object.assign({},cfg.isle||{},{on:!!v});}],
+ ['ex','성장','환수 탐험','환수 1마리로 끝없이 나아가는 자동 전투 (하루 3번)',...ctlOpen('ex',exOpen)],
  ['gc_on','상점','주간 알 뽑기','가격·확률은 콘텐츠 → 상점',()=>!!(cfg.gacha&&cfg.gacha.on),v=>{cfg.gacha=Object.assign({},cfg.gacha||{},{on:v?1:0});}],
  ['tm','대전','단체전','',...ctlOpen('tm',()=>tmCfg().open)],
  ['kb','대전','깐부대전','',...ctlOpen('kb',()=>kbCfg().open)],
