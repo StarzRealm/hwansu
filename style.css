@@ -5168,3 +5168,8 @@ html.exon{overflow:hidden}
  .exhero{aspect-ratio:auto;display:flex;flex-direction:column}.exhero{min-height:400px;background-position:center bottom}.expv{width:38%;left:31%;bottom:auto;top:62px}.exhb{left:10px;right:10px;bottom:10px;width:auto}.exleft{left:10px;right:10px;top:10px;justify-content:center;padding:7px}}
 @media (prefers-reduced-motion:reduce){.exstage .abpet-a.walk,.exban.on{animation:none}}
 .exmsg b[style]{display:inline-block;filter:brightness(.62) saturate(1.4)}
+
+/* 요계원정대 야영지 */
+.ysgtag{display:inline-flex;align-items:center;padding:5px 14px;border-radius:8px;background:#3a2150;color:#ffe3a0;border:2px solid #c89a4a;font-weight:800;font-size:15px}
+.gr-ys .grp{width:min(132px,20cqw)!important;height:min(168px,27cqw)!important}.gr-ys .grp img{width:min(128px,19cqw)!important;height:min(128px,19cqw)!important}.vmenu .gsepb .vi5{margin-right:6px}.gr-ys .grh>small{background:rgba(20,12,34,.62);color:#f6ecff;padding:4px 10px;border-radius:8px}.gr-ys .grh .guestb{width:184px!important;height:auto!important;max-width:none!important;flex:none}
+.groom.gr-ys .grpets:not(.hasfree){padding-top:22cqw!important}@media (max-width:640px){.groom.gr-ys .grpets:not(.hasfree){padding-top:40cqw!important}.gr-ys .grp{width:96px!important;height:138px!important}.gr-ys .grp img{width:92px!important;height:92px!important}}
