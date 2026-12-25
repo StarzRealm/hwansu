@@ -15,7 +15,7 @@ const WXE={clear:{},rain:{water:1.2,fire:.85},snow:{metal:1.2,wood:.85},fog:{yin
 const EGG_OK=['base','yy','dk','zd','tal','hw'];
 const KIN={fire:'불',water:'물',wood:'나무',earth:'땅',metal:'쇠',yy:'음양'};
 /* ===== 수치 (운영자 cfg.rf 로 일부 덮어쓰기) ===== */
-const DEF={open:0,hp:100,atk:100,coin:30,coinClr:300,ki:15,kiClr:270,nDay:1,dDay:5,capSt:6,capBoss:9};
+const DEF={open:0,hp:100,atk:100,coin:30,coinClr:140,ki:15,kiClr:120,coinMax:500,kiMax:300,shMax:60,nDay:1,dDay:5,capSt:6,capBoss:9};
 const K={ // 난이도
  fp:[32,108,192,530,1580,2320,3150,4150,5600,7600,9400,11900,14300,17000,20000,23500,27200,31200],elite:.72,cap:.60,b10:1.32,bMap:1.62,bEnd:1.95,
  /* 계열 보정(틈 안에서만): 출발 유체 → [2 · 4 · 6 · 9단계부터 능력 배율, 자라는 속도(경험치 ↑ · 진화 기운 ↓)] */
@@ -154,7 +154,7 @@ const MISC=[0,0,0,100,200,300,500],MISR=[1,147,283],MISE=['egg_n','egg_yy','egg_
 const MUT={fury:{n:'광폭',d:'공격 +35% · 체력 -15%',atk:1.35,hp:.85,def:1,c:'255,74,60'},iron:{n:'강철 살갗',d:'방어 +60% · 공격 -8%',atk:.92,hp:1,def:1.6,c:'120,190,255'},giant:{n:'거대화',d:'체력 +45% · 방어 -20%',atk:1,hp:1.45,def:.8,c:'255,176,56'},leech:{n:'흡혈',d:'준 피해의 20%만큼 회복 · 체력 -10%',atk:1,hp:.9,def:1,lee:.2,c:'214,80,255'},star:{n:'별빛',d:'공격·체력·방어 +12%',atk:1.12,hp:1.12,def:1.12,c:'255,244,150'}};
 const SEGG=['egg_n','egg_yy','egg_dk','egg_zd','egg_tal','egg_hwatu','egg_ch'],SEL=['fire','water','wood','earth','metal','yin','yang'];
 /* 점수: 라운드 100 · 처치 20 · 동료 단계 합 50 · 끝까지 5000 · 꿈조각은 점수 400마다 1개 */
-const SCO={w:100,k:20,st:50,end:5000,sh:400};
+const SCO={w:100,k:20,st:50,end:5000,sh:640};
 function Core(A,rnd0){A_=A;
  const C=Object.assign({},DEF,A.cfgRf?A.cfgRf():{}),E={},F=A.FORMS;
  E.C=C;E.K=K;
@@ -312,11 +312,11 @@ function Core(A,rnd0){A_=A;
  E.evolve=(R,q,o)=>{o.g.forEach(g=>{R.bag[g]-=o.c;});let no=o.l[0];if(o.l.length>1){const W=o.w||o.l.map(()=>1);let s=W.reduce((a,b)=>a+b,0)*R.rng();for(let i=0;i<o.l.length;i++)if((s-=W[i])<0){no=o.l[i];break;}}
   const same=no===q.no;q.st=same?q.st+1:Math.max(q.st+1,F[no].st);q.no=no;q.lv=1;q.x=0;q.h.push([no,q.st]);R.evo++;if(R.ms){const z=R.ms.find(z=>z.no===no&&!z.ok);if(z){z.ok=1;R.msN=no;}}return no;};
  /* 정산 */
- E.kiOf=R=>{const o={};R.path.forEach((m,i)=>{const L=RM[m][6]&&RM[m][6]!=='*'?RM[m][6].split('|').map(gOf).filter(Boolean):[],g=L.length?L[0]:Object.keys(KIN)[(R.s+i*7)%6];o[g]=(o[g]||0)+C.ki;});if(R.end)Object.keys(KIN).forEach(g=>{o[g]=(o[g]||0)+Math.round(C.kiClr/6);});return o;};
- E.score=R=>{const w=(R.w-1+(R.end?1:0))*SCO.w,k=R.kills*SCO.k,st=R.team.reduce((a,q)=>a+q.st,0)*SCO.st,end=R.end?SCO.end:0,sum=w+k+st+end;return{w,k,st,end,sum,sh:Math.floor(sum/SCO.sh)};};
+ E.kiOf=R=>{const o={};let lf=Math.max(0,C.kiMax-(R.end?C.kiClr:0));R.path.forEach((m,i)=>{const L=RM[m][6]&&RM[m][6]!=='*'?RM[m][6].split('|').map(gOf).filter(Boolean):[],g=L.length?L[0]:Object.keys(KIN)[(R.s+i*7)%6];const n=Math.min(C.ki,lf);lf-=n;if(n>0)o[g]=(o[g]||0)+n;});if(R.end)Object.keys(KIN).forEach(g=>{o[g]=(o[g]||0)+Math.round(C.kiClr/6);});return o;};
+ E.score=R=>{const w=(R.w-1+(R.end?1:0))*SCO.w,k=R.kills*SCO.k,st=R.team.reduce((a,q)=>a+q.st,0)*SCO.st,end=R.end?SCO.end:0,sum=w+k+st+end;return{w,k,st,end,sum,sh:Math.min(C.shMax,Math.floor(sum/SCO.sh))};};
  E.settle=(R)=>{const cap=C.capSt,out=[];const cut=(q,lim)=>{let b=q.h[0];for(const h of q.h)if(h[1]<=lim)b=h;const last=q.h[q.h.length-1];return{b:q.b,no:b[0],st:b[1],lv:b===last?q.lv:1,h:q.h.filter(h=>h[1]<=b[1]).map(h=>h[0]),cut:b!==last,top:last[1]};};
   const mine=R.dream?[]:R.team.filter(q=>q.b);let star=null;if(R.end)star=mine.slice().sort((a,b)=>b.st-a.st||b.lv-a.lv)[0];mine.forEach(q=>out.push(cut(q,q===star?C.capBoss:cap)));
-  return{pets:out,dream:R.dream?1:0,coins:R.dream?0:R.path.length*C.coin+(R.end?C.coinClr:0),ki:R.dream?{}:E.kiOf(R),cl:R.path.length-1+(R.end?1:0),maps:R.path.length,w:R.w,kills:R.kills,evo:R.evo,end:R.end,dex:R.dex,eggs:R.dream?[]:R.eggs,rl:R.rl,sc:R.rl.k?E.score(R):null,ms:R.ms?E.misN(R):0,msl:R.ms||null,ts:R.team.reduce((a,q)=>a+q.st,0),tm:R.team.slice().sort((a,b)=>b.st-a.st||b.lv-a.lv).map(q=>q.no)};};
+  return{pets:out,dream:R.dream?1:0,coins:R.dream?0:Math.min(C.coinMax,R.path.length*C.coin+(R.end?C.coinClr:0)),ki:R.dream?{}:E.kiOf(R),cl:R.path.length-1+(R.end?1:0),maps:R.path.length,w:R.w,kills:R.kills,evo:R.evo,end:R.end,dex:R.dex,eggs:R.dream?[]:R.eggs,rl:R.rl,sc:R.rl.k?E.score(R):null,ms:R.ms?E.misN(R):0,msl:R.ms||null,ts:R.team.reduce((a,q)=>a+q.st,0),tm:R.team.slice().sort((a,b)=>b.st-a.st||b.lv-a.lv).map(q=>q.no)};};
  E.pub=pub;return E;}
 
 /* ===== 차원의 틈 · 화면부 ===== */
@@ -352,7 +352,7 @@ function lobby(){CX=null;const E=core(),C=E.C,T=A.tickets(),rf=A.rf(),D=rf.dex||
   (L.length?'<div class="rfel">'+L.map(({p,why})=>{const i=LB.pick.indexOf(p.born);return '<button data-rf="pet" data-b="'+p.born+'" class="'+(i>=0?'on':'')+'"'+(why?' disabled':'')+'>'+ptI(p.no)+'<b>'+nm(p.no)+'</b><small>'+(why||'Lv '+p.lv)+'</small></button>';}).join('')+'</div>':'<div class="rfno">데려갈 수 있는 유체가 없어요.<br>환수알을 부화해 2단계 유체로 키워 주세요.</div>')+rwHtml(C)+'</section>'+
   '<section class="card rfgo">'+cnt('매일 오전 6시에 다시 채워져요',T.nm,T.nmMax,T.item)+btn('go','틈으로 들어가기','start','',!ok)+'<p class="rfwhy">'+(T.all<=0?'오늘은 다녀왔어요. 환몽경계에서 도감을 채워 보세요.':n<1?'함께 갈 유체를 골라 주세요.':'중간에 나가면 그 자리에서 정산하고 끝나요.')+'</p>'+rec(rf.best,rf.runs,rf.clr)+'</section></div>';
  return h+'</div>';}
-function rwHtml(C){return '<div class="rfrwt"><h3>돌아올 때 받는 보상</h3><table><tr><th>지역마다</th><td>환수코인 '+C.coin+' · 그 지역 속성 기운 '+C.ki+'</td></tr><tr><th>4번째 지역 돌파</th><td>장비 1개 <small>고급 70% · 희귀 30%</small></td></tr><tr><th>8번째 지역 돌파</th><td>장비 1개 <small>희귀 70% · 영웅 30%</small></td></tr><tr><th>끝까지 돌파</th><td>환수코인 '+C.coinClr+' · 6가지 기운 '+Math.round(C.kiClr/6)+'씩 · 장비 1개 <small>영웅 85% · 전설 15%</small></td></tr><tr><th>만난 보스 알</th><td>종류에 따라 10~70% 확률로 알</td></tr></table></div>';}
+function rwHtml(C){return '<div class="rfrwt"><h3>돌아올 때 받는 보상</h3><table><tr><th>지역마다</th><td>환수코인 '+C.coin+' · 그 지역 속성 기운 '+C.ki+'</td></tr><tr><th>4번째 지역 돌파</th><td>장비 1개 <small>고급 70% · 희귀 30%</small></td></tr><tr><th>8번째 지역 돌파</th><td>장비 1개 <small>희귀 70% · 영웅 30%</small></td></tr><tr><th>끝까지 돌파</th><td>환수코인 '+C.coinClr+' · 6가지 기운 '+Math.round(C.kiClr/6)+'씩</td></tr><tr><th>한 판 최대</th><td>환수코인 '+C.coinMax+' · 기운 '+C.kiMax+'</td></tr><tr><th>만난 보스 알</th><td>종류에 따라 10~70% 확률로 알</td></tr></table></div>';}
 /* ----- 환몽경계 시즌 ----- */
 const evI=k=>im('ev_'+k);
 const seaK=()=>LB.rule&&A.test()?LB.rule:A.sea().k;
