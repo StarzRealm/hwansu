@@ -2563,13 +2563,13 @@ function fxPreload(nos){nos.forEach(no=>{if(no==null||FXOK[no]!==undefined)retur
 function fxSprite(P,sk,box,from,to){if(P.boss||FXOK[P.no]!==true)return null;
  const B=box.getBoundingClientRect(),fa=from.getBoundingClientRect(),ta=to.getBoundingClientRect();
  const ax=fa.left-B.left+fa.width/2,ay=fa.top-B.top+fa.height/2,tx=ta.left-B.left+ta.width/2,ty=ta.top-B.top+ta.height/2,R=Math.min(ta.width,ta.height)/2;
- const L=box.querySelector('#abfx')||box,d=document.createElement('i'),S=Math.max(130,R*2.7),flip=ax>tx;let w=S,h=S,x=tx-S/2,y=ty-S/2,tf='',origin='50% 50%',dur=520;
- if(sk.fx==='pillar'||sk.fx==='thunder'){w=S*.8;h=S*1.6;x=tx-w/2;y=ty+R*.75-h;}
- else if(sk.fx==='beam'){const len=Math.hypot(tx-ax,ty-ay)+R*.6;w=len;h=Math.max(44,R*.9);x=ax;y=ay-h/2;origin='0 50%';tf='rotate('+Math.atan2(ty-ay,tx-ax)+'rad)';dur=480;}
- else if(sk.fx==='wave'){w=S*1.6;h=S*.8;x=tx-w/2;y=ty+R*.6-h;tf=flip?'scaleX(-1)':'';}
+ const L=box.querySelector('#abfx')||box,d=document.createElement('i'),S=Math.max(130,R*2.7),flip=ax>tx;let w=S,h=S,x=tx-S/2,y=ty-S/2,tf='',origin='50% 50%',dur=520,fly=0;
+ if(sk.fx==='pillar'||sk.fx==='thunder'){w=h=S*1.25;x=tx-w/2;y=ty+R*1.05-h*.9;}
+ else if(sk.fx==='beam'){w=h=S*1.1;x=tx-w/2;y=ty-h/2;tf=flip?'scaleX(-1)':'';fly=1;}
+ else if(sk.fx==='wave'){w=h=S*1.2;x=tx-w/2;y=ty+R*1.05-h*.9;tf=flip?'scaleX(-1)':'';}
  else if(flip&&(sk.fx==='slash'||sk.fx==='claw'||sk.fx==='rain'))tf='scaleX(-1)';
  d.className='fxs';d.style.cssText='left:'+Math.round(x)+'px;top:'+Math.round(y)+'px;width:'+Math.round(w)+'px;height:'+Math.round(h)+'px;background-image:url('+fxUrl(P.no)+');transform-origin:'+origin+';transform:'+tf;L.appendChild(d);
- const a=d.animate([{backgroundPosition:'0% 0'},{backgroundPosition:'100% 0'}],{duration:dur,easing:'steps(8, jump-none)',fill:'forwards'});a.onfinish=()=>d.remove();
+ const a=d.animate([{backgroundPosition:'0% 0'},{backgroundPosition:'100% 0'}],{duration:dur,easing:'steps(8, jump-none)',fill:'forwards'});a.onfinish=()=>d.remove();if(fly)d.animate([{translate:Math.round((ax-tx)*.75)+'px '+Math.round((ay-ty)*.75)+'px'},{translate:'0px 0px'}],{duration:dur*.55,easing:'ease-in',fill:'forwards'});
  if(sk.fx==='shock'||sk.fx==='rock'){setTimeout(()=>{box.classList.remove('quake');void box.offsetWidth;box.classList.add('quake');},dur*.45);}
  return Math.round(dur*.5);}
 function pnm(P){return P.boss?P.name:NAMES[P.no];}
@@ -4945,7 +4945,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-dg="start"
 /* ================= 차원의 틈 (2026-12) =================
    마을 건물 '차원의 틈'에서 들어가요 · 싸움·지도·보상은 rift.js (들어갈 때만 불러와요)
    acc.rf = {dex:{지역:'환수.처치,…'}, best:[지역,라운드], runs, clr, dbest·druns·dclr:환몽경계, bd:뱃지, bc:받은 뱃지 보상, run:10라운드마다 남기는 정산용 기록} */
-const RF_DEF={open:0,hp:100,atk:100,coin:20,coinClr:200,ki:10,kiClr:180,nDay:1,dDay:5,capSt:6,capBoss:9},RF_U=[1,147,283,410,546,1154];
+const RF_DEF={open:0,hp:100,atk:100,coin:20,coinClr:200,ki:10,kiClr:180,nDay:1,dDay:5,capSt:6,capBoss:9},RF_U=[1];
 const RFS={M:null,ld:0,err:0};
 function rfCfg(){const c=(typeof cfg!=='undefined'&&cfg&&cfg.rf)||{},o=Object.assign({},RF_DEF);for(const k in o)if(c[k]!=null&&isFinite(+c[k]))o[k]=+c[k];return o;}
 function rfOpen(){return !!(rfCfg().open||(typeof TEST!=='undefined'&&TEST));}
@@ -4955,11 +4955,11 @@ function rfTickets(){const C=rfCfg(),d=accDaily(),nm=Math.max(0,C.nDay-(d.rfn||0
 /* 데려갈 수 있는 유체: 성장 슬롯 + 마을 */
 function rfElig(){const L=[];acc.slots.concat(vilPets()).forEach(p=>{if(!p||p.st!==2||!RF_U.includes(p.no))return;if(!p.born||L.some(x=>x.p.born===p.born))p.born=Date.now()+Math.floor(rnd()*1e6);
  const w=exOn(p)?'탐험 중':p.train?'수련 중':p.errand?'심부름 중':p.result||p.errandResult?'결과 확인 필요':p.sick!=null?'아파요':p.sleep?'자는 중':p.vb?'일하는 중':'';L.push({p,why:w});});return L;}
-function rfStart(b){if(!rfOpen()){toast('지금은 닫혀 있어요.');return null;}if(!acc.vil.b.some(x=>x.k==='rift'&&x.lv>=1))return null;const L=rfElig().filter(x=>!x.why&&b.includes(x.p.born)).map(x=>x.p);if(L.length!==3){toast('유체를 다시 골라 주세요.');render();return null;}
+function rfStart(b){if(!rfOpen()){toast('지금은 닫혀 있어요.');return null;}if(!acc.vil.b.some(x=>x.k==='rift'&&x.lv>=1))return null;const L=rfElig().filter(x=>!x.why&&b.includes(x.p.born)).map(x=>x.p);if(L.length!==1){toast('유체를 다시 골라 주세요.');render();return null;}
  const g=rfAcc(),d=accDaily();if(rfTickets().nm>0)d.rfn=(d.rfn||0)+1;else if((acc.inv.rf_tk||0)>0)acc.inv.rf_tk--;else{toast('오늘은 이미 다녀왔어요.');return null;}
  g.runs=(g.runs||0)+1;g.run={pets:[],coins:0,maps:1,w:1,dex:{},eggs:[]};save();return L.map(p=>({no:p.no,st:p.st,lv:p.lv,born:p.born}));}
 function rfStartDream(){if(!rfOpen()){toast('지금은 닫혀 있어요.');return null;}if(rfTickets().dr<=0){toast('오늘은 모두 다녀왔어요.');return null;}const d=accDaily(),g=rfAcc();d.rfd=(d.rfd||0)+1;g.druns=(g.druns||0)+1;g.run={dream:1,pets:[],coins:0,maps:1,w:1,dex:{},eggs:[]};save();
- const L=RF_U.slice(),o=[];for(let i=0;i<3;i++)o.push({no:L.splice(Math.floor(rnd()*L.length),1)[0],st:2,lv:1,born:i+1});return o;}
+ return [{no:RF_U[0],st:2,lv:1,born:1}];}
 function rfSnap(r){const g=rfAcc();g.run=JSON.parse(JSON.stringify({pets:r.pets,coins:r.coins,maps:r.maps,w:r.w,dex:r.dex,eggs:r.eggs,dream:r.dream,ki:r.ki,cl:r.cl}));save();}
 /* 정산: 자란 만큼만 반영 (줄어드는 일은 없어요) */
 function rfFinish(r){const g=rfAcc(),o={pets:[],eggs:[],items:[],rec:0};delete g.run;const D=g.dex=g.dex||{};
@@ -4968,7 +4968,7 @@ function rfFinish(r){const g=rfAcc(),o={pets:[],eggs:[],items:[],rec:0};delete g
   const up=q.st>p.st;if(up){const z0=petSz(p);p.no=q.no;p.st=q.st;p.lv=Math.max(1,q.lv);p.exp=0;p.g=newGauge();p.gT=newGauge();p.star=0;p.prev=null;(q.h||[]).forEach(n=>{if(FORMS[n])dexAdd(n);});dexAdd(q.no);p.en=Math.min(p.en||0,maxEn(p));if(vi&&petSz(p)>z0)p.vx=p.vy=-99;}
   else if(q.st===p.st&&q.no===p.no&&q.lv>p.lv){p.lv=q.lv;p.exp=0;}
   o.pets.push({no:p.no,st:p.st,lv:p.lv,cut:q.cut?q.top||0:0});});
- acc.coins+=Math.max(0,Math.round(r.coins||0));(r.eggs||[]).forEach(k=>{if(ITEMS[k]&&rnd()<(RF_EGP[k]!=null?RF_EGP[k]:.03)){acc.inv[k]=(acc.inv[k]||0)+1;o.eggs.push(k);}});
+ acc.coins+=Math.max(0,Math.round(r.coins||0));(r.eggs||[]).forEach(k=>{if(ITEMS[k]&&rnd()<(RF_EGP[k]!=null?RF_EGP[k]:.10)){acc.inv[k]=(acc.inv[k]||0)+1;o.eggs.push(k);}});
  if(!r.dream){for(const k in r.ki||{}){const n=Math.round(r.ki[k]);if(n>0&&KI[k]){acc.inv[KI[k]]=(acc.inv[KI[k]]||0)+n;o.items.push({i:ITEMS[KI[k]].img,n:ITEMS[KI[k]].n+' ×'+n});}}
   const gr=[];if((r.cl||0)>=4)gr.push(rnd()<.7?1:2);if((r.cl||0)>=8)gr.push(rnd()<.7?2:3);if(r.end)gr.push(rnd()<.85?3:4);gr.forEach(q=>{const G=gearNew(GT[Math.floor(rnd()*GT.length)],q);acc.gear.push(G);o.items.push({i:gearImg(G),n:gearName(G)});});}
  const bk=r.dream?'dbest':'best';if(!g[bk]||(r.w||0)>g[bk][1]){o.rec=1;g[bk]=[r.maps||1,r.w||1];}if(r.end){const c=r.dream?'dclr':'clr';g[c]=(g[c]||0)+1;}return o;}
@@ -4978,14 +4978,14 @@ const rfBn=g=>Object.values((acc&&acc.rf&&acc.rf.bd)||{}).filter(x=>x>=g).length
 function rfSetBadges(b){const g=rfAcc(),s=JSON.stringify(b);if(JSON.stringify(g.bd||{})!==s){g.bd=b;save();}}
 function rfMile(id){const m=RF_MILE.find(x=>x.id===id),g=rfAcc();if(!m||rfBn(m.g)<m.n||(g.bc||{})[id])return;if(m.egg&&!rfEggOn())return toast('차원의 알이 공개되면 받을 수 있어요.');g.bc=Object.assign({},g.bc,{[id]:1});if(m.coin)acc.coins+=m.coin;if(m.egg)acc.inv.egg_ch=(acc.inv.egg_ch||0)+m.egg;titleCheck();SFX.play('fanfare');toast('뱃지 보상을 받았어요!');commit();}
 TITLE_DEF.push(...RF_MILE.filter(m=>m.t).map((m,i)=>({n:m.t,g:['normal','rare','rare','hero','legend'][i],cond:'차원의 틈: '+['','동','은','금'][m.g]+(m.g<3?' 이상':'')+' 뱃지 '+m.n+'개',eff:[{t:'xp',v:2},{t:'xp',v:3},{t:'prod',v:3},{t:'cp',v:5},{t:'cp',v:10}][i],chk:()=>rfBn(m.g)>=m.n})));
-const RF_EGP={egg_n:.30,egg_yy:.15,egg_dk:.15,egg_zd:.08,egg_tal:.08,egg_hwatu:.08};
+const RF_EGP={egg_n:.70,egg_yy:.50,egg_dk:.30,egg_zd:.20,egg_tal:.10,egg_hwatu:.30};
 /* 화면이 꺼지거나 새로고침된 판: 마지막 10라운드 기록으로 정산 */
 function rfSettle(){const g=acc&&acc.rf;if(!g||!g.run||RFS.M&&RFS.M.busy())return;const r=g.run,o=rfFinish(r);setTimeout(()=>toast('끝내지 못한 차원의 틈을 '+(r.w>1?r.w+'라운드 기록으로 ':'')+'정산했어요.'+(r.coins?' 환수코인 +'+r.coins:'')),900);return o;}
 function rfLoad(){if(RFS.M||RFS.ld)return;RFS.ld=1;import('./rift.js?v='+(window.__APPV||'1')).then(m=>{RFS.M=m.init({FORMS,ELOF,NAMES,CHILD,GSP,ITEMS,ELC,SFX,petStats,powerOf,evoTargets,isAdv,hitCalc,gCap,isGFinal,maxLv,relOn,isPd,isKk,img0,fmt,esc,fxSprite,skillFx,skillOf,fxPreload,petFlip,elTag,elName,toast,confirmBox,closeLayer,render,cfgRf:rfCfg,
  rf:rfAcc,dex:()=>acc.dex||{},tickets:rfTickets,elig:rfElig,start:rfStart,startDream:rfStartDream,setBadges:rfSetBadges,miles:()=>RF_MILE,mile:rfMile,eggOn:rfEggOn,snap:rfSnap,kicked:()=>!!S.kicked,finish:r=>{const o=rfFinish(r);save();return o;},back:()=>{view='rf';commit();}});RFS.ld=0;render();}).catch(e=>{console.error(e);RFS.ld=0;RFS.err=1;render();});}
 function vRf(){if(!rfOpen())return krClosed('차원의 틈');const b=acc.vil.b.find(x=>x.k==='rift');if(!b||b.lv<1)return '<section class="card krclosed"><h2 class="serif">차원의 틈</h2><p>'+(b?'건물을 짓고 있어요.':'마을에 <b>차원의 틈</b> 건물을 지으면 들어갈 수 있어요. (중심부 '+BLD.rift.un+'단계)')+'</p></section>';
  if(!RFS.M){if(RFS.err){RFS.err=0;return '<section class="card krclosed"><h2 class="serif">차원의 틈</h2><p>불러오지 못했어요.</p><button class="btn" data-view="rf">다시 시도</button></section>';}rfLoad();return '<section class="card krclosed"><p>차원의 틈을 여는 중…</p></section>';}return RFS.M.lobby();}
-Object.assign(BLD,{rift:{n:'차원의 틈',img:'rift',src:'i/rf/rf_building.webp',fix:3,un:2,bt:6*H,cost:{c:300,ki:{yy:50}},d:'찢어진 차원의 문이에요. 유체 3마리와 함께 들어가 여러 지역을 지나며 싸우고 키워요.',modal:()=>{closeLayer();view='rf';render();scrollTo(0,0);}}});
+Object.assign(BLD,{rift:{n:'차원의 틈',img:'rift',src:'i/rf/rf_building.webp',fix:3,un:2,bt:6*H,cost:{c:300,ki:{yy:50}},d:'찢어진 차원의 문이에요. 환수알 유체 1마리와 들어가 알에서 동료를 얻으며 여러 지역을 지나요.',modal:()=>{closeLayer();view='rf';render();scrollTo(0,0);}}});
 BLD_ORDER.splice(BLD_ORDER.indexOf('food'),0,'rift');SPR.rift_1=[96,109,48,84,2,84];
 function rfAdmHtml(){const C=rfCfg(),main=isMain(),F=[['hp','상대 세기(체력·공격 바탕) %'],['atk','상대 공격력 %'],['coin','지역 하나당 환수코인'],['coinClr','끝까지 가면 환수코인'],['ki','지역 하나당 기운'],['kiClr','끝까지 가면 기운 (6가지 합계)'],['nDay','일반 하루 횟수'],['dDay','환몽경계 하루 횟수'],['capSt','데려오는 단계 (모두)'],['capBoss','데려오는 단계 (마지막 보스를 이긴 1마리)']];
  return '<div class="card adm" style="max-width:760px"><h2>차원의 틈 설정</h2><p class="muted">100%가 기본 난이도예요. 일반을 한 번 더 갈 수 있는 입장권은 [우편]에서 지급해요.</p>'+F.map(([k,n])=>'<label class="f">'+n+'<input type="number" min="0" step="any" id="rfc_'+k+'" value="'+C[k]+'"'+(main?'':' disabled')+'></label>').join('')+(main?'<button class="btn sm" data-x="rfSave">저장</button>':'')+'</div>';}
@@ -16665,7 +16665,7 @@ async function testSeed(){
  }}
 async function testBoss(){await db.doc('boss/current').set({iid:'t'+Date.now().toString(36),no:1,maxHp:200000,hp:200000,atk:800,start:Date.now(),killed:false,reward:{coins:30},mvpReward:{coins:50},by:'test'});}
 function testBar(){if(!TEST||!acc||document.getElementById('testbar'))return;
- const B=[['coins','코인 +1000'],['evc','이벤트 코인 +500'],['items','아이템 전부 +5'],['rift','차원의 틈 바로 가기 (건물 + 유체 3마리)'],['riftdex','차원의 틈 도감 60% 채우기'],['chegg','차원의 알 꺼내기'],['lvmax','고른 환수 만렙'],['limits','하루·주간 제한 초기화'],['finish','수련·심부름·건설 바로 끝 (생산 +6시간)'],['fill','생활 수치 채우기'],['tower','탑 기회 3회 충전'],['towerreset','탑 진행 초기화'],['boss','월드보스 새로 소환'],['wipe','테스트 데이터 처음부터']];
+ const B=[['coins','코인 +1000'],['evc','이벤트 코인 +500'],['items','아이템 전부 +5'],['rift','차원의 틈 바로 가기 (건물 + 유체)'],['riftdex','차원의 틈 도감 60% 채우기'],['chegg','차원의 알 꺼내기'],['lvmax','고른 환수 만렙'],['limits','하루·주간 제한 초기화'],['finish','수련·심부름·건설 바로 끝 (생산 +6시간)'],['fill','생활 수치 채우기'],['tower','탑 기회 3회 충전'],['towerreset','탑 진행 초기화'],['boss','월드보스 새로 소환'],['wipe','테스트 데이터 처음부터']];
  document.body.insertAdjacentHTML('beforeend','<div id="testbar" class="testbar"><button class="tbh" data-tt="toggle">🧪 테스트 모드 <small>실제 서버와 무관</small></button><div class="tbb">'+B.map(([k,n])=>'<button data-tt="'+k+'">'+n+'</button>').join('')+'</div></div>');
  document.getElementById('testbar').addEventListener('click',async e=>{const b=e.target.closest('[data-tt]');if(!b)return;const k=b.dataset.tt;
   if(k==='toggle')return document.getElementById('testbar').classList.toggle('open');
@@ -16673,7 +16673,7 @@ function testBar(){if(!TEST||!acc||document.getElementById('testbar'))return;
   if(k==='coins')acc.coins+=1000;
   if(k==='evc')acc.evc=(acc.evc||0)+500;
   if(k==='rift'||k==='riftdex'){vilInit();if(!acc.vil.b.some(x=>x.k==='rift'))acc.vil.b.push({u:'rftest',k:'rift',lv:1,x:30,y:20,pets:[]});acc.vil.b.forEach(x=>{if(x.k==='rift'&&x.bt)x.bt.e=now();});}
-  if(k==='rift'){const have=rfElig().length;[1,410,546].slice(0,Math.max(0,3-have)).forEach((no,i)=>{const q=newPet(no);q.st=FORMS[no].st;q.lv=5;q.born=Date.now()+i;q.vx=14+i*4;q.vy=24;acc.vil.pets.push(q);});tickAll();view='rf';}
+  if(k==='rift'){const have=rfElig().length;[1].slice(0,Math.max(0,1-have)).forEach((no,i)=>{const q=newPet(no);q.st=FORMS[no].st;q.lv=5;q.born=Date.now()+i;q.vx=14+i*4;q.vy=24;acc.vil.pets.push(q);});tickAll();view='rf';}
   if(k==='riftdex'){rfLoad();for(let i=0;i<50&&!RFS.M;i++)await new Promise(z=>setTimeout(z,100));const M=RFS.M;if(!M){toast('불러오지 못했어요.');return;}const g=rfAcc();g.dex=M.testDex(.6);view='rf';}
   if(k==='chegg'){acc.inv.egg_ch=(acc.inv.egg_ch||0)+3;view='bag';}
   if(k==='lvmax'){const q=acc.slots[sel];if(q){q.lv=maxLvP(q);q.exp=0;}}
