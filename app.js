@@ -425,7 +425,7 @@ const TR_BASES=[24,40,56,72],TR_BASES_ALL=TR_BASES.concat(TAL_TRB,PD_TRB,KK_TRB)
 /* 마크 금화 → 환수코인 하루 첫 교환 보너스 (매일 오전 6시 초기화) */
 const COIN_DAY_BONUS=5;
 const REL_ALWAYS={zd:1,sj:1,tal:1,trial:1,hw:1,g7:1,g8:1,g9:1};/* g8 고양이가 세상을 구한다: 그림과 같이 올리면 바로 공개 *//* g7 스타즈렐름 특공대: 그림과 같이 올리면 바로 공개 (상점 판매 즉시) *//* 화투알: v353 패치로 공개 (2026-12-16) */
-function relOn(k){if(REL_ALWAYS[k]||k==='ch'&&typeof location!=='undefined'&&/[?&]test\b/.test(location.search))return true;return !!(typeof cfg!=='undefined'&&cfg&&cfg.rel&&cfg.rel[k]);}
+function relOn(k){if(REL_ALWAYS[k]||k==='ch'&&typeof location!=='undefined'&&/[?&]test\b/.test(location.search))return true;if(k==='ch'&&typeof cfg!=='undefined'&&cfg&&cfg.rf&&cfg.rf.open)return true;return !!(typeof cfg!=='undefined'&&cfg&&cfg.rel&&cfg.rel[k]);}
 function relLine(no){return isGuest(no)&&gSer(no)==='s07'?'g7':isGuest(no)&&gSer(no)==='s08'?'g8':isGuest(no)&&gSer(no)==='s09'?'g9':isCh(no)?'ch':isHw(no)?'hw':isKk(no)||isKkTr(no)?'kk':isPd(no)||isPdTr(no)?'pd':isZd(no)?'zd':isSj(no)?'sj':isTal(no)||isTalTr(no)?'tal':isTr(no)?(FORMS[no].tr===1?'jin':'geuk'):'';}
 /* 도감 순서: 진·극·멸 신수는 게스트처럼 맨 뒤에 따로 (진 4 → 극 4 → 멸 4) · 공개 안 된 계통은 빼요 (이미 가진 건 보여요) */
 /* 도감 순서·보이는 번호: 알(라인) 출시 순서대로 → 같은 알의 초월(진·극·멸)은 그 알 맨 뒤 → 게스트는 항상 맨 뒤
@@ -3859,7 +3859,7 @@ const CTL_ITEMS=[
  ['sm','미니게임','백두산 심마니','PC 전용 · 월·수·금 입장권',...ctlOpen('sm',()=>smCfg().open)],
  ['xd','이벤트','성탄 선물','산타 양말 출석 + 루돌프 선물 배달 (기간·보상은 [성탄 선물] 설정)',...ctlOpen('xd',()=>xdCfg().open)],
  ['pr','선계 풍류각','선계 풍류각','',...ctlOpen('pr',()=>prCfg().open)],
- ['rf','선계 마을','차원의 틈','마을 건물(중심부 2단계) · 일반 하루 1번 · 환몽경계 하루 5번 (난이도·횟수는 아래 차원의 틈 설정)',...ctlOpen('rf',()=>rfCfg().open)],
+ ['rf','선계 마을','차원의 틈','마을 건물(중심부 2단계) · 일반 하루 1번 · 환몽경계 하루 5번 · 열면 차원의 알 도감도 함께 열려요 (난이도·횟수는 아래 차원의 틈 설정)',...ctlOpen('rf',()=>rfCfg().open)],
  ['lt','복권','복권','',...ctlOpen('lt',()=>ltCfg().open)]];
 function aCtl(){const main=isMain();
  return '<div class="card adm" style="max-width:760px"><h2>콘텐츠 관리</h2><p class="muted">유저에게 열지 닫을지 한곳에서 정해요. 체크한 뒤 <b>저장</b>을 눌러야 반영돼요.'+(main?'':' (메인 운영자만 바꿀 수 있어요)')+'</p><div class="ctlL">'+
@@ -4945,11 +4945,36 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-dg="start"
 /* ================= 차원의 틈 (2026-12) =================
    마을 건물 '차원의 틈'에서 들어가요 · 싸움·지도·보상은 rift.js (들어갈 때만 불러와요)
    acc.rf = {dex:{지역:'환수.처치,…'}, best:[지역,라운드], runs, clr, dbest·druns·dclr:환몽경계, bd:뱃지, bc:받은 뱃지 보상, run:10라운드마다 남기는 정산용 기록} */
-const RF_DEF={open:0,hp:100,atk:100,coin:20,coinClr:200,ki:10,kiClr:180,nDay:1,dDay:5,capSt:6,capBoss:9},RF_U=[1];
+const RF_DEF={open:0,hp:100,atk:100,coin:30,coinClr:300,ki:15,kiClr:270,nDay:1,dDay:5,mDay:0,capSt:6,capBoss:9},RF_U=[1];
 const RFS={M:null,ld:0,err:0};
 function rfCfg(){const c=(typeof cfg!=='undefined'&&cfg&&cfg.rf)||{},o=Object.assign({},RF_DEF);for(const k in o)if(c[k]!=null&&isFinite(+c[k]))o[k]=+c[k];return o;}
 function rfOpen(){return !!(rfCfg().open||(typeof TEST!=='undefined'&&TEST));}
 function rfAcc(){return acc.rf=acc.rf||{};}
+/* ===== 환몽경계 시즌 ===== cfg.rf.sea 규칙 · seaN 시즌 번호 · seaEnd 끝나는 날(그날 오전 6시, '-'는 정하지 않음) (운영자 페이지 차원의 틈 설정)
+   acc.rf.se = {n 시즌, sh 꿈조각, sb 시즌 최고, wk 주, wb 이번 주 최고, by 상점 산 횟수} */
+const RF_SEA={solo:'외길 인연 (한 마리로만)',one:'한 빛깔 꿈 (한 속성)',egg:'한 둥지의 꿈 (한 종류 알)',inv:'뒤집힌 꿈 (상성 반전)',mut:'일그러진 꿈 (돌연변이)',norg:'맨몸의 꿈 (보상·상점 없음)',noel:'빛바랜 꿈 (상성 없음)',shop:'뽑기 난장 (무작위 상점·보상)',evo:'제멋대로 꿈 (무작위 진화)',mis:'미션의 악마 (여섯 환수 만들기)'};
+const RF_XC=[40,10];/* 꿈조각 40 → 환수코인 10 */
+/* 시즌마다 따로 정하는 물건 {시즌:[{id,n,d,i,c 꿈조각,lim 시즌당 횟수,get()}]} · 잔돈 바꾸기는 항상 */
+const RF_SHOP={};
+const rfSea=()=>{const c=(cfg&&cfg.rf)||{};const n=Math.max(1,(+c.seaN|0)||1),end=/^\d{4}-\d\d-\d\d$/.test(c.seaEnd||'')?c.seaEnd:c.seaEnd!=='-'&&n===1?'2027-01-03':'';
+ const t=end?Date.parse(end+'T06:00:00+09:00'):0,z=Math.max(0,t-now()),d=Math.floor(z/864e5),h=Math.floor(z%864e5/36e5);return{k:RF_SEA[c.sea]?c.sea:'evo',n,end,over:!!t&&now()>=t,endT:end?(+end.slice(5,7))+'월 '+(+end.slice(8))+'일 오전 6시':'',left:d?d+'일 '+h+'시간':h?h+'시간':'1시간 안'};};
+/* 꿈조각 상점은 매달 1일 오전 6시에 새로 열려요 (규칙 시즌과 따로) · 첫 달(호접)은 2027년 1월 끝까지 이어져요 */
+function rfShopK(){const m=dayKey(now()).slice(0,7);return m<'2027-01'?'2027-01':m;}
+function rfShopEnd(){const [y,m]=rfShopK().split('-').map(Number),ny=m===12?y+1:y,nm=m===12?1:m+1;return{t:Date.parse(ny+'-'+String(nm).padStart(2,'0')+'-01T06:00:00+09:00'),n:nm+'월 1일 오전 6시'};}
+function rfSe(){const g=rfAcc(),n=rfSea().n,sk=rfShopK();let e=g.se;if(!e)e=g.se={n,k:sk,sh:0,sb:0,by:{}};if(e.k==null)e.k=sk;
+ if(e.k!==sk){const c=Math.floor((e.sh||0)*RF_XC[1]/RF_XC[0]);e.k=sk;e.sh=0;e.by={};if(c>0){acc.coins+=c;setTimeout(()=>toast('지난달 꿈조각을 환수코인 '+c+'개로 바꿨어요.'),1200);}save();}
+ if(e.n!==n){e.n=n;e.sb=0;}const wk=weekKey(now());if(e.wk!==wk){e.wk=wk;e.wb=0;}e.by=e.by||{};return e;}
+const RFR={rank:{},t:{}};
+function rfRank(w){const wk=w==='prev'?wkPrev(weekKey(now())):weekKey(now());if(!RFR.t[wk]||Date.now()-RFR.t[wk]>60000){RFR.t[wk]=Date.now();db.collection('rfweek/'+wk+'/s').orderBy('score','desc').limit(50).get().then(q=>{RFR.rank[wk]={list:q.docs.map(d=>d.data())};}).catch(()=>{RFR.rank[wk]={list:[],err:1};}).then(()=>{if(MODE==='player'&&view==='rf'&&!(RFS.M&&RFS.M.busy()))render();});}return RFR.rank[wk];}
+function rfWeekLeft(){const wk=weekKey(now());let t=now(),s=Math.max(0,Date.parse(wk+'T06:00:00+09:00')+7*864e5-t),d=Math.floor(s/864e5),h=Math.floor(s%864e5/36e5);return d?d+'일 '+h+'시간':h?h+'시간':'1시간 안';}
+/* 호접 상점: 도깨비 9단계 7종 스킨 + 마을·성장창·무기 (그림이 들어오면 art에 1) */
+const RF_HJ={k:'2027-01',art:{},pets:[335,394,309,361,387,401,408],pc:700,big:[{id:'vil',n:'호접몽 마을 스킨',d:'나비와 오로라가 떠도는 꿈속 마을',i:'i/rf/rf_ev_dream.webp',c:1200},{id:'bg',n:'성장창 배경 · 호접몽',d:'성장 화면 꾸미기에서 바꿔요',i:'i/rf/rf_ev_sleep.webp',c:600},{id:'fx',n:'성장창 효과 · 나비와 오로라',d:'성장 화면 꾸미기에서 바꿔요',i:'i/rf/rf_ev_vortex.webp',c:400},{id:'wp',n:'호접선 (영웅 +7급 무기)',d:'영웅 +7강 무기와 같은 능력치 · 강화·합성 불가',i:'eq/3_w.gif',c:1200}]};
+const RF_KIP=[10,30,10];/* 기운 10개 = 꿈조각 30 · 종류마다 한 달 10번 */
+function rfSeaShop(){const T=typeof TEST!=='undefined'&&TEST,hj=rfShopK()===RF_HJ.k,L=hj?RF_HJ.pets.map(no=>({id:'sk'+no,g:'skin',n:'호접 '+NAMES[no],d:'겉모습만 바뀌어요',i:img0(no),c:RF_HJ.pc,demo:2})).concat(RF_HJ.big.map(z=>Object.assign({g:'big',lim:1,demo:2},z))).filter(z=>T||!z.demo):[];
+ return L.concat(['fire','water','wood','earth','metal','yy'].map(k=>({id:'ki_'+k,g:'ki',n:ITEMS[KI[k]].n+' '+RF_KIP[0]+'개',d:'',i:ITEMS[KI[k]].img,c:RF_KIP[1],lim:RF_KIP[2],get:()=>{acc.inv[KI[k]]=(acc.inv[KI[k]]||0)+RF_KIP[0];}})),[{id:'coin',g:'coin',n:'환수코인 '+RF_XC[1]+'개',d:'횟수 제한 없어요',i:'i/ui/icon_coin.png',c:RF_XC[0]}],RF_SHOP[rfShopK()]||[]);}
+function rfSeaBuy(id){const z=rfSeaShop().find(x=>x.id===id),e=rfSe();if(!z||z.demo||z.own&&z.own())return;if(z.lim&&(e.by[id]||0)>=z.lim)return toast('이번 달에는 더 살 수 없어요.');if(e.sh<z.c)return toast('꿈조각이 모자라요.');e.sh-=z.c;e.by[id]=(e.by[id]||0)+1;if(id==='coin')acc.coins+=RF_XC[1];else if(z.get)z.get();SFX.play('coins');toast(z.n+'을(를) 받았어요!');commit();}
+/* 점수 정산: 꿈조각 + 이번 주 최고 점수면 순위에 올리기 */
+function rfScore(r,o){const e=rfSe(),s=Math.max(0,Math.round(r.sc.sum));e.sh+=Math.max(0,r.sc.sh|0);o.sh=r.sc.sh|0;e.sb=Math.max(e.sb||0,s);if(s>(e.wb||0)){e.wb=s;o.wrec=1;const wk=e.wk,p=r.tm||[];db.doc('rfweek/'+wk+'/s/'+acc.uid).set({uid:acc.uid,nick:acc.nick||acc.id,score:s,w:r.w|0,k:r.kills|0,ts:r.ts|0,end:r.end?1:0,no:p[0]||0,at:Date.now()}).then(()=>{RFR.t[wk]=0;}).catch(x=>{console.warn('rf rank',x);toast('주간 랭킹 저장에 실패했어요. 다음 최고 기록 때 다시 올려요.');});}}
 /* 하루 횟수: 일반(보상) nDay · 환몽경계(도감만) dDay — 쌓이지 않아요 · 운영자가 준 입장권(rf_tk)은 일반을 한 번 더 */
 function rfTickets(){const C=rfCfg(),d=accDaily(),nm=Math.max(0,C.nDay-(d.rfn||0)),dr=Math.max(0,C.dDay-(d.rfd||0)),item=Math.max(0,(acc.inv.rf_tk||0)|0);return{nm,nmMax:C.nDay,dr,drMax:C.dDay,item,all:nm+item};}
 /* 데려갈 수 있는 유체: 성장 슬롯 + 마을 */
@@ -4958,9 +4983,9 @@ function rfElig(){const L=[];acc.slots.concat(vilPets()).forEach(p=>{if(!p||p.st
 function rfStart(b){if(!rfOpen()){toast('지금은 닫혀 있어요.');return null;}if(!acc.vil.b.some(x=>x.k==='rift'&&x.lv>=1))return null;const L=rfElig().filter(x=>!x.why&&b.includes(x.p.born)).map(x=>x.p);if(L.length!==1){toast('유체를 다시 골라 주세요.');render();return null;}
  const g=rfAcc(),d=accDaily();if(rfTickets().nm>0)d.rfn=(d.rfn||0)+1;else if((acc.inv.rf_tk||0)>0)acc.inv.rf_tk--;else{toast('오늘은 이미 다녀왔어요.');return null;}
  g.runs=(g.runs||0)+1;g.run={pets:[],coins:0,maps:1,w:1,dex:{},eggs:[]};save();return L.map(p=>({no:p.no,st:p.st,lv:p.lv,born:p.born}));}
-function rfStartDream(){if(!rfOpen()){toast('지금은 닫혀 있어요.');return null;}if(rfTickets().dr<=0){toast('오늘은 모두 다녀왔어요.');return null;}const d=accDaily(),g=rfAcc();d.rfd=(d.rfd||0)+1;g.druns=(g.druns||0)+1;g.run={dream:1,pets:[],coins:0,maps:1,w:1,dex:{},eggs:[]};save();
+function rfStartDream(){if(!rfOpen()){toast('지금은 닫혀 있어요.');return null;}if(rfSea().over&&!(typeof TEST!=='undefined'&&TEST)){toast('다음 시즌을 준비하고 있어요.');return null;}if(rfTickets().dr<=0){toast('오늘은 모두 다녀왔어요.');return null;}const d=accDaily(),g=rfAcc();d.rfd=(d.rfd||0)+1;g.druns=(g.druns||0)+1;g.run={dream:1,pets:[],coins:0,maps:1,w:1,dex:{},eggs:[]};save();
  return [{no:RF_U[0],st:2,lv:1,born:1}];}
-function rfSnap(r){const g=rfAcc();g.run=JSON.parse(JSON.stringify({pets:r.pets,coins:r.coins,maps:r.maps,w:r.w,dex:r.dex,eggs:r.eggs,dream:r.dream,ki:r.ki,cl:r.cl}));save();}
+function rfSnap(r){const g=rfAcc();g.run=JSON.parse(JSON.stringify({pets:r.pets,coins:r.coins,maps:r.maps,w:r.w,dex:r.dex,eggs:r.eggs,dream:r.dream,ki:r.ki,cl:r.cl,sc:r.sc,ms:r.ms,kills:r.kills,ts:r.ts,tm:r.tm,end:0}));save();}
 /* 정산: 자란 만큼만 반영 (줄어드는 일은 없어요) */
 function rfFinish(r){const g=rfAcc(),o={pets:[],eggs:[],items:[],rec:0};delete g.run;const D=g.dex=g.dex||{};
  for(const z in r.dex||{}){const m={};String(D[z]||'').split(',').forEach(q=>{const [a,b]=q.split('.');if(b)m[a]=+b;});for(const n in r.dex[z])m[n]=Math.min(9999,(m[n]||0)+r.dex[z][n]);D[z]=Object.entries(m).map(([a,b])=>a+'.'+b).join(',');}
@@ -4969,6 +4994,8 @@ function rfFinish(r){const g=rfAcc(),o={pets:[],eggs:[],items:[],rec:0};delete g
   else if(q.st===p.st&&q.no===p.no&&q.lv>p.lv){p.lv=q.lv;p.exp=0;}
   o.pets.push({no:p.no,st:p.st,lv:p.lv,cut:q.cut?q.top||0:0});});
  acc.coins+=Math.max(0,Math.round(r.coins||0));(r.eggs||[]).forEach(k=>{if(ITEMS[k]&&rnd()<(RF_EGP[k]!=null?RF_EGP[k]:.10)){acc.inv[k]=(acc.inv[k]||0)+1;o.eggs.push(k);}});
+ if(r.dream&&r.sc)rfScore(r,o);
+ if(r.dream&&r.ms>=3){const d=accDaily(),m=rfCfg().mDay;if(!m||(d.rfm||0)<m){o.mc=[0,0,0,100,200,300,500][Math.min(6,r.ms|0)];acc.coins+=o.mc;d.rfm=(d.rfm||0)+1;}else o.mcMax=1;}
  if(!r.dream){for(const k in r.ki||{}){const n=Math.round(r.ki[k]);if(n>0&&KI[k]){acc.inv[KI[k]]=(acc.inv[KI[k]]||0)+n;o.items.push({i:ITEMS[KI[k]].img,n:ITEMS[KI[k]].n+' ×'+n});}}
   const gr=[];if((r.cl||0)>=4)gr.push(rnd()<.7?1:2);if((r.cl||0)>=8)gr.push(rnd()<.7?2:3);if(r.end)gr.push(rnd()<.85?3:4);gr.forEach(q=>{const G=gearNew(GT[Math.floor(rnd()*GT.length)],q);acc.gear.push(G);o.items.push({i:gearImg(G),n:gearName(G)});});}
  const bk=r.dream?'dbest':'best';if(!g[bk]||(r.w||0)>g[bk][1]){o.rec=1;g[bk]=[r.maps||1,r.w||1];}if(r.end){const c=r.dream?'dclr':'clr';g[c]=(g[c]||0)+1;}return o;}
@@ -4980,16 +5007,16 @@ function rfMile(id){const m=RF_MILE.find(x=>x.id===id),g=rfAcc();if(!m||rfBn(m.g
 TITLE_DEF.push(...RF_MILE.filter(m=>m.t).map((m,i)=>({n:m.t,g:['normal','rare','rare','hero','legend'][i],cond:'차원의 틈: '+['','동','은','금'][m.g]+(m.g<3?' 이상':'')+' 뱃지 '+m.n+'개',eff:[{t:'xp',v:2},{t:'xp',v:3},{t:'prod',v:3},{t:'cp',v:5},{t:'cp',v:10}][i],chk:()=>rfBn(m.g)>=m.n})));
 const RF_EGP={egg_n:.70,egg_yy:.50,egg_dk:.30,egg_zd:.20,egg_tal:.10,egg_hwatu:.30};
 /* 화면이 꺼지거나 새로고침된 판: 마지막 10라운드 기록으로 정산 */
-function rfSettle(){const g=acc&&acc.rf;if(!g||!g.run||RFS.M&&RFS.M.busy())return;const r=g.run,o=rfFinish(r);setTimeout(()=>toast('끝내지 못한 차원의 틈을 '+(r.w>1?r.w+'라운드 기록으로 ':'')+'정산했어요.'+(r.coins?' 환수코인 +'+r.coins:'')),900);return o;}
+function rfSettle(){const g=acc&&acc.rf;if(!g||!g.run||RFS.M&&RFS.M.busy())return;const r=g.run,o=rfFinish(r);setTimeout(()=>toast('끝내지 못한 차원의 틈을 '+(r.w>1?r.w+'라운드 기록으로 ':'')+'정산했어요.'+(r.coins||o.mc?' 환수코인 +'+((r.coins||0)+(o.mc||0)):'')),900);return o;}
 function rfLoad(){if(RFS.M||RFS.ld)return;RFS.ld=1;import('./rift.js?v='+(window.__APPV||'1')).then(m=>{RFS.M=m.init({FORMS,ELOF,NAMES,CHILD,GSP,ITEMS,ELC,SFX,petStats,powerOf,evoTargets,isAdv,hitCalc,gCap,isGFinal,maxLv,relOn,isPd,isKk,img0,fmt,esc,fxSprite,skillFx,skillOf,fxPreload,petFlip,elTag,elName,toast,confirmBox,closeLayer,render,cfgRf:rfCfg,
- rf:rfAcc,dex:()=>acc.dex||{},tickets:rfTickets,elig:rfElig,start:rfStart,startDream:rfStartDream,setBadges:rfSetBadges,miles:()=>RF_MILE,mile:rfMile,eggOn:rfEggOn,snap:rfSnap,kicked:()=>!!S.kicked,finish:r=>{const o=rfFinish(r);save();return o;},back:()=>{view='rf';commit();}});RFS.ld=0;render();}).catch(e=>{console.error(e);RFS.ld=0;RFS.err=1;render();});}
+ sea:rfSea,seaRec:rfSe,seaShop:rfSeaShop,seaBuy:rfSeaBuy,rank:rfRank,weekLeft:rfWeekLeft,shopEnd:rfShopEnd,spNote:()=>spNote('rf'),uid:()=>acc.uid,test:()=>typeof TEST!=='undefined'&&!!TEST,rf:rfAcc,dex:()=>acc.dex||{},tickets:rfTickets,elig:rfElig,start:rfStart,startDream:rfStartDream,setBadges:rfSetBadges,miles:()=>RF_MILE,mile:rfMile,eggOn:rfEggOn,snap:rfSnap,kicked:()=>!!S.kicked,finish:r=>{const o=rfFinish(r);save();return o;},back:()=>{view='rf';commit();}});RFS.ld=0;render();}).catch(e=>{console.error(e);RFS.ld=0;RFS.err=1;render();});}
 function vRf(){if(!rfOpen())return krClosed('차원의 틈');const b=acc.vil.b.find(x=>x.k==='rift');if(!b||b.lv<1)return '<section class="card krclosed"><h2 class="serif">차원의 틈</h2><p>'+(b?'건물을 짓고 있어요.':'마을에 <b>차원의 틈</b> 건물을 지으면 들어갈 수 있어요. (중심부 '+BLD.rift.un+'단계)')+'</p></section>';
  if(!RFS.M){if(RFS.err){RFS.err=0;return '<section class="card krclosed"><h2 class="serif">차원의 틈</h2><p>불러오지 못했어요.</p><button class="btn" data-view="rf">다시 시도</button></section>';}rfLoad();return '<section class="card krclosed"><p>차원의 틈을 여는 중…</p></section>';}return RFS.M.lobby();}
 Object.assign(BLD,{rift:{n:'차원의 틈',img:'rift',src:'i/rf/rf_building.webp',fix:3,un:2,bt:6*H,cost:{c:300,ki:{yy:50}},d:'찢어진 차원의 문이에요. 환수알 유체 1마리와 들어가 알에서 동료를 얻으며 여러 지역을 지나요.',modal:()=>{closeLayer();view='rf';render();scrollTo(0,0);}}});
 BLD_ORDER.splice(BLD_ORDER.indexOf('food'),0,'rift');SPR.rift_1=[96,109,48,84,2,84];
-function rfAdmHtml(){const C=rfCfg(),main=isMain(),F=[['hp','상대 세기(체력·공격 바탕) %'],['atk','상대 공격력 %'],['coin','지역 하나당 환수코인'],['coinClr','끝까지 가면 환수코인'],['ki','지역 하나당 기운'],['kiClr','끝까지 가면 기운 (6가지 합계)'],['nDay','일반 하루 횟수'],['dDay','환몽경계 하루 횟수'],['capSt','데려오는 단계 (모두)'],['capBoss','데려오는 단계 (마지막 보스를 이긴 1마리)']];
- return '<div class="card adm" style="max-width:760px"><h2>차원의 틈 설정</h2><p class="muted">100%가 기본 난이도예요. 일반을 한 번 더 갈 수 있는 입장권은 [우편]에서 지급해요.</p>'+F.map(([k,n])=>'<label class="f">'+n+'<input type="number" min="0" step="any" id="rfc_'+k+'" value="'+C[k]+'"'+(main?'':' disabled')+'></label>').join('')+(main?'<button class="btn sm" data-x="rfSave">저장</button>':'')+'</div>';}
-AD.rfSave=async function(){if(!isMain())return;const o=Object.assign({},cfg.rf||{});['hp','atk','coin','coinClr','ki','kiClr','nDay','dDay','capSt','capBoss'].forEach(k=>{const e=document.getElementById('rfc_'+k);if(e&&e.value!==''&&isFinite(+e.value))o[k]=Math.max(0,+e.value);});o.hp=Math.max(10,o.hp||100);o.atk=Math.max(10,o.atk||100);o.capSt=Math.min(12,Math.max(2,o.capSt||6));o.capBoss=Math.min(12,Math.max(o.capSt,o.capBoss||9));delete o.tkMax;cfg.rf=o;await saveGlobal('차원의 틈 설정 변경');render();};
+function rfAdmHtml(){const C=rfCfg(),main=isMain(),F=[['hp','상대 세기(체력·공격 바탕) %'],['atk','상대 공격력 %'],['coin','지역 하나당 환수코인'],['coinClr','끝까지 가면 환수코인'],['ki','지역 하나당 기운'],['kiClr','끝까지 가면 기운 (6가지 합계)'],['nDay','일반 하루 횟수'],['dDay','환몽경계 하루 횟수'],['mDay','미션의 악마 보상 하루 횟수 (0이면 제한 없음)'],['capSt','데려오는 단계 (모두)'],['capBoss','데려오는 단계 (마지막 보스를 이긴 1마리)']];
+ return '<div class="card adm" style="max-width:760px"><h2>차원의 틈 설정</h2><p class="muted">100%가 기본 난이도예요. 일반을 한 번 더 갈 수 있는 입장권은 [우편]에서 지급해요.</p><h3 class="serif" style="margin:10px 0 6px">환몽경계 시즌</h3><label class="f">시즌 번호<input type="number" min="1" id="rfc_seaN" value="'+rfSea().n+'"'+(main?'':' disabled')+'></label><label class="f">시즌 규칙<select id="rfc_sea"'+(main?'':' disabled')+'>'+Object.entries(RF_SEA).map(([k,n])=>'<option value="'+k+'"'+(rfSea().k===k?' selected':'')+'>'+n+'</option>').join('')+'</select></label><label class="f">끝나는 날 (그날 오전 6시 · 비우면 정하지 않음)<input type="date" id="rfc_seaEnd" value="'+rfSea().end+'"'+(main?'':' disabled')+'></label><p class="muted">규칙 시즌과 꿈조각 상점은 따로 움직여요. 상점은 매달 1일 오전 6시에 새로 열리고, 남은 꿈조각은 환수코인으로 바뀌어요. (꿈조각 '+RF_XC[0]+'개 → 환수코인 '+RF_XC[1]+'개)</p>'+F.map(([k,n])=>'<label class="f">'+n+'<input type="number" min="0" step="any" id="rfc_'+k+'" value="'+C[k]+'"'+(main?'':' disabled')+'></label>').join('')+(main?'<button class="btn sm" data-x="rfSave">저장</button>':'')+'</div>';}
+AD.rfSave=async function(){if(!isMain())return;const o=Object.assign({},cfg.rf||{});['hp','atk','coin','coinClr','ki','kiClr','nDay','dDay','mDay','capSt','capBoss'].forEach(k=>{const e=document.getElementById('rfc_'+k);if(e&&e.value!==''&&isFinite(+e.value))o[k]=Math.max(0,+e.value);});{const a=document.getElementById('rfc_sea'),b=document.getElementById('rfc_seaN');if(a&&RF_SEA[a.value])o.sea=a.value;const z=document.getElementById('rfc_seaEnd');if(z)o.seaEnd=z.value||'-';if(b)o.seaN=Math.max(1,Math.floor(+b.value)||1);}o.hp=Math.max(10,o.hp||100);o.atk=Math.max(10,o.atk||100);o.capSt=Math.min(12,Math.max(2,o.capSt||6));o.capBoss=Math.min(12,Math.max(o.capSt,o.capBoss||9));delete o.tkMax;cfg.rf=o;await saveGlobal('차원의 틈 설정 변경');render();};
 if(/[?&](test|mock)/.test(location.search))window.__DG={dgCards,dgApply,dgNew,dgChestRoll,dgStep,get V(){return DGV;},DGV,dgStart,dgFinish,dgLeft,dgTk,dgExtra,dgCfg,dgReward,dgChestOpen,dgSpawn,acc:()=>acc,go:v=>{view=v;render();},cfg:()=>cfg};
 if(/[?&](test|mock)/.test(location.search))Object.assign(window,{__step:dgStep,__cards:dgCards,__apply:dgApply,__chest:dgChestRoll});
 /* ===== 2026-12-24 신규 탄막 그리기 — 8프레임 그림(i/dg/dg_cw_*.png) · 없으면 임시 도형 ===== */
@@ -5793,11 +5820,12 @@ if(/[?&](test|mock)/.test(location.search))window.__LT={LTV,ltBuy,ltCell,ltDecid
 // ===== 시즌 보상 자동 지급 (대전 주간 · 구천탑 월간) =====
 // 시즌이 끝난 뒤 운영자가 운영자 사이트에 들어오면 지난 시즌 순위를 계산해 우편으로 자동 발송해요.
 // 1위 · 2위 · 3위 · 나머지 참여자 4단계. spay/{종류}_{시즌} 문서로 한 번만 보내지게 막아요.
-const SP_KIND={a:{n:'대전',per:'주간',from:'2026-11-22'},t:{n:'구천탑',per:'월간',from:'2026-11'},th:{n:'구천탑 (어려움)',per:'월간',from:'2027-01'},s:{n:'삼재여의주',per:'주간',from:'2026-11-29'},m:{n:'게스트대전',per:'주간',from:'2026-11-29'},g:{n:'귀문방어전 무한 모드',per:'주간',from:'2026-11-29'}};
-const SP_KS=['a','m','t','th','s','g'];
+const SP_KIND={a:{n:'대전',per:'주간',from:'2026-11-22'},t:{n:'구천탑',per:'월간',from:'2026-11'},th:{n:'구천탑 (어려움)',per:'월간',from:'2027-01'},s:{n:'삼재여의주',per:'주간',from:'2026-11-29'},m:{n:'게스트대전',per:'주간',from:'2026-11-29'},g:{n:'귀문방어전 무한 모드',per:'주간',from:'2026-11-29'},rf:{n:'환몽경계',per:'주간',from:'2026-12-27'}};
+const SP_KS=['a','m','t','th','s','g','rf'];
 const SP_TIER=['1위','2위','3위','나머지 참여자'];
 // 기본 보상값 (운영자 사이트에서 수치 수정 가능)
 function spDefR(k){const e=(t,o)=>Object.assign({title:t,msg:'',coins:0,evc:0,eggs:0,yyEggs:0,items:{},gear:[],pets:[]},o);
+ if(k==='rf')return[e('환몽경계 주간 1위 보상',{coins:100,items:{ki_yy:30,sec_t480:2}}),e('환몽경계 주간 2위 보상',{coins:70,items:{ki_yy:20,sec_t300:2}}),e('환몽경계 주간 3위 보상',{coins:50,items:{ki_yy:10,sec_t180:2}}),e('환몽경계 주간 참여 보상',{coins:10,items:{ki_yy:5}})];
  if(k==='s')return[e('삼재여의주 주간 1위 보상',{coins:100,items:{sec_t480:2,sus_l:1}}),e('삼재여의주 주간 2위 보상',{coins:70,items:{sec_t300:2,sus_m:2}}),e('삼재여의주 주간 3위 보상',{coins:50,items:{sec_t180:2,sus_m:1}}),e('삼재여의주 주간 참여 보상',{coins:10,items:{sec_t60:1,sus_s:2}})];
  if(k==='g')return[e('귀문방어전 무한 모드 주간 1위 보상',{coins:50,items:{sec_t480:1,ki_yy:10,sec_gm:2}}),e('귀문방어전 무한 모드 주간 2위 보상',{coins:35,items:{sec_t300:1,ki_yy:7,sec_gm:1}}),e('귀문방어전 무한 모드 주간 3위 보상',{coins:25,items:{sec_t180:1,ki_yy:5,sec_gm:1}}),e('귀문방어전 무한 모드 주간 참여 보상',{coins:5,items:{sec_t60:1}})];
  if(k==='m')return[e('게스트대전 주간 1위 보상',{coins:100,eggs:1,items:{sec_pvp:3}}),e('게스트대전 주간 2위 보상',{coins:70,items:{sec_pvp:2}}),e('게스트대전 주간 3위 보상',{coins:50,items:{sec_pvp:2}}),e('게스트대전 주간 참여 보상',{coins:10,items:{sec_pvp:1}})];
@@ -5807,12 +5835,13 @@ function spDefR(k){const e=(t,o)=>Object.assign({title:t,msg:'',coins:0,evc:0,eg
 function spCfg(k){const c=(cfg&&cfg.spay&&cfg.spay[k])||{};const d=spDefR(k);return{on:c.on==null?true:!!c.on,r:[0,1,2,3].map(i=>(c.r&&c.r[i])||d[i])};}
 function spHas(r){return !!(r&&(r.coins||r.evc||r.eggs||r.yyEggs||Object.keys(r.items||{}).length||(r.gear||[]).length||(r.pets||[]).length));}
 // 지난 시즌 키
-function spPrev(k){return k==='a'?arenaWk(now()-7*24*H):k==='m'?sunKey(now()-7*24*H):k==='s'||k==='g'?wkPrev(weekKey(now())):twPrevSeason();}
-function spCur(k){return k==='a'?arenaWk(now()):k==='m'?sunKey(now()):k==='s'||k==='g'?weekKey(now()):twSeason();}
+function spPrev(k){return k==='a'?arenaWk(now()-7*24*H):k==='m'?sunKey(now()-7*24*H):k==='s'||k==='g'||k==='rf'?wkPrev(weekKey(now())):twPrevSeason();}
+function spCur(k){return k==='a'?arenaWk(now()):k==='m'?sunKey(now()):k==='s'||k==='g'||k==='rf'?weekKey(now()):twSeason();}
 function spLabel(k,key){if(k==='t'||k==='th')return key.replace('-','년 ')+'월';const d=key.split('-');return (+d[1])+'월 '+parseInt(d[2],10)+'일 주';}
 // 순위 계산: [{uid,nick,val,part}]
 async function spRank(k,key){
  if(k==='g'){const q=await db.collection('gmweek/V'+key+'/s').get();return q.docs.map(d=>d.data()).filter(r=>r.uid&&r.w>0).sort(gmRkCmp).map(r=>({uid:r.uid,nick:r.nick||'',val:r.w,part:true}));}
+ if(k==='rf'){const q=await db.collection('rfweek/'+key+'/s').get();return q.docs.map(d=>d.data()).filter(r=>r.uid&&r.score>0).sort((x,y)=>y.score-x.score||(x.at||0)-(y.at||0)).map(r=>({uid:r.uid,nick:r.nick||'',val:r.score,part:r.score>=1000}));}
  if(k==='s'){const q=await db.collection('sjweek/'+key+'/s').get();return q.docs.map(d=>d.data()).filter(r=>r.uid&&r.score>0).sort((x,y)=>y.score-x.score||(x.at||0)-(y.at||0)).map(r=>({uid:r.uid,nick:r.nick||'',val:r.score,part:true}));}
  if(k==='a'||k==='m'){const q=await db.collection(k==='m'?'tbattles':'battles').where('week','==',key).get();const M={};
   q.docs.map(d=>d.data()).sort((x,y)=>x.t-y.t).forEach(b=>{
@@ -5823,7 +5852,7 @@ async function spRank(k,key){
  const a=await db.collection('tower').where('season','==',key).get();a.docs.forEach(d=>add(d.data()));
  try{const b=await db.collection('towerhist').where('season','==',key).get();b.docs.forEach(d=>add(d.data()));}catch(e){}
  return Object.values(M).sort((x,y)=>y.best-x.best||x.t-y.t).map(r=>({uid:r.uid,nick:r.nick||r.id||'',val:r.best,part:true}));}
-function spVal(k,v){return k==='a'||k==='m'?'메달 '+fmt(v):k==='s'?fmt(v)+'점':k==='g'?v+'웨이브':v+'층';}
+function spVal(k,v){return k==='a'||k==='m'?'메달 '+fmt(v):k==='s'||k==='rf'?fmt(v)+'점':k==='g'?v+'웨이브':v+'층';}
 // 정산 (한 시즌)
 async function spSettle(k,key,why){const C=spCfg(k),K=SP_KIND[k],ref=db.doc('spay/'+k+'_'+key);
  const s=await ref.get(),old=s.exists?s.data():null;if(old&&old.state==='done')return{skip:1};
@@ -5851,7 +5880,7 @@ function spNote(k){const C=spCfg(k);if(!C.on||!C.r.some(spHas))return '';const K
 function aSpay(){const main=isMain();
  if(!AS.spm){AS.spm={};Promise.all(SP_KS.map(async k=>{const key=spPrev(k);try{const s=await db.doc('spay/'+k+'_'+key).get();AS.spm[k]=s.exists?s.data():0;}catch(e){AS.spm[k]=0;}
   try{AS.spm[k+'L']=await spRank(k,key);}catch(e){AS.spm[k+'L']=[];}})).then(()=>{if(MODE==='admin'&&AS.tab==='spay')render();});}
- let h='<div class="card adm"><h2>시즌 보상 자동 지급</h2><p class="muted">시즌이 끝난 뒤 운영자가 운영자 사이트에 들어오면 지난 시즌 순위를 계산해서 우편으로 자동으로 보내요. 같은 시즌은 한 번만 보내져요.<br>개인전·게스트대전은 매주(일요일 오전 6시 초기화), 삼재여의주는 매주(일요일 오전 6시 초기화), 구천탑은 매달(1일 오전 6시 초기화) 정산해요. 보상을 비워 둔 단계는 보내지 않아요.<br>개인전·게스트대전 나머지 참여자 = 그 주에 한 번 이상 공격한 유저 · 구천탑 나머지 참여자 = 1층 이상 오른 유저 · 삼재여의주 나머지 참여자 = 그 주에 점수를 기록한 유저</p></div>';
+ let h='<div class="card adm"><h2>시즌 보상 자동 지급</h2><p class="muted">시즌이 끝난 뒤 운영자가 운영자 사이트에 들어오면 지난 시즌 순위를 계산해서 우편으로 자동으로 보내요. 같은 시즌은 한 번만 보내져요.<br>개인전·게스트대전은 매주(일요일 오전 6시 초기화), 삼재여의주는 매주(일요일 오전 6시 초기화), 구천탑은 매달(1일 오전 6시 초기화) 정산해요. 보상을 비워 둔 단계는 보내지 않아요.<br>개인전·게스트대전 나머지 참여자 = 그 주에 한 번 이상 공격한 유저 · 구천탑 나머지 참여자 = 1층 이상 오른 유저 · 삼재여의주 나머지 참여자 = 그 주에 점수를 기록한 유저 · 환몽경계 나머지 참여자 = 그 주에 1,000점 이상 얻은 유저</p></div>';
  for(const k of SP_KS){const K=SP_KIND[k],C=spCfg(k),key=spPrev(k),M=AS.spm[k],L=AS.spm[k+'L'];
   const st=M===undefined?'불러오는 중…':M&&M.state==='done'?'보냄 · '+fmt(M.n||0)+'명 ('+new Date(M.at).toLocaleString('ko-KR')+')':M&&M.state==='paying'?'보내는 중 멈춤 · '+fmt((M.paid||[]).length)+'명 보냄 (다시 누르면 나머지만 보내요)':key<K.from?'자동 지급 시작 전 시즌':'아직 안 보냄';
   h+='<div class="card adm"><h2>'+K.n+' '+K.per+' 보상</h2>'+
@@ -16080,7 +16109,7 @@ const CD_PLATE={"yang":[3.98,9.17,50.28,93.52],"yin":[4.63,14.91,56.39,95.93],"w
 const CD_KEYS6=[5,8,15,31,47,63,76,79,83,87,91,94,97,100,103,106,109,112,115,118,121],CD_KEYS9=[18,34,50,66,124,127,130,133,136,139,142,145],CD_KEYS12=[24,40,56,72];
 const CD_AST=['s1-03','s1-04','s1-05','s1-06','s1-07','s1-08','s1-09','s1-10','s1-11','s1-12','s1-13','s1-14','s1-15','s1-16','s1-17','s1-18','s1-19','s1-20'];
 /* 스킨 시리즈 (도감 '스킨' 탭에 시리즈별로 나열 · 새 시리즈는 여기에 추가) */
-const CD_SKIN_SERIES=[{id:'astro',n:'우주비행사',d:'첫 카드팩 기념 · 우주를 떠도는 환수들',k:[5,8,66,34,18,24,40,56,72]}];
+const CD_SKIN_SERIES=[{id:'astro',n:'우주비행사',d:'첫 카드팩 기념 · 우주를 떠도는 환수들',k:[5,8,66,34,18,24,40,56,72]},{id:'hojeop',n:'호접',d:'환몽경계 시즌 1 한정 · 나비의 꿈을 꾸는 환수들',sea:1,k:[335,394,309,361,387,401,408]}].filter(z=>!z.sea||z.k.some(k=>CD_SKIN_READY.includes(k)));
 const CD_SKINS=CD_SKIN_SERIES.reduce((a,s)=>a.concat(s.k),[]);
 const cdSkSer=k=>CD_SKIN_SERIES.find(s=>s.k.includes(+k));
 const CD_DEF={pack:150,box:1250,pt:150,skin:300,p:[80,17,3],grind:[5,20,100],enh:[90,75,60,45,30]};
@@ -16142,7 +16171,7 @@ function cdGrind(k,all){const C=cdAcc(),o=C.o[k],c=cdBy(k);if(!o||!c||o.n<2)retu
 function cdGrindMax(){const C=cdAcc();let m=0,v=0;cdList().forEach(c=>{const o=C.o[c.k];if(o&&o.e>=5&&o.n>1){m+=o.n-1;v+=(o.n-1)*cdGrindV(c);}});if(!m)return toast('5강 카드의 중복 카드가 없어요.');
  confirmBox('5강 카드 중복 갈기','5강까지 끝난 카드의 중복 '+m+'장을 갈아서 포인트 '+fmt(v)+'점을 받을까요?',()=>{let v2=0;cdList().forEach(c=>{const o=cdAcc().o[c.k];if(o&&o.e>=5&&o.n>1){v2+=(o.n-1)*cdGrindV(c);o.n=1;}});cdAcc().pt+=v2;SFX.play('coins');toast('포인트 +'+fmt(v2));commit();});}
 /* ----- 스킨 ----- */
-function cdSkinBuy(k){const C=cdAcc(),pr=cdCfg().skin;if(!CD_SKIN_READY.includes(+k))return toast('아직 준비 중인 스킨이에요.');if(C.sk[k])return;if(C.pt<pr)return toast('포인트가 부족해요 ('+fmt(pr)+'점).');
+function cdSkinBuy(k){const C=cdAcc(),pr=cdCfg().skin;if((cdSkSer(k)||{}).sea)return toast('환몽경계 꿈조각 상점에서만 얻을 수 있어요.');if(!CD_SKIN_READY.includes(+k))return toast('아직 준비 중인 스킨이에요.');if(C.sk[k])return;if(C.pt<pr)return toast('포인트가 부족해요 ('+fmt(pr)+'점).');
  confirmBox('스킨 구매',esc(NAMES[+k])+' '+((cdSkSer(k)||{}).n||'')+' 스킨을 포인트 '+fmt(pr)+'점에 살까요?',()=>{const C2=cdAcc();if(C2.sk[k]||C2.pt<pr)return;C2.pt-=pr;C2.sk[k]=1;C2.sw[k]=1;SFX.play('fanfare');toast('스킨을 입혔어요! (도감 스킨 탭에서 벗을 수 있어요)');commit();cdSkinZoom(k);});}
 function cdSkinWear(k){const C=cdAcc();if(!C.sk[k])return;if(C.sw[k])delete C.sw[k];else C.sw[k]=1;SFX.play('equip');commit();}
 /* ----- 카드 그림 ----- */
@@ -16226,13 +16255,13 @@ function vSkin(){const C=cdAcc(),own=CD_SKINS.filter(k=>C.sk[k]).length;
   '<p class="muted" style="margin:6px 0 0;font-size:12px">스킨은 그 환수의 최종 모습에 입혀져요 (12단계 사성수는 진·극·멸까지). 산 사람의 환수에만 입혀지고, 대전에서는 상대에게도 스킨 모습으로 보여요. 겉모습만 바뀌고 능력치는 그대로예요.</p></div>';
  CD_SKIN_SERIES.forEach(S=>{const n=S.k.filter(k=>C.sk[k]).length;
   h+='<div class="rlg"><div class="rlgh"><b>'+esc(S.n)+'</b><small>'+n+' / '+S.k.length+' · '+esc(S.d)+'</small></div><div class="skgrid">'+S.k.map(k=>{const ow=!!C.sk[k],im=cdSkImg(k),wear=ow&&C.sw[k];
-   return '<button class="skcell'+(ow?' own':'')+(wear?' wear':'')+(im?'':' wip')+'" data-skz="'+k+'"><img class="px" src="'+(im||img0(k))+'" alt=""><b>'+esc(NAMES[k])+'</b><small>'+(!im?'준비 중':wear?'입는 중':ow?'보유':fmt(cdCfg().skin)+'점')+'</small></button>';}).join('')+'</div></div>';});
+   return '<button class="skcell'+(ow?' own':'')+(wear?' wear':'')+(im?'':' wip')+'" data-skz="'+k+'"><img class="px" src="'+(im||img0(k))+'" alt=""><b>'+esc(NAMES[k])+'</b><small>'+(!im?'준비 중':wear?'입는 중':ow?'보유':S.sea?'꿈조각 상점':fmt(cdCfg().skin)+'점')+'</small></button>';}).join('')+'</div></div>';});
  return h+'</div>';}
 function cdSkinZoom(k){k=String(k);const C=cdAcc(),im=cdSkImg(k),own=!!C.sk[k],pr=cdCfg().skin,S=cdSkSer(k)||{n:''},L=document.getElementById('layer');
  L.innerHTML='<div class="overlay" data-close="1"><div class="modal skzoom" role="dialog" aria-label="스킨 보기"><b class="serif" style="font-size:20px">'+esc(S.n)+' '+esc(NAMES[+k])+'</b>'+
   '<div class="skcmp"><figure><img class="px" src="'+img0(+k)+'" alt=""><figcaption>원래 모습</figcaption></figure><span class="skarr">→</span><figure class="sk"><img class="px" src="'+(im||img0(+k))+'" alt=""'+(im?'':' style="filter:grayscale(1) brightness(.5)"')+'><figcaption>'+(im?'스킨':'준비 중')+'</figcaption></figure></div>'+
   '<p class="muted" style="margin:4px 0 10px">'+([24,40,56,72].includes(+k)?'진·극·멸 모습에도 같이 입혀져요. ':'')+'포인트 '+fmt(C.pt)+'점 보유</p><div class="cdza" style="justify-content:center">'+
-  (!im?'<span class="muted">그림 준비 중이에요</span>':own?'<button class="btn sm" data-cdsw="'+k+'">'+(C.sw[k]?'벗기':'입기')+'</button>':'<button class="btn sm" data-cdsb="'+k+'" '+(C.pt<pr?'disabled':'')+'>'+fmt(pr)+'점으로 사기</button>')+
+  (!im?'<span class="muted">그림 준비 중이에요</span>':own?'<button class="btn sm" data-cdsw="'+k+'">'+(C.sw[k]?'벗기':'입기')+'</button>':S.sea?'<span class="muted">환몽경계 꿈조각 상점에서만 얻을 수 있어요</span>':'<button class="btn sm" data-cdsb="'+k+'" '+(C.pt<pr?'disabled':'')+'>'+fmt(pr)+'점으로 사기</button>')+
   '<button class="btn teal sm" data-close="1">닫기</button></div></div></div>';}
 /* ----- 클릭 ----- */
 function cdClick(ds){if(ds.skz){cdSkinZoom(ds.skz);return true;}if(ds.cdskdex){S.dex='skin';view='dex';document.getElementById('layer').innerHTML='';render();return true;}if(ds.cdshop){S.shop='card';view='shop';document.getElementById('layer').innerHTML='';render();return true;}if(ds.cddex){S.dex='card';view='dex';render();return true;}
