@@ -5426,3 +5426,7 @@ html.exon{overflow:hidden}
 .vclouds.ca.cl-hojeop,.vclouds.cc.cl-hojeop{background-image:url(v/isl/cloud_back_hojeop.webp)}.vclouds.cb.cl-hojeop{background-image:url(v/isl/cloud_mid_hojeop.webp)}
 .hjc.big .pic img{width:100%;height:100%;object-fit:contain}
 .rfcd.dud .fr>span>img{filter:grayscale(.9) brightness(.78)}.rfcd.dud em{color:#a9a3bd}
+
+.rfegx{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 12px}.rfegx img{width:72px;height:72px;object-fit:contain}.rfegx p{margin:0;color:#d9d0f4;line-height:1.5}
+.rfego{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:0 0 12px}.rfego button{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:8px 4px;border:2px solid #5b4a92;border-radius:10px;background:#2a2050;color:#fff;font:inherit;cursor:pointer}.rfego button.on{border-color:#ffd873;background:#4a3780}.rfego button:disabled{opacity:.5;cursor:default}.rfego img{width:60px;height:60px;object-fit:contain}.rfego b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rfego small{font-size:12.5px;color:#d9d0f4}.rfegn{margin:10px 0 0!important;font-size:13px}#rfEgS:disabled{opacity:.45}
+@media(max-width:700px){.rfego{grid-template-columns:repeat(3,1fr);gap:6px}.rfego img{width:44px;height:44px}.rfegx img{width:52px;height:52px}}

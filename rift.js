@@ -6,7 +6,7 @@ const [RM,RE,RG,RGR,RNR]=TB; // 지역 [이름,열,행,종류,희귀,배경,속�
 /* 자리 = 등급(0 일반·1 드묾·2 희귀·3 초희귀·4 전설) + 조건(- 항상 · d 낮 · n 밤 · w 특수 날씨 · s 차원 폭풍 · b 보스) */
 const TRN=['일반','드묾','희귀','초희귀','전설'],CDN={'-':'','d':'낮','n':'밤','w':'날씨','s':'차원 폭풍','b':'보스'};
 /* 만날 확률(포켓로그와 같은 뼈대): 보통 라운드 · 정예 · 10라운드 보스 · 지역 보스 · 마지막 보스 */
-const ENC={n:[69.5,24.2,5.1,1,.2],elite:[45,40,13,1.7,.3],cap:[38,40,18,3.4,.6],ev:[35,40,19,5,1],b10:[60,24,11,4,1],map:[32,31,22,11,4],end:[0,0,55,32,13]};
+const ENC={n:[69.5,24.2,5.1,1,.2],elite:[69.5,24.2,5.1,1,.2],cap:[69.5,24.2,5.1,1,.2],ev:[35,40,19,5,1],b10:[60,24,11,4,1],map:[32,31,22,11,4],end:[0,0,55,32,13]};
 const TPW=[1,1.03,1.08,1.16,1.28],TKI=[1,1.5,2,4,8],TKB=[1,1.4,1.8,2.4,3];/* TKB: 보스 등급 배율 (줄이려면 [1,1.4,1.8,2.4,3]) */
 const WX={clear:['맑음',46],rain:['비',14],snow:['눈',11],fog:['안개',11],wind:['바람',11],storm:['차원 폭풍',7]};
 const WXK=['rain','snow','fog','wind'];
@@ -72,7 +72,7 @@ const TW=[82.5,15.2,2,.27,.03],UPG=1/128;
 /* 상점: [아이템, 값 배율, 나오는 라운드부터, 까지] */
 const SHOP=[['po1',.25,1,60],['herb',2,1,99],['po2',.65,21,140],['po3',1.3,61,999],['herb2',3.5,100,999],['po4',2.4,111,999],['bA',1.5,11,999],['tree',10,171,999]];
 /* 보스 알: [알, 무게, 정산 때 받을 확률] */
-const EGGS=[['egg_n',34,.70],['egg_yy',20,.50],['egg_dk',14,.30],['egg_zd',10,.20],['egg_tal',7,.10],['egg_hwatu',7,.30],['egg_g3',1.2,.10],['egg_g1',1,.10],['egg_g2',1,.10],['egg_g4',1,.10],['egg_g6',1,.10],['egg_g7',1,.10],['egg_g8',1,.10],['egg_g9',1,.10],['egg_g5',.4,.10]];
+const EGGS=[['egg_n',34,.70],['egg_yy',20,.50],['egg_dk',14,.10],['egg_zd',10,.05],['egg_tal',7,.03],['egg_hwatu',7,.20],['egg_g3',1.2,.20],['egg_g1',1,.20],['egg_g2',1,.20],['egg_g4',1,.20],['egg_g6',1,.20],['egg_g7',1,.20],['egg_g8',1,.20],['egg_g9',1,.20],['egg_g5',.4,.20]];
 /* 1지역 확정 알(동료 전용) 비중 % */
 const EGG1=[['egg_n',50],['egg_yy',30],['egg_dk',9],['egg_zd',5],['egg_tal',3],['egg_hwatu',3]];
 const EGP=[.05,.14]; // 10라운드 보스 · 지역 보스에게서 알이 나올 확률
@@ -132,7 +132,7 @@ const EVT={
   {n:'거래한다',d:'이 판 동안 모두 최대 체력 -6% · 주는 피해 +8%',au:1,f:R=>{R.pm.hpx=(R.pm.hpx||0)+1;R.pm.atk2=(R.pm.atk2||0)+1;return '차가운 힘이 몸속으로 스며들어요.';}},
   {n:'거절한다',d:'그림자가 화를 내며 덤벼요 · 희귀 이상 보상',au:0,f:(R,E)=>E.evFight(R,{m:1.2,min:2,rw:2},'"감히 나를 거절해?"')}]},
  lost:{n:'길 잃은 아기 환수',t:3,i:'here',x:'풀숲에서 어린 환수가 떨고 있어요. 우리를 보더니 조심스레 다가와요.',o:[
-  {n:'함께 가자고 한다',d:'새 동료가 돼요 (최대 6마리)',au:2,w:R=>R.team.length>=6?'자리가 없어요':'',f:(R,E)=>{const L=EGGS.slice(0,6);let s=L.reduce((a,b)=>a+b[1],0)*R.rng(),k='egg_n';for(const e of L)if((s-=e[1])<0){k=e[0];break;}const i=E.hatch(R,k);R.eggs.pop();return ['새 동료가 되었어요!',i];}},
+  {n:'함께 가자고 한다',d:'새 동료가 돼요 (최대 6마리)',au:2,w:R=>R.team.length>=6?'자리가 없어요':'',f:(R,E)=>{const L=EGGS.slice(0,6);let s=L.reduce((a,b)=>a+b[1],0)*R.rng(),k='egg_n';for(const e of L)if((s-=e[1])<0){k=e[0];break;}const i=E.hatch(R,k);R.team[i].eg=0;return ['새 동료가 되었어요!',i];}},
   {n:'집을 찾아 준다',d:'전설 이상 보상',au:1,f:(R,E)=>E.evGift(R,3,'어미 환수가 고마움을 담아 선물을 두고 갔어요.')}]}};
 const KSX=['fire','water','wood','earth','metal','yy'];let A_=null;
 
@@ -246,7 +246,7 @@ function Core(A,rnd0){A_=A;
   const gd=1+.15*(R.pm.gold||0);if(kd!=='n'&&kd!=='ev')o.money=Math.round(waveMoney(R.w)*(kd==='map'?1.2:kd==='b10'?.85:kd==='cap'?.8:.55)*gd/10)*10;else o.money=Math.round(waveMoney(R.w)*.07*gd/10)*10;R.money+=o.money;
   if(R.pm.moss)R.team.forEach(q=>{if(q.hp>0)q.hp=Math.min(1,q.hp+.02*R.pm.moss);});
   for(const b in R.bf)if(R.bf[b]>0)R.bf[b]--;R.used={};
-  if(kd==='map'||kd==='b10'){if(kd==='map'){R.team.forEach(q=>{q.hp=1;});o.heal=1;}if(E.rl!=='solo'&&R.team.length<6&&(E.eggFix(R)||R.rng()<EGP[kd==='map'?1:0])&&!(kd==='map'&&E.isEnd(R.m)))R.egg=E.eggRoll(R);}
+  if(kd==='map'||kd==='b10'){if(kd==='map'){R.team.forEach(q=>{q.hp=1;});o.heal=1;}if(E.rl!=='solo'&&(E.eggFix(R)||R.rng()<EGP[kd==='map'?1:0])&&!(kd==='map'&&E.isEnd(R.m)))R.egg=E.eggRoll(R);}
   if(kd==='map'&&E.isEnd(R.m)){R.ph='end';R.end=1;return o;}
   R.ph=R.egg?'egg':kd==='map'?'route':'reward';if(R.ph==='reward'&&E.rl==='norg'){R.team.forEach(q=>{if(q.hp>0)q.hp=Math.min(1,q.hp+.2);});o.h20=1;R.ph='next';}if(R.ph==='reward')E.offer(R);if(R.mt&&(kd==='elite'||kd==='cap')){R.mph=R.ph;R.ph='mut';}return o;};
  /* 돌연변이를 이기면: 한 마리에게 주기 (이미 있으면 바뀌어요) · i<0 이면 받지 않기 */
@@ -257,9 +257,12 @@ function Core(A,rnd0){A_=A;
  /* 알에서 나온 동료: 게스트는 바로 9단계, 나머지는 우리 팀보다 한 단계 낮은 모습 */
  E.hatch=(R,k)=>{const min=Math.min(E.stCap(R),...R.team.map(q=>q.st));let no,st;if(EGS[k]){const L=RG[EGS[k]].filter(pub),Z=L.filter(n=>F[n].st===9);no=(Z.length?Z:L)[Math.floor(R.rng()*(Z.length?Z:L).length)];st=F[no].st;}
   else{no=EGN0[k];const goal=E.rl==='mis'?2:Math.max(2,min-1);let g=0;while(g++<14){let c=(A.CHILD[no]||[]).filter(n=>F[n].st<=goal&&pub(n));if(!c.length)break;if(E.rl==='one'){const z=c.filter(n=>E.elHas(R,n));if(z.length)c=z;}no=c[Math.floor(R.rng()*c.length)];}st=Math.max(F[no].st,Math.min(goal,F[no].st2||F[no].st));}
-  R.team.push({no,st,lv:Math.max(1,Math.round(A.maxLv(st)*.5)),x:0,hp:1,b:0,h:[[no,st]],egg:k});R.eggs.push(k);return R.team.length-1;};
+  R.team.push({no,st,lv:Math.max(1,Math.round(A.maxLv(st)*.5)),x:0,hp:1,b:0,h:[[no,st]],egg:k,eg:R.eggF||R.dream?0:1});return R.team.length-1;};
  E.elHas=(R,n)=>String(A.ELOF[n]).split('|').includes(R.rl.el);
- E.eggDone=(R,k)=>{const i=k?E.hatch(R,k):-1;if(i>=0&&R.eggF)R.eggs.pop();R.egg=null;R.eggF=0;R.ph=R.r===20?'route':'next';return i;};
+ /* 6마리가 다 찼으면 한 마리(out)를 보내고 그 자리에 · 정산 때 팀에 남아 있는 동료(eg)의 알만 확률을 굴려요 · 데려온 내 환수를 보내면 그때까지 자란 만큼 정산해요 (R.left) */
+ E.eggFull=R=>R.team.length>=6;E.eggOut=(R,i)=>!!R.team[i];
+ E.eggDone=(R,k,out)=>{const full=E.eggFull(R);let i=-1;if(k&&!full)i=E.hatch(R,k);else if(k&&out!=null&&E.eggOut(R,out)){E.hatch(R,k);if(R.team[out].b&&!R.dream)(R.left=R.left||[]).push(R.team[out]);R.team[out]=R.team.pop();i=out;}
+  R.egg=null;R.eggF=0;R.ph=R.r===20?'route':'next';if(full&&R.ph==='next'&&E.rl!=='norg'){R.ph='reward';E.offer(R);}return i;};
  /* 보상 카드 */
  E.stoneP=R=>E.isBoss(R)?0:STONE[Math.min(8,Math.floor((R.w-1)/10))];
  E.stoneNeed=R=>R.team.some(q=>{const o=E.evoOpt(R,q,1);return q.lv>=A.maxLv(q.st)&&q.st<E.stCap(R)&&!E.isFinal(q)&&!o.length;});
@@ -315,8 +318,8 @@ function Core(A,rnd0){A_=A;
  E.kiOf=R=>{const o={};let lf=Math.max(0,C.kiMax-(R.end?C.kiClr:0));R.path.forEach((m,i)=>{const L=RM[m][6]&&RM[m][6]!=='*'?RM[m][6].split('|').map(gOf).filter(Boolean):[],g=L.length?L[0]:Object.keys(KIN)[(R.s+i*7)%6];const n=Math.min(C.ki,lf);lf-=n;if(n>0)o[g]=(o[g]||0)+n;});if(R.end)Object.keys(KIN).forEach(g=>{o[g]=(o[g]||0)+Math.round(C.kiClr/6);});return o;};
  E.score=R=>{const w=(R.w-1+(R.end?1:0))*SCO.w,k=R.kills*SCO.k,st=R.team.reduce((a,q)=>a+q.st,0)*SCO.st,end=R.end?SCO.end:0,sum=w+k+st+end;return{w,k,st,end,sum,sh:Math.min(C.shMax,Math.floor(sum/SCO.sh))};};
  E.settle=(R)=>{const cap=C.capSt,out=[];const cut=(q,lim)=>{let b=q.h[0];for(const h of q.h)if(h[1]<=lim)b=h;const last=q.h[q.h.length-1];return{b:q.b,no:b[0],st:b[1],lv:b===last?q.lv:1,h:q.h.filter(h=>h[1]<=b[1]).map(h=>h[0]),cut:b!==last,top:last[1]};};
-  const mine=R.dream?[]:R.team.filter(q=>q.b);let star=null;if(R.end)star=mine.slice().sort((a,b)=>b.st-a.st||b.lv-a.lv)[0];mine.forEach(q=>out.push(cut(q,q===star?C.capBoss:cap)));
-  return{pets:out,dream:R.dream?1:0,coins:R.dream?0:Math.min(C.coinMax,R.path.length*C.coin+(R.end?C.coinClr:0)),ki:R.dream?{}:E.kiOf(R),cl:R.path.length-1+(R.end?1:0),maps:R.path.length,w:R.w,kills:R.kills,evo:R.evo,end:R.end,dex:R.dex,eggs:R.dream?[]:R.eggs,rl:R.rl,sc:R.rl.k?E.score(R):null,ms:R.ms?E.misN(R):0,msl:R.ms||null,ts:R.team.reduce((a,q)=>a+q.st,0),tm:R.team.slice().sort((a,b)=>b.st-a.st||b.lv-a.lv).map(q=>q.no)};};
+  const mine=R.dream?[]:R.team.filter(q=>q.b);let star=null;if(R.end)star=mine.slice().sort((a,b)=>b.st-a.st||b.lv-a.lv)[0];mine.forEach(q=>out.push(cut(q,q===star?C.capBoss:cap)));if(!R.dream)(R.left||[]).forEach(q=>out.push(cut(q,cap)));
+  return{pets:out,dream:R.dream?1:0,coins:R.dream?0:Math.min(C.coinMax,R.path.length*C.coin+(R.end?C.coinClr:0)),ki:R.dream?{}:E.kiOf(R),cl:R.path.length-1+(R.end?1:0),maps:R.path.length,w:R.w,kills:R.kills,evo:R.evo,end:R.end,dex:R.dex,eggs:R.dream?[]:R.team.filter(q=>q.eg).map(q=>q.egg),rl:R.rl,sc:R.rl.k?E.score(R):null,ms:R.ms?E.misN(R):0,msl:R.ms||null,ts:R.team.reduce((a,q)=>a+q.st,0),tm:R.team.slice().sort((a,b)=>b.st-a.st||b.lv-a.lv).map(q=>q.no)};};
  E.pub=pub;return E;}
 
 /* ===== 차원의 틈 · 화면부 ===== */
@@ -352,7 +355,7 @@ function lobby(){CX=null;const E=core(),C=E.C,T=A.tickets(),rf=A.rf(),D=rf.dex||
   (L.length?'<div class="rfel">'+L.map(({p,why})=>{const i=LB.pick.indexOf(p.born);return '<button data-rf="pet" data-b="'+p.born+'" class="'+(i>=0?'on':'')+'"'+(why?' disabled':'')+'>'+ptI(p.no)+'<b>'+nm(p.no)+'</b><small>'+(why||'Lv '+p.lv)+'</small></button>';}).join('')+'</div>':'<div class="rfno">데려갈 수 있는 유체가 없어요.<br>환수알을 부화해 2단계 유체로 키워 주세요.</div>')+rwHtml(C)+'</section>'+
   '<section class="card rfgo">'+cnt('매일 오전 6시에 다시 채워져요',T.nm,T.nmMax,T.item)+btn('go','틈으로 들어가기','start','',!ok)+'<p class="rfwhy">'+(T.all<=0?'오늘은 다녀왔어요. 환몽경계에서 도감을 채워 보세요.':n<1?'함께 갈 유체를 골라 주세요.':'중간에 나가면 그 자리에서 정산하고 끝나요.')+'</p>'+rec(rf.best,rf.runs,rf.clr)+'</section></div>';
  return h+'</div>';}
-function rwHtml(C){return '<div class="rfrwt"><h3>돌아올 때 받는 보상</h3><table><tr><th>지역마다</th><td>환수코인 '+C.coin+' · 그 지역 속성 기운 '+C.ki+'</td></tr><tr><th>4번째 지역 돌파</th><td>장비 1개 <small>고급 70% · 희귀 30%</small></td></tr><tr><th>8번째 지역 돌파</th><td>장비 1개 <small>희귀 70% · 영웅 30%</small></td></tr><tr><th>끝까지 돌파</th><td>환수코인 '+C.coinClr+' · 6가지 기운 '+Math.round(C.kiClr/6)+'씩</td></tr><tr><th>한 판 최대</th><td>환수코인 '+C.coinMax+' · 기운 '+C.kiMax+'</td></tr><tr><th>만난 보스 알</th><td>종류에 따라 10~70% 확률로 알</td></tr></table></div>';}
+function rwHtml(C){return '<div class="rfrwt"><h3>돌아올 때 받는 보상</h3><table><tr><th>지역마다</th><td>환수코인 '+C.coin+' · 그 지역 속성 기운 '+C.ki+'</td></tr><tr><th>4번째 지역 돌파</th><td>장비 1개 <small>고급 70% · 희귀 30%</small></td></tr><tr><th>8번째 지역 돌파</th><td>장비 1개 <small>희귀 70% · 영웅 30%</small></td></tr><tr><th>끝까지 돌파</th><td>환수코인 '+C.coinClr+' · 6가지 기운 '+Math.round(C.kiClr/6)+'씩</td></tr><tr><th>한 판 최대</th><td>환수코인 '+C.coinMax+' · 기운 '+C.kiMax+'</td></tr><tr><th>만난 보스 알</th><td>돌아올 때 팀에 있는 동료만, 종류에 따라 3~70% 확률로 알</td></tr></table></div>';}
 /* ----- 환몽경계 시즌 ----- */
 const evI=k=>im('ev_'+k);
 const seaK=()=>LB.rule&&A.test()?LB.rule:A.sea().k;
@@ -363,7 +366,7 @@ function dreamHtml(E,T,rf,cnt,rec){const S=A.sea(),k=seaK(),Z=SEA[k],sr=A.seaRec
  if(LB.sub==='rank')return h+rankHtml(sr,wl);if(LB.sub==='shop')return h+shopHtml(sr,S);
  return h+'<div class="rfgrid"><section class="card rfpk"><h2>이번 시즌 규칙</h2><ul class="rfru">'+Z.d.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(k==='mut'?'<div class="rfmu">'+Object.entries(MUT).map(([q,m])=>'<div style="--mc:'+m.c+'">'+hjI('mt_'+q,'mti')+'<b>'+m.n+'</b><small>'+m.d+'</small></div>').join('')+'</div>':'')+
   (k==='mis'?'<div class="rfmc">'+hjI('chest','mcc')+[3,4,5,6].map(n=>'<span><b>'+n+'마리</b>환수코인 '+MISC[n]+'</span>').join('')+'</div>':'')+'<h3 class="rfh3">점수와 보상</h3><div class="rfsc"><span>이긴 라운드<b>'+SCO.w+'점</b></span><span>처치<b>'+SCO.k+'점</b></span><span>환수 단계<b>'+SCO.st+'점</b></span><span>끝까지 돌파<b>'+A.fmt(SCO.end)+'점</b></span></div><p class="muted">점수 '+SCO.sh+'점마다 꿈조각 1개를 받아요. 도중에 져도 간 만큼 받고, 처치한 환수는 지역 도감에 쌓여요. 환수 성장·장비·알은 가져오지 못해요.</p></section>'+
-  '<section class="card rfgo">'+cnt('매일 오전 6시에 다시 채워져요',T.dr,T.drMax)+btn('go',S.over&&!A.test()?'다음 시즌 준비 중':'꿈속으로 들어가기','dream','',T.dr<=0||S.over&&!A.test())+'<p class="rfwhy">'+(k==='egg'?'함께할 알을 골라 들어가요.':k==='one'?'함께할 속성을 골라 들어가요.':'무작위 유체 1마리와 함께해요.')+'</p><div class="rfrec"><span>이번 주 최고 점수</span><b>'+A.fmt(sr.wb||0)+'점</b><span>시즌 최고 점수</span><b>'+A.fmt(sr.sb||0)+'점</b></div>'+rec(rf.dbest,rf.druns,rf.dclr).replace('<div class="rfrec">','<div class="rfrec nb">')+'</section></div>'+
+  '<section class="card rfgo">'+cnt('매일 오전 6시에 다시 채워져요',T.dr,T.drMax,T.dit)+btn('go',S.over&&!A.test()?'다음 시즌 준비 중':'꿈속으로 들어가기','dream','',T.dall<=0||S.over&&!A.test())+'<p class="rfwhy">'+(k==='egg'?'함께할 알을 골라 들어가요.':k==='one'?'함께할 속성을 골라 들어가요.':'무작위 유체 1마리와 함께해요.')+'</p><div class="rfrec"><span>이번 주 최고 점수</span><b>'+A.fmt(sr.wb||0)+'점</b><span>시즌 최고 점수</span><b>'+A.fmt(sr.sb||0)+'점</b></div>'+rec(rf.dbest,rf.druns,rf.dclr).replace('<div class="rfrec">','<div class="rfrec nb">')+'</section></div>'+
   (A.test()?'<section class="card rfts"><h2>규칙 미리 해 보기 <small>테스트 모드에서만 보여요</small></h2><div class="rfrl">'+Object.keys(SEA).map(q=>'<button data-rf="rule" data-v="'+q+'" class="'+(q===k?'on':'')+'" style="--c:'+SEA[q].c+'"><img src="'+evI(SEA[q].v)+'" alt="" loading="lazy">'+hjI('ru_'+q,'rui')+'<b>'+SEA[q].n+'</b><small>'+SEA[q].s+'</small></button>').join('')+'</div></section>':'');}
 /* 단상: 그림 속 받침대 위(가운데·왼쪽·오른쪽)에 1~3위 환수가 서요 */
 const POD=[[69.6,45.5],[52.4,62],[86.9,62]];
@@ -417,7 +420,7 @@ function appear(){const R=V.R,E=V.E,ek=E.kind(R)==='elite'||E.kind(R)==='cap'?E.
  Object.values(W).forEach(w=>{h+=sec(w.w.map(q=>WX[q][0]).join('·'),w.q,w.on,w.l,E.rates(R,ek,R.day,w.q));});
  h+=sec('차원 폭풍','storm',R.wx==='storm',P.filter(p=>E.zoneRole(k,p[1])[1]==='s'),E.rates(R,ek,R.day,'storm'));
  const bn=R.r<=10?'b10':'map';h+=sec(bn==='b10'?'10라운드 보스':'지역 보스','bg_'+(bn==='b10'?'boss':'land'),E.isBoss(R),P.filter(p=>E.zoneRole(k,p[1])[1]==='b'),E.rates(R,bn,R.day,R.wx));
- const y=e.scrollTop;e.innerHTML=h+'<p>'+(ek==='n'?'지금은 보통 라운드 확률이에요. 5·13·17라운드 정예 무리에서는 귀한 환수가 더 자주 나와요.':'지금은 정예 라운드 확률이에요 (한 마리마다 · 모두 3마리).')+'</p>';e.scrollTop=y;}
+ const y=e.scrollTop;e.innerHTML=h+'<p>'+(ek==='n'?'정예 무리도 같은 확률로 나와요. 대신 능력치가 정예예요.':'보통 라운드와 같은 확률이에요 (한 마리마다 · 모두 3마리).')+'</p>';e.scrollTop=y;}
 function team(){team0();arrows();mission();}
 /* 미션의 악마: 흑백 초상 6칸 → 만들면 불이 켜져요 */
 function msTiles(L){return L.map(z=>'<div class="'+(z.ok?'lit':'')+'"><span style="background-image:url('+hj(z.ok?'sl1':'sl0')+')">'+ptI(z.no)+'<i>'+A.FORMS[z.no].st+'</i></span><b>'+nm(z.no)+'</b></div>').join('');}
@@ -499,7 +502,7 @@ async function run(){const tok=++V.tok,W=waiter(tok);
   if(R.ph==='reward'){draw();if(!await choose(tok,rewardHtml(),autoReward))return;if(!await evoAuto(tok,W))return;E.next(R);V.fresh=1;continue;}
   if(R.ph==='event'){draw();E_('rfPets').innerHTML='';E_('rfP0').className='rfpl me off';E_('rfP1').className='rfpl op off';A.SFX.play('mystic');msg('<b>뜻밖의 만남</b>');V.eo=null;if(!await choose(tok,evHtml(),autoEv,2600))return;const o=V.eo;if(!o){R.evd=0;E.newFoe(R);V.fresh=1;continue;}draw();if(!await choose(tok,evRes(o),()=>{},1700))return;V.fresh=1;continue;}
   if(R.ph==='mut'){A.SFX.play('mystic');if(!await choose(tok,mutHtml(),()=>mutDo(E.alive(R).sort((a,b)=>(R.team[a].mt?1:0)-(R.team[b].mt?1:0)||R.team[b].st-R.team[a].st)[0]),2600))return;V.fresh=1;team();continue;}
-  if(R.ph==='egg'){A.SFX.play('mystic');if(!await choose(tok,eggHtml(),()=>egg(R.egg[0]),2600))return;V.fresh=1;team();continue;}
+  if(R.ph==='egg'){A.SFX.play('mystic');if(!await choose(tok,eggHtml(),()=>egg(V.E.eggFull(R)?'':R.egg[0]),2600))return;V.fresh=1;team();continue;}
   if(R.ph==='next'){E.next(R);V.fresh=1;continue;}
   if(R.ph==='route'){V.rs=null;if(!await choose(tok,routeHtml(),()=>{const o=E.routes(R).filter(z=>z[1]);V.rs=o[Math.floor(Math.random()*o.length)][0];},3000))return;if(V.rs==null)continue;const fr=R.m;E.go(R,V.rs);V.fresh=1;A.SFX.play('whoosh');draw();E_('rfPets').innerHTML='';plates&&(E_('rfP0').className='rfpl me off',E_('rfP1').className='rfpl op off');
    ban(node(R.m,R.sr)+'<b>'+A.esc(zName(R.m,R.sr))+'</b><span>'+(R.day?'낮':'밤')+' · '+WX[R.wx][0]+'</span>','zn');if(!await W(1500))return;ban('');continue;}
@@ -544,8 +547,8 @@ function evTarget(i){const R=V.R,E=V.E,o=EVT[R.ev].o[i];panel('<h3>'+o.n+'</h3><
 function mutHtml(){const R=V.R,M=MUT[R.mt];return '<div class="rfmt" style="--mc:'+M.c+'"><div class="orb"><u class="fxv"></u>'+hjI('mt_'+R.mt,'')+'</div><h3>돌연변이 「'+M.n+'」</h3><p><b>'+M.d+'</b><br>한 마리에게 줄 수 있어요. 이미 돌연변이가 있으면 새것으로 바뀌어요.</p><div class="rftp">'+R.team.map((q,i)=>'<button data-rf="mut" data-i="'+i+'">'+ptI(q.no)+'<span><b>'+nm(q.no)+'</b><small>'+q.st+'단계 · Lv '+q.lv+(q.mt?' · 지금 '+MUT[q.mt].n:'')+'</small></span></button>').join('')+'</div><button class="rfx" data-rf="mut" data-i="-1">받지 않기</button></div>';}
 function mutDo(i){const R=V.R,m=R.mt;V.E.mutGive(R,i);if(R.team[i]){A.SFX.play('magic');A.toast(A.NAMES[R.team[i].no]+'에게 「'+MUT[m].n+'」 돌연변이가 깃들었어요!');}}
 /* ----- 알 ----- */
-function eggHtml(){const R=V.R;return '<div class="rfrw wide"><h3>보스가 품고 있던 알이에요</h3><p>깨우면 바로 태어나 함께 싸워요. ('+R.team.length+' / 6마리)</p><div class="rfcs">'+R.egg.map(k=>'<button class="rfcd t3" data-rf="egg" data-k="'+k+'"><span class="fr"><img class="bg" src="'+im('cd3')+'" alt=""><span><img class="px" src="'+A.ITEMS[k].img+'" alt=""><b>'+A.esc(A.ITEMS[k].n)+'</b></span></span><small>'+(R.dream?'꿈속에서만 함께해요':R.eggF?'이번 판에서 함께하는 동료예요':'돌아올 때 '+Math.round((EGGS.find(e=>e[0]===k)||[0,0,0])[2]*100)+'% 확률로 알도 받아요')+'</small></button>').join('')+'</div>'+btn('go','깨우기','egg',' data-k="'+R.egg[0]+'"')+btn('out','받지 않기','egg',' data-k=""')+'</div>';}
-function egg(k){const i=V.E.eggDone(V.R,k||null);if(i>=0){A.SFX.play('fanfare');A.toast(A.NAMES[V.R.team[i].no]+'이(가) 동료가 되었어요!');}}
+function eggHtml(){const R=V.R;V.eo=null;if(V.E.eggFull(R)){const k=R.egg[0],pc=Math.round((EGGS.find(e=>e[0]===k)||[0,0,0])[2]*100);return '<div class="rfrw wide"><h3>'+A.esc(A.ITEMS[k].n)+'을 얻었어요</h3><div class="rfegx"><img class="px" src="'+A.ITEMS[k].img+'" alt=""><p>팀이 6마리로 가득 찼어요.<br>6마리 중 하나를 골라 새 동료와 바꿀 수 있어요.'+(R.dream?'':'<br>내 환수를 바꾸면 지금까지 자란 만큼만 돌아올 때 반영돼요.')+'</p></div><div class="rfego">'+R.team.map((q,i)=>{const my=q.b&&!R.dream;return '<button data-rf="ego" data-i="'+i+'">'+ptI(q.no)+'<b>'+nm(q.no)+'</b><small>'+q.st+'단계 · Lv '+q.lv+(my?'<br>내 환수':'')+'</small></button>';}).join('')+'</div>'+btn('go','교체하기','egg',' id="rfEgS" data-x="1" data-k="'+k+'" disabled')+btn('out','받지 않기','egg',' data-k=""')+(R.dream?'':'<p class="rfegn">돌아올 때 팀에 있는 동료의 알만 받을 수 있어요 ('+A.esc(A.ITEMS[k].n)+' '+pc+'%)</p>')+'</div>';}return '<div class="rfrw wide"><h3>보스가 품고 있던 알이에요</h3><p>깨우면 바로 태어나 함께 싸워요. ('+R.team.length+' / 6마리)</p><div class="rfcs">'+R.egg.map(k=>'<button class="rfcd t3" data-rf="egg" data-k="'+k+'"><span class="fr"><img class="bg" src="'+im('cd3')+'" alt=""><span><img class="px" src="'+A.ITEMS[k].img+'" alt=""><b>'+A.esc(A.ITEMS[k].n)+'</b></span></span><small>'+(R.dream?'꿈속에서만 함께해요':R.eggF?'이번 판에서 함께하는 동료예요':'돌아올 때 팀에 있으면 '+Math.round((EGGS.find(e=>e[0]===k)||[0,0,0])[2]*100)+'% 확률로 알도 받아요')+'</small></button>').join('')+'</div>'+btn('go','깨우기','egg',' data-k="'+R.egg[0]+'"')+btn('out','받지 않기','egg',' data-k=""')+'</div>';}
+function egg(k,o){const i=V.E.eggDone(V.R,k||null,o);if(i>=0){A.SFX.play('fanfare');A.toast(A.NAMES[V.R.team[i].no]+'이(가) 동료가 되었어요!');}}
 /* ----- 지역 지도 ----- */
 function routeHtml(){const R=V.R,E=V.E,CW=150,RH=Math.max(innerWidth<760?104:84,Math.min(112,(innerHeight*.58-42)/5)),X=c=>CW*(c+.5)+10,Y=r=>RH*(r+.5)+6,O=E.routes(R),P=R.path,on=(a,b)=>P.some((p,i)=>p===a&&P[i+1]===b);let ln='';
  RE.forEach(([a,b])=>{const p=on(a,b),c=a===R.m&&O.find(z=>z[0]===b),q=RM[a],w=RM[b];ln+='<line x1="'+X(q[1])+'" y1="'+Y(q[2])+'" x2="'+X(w[1])+'" y2="'+Y(w[2])+'" class="'+(p?'p':c?(c[1]?'o':'x'):'')+'"/>';});
@@ -565,7 +568,7 @@ function onClick(ev){const t=ev.target.closest&&ev.target.closest('[data-rf]');i
  if(k==='pet'){const b=+d.b,i=LB.pick.indexOf(b);if(i>=0)LB.pick.splice(i,1);else LB.pick=[b];return A.render();}
  if(k==='start'){if(V||LB.pick.length!==1)return;const P=A.start(LB.pick);if(!P)return;CX=null;const E=core(),R=E.start(P,A.rf().dex||{},Math.floor(Math.random()*4294967296));LB.pick=[];A.SFX.play('whoosh');return open(R);}
  if(k==='sub'){LB.sub=d.v;return A.render();}if(k==='rk'){LB.rk=d.v;return A.render();}if(k==='rule'){LB.rule=d.v;A.SFX.play('tap');A.render();return scrollTo(0,0);}if(k==='sbuy'){A.seaBuy(d.v);return A.render();}if(k==='dno'){LB.ov&&LB.ov.remove();LB.ov=null;return;}if(k==='dgo')return dgo(d.v);
- if(k==='dream'){if(V||LB.ov)return;const q=SEA[seaK()].pick;if(!q)return dgo();if(A.tickets().dr<=0)return;const o=document.createElement('div');o.className='rfpkw';o.innerHTML=pickHtml(core(),seaK());document.body.appendChild(o);LB.ov=o;return;}
+ if(k==='dream'){if(V||LB.ov)return;const q=SEA[seaK()].pick;if(!q)return dgo();if(A.tickets().dall<=0)return;const o=document.createElement('div');o.className='rfpkw';o.innerHTML=pickHtml(core(),seaK());document.body.appendChild(o);LB.ov=o;return;}
  if(!V)return;const R=V.R,E=V.E;
  if(k==='app'){V.app=!V.app;V.apx=null;appear();return place();}if(k==='apx'){V.apx=V.apx===+d.i?null:+d.i;return appear();}
  if(k==='ev'){if(R.ph!=='event'||V.done)return;return EVT[R.ev].o[+d.i].a?evTarget(+d.i):evDo(+d.i,0);}if(k==='evt'){unpanel();if(R.ph!=='event'||V.done)return;return evDo(+d.i,+d.a);}if(k==='evok'){V.done=1;return;}
@@ -582,6 +585,7 @@ function onClick(ev){const t=ev.target.closest&&ev.target.closest('[data-rf]');i
  if(k==='reroll'){if(R.ph!=='reward'||V.done)return;if(E.reroll(R)){A.SFX.play('coins');V.ms=0;reRw();}return;}
  if(k==='skip'){if(R.ph==='reward')V.done=1;return;}
  if(k==='mut'){if(R.ph!=='mut'||V.done)return;mutDo(+d.i);V.done=1;return;}
- if(k==='egg'){if(R.ph!=='egg'||V.done)return;egg(d.k);V.done=1;return;}
+ if(k==='ego'){if(R.ph!=='egg'||V.done||!V.E.eggOut(R,+d.i))return;V.eo=+d.i;document.querySelectorAll('.rfego button').forEach(z=>z.classList.toggle('on',+z.dataset.i===V.eo));const g=document.getElementById('rfEgS');if(g)g.disabled=false;return;}
+ if(k==='egg'){if(R.ph!=='egg'||V.done)return;if(d.x&&V.eo==null)return;egg(d.k,d.x?V.eo:null);V.done=1;return;}
  if(k==='go'){if(R.ph!=='route'||V.done)return;V.rs=+d.m;V.done=1;}}
 export const _t=()=>({V,LB,run,finish});
