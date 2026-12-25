@@ -1588,25 +1588,26 @@ function gridSvg(){const [lo,hi]=islBounds();let M='',m='';const P=v=>v[0].toFix
 const xmSky=()=>curIsl()==='main'&&acc.vil&&(acc.vil.skin||'base')==='xm';
 /* 구름 색은 미리 칠한 이미지로 (CSS filter는 모바일에서 큰 레이어 깜빡임 원인) */
 /* 구름은 움직이지 않음 (큰 레이어 애니메이션이 모바일에서 깜빡임·튕김 원인) */
-function skyHtml(){const k=curIsl(),tk=THEMES[k]?k:(xmSky()?'snow':curIsl()==='main'&&(SKINS[acc.vil.skin||'base']||{}).cl||''),ck=tk&&tk!=='main'&&((['snow','blossom','moon','maple','earth','metal','water'].includes(tk)||['yang','yin','wood','fire'].includes(tk)&&hwA('v/isl/cloud_back_'+tk+'.webp')&&hwA('v/isl/cloud_mid_'+tk+'.webp'))||tk==='hwatu'&&hwA('v/isl/cloud_back_hwatu.webp')&&hwA('v/isl/cloud_mid_hwatu.webp'))?' cl-'+tk:'';
+function skyHtml(){const k=curIsl(),tk=THEMES[k]?k:(xmSky()?'snow':curIsl()==='main'&&(SKINS[acc.vil.skin||'base']||{}).cl||''),ck=tk&&tk!=='main'&&((['snow','blossom','moon','maple','earth','metal','water','hojeop'].includes(tk)||['yang','yin','wood','fire'].includes(tk)&&hwA('v/isl/cloud_back_'+tk+'.webp')&&hwA('v/isl/cloud_mid_'+tk+'.webp'))||tk==='hwatu'&&hwA('v/isl/cloud_back_hwatu.webp')&&hwA('v/isl/cloud_mid_hwatu.webp'))?' cl-'+tk:'';
  return ['ca','cb','cc'].map(c=>'<div class="vclouds '+c+ck+'"></div>').join('');}
 function skyFront(){const k=curIsl(),T=THEMES[k],f=T?T.cloud:'none';return '';}
 const skyBg=()=>{const T=THEMES[curIsl()]||(xmSky()?THEMES.snow:null);return T?T.sky:curIsl()==='main'&&(SKINS[acc.vil.skin||'base']||{}).sky?SKINS[acc.vil.skin].sky:'linear-gradient(180deg,#f3b9d6 0%,#e9cdf3 45%,#d9d4f5 75%,#cfd8f5 100%)';};
 /* 날씨 */
 function wxKind(){const k=curIsl();if(k!=='main')return THEMES[k].wx;const sk=SKINS[acc.vil.skin||'base'];return (acc.vil.skin||'base')==='xm'?'snow':sk&&sk.wx||null;}
+function hjBit(g,k,x,y,h,rot,al){const im=hjIm('bits');if(!im)return;const S=im.naturalHeight;g.save();g.globalAlpha=al;g.translate(x,y);g.rotate(rot);g.drawImage(im,k*S,0,S,S,-h/2,-h/2,h,h);g.restore();}
 let WX=null;
 /* 날씨 캔버스: 화면 갱신(morph)이 width/height를 지워도 매 프레임 크기를 맞춤 · 레티나 대응 · 눈은 원근감 있게 */
 let WXSZ=null;
 function wxStart(){const cv=document.getElementById('vwx'),kind=wxKind();if(!cv||!kind){WX&&cancelAnimationFrame(WX.raf);WX=null;return;}
  if(WX&&WX.cv===cv&&WX.kind===kind)return;WX&&cancelAnimationFrame(WX.raf);
- const ctx=cv.getContext('2d'),R=Math.min(2,window.devicePixelRatio||1),col={snow:'#ffffff',petal:'#ffb7d0',firefly:'#fff4a0',leaf:'#e86a2a',spark:'#eef4ff',bubble:'#bfe9ff'}[kind];
+ const ctx=cv.getContext('2d'),R=Math.min(2,window.devicePixelRatio||1),col={snow:'#ffffff',petal:'#ffb7d0',firefly:'#fff4a0',leaf:'#e86a2a',spark:'#eef4ff',bubble:'#bfe9ff',dream:'#ffb7e0'}[kind];
  let W=0,Hh=0;const P=[];
  /* 부드러운 눈송이 스프라이트 */
  const fl=document.createElement('canvas');fl.width=fl.height=32;{const g=fl.getContext('2d'),rg=g.createRadialGradient(16,16,0,16,16,16);rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(.45,'rgba(255,255,255,.85)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(0,0,32,32);}
  function fit(){const cw=cv.clientWidth||800,ch=cv.clientHeight||600,bw=Math.round(cw*R),bh=Math.round(ch*R);
   if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh;}ctx.setTransform(R,0,0,R,0,0);
   if(cw!==W||ch!==Hh){const sx=W?cw/W:1,sy=Hh?ch/Hh:1;P.forEach(p=>{p.x*=sx;p.y*=sy;});W=cw;Hh=ch;WXSZ={w:bw,h:bh};
-   const want=kind==='firefly'?40:kind==='spark'?60:Math.max(40,Math.min(130,Math.round(W*Hh/7000)));while(P.length<want)P.push(mk(true));P.length=want;}}
+   const want=kind==='firefly'||kind==='dream'?40:kind==='spark'?60:Math.max(40,Math.min(130,Math.round(W*Hh/7000)));while(P.length<want)P.push(mk(true));P.length=want;}}
  function mk(any){const d=Math.random();return {x:Math.random()*(W||800),y:any?Math.random()*(Hh||600):-10-Math.random()*40,d,s:Math.random(),a:Math.random()*6.28,w:.6+Math.random()*1.2};}
  let last=performance.now(),wind=0,wt=0;
  function step(t){const c2=document.getElementById('vwx');if(c2!==cv){WX=null;return;}fit();const dt=Math.min(.05,(t-last)/1000)||.016;last=t;ctx.clearRect(0,0,W,Hh);
@@ -1615,6 +1616,12 @@ function wxStart(){const cv=document.getElementById('vwx'),kind=wxKind();if(!cv|
    if(kind==='firefly'){p.x+=Math.cos(p.a)*24*dt;p.y+=Math.sin(p.a*.7)*18*dt;ctx.globalAlpha=.4+.6*Math.abs(Math.sin(p.a*2+p.s*9));ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=8;ctx.beginPath();ctx.arc(p.x,p.y,1.6+p.s,0,6.28);ctx.fill();ctx.shadowBlur=0;}
    else if(kind==='spark'){/* 쇠 스킨: 천천히 떨어지며 반짝이는 은빛 별가루 */p.y+=(10+p.s*16)*dt;p.x+=(Math.sin(p.a)*10+wind*.3)*dt;const tw=Math.abs(Math.sin(p.a*2.4+p.s*9)),z=1.5+p.s*2.5+tw*1.5;ctx.globalAlpha=.35+.65*tw;ctx.fillStyle=col;ctx.shadowColor='#bcd4ff';ctx.shadowBlur=6;ctx.beginPath();ctx.moveTo(p.x,p.y-z*1.6);ctx.lineTo(p.x+z*.45,p.y);ctx.lineTo(p.x,p.y+z*1.6);ctx.lineTo(p.x-z*.45,p.y);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(p.x-z*1.2,p.y);ctx.lineTo(p.x,p.y+z*.35);ctx.lineTo(p.x+z*1.2,p.y);ctx.lineTo(p.x,p.y-z*.35);ctx.closePath();ctx.fill();ctx.shadowBlur=0;}
    else if(kind==='bubble'){/* 물 스킨: 아래에서 천천히 떠오르는 물방울 */p.y-=(14+p.s*22)*dt;p.x+=(Math.sin(p.a*1.3)*14+wind*.2)*dt;const r=2+p.s*4;ctx.globalAlpha=.55;ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y,r,0,6.28);ctx.stroke();ctx.globalAlpha=.18;ctx.fillStyle=col;ctx.fill();ctx.globalAlpha=.9;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(p.x-r*.35,p.y-r*.35,Math.max(.8,r*.25),0,6.28);ctx.fill();if(p.y<-12){P[i]=mk(true);P[i].y=Hh+10;}}
+   else if(kind==='dream'){/* 호접: 나비 5마리 · 꽃잎 · 반짝이 */
+    if(i<5){p.x+=(Math.cos(p.a*.35+i)*26+(i%2?9:-9))*dt;p.y+=Math.sin(p.a*.5+i*2)*16*dt;if(p.y<30)p.y=30;if(p.y>Hh-60)p.y=Hh-60;hjFly(ctx,i%2,p.x,p.y,20+i*3.2,p.a*5,Math.cos(p.a*.35+i)*.3,.95);}
+    else if(i===5){/* 나비 떼: 20초쯤마다 하늘을 지나가요 */const im=hjIm('flock');if(im){const fw=Math.min(620,W*.95),fh=fw*im.naturalHeight/im.naturalWidth,D=22,u=(wt+8)%D/9;if(u<1){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,u*6,(1-u)*6)*.9;ctx.drawImage(im,-fw+(W+fw)*u,Hh*.1+Math.sin(u*7)*14+(Math.floor((wt+8)/D)%3)*Hh*.14,fw,fh);ctx.restore();}}}
+    else if(i%4===0){const tw=Math.abs(Math.sin(p.a*1.5+p.s*9));p.y+=5*dt;hjBit(ctx,5,p.x,p.y,8+p.s*7+tw*4,0,tw);}
+    else if(i%11===0){p.y-=(10+p.s*10)*dt;p.x+=Math.sin(p.a)*10*dt;if(p.y<-12)p.y=Hh+10;hjBit(ctx,6,p.x,p.y,9+p.s*7,0,.75);}
+    else{const k=i%9===0?3:i%7===0?4:i%5===0?2:i%2;p.y+=(16+p.s*20)*dt;p.x+=(Math.sin(p.a)*24+wind*.6)*dt;hjBit(ctx,k,p.x,p.y,(k===2?14:k>2?15:11)+p.s*6,Math.sin(p.a*.8)*1.1+(k<2?p.s*6:0),.92);}}
    else if(kind==='snow'){/* 가까운 눈(d↑)일수록 크고 빠르고 진함 */
     const sz=2+p.d*p.d*5,vy=16+p.d*36;p.y+=vy*dt;p.x+=(Math.sin(p.a)*(6+p.d*10)+wind*(.4+p.d))*dt;
     ctx.globalAlpha=.5+p.d*.45;ctx.drawImage(fl,p.x-sz,p.y-sz,sz*2,sz*2);}
@@ -1784,7 +1791,9 @@ const KD_BOOST=5;
 const kdIdx=el=>PROPS.findIndex(t=>t.el===el);
 const kdPlaced=el=>{const i=kdIdx(el);return i>=0&&!!(acc.vil&&acc.vil.o||[]).some(o=>o.k==='deco:'+i);};
 const kdOwned=k=>((acc.vil&&acc.vil.store||{})[k]||0)+((acc.vil&&acc.vil.o)||[]).filter(o=>o.k===k).length;
-const SKINS={base:{n:'기본 선계 마을',bg:'v/bg.webp'},xm:{n:'동지 설화 마을',bg:'v/xm_bg.webp',tile:'xtile',deco:'xdeco',icon:'v/xm_icon.png'},
+const SKINS={base:{n:'기본 선계 마을',bg:'v/bg.webp'},
+ hojeop:{n:'호접몽 마을',isl:'hojeop_main_',path:'hojeop',cl:'hojeop',wx:'dream',sky:'linear-gradient(180deg,#17123f 0%,#33267a 42%,#6a45ad 74%,#b57ad4 100%)',icon:'v/isl/t_hojeop.webp',rel:'hojeop',how:'환몽경계 호접몽 상점'},
+ xm:{n:'동지 설화 마을',bg:'v/xm_bg.webp',tile:'xtile',deco:'xdeco',icon:'v/xm_icon.png'},
  earth:{n:'황토 선계 마을',isl:'earth_main_',path:'earth',cl:'earth',wx:'leaf',sky:'linear-gradient(180deg,#f2b96a 0%,#f6d39a 45%,#fbe6c2 75%,#fdf1dc 100%)',icon:'v/isl/t_earth.webp',shop:{c:50,ki:{earth:50},to:'2026-12-06'}},
  metal:{n:'백은 선계 마을',isl:'metal_main_',path:'metal',cl:'metal',wx:'spark',sky:'linear-gradient(180deg,#9fb3c8 0%,#c9d6e3 45%,#e6edf4 75%,#f5f8fb 100%)',icon:'v/isl/t_metal.webp',shop:{c:50,ki:{metal:50},from:'2026-12-06',to:'2026-12-13'}},
  gwang:{n:'오광 화투 마을',isl:'gwang_main_',path:'gwang',cl:'',wx:'petal',sky:'linear-gradient(180deg,#b8322c 0%,#e5805e 45%,#f6c99a 75%,#fdebd2 100%)',icon:'v/isl/t_gwang.webp',rel:'hw',how:'화투 족보 컬렉션 「오광」 보상'},
@@ -1902,7 +1911,7 @@ function petPos(p){const z=petSz(p);if(p.vb){const b=bOf(p.vb);if(b){const s=bSi
 /* 마을 환수 방향: 그림 대부분이 왼쪽을 봐서, 오른쪽으로 갈 때 좌우 반전. 오른쪽을 보는 그림은 FACE_R에 번호 추가 */
 const FACE_R=new Set([125,126,401,412,414,415,436,452,460,463,466,467,472,473,474,475,476,480,529,538,547,548,549,550,551,552,553,554,555,556,557,558,559,560,561,562,563,564,565,566,568,569,570,571,572,573,574,575,584,585,586,587,588,589,590,591,592,593,594,595,596,597,598,599,603,604,610,613,616,618,620,631,635,637,639,641,642,669,670,671,672,673,712,713,714,715,716,717,718,721,722,723,753,757,763,765,769,771,773,783,789,790,901,902,903,904,905,906,907,908,909,910,911,912,913,914,915,916,917,918,919,920,921,922,923,924,925,926,927,928,929,930,931,932,933,934,935,936,937,938,939,940,941,942,943,944,945,946,947,948,949,950,951,952,953,954,955,956,957,958,959,960,961,1067,1114,1115,1156,1157,1158,1159,1160,1161,1162,1199,1201]);
 /* 전투 화면: 그림은 '왼쪽 보기'가 기준(내 환수만 좌우 반전) → 오른쪽을 보는 그림은 한 번 더 뒤집어 항상 적을 보게. 주소로 골라 스타일을 붙여서 모든 전투·탐험·편성 화면에 한꺼번에 적용 */
-function faceCss(){const k=[...FACE_R].filter(n=>FORMS[n]).map(n=>'[src*="/'+img0(n).split('?')[0].split('/').slice(-2).join('/')+'"]').join(','),is=':is('+k+')',c=document.createElement('style');c.id='faceCss';
+function faceCss(){const k=[...FACE_R].filter(n=>FORMS[n]).map(n=>'[src*="/'+img0(n).split('?')[0].split('/').slice(-2).join('/')+'"]').join(',')+',[src*="i/sk/401.webp"]',is=':is('+k+')',c=document.createElement('style');c.id='faceCss';
  c.textContent=':is(.abpet,.tbpet,.expv,.pvb img,.prrunner>img)'+is+'{scale:-1 1}'+
   '.abpet-a.lunge-a'+is+'{animation-name:lungeAF}.abpet-d.lunge-d'+is+'{animation-name:lungeDF}'+
   '@keyframes lungeAF{40%{transform:scaleX(-1) translate(60px,-30px)}}@keyframes lungeDF{40%{transform:translate(60px,30px)}}';document.head.appendChild(c);}
@@ -1984,7 +1993,7 @@ function storeModal(){const L=document.getElementById('layer'),st=acc.vil.store|
   body='<b>'+T.n+' 길</b><div class="vsgrid"><button class="vsi" data-vtake="tile:2"><img src="v/path/'+k+'_1.webp" alt=""><small>'+T.n+' 길<br>∞</small></button></div><b>'+T.n+' 소품</b><div class="vsgrid">'+props+'</div>';}
  L.innerHTML='<div class="overlay" data-close="1"><div class="modal bmod vbm" role="dialog" aria-label="마을 보관함"><b class="serif" style="font-size:22px;color:#ffd36e">'+(k==='main'?'마을':THEMES[k].n)+' 보관함</b><p class="muted" style="color:#c9d8d5;margin:0">눌러서 꺼내 놓아요. 길은 무제한·무료예요. 더 많은 꾸미기는 상점의 [꾸미기]에서 살 수 있어요.</p>'+body+'<button class="btn ghost" data-close="1" style="width:100%">닫기</button></div></div>';}
 function roamModal(){return ipStoreModal();}
-function skinModal(){const L=document.getElementById('layer'),v=acc.vil;
+function skinModal(){testSkins();const L=document.getElementById('layer'),v=acc.vil;
  L.innerHTML='<div class="overlay" data-close="1"><div class="modal" role="dialog" aria-label="마을 스킨"><b class="serif" style="font-size:22px;color:#ffd36e">마을 스킨</b><div class="bmlist">'+Object.entries(SKINS).filter(([k,s])=>!s.rel||relOn(s.rel)||v.skins.includes(k)).map(([k,s])=>{const own=v.skins.includes(k),ic=s.rel&&s.icon&&!hwA(s.icon)?'i/ui/nav_village.png':(s.icon||'i/ui/nav_village.png');return '<button class="btn '+(v.skin===k?'teal':'soft')+' bmrow" data-vskinset="'+k+'" '+(own?'':'disabled')+'><img src="'+ic+'" alt=""><span>'+esc(s.n)+(v.skin===k?' ✓ 사용 중':own?'':'<small>'+(s.how||(s.shop?'상점 → 꾸미기에서 구매':'이벤트 상점에서 구매'))+'</small>')+'</span></button>';}).join('')+'</div><p class="muted" style="color:#c9d8d5;margin:0">스킨을 바꾸면 땅·길·소품 그림이 바뀌어요.</p><button class="btn ghost" data-close="1">닫기</button></div></div>';}
 /* ----- 배치 모드 (끌어서 놓기) ----- */
 /* 배치하는 동안 환수는 숨기고 자리도 막지 않아요 (pl.show=1이면 보이기) · 끝나면 겹친 환수만 가까운 빈 곳으로 비켜서요 */
@@ -2295,10 +2304,10 @@ function colClaim(id){const c=colsNow().find(x=>x.id===id);if(!c)return;acc.colD
  acc.colDone[id]=1;acc.mail=acc.mail||[];acc.mail.push(stampMail(Object.assign({title:'컬렉션 「'+c.n+'」 완성 보상',from:'선계 도감관',msg:'컬렉션을 완성했어요! 축하해요.'},c.rw||{})));SFX.play('fanfare');toast('완성 보상이 우편함에 도착했어요!');hwColClaimed(id);commit();}
 function vDex(){if(S.dex==='ys'){S.dex='all';S.dexln='__ys';}const tab=S.dex||'all',ysOn=typeof ysDexV==='function';if(!DEX_LINES)dexBuild();const lns=DEX_LINES.filter(k=>dexOrder(k).length),ln=lns.includes(S.dexln)||(ysOn&&S.dexln==='__ys')?S.dexln:'',LO=ln==='__ys'?[]:dexOrder(ln),LS=new Set(LO.map(String));
  const YL=ln==='__ys'?Object.keys(YS_ID):null,dk=YL?YL.filter(k=>acc.dex[k]):Object.keys(acc.dex).filter(k=>!(typeof isYs==='function'&&isYs(+k))&&(!ln||LS.has(k))),own=dk.length,freed=dk.filter(k=>acc.dex[k].freed).length,tot=YL?YL.length:ln?LO.length:dexN();
- let h='<div class="dexhead"><div class="dextitle serif">환수 도감</div><div style="display:flex;align-items:center;gap:10px;flex:1 1 280px;max-width:420px"><div class="stat" style="flex:1;margin:0"><div class="tr"><i style="width:'+own/tot*100+'%;background:linear-gradient(90deg,#c9a24a,#f0d78a)"></i></div></div><b>'+own+' / '+tot+'</b><span class="muted">해방 '+freed+'</span></div></div><div class="tmode">'+[['all','도감'],['col','컬렉션']].concat(rlOn()?[['relic','<img class="px rltabi" src="i/ui/nav_relic.png" alt="" onerror="this.remove()">유물']]:[],cdOn()?[['card',cdUi('icon_card_tab','rltabi')+'카드'],['skin',cdUi('icon_skin_tab','rltabi')+'스킨']]:[]).map(([k,n])=>'<button class="'+(tab===k?'on':'')+'" data-dextab="'+k+'">'+n+'</button>').join('')+'</div>';
+ let h='<div class="dexhead"><div class="dextitle serif">환수 도감</div><div style="display:flex;align-items:center;gap:10px;flex:1 1 280px;max-width:420px"><div class="stat" style="flex:1;margin:0"><div class="tr"><i style="width:'+own/tot*100+'%;background:linear-gradient(90deg,#c9a24a,#f0d78a)"></i></div></div><b>'+own+' / '+tot+'</b><span class="muted">해방 '+freed+'</span></div></div><div class="tmode">'+[['all','도감'],['col','컬렉션']].concat(rlOn()?[['relic','<img class="px rltabi" src="i/ui/nav_relic.png" alt="" onerror="this.remove()">유물']]:[],cdOn()?[['card',cdUi('icon_card_tab','rltabi')+'카드']]:[],cdOn()||rfOpen()?[['skin',cdUi('icon_skin_tab','rltabi')+'스킨']]:[]).map(([k,n])=>'<button class="'+(tab===k?'on':'')+'" data-dextab="'+k+'">'+n+'</button>').join('')+'</div>';
  if(tab==='relic'&&rlOn())return h+vRelic();
  if(tab==='card'&&cdOn())return h+vCard();
- if(tab==='skin'&&cdOn())return h+vSkin();
+ if(tab==='skin'&&(cdOn()||rfOpen()))return h+vSkin();
  if(tab==='col'){const cs=colsNow().map(colCard),done=cs.filter(c=>c.full).length;return h+'<div class="colhead"><span class="muted">완성 '+done+' / '+cs.length+' · 해방한 환수에만 불이 들어와요 (10단계 이상 환수와 이벤트 성탄알 환수는 획득만 해도 켜져요 · 해방할 수 없는 1~3단계·스타즈렐름은 컬렉션에 넣지 않아요)</span></div><div class="colgrid">'+cs.map(c=>c.h).join('')+'</div>';}
  const gi=lns.indexOf(DEX_GUEST),chips=[['','전체']].concat(lns.map(k=>[k,k]));if(ysOn)chips.splice(gi<0?chips.length:gi+1,0,['__ys','요수']);
  const lnBar='<div class="dexln">'+chips.map(([k,n])=>'<button class="'+(ln===k?'on':'')+'" data-dexln="'+esc(k)+'">'+esc(n)+'</button>').join('')+'</div>';
@@ -3423,22 +3432,33 @@ function vXmRank(){const L=XV.rank;if(!L)return '<div class="card"><p class="mut
  podium(L.slice(0,3).map(r=>({no:r.no!=null?r.no:null,nick:r.nick,val:r.best+'관문',me:r.uid===acc.uid})),'pb-snow')+rankBoard('snow','끝없는 겨울밤 순위',['순위','닉네임','최고 관문'],'64px minmax(0,1fr) 110px',L.slice(0,50).map(r=>({me:r.uid===acc.uid,cells:[nickT(r.nick,r.title),'<b>'+r.best+'관문</b>']})))+
  '<p style="margin:10px 0 0"><b>내 순위:</b> '+(me>=0?(me+1)+'위 · '+L[me].best+'관문':(xmState().eb?'내 최고 '+xmState().eb+'관문 · 순위 저장 대기 중':'기록 없음'))+'</p>'+(XV.err?'<p class="muted" style="color:#b02a1f">순위를 서버에 저장하지 못했어요 ('+esc(String(XV.err))+'). 운영자에게 알려 주세요.</p>':'')+'</div>';}
 // 꾸미기: 환수 창 배경·테두리·눈
-const DECO_OPT={bg:[['','기본 선계'],['bg_aurora','오로라 선계 설경']],frame:[['','없음'],['fr_wreath','크리스마스 리스']],fx:[['','없음'],['fx_snow','눈 내리기']]};
-function decoAny(){return acc.decoOwn&&Object.keys(acc.decoOwn).length>0;}
+const DECO_OPT={bg:[['','기본 선계'],['bg_aurora','오로라 선계 설경'],['bg_hojeop','호접몽 나비 정원']],frame:[['','없음'],['fr_wreath','크리스마스 리스']],fx:[['','없음'],['fx_snow','눈 내리기'],['fx_hojeop','나비와 오로라']]};
+function decoAny(){testSkins();return acc.decoOwn&&Object.keys(acc.decoOwn).length>0;}
 function decoModal(){const L=document.getElementById('layer'),d=acc.deco||{};const row=(t,lb)=>'<label class="f" style="width:100%">'+lb+'<select data-deco="'+t+'">'+DECO_OPT[t].filter(([k])=>!k||decoOwn(k)).map(([k,n])=>'<option value="'+k+'" '+((d[t]||'')===k?'selected':'')+'>'+n+'</option>').join('')+'</select></label>';
- L.innerHTML='<div class="overlay" data-close="1"><div class="modal" role="dialog" aria-label="꾸미기"><h2 style="margin-top:0">환수 창 꾸미기</h2><div style="display:grid;gap:10px">'+row('bg','배경')+row('frame','테두리')+row('fx','효과')+'</div><p class="muted">이벤트 상점에서 산 꾸미기만 고를 수 있어요.</p><button class="btn teal" data-close="1" style="width:100%">닫기</button></div></div>';}
+ L.innerHTML='<div class="overlay" data-close="1"><div class="modal" role="dialog" aria-label="꾸미기"><h2 style="margin-top:0">환수 창 꾸미기</h2><div style="display:grid;gap:10px">'+row('bg','배경')+row('frame','테두리')+row('fx','효과')+'</div><p class="muted">이벤트 상점과 호접몽 상점에서 산 꾸미기만 고를 수 있어요.</p><button class="btn teal" data-close="1" style="width:100%">닫기</button></div></div>';}
 let DECO_EL=null,DECO_T=null,SNOW=null;
 function decoMount(){const box=view==='home'?document.querySelector('.stagebox'):view==='guest'?document.querySelector('.groom.gr-sx'):null;let d=(acc&&acc.deco)||{};
  if(!box){if(DECO_EL&&view==='guest')DECO_EL.remove();return;}
  if(view==='guest'){const own=k=>decoOwn(k);d=Object.assign({},d);if(!own(d.frame))d.frame='';if(!own(d.fx))d.fx='';d.bg='';}
- box.classList.toggle('deco-aurora',d.bg==='bg_aurora');box.classList.toggle('has-wreath',d.frame==='fr_wreath');
+ box.classList.toggle('deco-aurora',d.bg==='bg_aurora');box.classList.toggle('deco-hojeop',d.bg==='bg_hojeop');box.classList.toggle('has-wreath',d.frame==='fr_wreath');
  if(!d.frame&&!d.fx){if(DECO_EL)DECO_EL.remove();return;}
- if(!DECO_EL){DECO_EL=document.createElement('div');DECO_EL.className='decolayer';DECO_EL.setAttribute('data-keep','1');DECO_EL.innerHTML='<canvas class="snowc"></canvas><div class="snowimg"></div><div class="wreath"><img class="px wbow" src="x/deco_wreath_bow.png?'+IMG_V+'" alt=""></div>';}
+ if(!DECO_EL){DECO_EL=document.createElement('div');DECO_EL.className='decolayer';DECO_EL.setAttribute('data-keep','1');DECO_EL.innerHTML='<canvas class="hjfxc"></canvas><canvas class="snowc"></canvas><div class="snowimg"></div><div class="wreath"><img class="px wbow" src="x/deco_wreath_bow.png?'+IMG_V+'" alt=""></div>';}
  DECO_EL.querySelector('.wreath').style.display=d.frame==='fr_wreath'?'':'none';const wr=DECO_EL.querySelector('.wreath');wr.classList.toggle('anim',!!XM_ART.deco_wreath9);wr.classList.toggle('fb',!XM_ART.deco_wreath9&&!XM_ART.deco_wreath_a);wr.querySelector('.wbow').style.display=XM_ART.deco_wreath9?'':'none';
  const snowOn=d.fx==='fx_snow',useImg=!!XM_ART.deco_snow;DECO_EL.querySelector('.snowimg').style.display=snowOn&&useImg?'':'none';DECO_EL.querySelector('.snowc').style.display=snowOn&&!useImg?'':'none';DECO_EL.querySelector('.snowc').style.display=d.fx==='fx_snow'?'':'none';
+ DECO_EL.querySelector('.hjfxc').style.display=d.fx==='fx_hojeop'?'':'none';if(d.fx==='fx_hojeop')hjFxStart();
  if(DECO_EL.parentNode!==box)box.appendChild(DECO_EL);
  if(!DECO_T)DECO_T=setInterval(()=>{if(DECO_EL)DECO_EL.classList.toggle('blink');},700);
  if(d.fx==='fx_snow'&&!SNOW&&!XM_ART.deco_snow)snowStart();}
+/* 나비와 오로라: 오로라가 천천히 흐르고 나비 6마리가 날아다녀요 (화면에 있을 때만 그려요) */
+const HJIM={};
+function hjIm(n){let i=HJIM[n];if(!i){i=HJIM[n]=new Image();i.src='i/hj/'+n+'.webp?'+IMG_V;}return i.complete&&i.naturalWidth?i:null;}
+function hjFly(g,k,x,y,h,t,rot,al){const im=hjIm(k?'fly_b':'fly_a');if(!im)return;const w=im.naturalWidth/8,H=im.naturalHeight,f=Math.floor(t)%8,W=h*w/H;g.save();g.globalAlpha=al==null?1:al;g.translate(x,y);g.rotate(rot||0);g.drawImage(im,f*w,0,w,H,-W/2,-h/2,W,h);g.restore();}
+let HJFX=0;
+function hjFxStart(){if(HJFX)return;HJFX=1;let last=0,T=0;const B=[0,1,2,3,4,5].map(i=>({k:i%2,p:i*1.7,q:i*2.3,h:[46,34,40,28,36,24][i],s:.8+(i%3)*.16}));
+ const loop=ts=>{const c=DECO_EL&&DECO_EL.isConnected&&DECO_EL.querySelector('.hjfxc');if(!c||c.style.display==='none'){HJFX=0;return;}requestAnimationFrame(loop);if(ts-last<33)return;T+=Math.min(.1,(ts-last)/1000);last=ts;
+  const R=Math.min(1.5,window.devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const bw=Math.round(w*R),bh=Math.round(h*R);if(c.width!==bw||c.height!==bh){c.width=bw;c.height=bh;}const g=c.getContext('2d');g.setTransform(R,0,0,R,0,0);g.clearRect(0,0,w,h);
+  const A=hjIm('aurora');if(A){const H=h*.62,W=H*A.naturalWidth/A.naturalHeight,o=(T*14)%W;g.globalAlpha=.5+.14*Math.sin(T*.6);for(let x=-o;x<w;x+=W)g.drawImage(A,x,-h*.07,W+1,H);g.globalAlpha=1;}
+  B.forEach(b=>{const t=T*b.s*.32,x=w*(.5+.46*Math.sin(t+b.p)),y=h*(.4+.27*Math.sin(t*1.7+b.q))+Math.sin(T*2.2+b.p)*5,v=Math.cos(t+b.p);hjFly(g,b.k,x,y,b.h*(w<520?.75:1),T*7+b.p*3,v*.32,.95);});};requestAnimationFrame(loop);}
 function snowStart(){const flakes=[];let last=0;SNOW=true;
  const loop=ts=>{requestAnimationFrame(loop);if(!DECO_EL||!DECO_EL.isConnected||DECO_EL.querySelector('.snowc').style.display==='none')return;if(ts-last<33)return;last=ts;
   const c=DECO_EL.querySelector('.snowc'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const S=3;if(c.width!==Math.round(w/S)||c.height!==Math.round(h/S)){c.width=Math.round(w/S);c.height=Math.round(h/S);flakes.length=0;}
@@ -4968,9 +4988,10 @@ const RFR={rank:{},t:{}};
 function rfRank(w){const wk=w==='prev'?wkPrev(weekKey(now())):weekKey(now());if(!RFR.t[wk]||Date.now()-RFR.t[wk]>60000){RFR.t[wk]=Date.now();db.collection('rfweek/'+wk+'/s').orderBy('score','desc').limit(50).get().then(q=>{RFR.rank[wk]={list:q.docs.map(d=>d.data())};}).catch(()=>{RFR.rank[wk]={list:[],err:1};}).then(()=>{if(MODE==='player'&&view==='rf'&&!(RFS.M&&RFS.M.busy()))render();});}return RFR.rank[wk];}
 function rfWeekLeft(){const wk=weekKey(now());let t=now(),s=Math.max(0,Date.parse(wk+'T06:00:00+09:00')+7*864e5-t),d=Math.floor(s/864e5),h=Math.floor(s%864e5/36e5);return d?d+'일 '+h+'시간':h?h+'시간':'1시간 안';}
 /* 호접 상점: 도깨비 9단계 7종 스킨 + 마을·성장창·무기 (그림이 들어오면 art에 1) */
-const RF_HJ={k:'2027-01',art:{},pets:[335,394,309,361,387,401,408],pc:700,big:[{id:'vil',n:'호접몽 마을 스킨',d:'나비와 오로라가 떠도는 꿈속 마을',i:'i/rf/rf_ev_dream.webp',c:1200},{id:'bg',n:'성장창 배경 · 호접몽',d:'성장 화면 꾸미기에서 바꿔요',i:'i/rf/rf_ev_sleep.webp',c:600},{id:'fx',n:'성장창 효과 · 나비와 오로라',d:'성장 화면 꾸미기에서 바꿔요',i:'i/rf/rf_ev_vortex.webp',c:400},{id:'wp',n:'호접선 (영웅 +7급 무기)',d:'영웅 +7강 무기와 같은 능력치 · 강화·합성 불가',i:'eq/gx_hj.webp',c:1200,demo:0,own:()=>acc.gear.some(g=>g.gx==='hj'),get:()=>{acc.gear.push(gxNew('hj'));}}]};
+const RF_HJ={k:'2027-01',art:{},pets:[335,394,309,361,387,401,408],pc:700,big:[{id:'vil',n:'호접몽 마을 스킨',d:'나비와 오로라가 떠도는 꿈속 마을',i:'i/hj/ic_vil.webp',c:1200,own:()=>!!(acc.vil&&(acc.vil.skins||[]).includes('hojeop')),get:()=>{vilInit();if(!acc.vil.skins.includes('hojeop'))acc.vil.skins.push('hojeop');acc.vil.skin='hojeop';}},{id:'bg',n:'성장창 배경 · 호접몽',d:'성장 화면 꾸미기에서 바꿔요',i:'i/hj/ic_bg.webp',c:600,demo:0,own:()=>decoOwn('bg_hojeop'),get:()=>rfDeco('bg','bg_hojeop')},{id:'fx',n:'성장창 효과 · 나비와 오로라',d:'성장 화면 꾸미기에서 바꿔요',i:'i/hj/ic_fx.webp',c:400,demo:0,own:()=>decoOwn('fx_hojeop'),get:()=>rfDeco('fx','fx_hojeop')},{id:'wp',n:'호접선 (영웅 +7급 무기)',d:'영웅 +7강 무기와 같은 능력치 · 강화·합성 불가',i:'eq/gx_hj.webp',c:1200,demo:0,own:()=>acc.gear.some(g=>g.gx==='hj'),get:()=>{acc.gear.push(gxNew('hj'));}}]};
+const rfDeco=(t,k)=>{acc.decoOwn=acc.decoOwn||{};acc.decoOwn[k]=1;acc.deco=acc.deco||{};acc.deco[t]=k;};
 const RF_KIP=[10,30,10];/* 기운 10개 = 꿈조각 30 · 종류마다 한 달 10번 */
-function rfSeaShop(){const T=typeof TEST!=='undefined'&&TEST,hj=rfShopK()===RF_HJ.k,L=hj?RF_HJ.pets.map(no=>({id:'sk'+no,g:'skin',n:'호접 '+NAMES[no],d:'겉모습만 바뀌어요',i:img0(no),c:RF_HJ.pc,demo:2})).concat(RF_HJ.big.map(z=>Object.assign({g:'big',lim:1,demo:2},z))).filter(z=>T||!z.demo):[];
+function rfSeaShop(){const T=typeof TEST!=='undefined'&&TEST,hj=rfShopK()===RF_HJ.k,L=hj?RF_HJ.pets.map(no=>({id:'sk'+no,g:'skin',n:'호접 '+NAMES[no],d:'겉모습만 바뀌어요',i:'i/sk/'+no+'b.webp?'+IMG_V,c:RF_HJ.pc,demo:0,own:()=>!!((acc.card||{}).sk||{})[no],get:()=>{const C=cdAcc();C.sk[no]=1;C.sw[no]=1;}})).concat(RF_HJ.big.map(z=>Object.assign({g:'big',lim:1,demo:0},z))).filter(z=>T||!z.demo).map(z=>T&&z.id!=='wp'?Object.assign(z,{own:()=>!!rfSe().by[z.id]}):z):[];
  return L.concat(['fire','water','wood','earth','metal','yy'].map(k=>({id:'ki_'+k,g:'ki',n:ITEMS[KI[k]].n+' '+RF_KIP[0]+'개',d:'',i:ITEMS[KI[k]].img,c:RF_KIP[1],lim:RF_KIP[2],get:()=>{acc.inv[KI[k]]=(acc.inv[KI[k]]||0)+RF_KIP[0];}})),[{id:'coin',g:'coin',n:'환수코인 '+RF_XC[1]+'개',d:'횟수 제한 없어요',i:'i/ui/icon_coin.png',c:RF_XC[0]}],RF_SHOP[rfShopK()]||[]);}
 function rfSeaBuy(id){const z=rfSeaShop().find(x=>x.id===id),e=rfSe();if(!z||z.demo||z.own&&z.own())return;if(z.lim&&(e.by[id]||0)>=z.lim)return toast('이번 달에는 더 살 수 없어요.');if(e.sh<z.c)return toast('꿈조각이 모자라요.');e.sh-=z.c;e.by[id]=(e.by[id]||0)+1;if(id==='coin')acc.coins+=RF_XC[1];else if(z.get)z.get();SFX.play('coins');toast(z.n+'을(를) 받았어요!');commit();}
 /* 점수 정산: 꿈조각 + 이번 주 최고 점수면 순위에 올리기 */
@@ -8007,7 +8028,7 @@ const rjSkNM=()=>RJ_SK[rjSkCur()].nm||RJ_NM0,rjSkSpT=()=>RJ_SK[rjSkCur()].spT!==
 const rjSkKC=()=>RJ_SK[rjSkCur()].kc||'rgba(255,255,255,.7)';/* 패드 위 키 글자 색 */
 /* 노트 네온 글로우 색 (스킨마다 · 기본 스킨은 없음) */
 const rjSkGlow=()=>rjLite()?null:(RJ_SK[rjSkCur()].gl||null);
-const rjSkOwn=k=>k==='base'||(rjAcc().skins||[]).includes(k);
+const rjSkOwn=k=>k==='base'||typeof TEST!=='undefined'&&TEST||(rjAcc().skins||[]).includes(k);
 const rjSkCur=()=>{const k=rjAcc().skin||'base';return RJ_SK[k]&&rjSkOwn(k)?k:'base';};
 function rjSkSale(k){const S=RJ_SK[k],c=rjSkC(k);if(!S||!S.p||!S.ready||!(rjCfg().skOn)||!c.on)return false;const d=dayKey(now());return (!c.from||d>=c.from)&&(!c.to||d<=c.to);}
 const rjSkCost=k=>{const c=rjSkC(k),ki={};if(c.ke&&c.kn>0)ki[c.ke]=c.kn;return {c:c.c||0,ki};};
@@ -16103,7 +16124,7 @@ if(/[?&](test|mock)/.test(location.search))window.__COD={CV,codSubmit,codSend,co
      카드 그림 AC+'c/번호.webp' · 틀 AC+'ui/frame_속성.webp' · 풀아트 틀 AC+'ui/frame_full.webp' · 뒷면 AC+'ui/back.webp' · 구슬 AC+'ui/orb_속성.webp' · 스킨 AP+'h/sk_번호.webp' */
 const AC=AP_ON?'/hwansu-cards/':'';
 /* ↓ 그림 넣는 스크립트(gen/card_import.py)가 고쳐 써요 */
-const CD_SKIN_READY=[5,8,18,24,34,40,56,66,72];/*CD_SKIN_READY*/
+const CD_SKIN_READY=[5,8,18,24,34,40,56,66,72,335,394,309,361,387,401,408];/*CD_SKIN_READY*/
 const CD_WIN={"yang":[4.31,9.26,91.39,41.02],"yin":[4.31,15.0,91.53,41.48],"wood":[5.69,14.17,88.47,37.5],"fire":[4.86,13.15,90.14,39.63],"earth":[4.58,15.09,90.97,38.61],"metal":[4.86,10.28,90.14,38.52],"water":[4.17,10.56,91.67,39.81],"cheon":[5.28,12.04,89.44,38.24],"ji":[5.42,12.22,89.17,38.61],"in":[5.0,13.52,90.14,38.06]};/*CD_WIN*/
 const CD_PLATE={"yang":[3.98,9.17,50.28,93.52],"yin":[4.63,14.91,56.39,95.93],"wood":[5.65,14.07,51.76,94.44],"fire":[5.0,13.06,52.87,94.35],"earth":[6.02,14.91,53.89,94.07],"metal":[4.72,10.19,48.8,94.81],"water":[5.09,10.46,51.2,92.96],"cheon":[6.11,11.94,50.28,93.15],"ji":[5.37,12.04,50.74,93.43],"in":[5.19,13.43,51.57,95.0]};/*CD_PLATE*/
 const CD_KEYS6=[5,8,15,31,47,63,76,79,83,87,91,94,97,100,103,106,109,112,115,118,121],CD_KEYS9=[18,34,50,66,124,127,130,133,136,139,142,145],CD_KEYS12=[24,40,56,72];
@@ -16119,7 +16140,7 @@ const CD_ELN={yang:'양',yin:'음',wood:'목',fire:'화',earth:'토',metal:'금'
 const CD_ELC={yang:'#f0b840',yin:'#6a5ad0',wood:'#4aa050',fire:'#e0503a',earth:'#b88440',metal:'#a8b0bc',water:'#3a88d0',cheon:'#70b8e8',ji:'#6a7a48',in:'#e08aa0',neutral:'#999'};
 function cdCfg(){const c=(cfg&&cfg.card)||{},n=(k,d)=>c[k]!=null&&isFinite(+c[k])?Math.max(0,+c[k]):d,a=(k,d)=>Array.isArray(c[k])&&c[k].length===d.length?d.map((x,i)=>isFinite(+c[k][i])?Math.max(0,+c[k][i]):x):d.slice();
  return{pack:n('pack',CD_DEF.pack),box:n('box',CD_DEF.box),pt:n('pt',CD_DEF.pt),skin:n('skin',CD_DEF.skin),p:a('p',CD_DEF.p),grind:a('grind',CD_DEF.grind),enh:a('enh',CD_DEF.enh)};}
-const cdOn=()=>typeof relOn==='function'&&relOn('card');
+const cdOn=()=>typeof relOn==='function'&&relOn('card')||typeof TEST!=='undefined'&&TEST;
 /* ----- 카드 정보 ----- */
 let CDL=null;
 function cdList(){if(CDL)return CDL;const L=[];
@@ -16132,6 +16153,12 @@ const cdG=st=>cdList().filter(c=>c.st===st);
 function cdKeyOf(no){if(typeof isTr==='function'&&isTr(no))no=FORMS[no].base;const k=isGuest(no)?gidOf(no):String(no);return cdBy(k)?k:null;}
 /* 보너스 능력치: 주속성이 올려 주는 2개를 빼고, 나머지 4개 중 이 환수가 약한 2개 (같은 단계 기본값 대비 비율이 낮은 순) */
 const CDS={};
+/* 스킨은 카드가 없는 환수(도깨비 등)에도 있어요 */
+function cdSkKey(no){if(typeof isTr==='function'&&isTr(no))no=FORMS[no].base;return !isGuest(no)&&CD_SKINS.includes(+no)?String(no):null;}
+const cdSkSrc=k=>(cdSkSer(k)||{}).sea?'i/sk/'+k+'.webp?'+IMG_V:AP+'h/sk_'+k+'.webp?'+IMG_V;
+/* 테스트 페이지(?test): 모든 스킨·꾸미기를 바로 입어 볼 수 있게 열어요 (실제 계정에는 영향 없음) */
+let TSK=null;
+function testSkins(){if(typeof TEST==='undefined'||!TEST||!acc||TSK===acc)return;TSK=acc;const C=cdAcc();CD_SKIN_READY.forEach(k=>{C.sk[k]=1;});acc.decoOwn=acc.decoOwn||{};Object.values(DECO_OPT).forEach(L=>L.forEach(([k])=>{if(k)acc.decoOwn[k]=1;}));if(acc.vil){acc.vil.skins=acc.vil.skins||['base'];Object.keys(SKINS).forEach(k=>{if(!acc.vil.skins.includes(k))acc.vil.skins.push(k);});}else TSK=null;}
 function cdStats(k){if(CDS[k])return CDS[k];const c=cdBy(k);if(!c)return[];const ex=EL_STAT[c.el]||[],rest=['hp','atk','def','crit','pen','eva'].filter(s=>!ex.includes(s));
  let r=null,ref=null;try{r=petStats(c.no,c.st,maxLv(c.st),0);ref=baseAt(c.st,maxLv(c.st));}catch(e){r=null;}
  const rat=s=>!r?0:BASE[s]!=null?r[s]/Math.max(1,ref[s]):r[s]/Math.max(1,3*c.st);
@@ -16146,8 +16173,8 @@ const cdOwnN=()=>cdList().filter(c=>cdHas(c.k)).length;
 function cardBon(p){if(!p||!p.born||!acc||!acc.card||!cdOn())return null;const k=cdKeyOf(p.no);if(!k)return null;const o=acc.card.o[k];if(!o||!(o.n>0))return null;const c=cdBy(k);return{s:cdStats(k),pct:cdPct(c,o.e)};}
 /* 스킨 그림 (img(환수)에서 불러요) — 스킨을 산 사람의 환수에만 입혀져요
    p.sk = 대전 기록 등에 저장된 '이 환수는 스킨 입음' 표시 / 내 환수는 지금 입기 상태로 판단 */
-function cdWornKey(p){if(!p||!acc||!acc.card||!acc.slots||!acc.slots.includes(p))return null;let k;try{k=cdKeyOf(p.no);}catch(e){return null;}return k&&acc.card.sk&&acc.card.sk[k]&&acc.card.sw&&acc.card.sw[k]?k:null;}
-function cdPetSkin(p){if(!p||!CD_SKIN_READY.length)return null;let k=null;if(p.sk){try{k=cdKeyOf(p.no);}catch(e){k=null;}}else k=cdWornKey(p);if(!k||!CD_SKIN_READY.includes(+k))return null;return AP+'h/sk_'+k+'.webp?'+IMG_V;}
+function cdWornKey(p){if(!p||!acc||!acc.card||!acc.slots||!acc.slots.includes(p))return null;let k;try{k=cdSkKey(p.no);}catch(e){return null;}return k&&acc.card.sk&&acc.card.sk[k]&&acc.card.sw&&acc.card.sw[k]?k:null;}
+function cdPetSkin(p){if(!p||!CD_SKIN_READY.length)return null;let k=null;if(p.sk){try{k=cdSkKey(p.no);}catch(e){k=null;}}else k=cdWornKey(p);if(!k||!CD_SKIN_READY.includes(+k))return null;return cdSkSrc(k);}
 /* ----- 뽑기 ----- */
 function cdRoll(R){R=R||rnd;const P=cdCfg().p,t=P[0]+P[1]+P[2]||1;let x=R()*t,st=x<P[0]?6:x<P[0]+P[1]?9:12;const L=cdG(st);return L[Math.floor(R()*L.length)].k;}
 function cdGain(k){const C=cdAcc(),o=C.o[k]||(C.o[k]={n:0,e:0}),nw=!(o.n>0);o.n=(o.n|0)+1;return{k,nw};}
@@ -16248,12 +16275,12 @@ function cdShopHtml(){const C=cdAcc(),F=cdCfg(),c=acc.coins||0,bx=cdBoxDone(),t=
  return h+'</div>';}
 
 /* ----- 도감 스킨 탭 ----- */
-const cdSkImg=k=>CD_SKIN_READY.includes(+k)?AP+'h/sk_'+k+'.webp?'+IMG_V:null;
-function vSkin(){const C=cdAcc(),own=CD_SKINS.filter(k=>C.sk[k]).length;
+const cdSkImg=k=>CD_SKIN_READY.includes(+k)?cdSkSrc(k):null;
+function vSkin(){testSkins();const C=cdAcc(),SR=CD_SKIN_SERIES.filter(S=>!S.sea||rfOpen()||S.k.some(k=>C.sk[k])),CD_SKINS=SR.reduce((a,s)=>a.concat(s.k),[]),own=CD_SKINS.filter(k=>C.sk[k]).length;
  let h='<div class="catbody cdbody"><div class="card catcard cdhead"><div class="rlcnt"><b>'+own+' / '+CD_SKINS.length+'</b><div class="stat" style="flex:1;margin:0"><div class="tr"><i style="width:'+own/CD_SKINS.length*100+'%;background:linear-gradient(90deg,#7fdcff,#c9a2ff)"></i></div></div></div>'+
   '<div class="cdpt"><span>'+cdPtI()+'포인트 <b>'+fmt(C.pt)+'</b></span><span class="muted" style="font-size:12px">스킨 1벌 '+fmt(cdCfg().skin)+'점 · 중복 카드를 갈아서 모아요</span></div>'+
   '<p class="muted" style="margin:6px 0 0;font-size:12px">스킨은 그 환수의 최종 모습에 입혀져요 (12단계 사성수는 진·극·멸까지). 산 사람의 환수에만 입혀지고, 대전에서는 상대에게도 스킨 모습으로 보여요. 겉모습만 바뀌고 능력치는 그대로예요.</p></div>';
- CD_SKIN_SERIES.forEach(S=>{const n=S.k.filter(k=>C.sk[k]).length;
+ SR.forEach(S=>{const n=S.k.filter(k=>C.sk[k]).length;
   h+='<div class="rlg"><div class="rlgh"><b>'+esc(S.n)+'</b><small>'+n+' / '+S.k.length+' · '+esc(S.d)+'</small></div><div class="skgrid">'+S.k.map(k=>{const ow=!!C.sk[k],im=cdSkImg(k),wear=ow&&C.sw[k];
    return '<button class="skcell'+(ow?' own':'')+(wear?' wear':'')+(im?'':' wip')+'" data-skz="'+k+'"><img class="px" src="'+(im||img0(k))+'" alt=""><b>'+esc(NAMES[k])+'</b><small>'+(!im?'준비 중':wear?'입는 중':ow?'보유':S.sea?'꿈조각 상점':fmt(cdCfg().skin)+'점')+'</small></button>';}).join('')+'</div></div>';});
  return h+'</div>';}
@@ -16694,7 +16721,7 @@ async function testSeed(){
  }}
 async function testBoss(){await db.doc('boss/current').set({iid:'t'+Date.now().toString(36),no:1,maxHp:200000,hp:200000,atk:800,start:Date.now(),killed:false,reward:{coins:30},mvpReward:{coins:50},by:'test'});}
 function testBar(){if(!TEST||!acc||document.getElementById('testbar'))return;
- const B=[['coins','코인 +1000'],['evc','이벤트 코인 +500'],['items','아이템 전부 +5'],['rift','차원의 틈 바로 가기 (건물 + 유체)'],['riftdex','차원의 틈 도감 60% 채우기'],['chegg','차원의 알 꺼내기'],['lvmax','고른 환수 만렙'],['limits','하루·주간 제한 초기화'],['finish','수련·심부름·건설 바로 끝 (생산 +6시간)'],['fill','생활 수치 채우기'],['tower','탑 기회 3회 충전'],['towerreset','탑 진행 초기화'],['boss','월드보스 새로 소환'],['wipe','테스트 데이터 처음부터']];
+ const B=[['coins','코인 +1000'],['evc','이벤트 코인 +500'],['items','아이템 전부 +5'],['rift','차원의 틈 바로 가기 (건물 + 유체)'],['riftdex','차원의 틈 도감 60% 채우기'],['chegg','차원의 알 꺼내기'],['lvmax','고른 환수 만렙'],['hojeop','호접 꾸미기 모두 받기 (스킨·배경·효과·마을)'],['limits','하루·주간 제한 초기화'],['finish','수련·심부름·건설 바로 끝 (생산 +6시간)'],['fill','생활 수치 채우기'],['tower','탑 기회 3회 충전'],['towerreset','탑 진행 초기화'],['boss','월드보스 새로 소환'],['wipe','테스트 데이터 처음부터']];
  document.body.insertAdjacentHTML('beforeend','<div id="testbar" class="testbar"><button class="tbh" data-tt="toggle">🧪 테스트 모드 <small>실제 서버와 무관</small></button><div class="tbb">'+B.map(([k,n])=>'<button data-tt="'+k+'">'+n+'</button>').join('')+'</div></div>');
  document.getElementById('testbar').addEventListener('click',async e=>{const b=e.target.closest('[data-tt]');if(!b)return;const k=b.dataset.tt;
   if(k==='toggle')return document.getElementById('testbar').classList.toggle('open');
@@ -16705,6 +16732,7 @@ function testBar(){if(!TEST||!acc||document.getElementById('testbar'))return;
   if(k==='rift'){const have=rfElig().length;[1].slice(0,Math.max(0,1-have)).forEach((no,i)=>{const q=newPet(no);q.st=FORMS[no].st;q.lv=5;q.born=Date.now()+i;q.vx=14+i*4;q.vy=24;acc.vil.pets.push(q);});tickAll();view='rf';}
   if(k==='riftdex'){rfLoad();for(let i=0;i<50&&!RFS.M;i++)await new Promise(z=>setTimeout(z,100));const M=RFS.M;if(!M){toast('불러오지 못했어요.');return;}const g=rfAcc();g.dex=M.testDex(.6);view='rf';}
   if(k==='chegg'){acc.inv.egg_ch=(acc.inv.egg_ch||0)+3;view='bag';}
+  if(k==='hojeop'){vilInit();const C=cdAcc();RF_HJ.pets.forEach(n=>{C.sk[n]=1;C.sw[n]=1;});rfDeco('bg','bg_hojeop');rfDeco('fx','fx_hojeop');if(!acc.vil.skins.includes('hojeop'))acc.vil.skins.push('hojeop');acc.vil.skin='hojeop';RF_HJ.pets.slice(0,Math.max(0,acc.slots.length)).forEach((n,i)=>{if(!acc.slots[i]){const q=newPet(n);q.st=FORMS[n].st;q.lv=5;q.born=Date.now()+i;acc.slots[i]=q;}});}
   if(k==='lvmax'){const q=acc.slots[sel];if(q){q.lv=maxLvP(q);q.exp=0;}}
   if(k==='items')Object.keys(ITEMS).forEach(x=>acc.inv[x]=(acc.inv[x]||0)+5);
   if(k==='limits'){acc.daily=null;acc.weekly=null;if(acc.dg)acc.dg.tk=3;acc.slots.forEach(q=>{if(q)q.daily={d:'',pat:0,play:0,sleep:0};});}
