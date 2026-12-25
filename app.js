@@ -4993,10 +4993,12 @@ function rfShopK(){const m=dayKey(now()).slice(0,7);return m<'2027-01'?'2027-01'
 function rfShopEnd(){const [y,m]=rfShopK().split('-').map(Number),ny=m===12?y+1:y,nm=m===12?1:m+1;return{t:Date.parse(ny+'-'+String(nm).padStart(2,'0')+'-01T06:00:00+09:00'),n:nm+'월 1일 오전 6시'};}
 function rfSe(){const g=rfAcc(),n=rfSea().n,sk=rfShopK();let e=g.se;if(!e)e=g.se={n,k:sk,sh:0,sb:0,by:{}};if(e.k==null)e.k=sk;
  if(e.k!==sk){const c=Math.floor((e.sh||0)*RF_XC[1]/RF_XC[0]);e.k=sk;e.sh=0;e.by={};if(c>0){acc.coins+=c;setTimeout(()=>toast('지난달 꿈조각을 환수코인 '+c+'개로 바꿨어요.'),1200);}save();}
- if(e.n!==n){e.n=n;e.sb=0;}const wk=weekKey(now());if(e.wk!==wk){e.wk=wk;e.wb=0;}e.by=e.by||{};return e;}
+ if(e.n!==n){e.n=n;e.sb=0;}const wk=rfWk();if(e.wk!==wk){e.wk=wk;e.wb=0;}e.by=e.by||{};return e;}
 const RFR={rank:{},t:{}};
-function rfRank(w){const wk=w==='prev'?wkPrev(weekKey(now())):weekKey(now());if(!RFR.t[wk]||Date.now()-RFR.t[wk]>60000){RFR.t[wk]=Date.now();db.collection('rfweek/'+rfWkId(wk)+'/s').orderBy('score','desc').limit(50).get().then(async q=>{const L=q.docs.map(d=>d.data());/* 마을에서 정한 대표 환수로 보이기 (대전 목록과 같은 기록 arena.show) */await Promise.all(L.slice(0,30).map(async r=>{try{if(r.uid===acc.uid){const p=showPet();if(p)r.no=p.no;return;}const a=await db.doc('arena/'+r.uid).get(),z=a.exists&&a.data();const s=z&&(z.show||z.pet);if(s&&FORMS[s.no])r.no=s.no;}catch(e){}}));RFR.rank[wk]={list:L};}).catch(()=>{RFR.rank[wk]={list:[],err:1};}).then(()=>{if(MODE==='player'&&view==='rf'&&!(RFS.M&&RFS.M.busy()))render();});}return RFR.rank[wk];}
-function rfWeekLeft(){const wk=weekKey(now());let t=now(),s=Math.max(0,Date.parse(wk+'T06:00:00+09:00')+7*864e5-t),d=Math.floor(s/864e5),h=Math.floor(s%864e5/36e5);return d?d+'일 '+h+'시간':h?h+'시간':'1시간 안';}
+/* 첫 랭킹은 시즌 1과 함께 2027-01-03 오전 6시까지 이어져요 (12/27 주를 12/20 주에 합침) · 그 뒤로는 매주 일요일 */
+const rfWkM=w=>w==='2026-12-27'?'2026-12-20':w,rfWk=()=>rfWkM(weekKey(now())),rfWkPrev=()=>rfWkM(wkPrev(rfWk()));
+function rfRank(w){const wk=w==='prev'?rfWkPrev():rfWk();if(!RFR.t[wk]||Date.now()-RFR.t[wk]>60000){RFR.t[wk]=Date.now();db.collection('rfweek/'+rfWkId(wk)+'/s').orderBy('score','desc').limit(50).get().then(async q=>{const L=q.docs.map(d=>d.data());/* 마을에서 정한 대표 환수로 보이기 (대전 목록과 같은 기록 arena.show) */await Promise.all(L.slice(0,30).map(async r=>{try{if(r.uid===acc.uid){const p=showPet();if(p)r.no=p.no;return;}const a=await db.doc('arena/'+r.uid).get(),z=a.exists&&a.data();const s=z&&(z.show||z.pet);if(s&&FORMS[s.no])r.no=s.no;}catch(e){}}));RFR.rank[wk]={list:L};}).catch(()=>{RFR.rank[wk]={list:[],err:1};}).then(()=>{if(MODE==='player'&&view==='rf'&&!(RFS.M&&RFS.M.busy()))render();});}return RFR.rank[wk];}
+function rfWeekLeft(){const wk=rfWk();let t=now(),s=Math.max(0,Date.parse(wk+'T06:00:00+09:00')+(wk==='2026-12-20'?14:7)*864e5-t),d=Math.floor(s/864e5),h=Math.floor(s%864e5/36e5);return d?d+'일 '+h+'시간':h?h+'시간':'1시간 안';}
 /* 호접 상점: 도깨비 9단계 7종 스킨 + 마을·성장창·무기 (그림이 들어오면 art에 1) */
 const RF_HJ={k:'2027-01',art:{},pets:[335,394,309,361,387,401,408],pc:700,big:[{id:'vil',n:'호접몽 마을 스킨',d:'나비와 오로라가 떠도는 꿈속 마을',i:'i/hj/ic_vil.webp',c:1200,own:()=>!!(acc.vil&&(acc.vil.skins||[]).includes('hojeop')),get:()=>{vilInit();if(!acc.vil.skins.includes('hojeop'))acc.vil.skins.push('hojeop');acc.vil.skin='hojeop';}},{id:'bg',n:'성장창 배경 · 호접몽',d:'성장 화면 꾸미기에서 바꿔요',i:'i/hj/ic_bg.webp',c:600,demo:0,own:()=>decoOwn('bg_hojeop'),get:()=>rfDeco('bg','bg_hojeop')},{id:'fx',n:'성장창 효과 · 나비와 오로라',d:'성장 화면 꾸미기에서 바꿔요',i:'i/hj/ic_fx.webp',c:400,demo:0,own:()=>decoOwn('fx_hojeop'),get:()=>rfDeco('fx','fx_hojeop')},{id:'wp',n:'호접선 (영웅 +7급 무기)',d:'영웅 +7강 무기와 같은 능력치 · 강화·합성 불가',i:'eq/gx_hj.webp',c:1200,demo:0,own:()=>acc.gear.some(g=>g.gx==='hj'),get:()=>{acc.gear.push(gxNew('hj'));}}]};
 const rfDeco=(t,k)=>{acc.decoOwn=acc.decoOwn||{};acc.decoOwn[k]=1;acc.deco=acc.deco||{};acc.deco[t]=k;};
@@ -5858,7 +5860,7 @@ if(/[?&](test|mock)/.test(location.search))window.__LT={LTV,ltBuy,ltCell,ltDecid
 // ===== 시즌 보상 자동 지급 (대전 주간 · 구천탑 월간) =====
 // 시즌이 끝난 뒤 운영자가 운영자 사이트에 들어오면 지난 시즌 순위를 계산해 우편으로 자동 발송해요.
 // 1위 · 2위 · 3위 · 나머지 참여자 4단계. spay/{종류}_{시즌} 문서로 한 번만 보내지게 막아요.
-const SP_KIND={a:{n:'대전',per:'주간',from:'2026-11-22'},t:{n:'구천탑',per:'월간',from:'2026-11'},th:{n:'구천탑 (어려움)',per:'월간',from:'2027-01'},s:{n:'삼재여의주',per:'주간',from:'2026-11-29'},m:{n:'게스트대전',per:'주간',from:'2026-11-29'},g:{n:'귀문방어전 무한 모드',per:'주간',from:'2026-11-29'},rf:{n:'환몽경계',per:'주간',from:'2026-12-27'}};
+const SP_KIND={a:{n:'대전',per:'주간',from:'2026-11-22'},t:{n:'구천탑',per:'월간',from:'2026-11'},th:{n:'구천탑 (어려움)',per:'월간',from:'2027-01'},s:{n:'삼재여의주',per:'주간',from:'2026-11-29'},m:{n:'게스트대전',per:'주간',from:'2026-11-29'},g:{n:'귀문방어전 무한 모드',per:'주간',from:'2026-11-29'},rf:{n:'환몽경계',per:'주간',from:'2026-12-20'}};
 const SP_KS=['a','m','t','th','s','g','rf'];
 const SP_TIER=['1위','2위','3위','나머지 참여자'];
 // 기본 보상값 (운영자 사이트에서 수치 수정 가능)
@@ -5873,8 +5875,8 @@ function spDefR(k){const e=(t,o)=>Object.assign({title:t,msg:'',coins:0,evc:0,eg
 function spCfg(k){const c=(cfg&&cfg.spay&&cfg.spay[k])||{};const d=spDefR(k);return{on:c.on==null?true:!!c.on,r:[0,1,2,3].map(i=>(c.r&&c.r[i])||d[i])};}
 function spHas(r){return !!(r&&(r.coins||r.evc||r.eggs||r.yyEggs||Object.keys(r.items||{}).length||(r.gear||[]).length||(r.pets||[]).length));}
 // 지난 시즌 키
-function spPrev(k){return k==='a'?arenaWk(now()-7*24*H):k==='m'?sunKey(now()-7*24*H):k==='s'||k==='g'||k==='rf'?wkPrev(weekKey(now())):twPrevSeason();}
-function spCur(k){return k==='a'?arenaWk(now()):k==='m'?sunKey(now()):k==='s'||k==='g'||k==='rf'?weekKey(now()):twSeason();}
+function spPrev(k){return k==='a'?arenaWk(now()-7*24*H):k==='m'?sunKey(now()-7*24*H):k==='rf'?rfWkPrev():k==='s'||k==='g'?wkPrev(weekKey(now())):twPrevSeason();}
+function spCur(k){return k==='a'?arenaWk(now()):k==='m'?sunKey(now()):k==='rf'?rfWk():k==='s'||k==='g'?weekKey(now()):twSeason();}
 function spLabel(k,key){if(k==='t'||k==='th')return key.replace('-','년 ')+'월';const d=key.split('-');return (+d[1])+'월 '+parseInt(d[2],10)+'일 주';}
 // 순위 계산: [{uid,nick,val,part}]
 async function spRank(k,key){
