@@ -6,8 +6,8 @@ const [RM,RE,RG,RGR,RNR]=TB; // 지역 [이름,열,행,종류,희귀,배경,속�
 /* 자리 = 등급(0 일반·1 드묾·2 희귀·3 초희귀·4 전설) + 조건(- 항상 · d 낮 · n 밤 · w 특수 날씨 · s 차원 폭풍 · b 보스) */
 const TRN=['일반','드묾','희귀','초희귀','전설'],CDN={'-':'','d':'낮','n':'밤','w':'날씨','s':'차원 폭풍','b':'보스'};
 /* 만날 확률(포켓로그와 같은 뼈대): 보통 라운드 · 정예 · 10라운드 보스 · 지역 보스 · 마지막 보스 */
-const ENC={n:[69.5,24.2,5.1,1,.2],elite:[35,40,19,5,1],cap:[30,38,23,7,2],ev:[35,40,19,5,1],b10:[60,24,11,4,1],map:[32,31,22,11,4],end:[0,0,55,32,13]};
-const TPW=[1,1.03,1.08,1.16,1.28],TKI=[1,1.5,2,4,8];
+const ENC={n:[69.5,24.2,5.1,1,.2],elite:[45,40,13,1.7,.3],cap:[38,40,18,3.4,.6],ev:[35,40,19,5,1],b10:[60,24,11,4,1],map:[32,31,22,11,4],end:[0,0,55,32,13]};
+const TPW=[1,1.03,1.08,1.16,1.28],TKI=[1,1.5,2,4,8],TKB=[1,1.4,1.8,2.4,3];/* TKB: 보스 등급 배율 (줄이려면 [1,1.4,1.8,2.4,3]) */
 const WX={clear:['맑음',46],rain:['비',14],snow:['눈',11],fog:['안개',11],wind:['바람',11],storm:['차원 폭풍',7]};
 const WXK=['rain','snow','fog','wind'];
 /* 날씨 효과: 속성별 주는 피해 배율 */
@@ -20,7 +20,7 @@ const K={ // 난이도
  fp:[34,137,265,790,2560,3010,3640,4400,5600,7430,8350,10600,12700,15200,17900,20900,24200,27800],elite:.72,cap:.60,b10:1.32,bMap:1.62,bEnd:1.95,
  /* 계열 보정(틈 안에서만): 출발 유체 → [2 · 4 · 6 · 9단계부터 능력 배율, 자라는 속도(경험치 ↑ · 진화 기운 ↓)] */
  fam:{1:[1.18,.92,2.7,2.8,2.6],147:[.96,.75,2.5,2.8,3],283:[1.19,1.45,1.1,1.6,.6],410:[.92,1.35,1.06,.87,.7],546:[.86,1.31,1.02,1.26,.6],1154:[.9,1.12,.87,1.06,.95],1301:[.95,1.1,1.1,1.1,1]},scM:.72,ref:[0,0,215,420,685,1050,1800,2550,3600,5050,6900,8700,11600],
- lvN:15,capA:2,mut:1.12,misKi:1.6,misSt:[3,6,6,9,9,12],bench:.5,adv:1.25,weak:.82,turnMax:70};
+ lvN:15,capA:2,mut:1.12,misKi:1.6,pxp:.1,misSt:[3,6,6,9,9,12],bench:.5,adv:1.25,weak:.82,turnMax:70};
 const POW=[0,160,250,430,600,800,1340,1800,2300,3500,4900,6200,8600];
 const powAt=s=>{s=Math.max(1,Math.min(12,s));const i=Math.floor(s),f=s-i;return i>=12?POW[12]*(1+(s-12)*.12):POW[i]*Math.pow(POW[i+1]/POW[i],f);};
 const DROP=[0,0,1,1,2,2,3,3,4,4,5,5,6]; // 단계별 떨어지는 기운
@@ -51,7 +51,7 @@ const IT={
  pD:{n:'거북 등껍질',d:'이 판 동안 받는 피해 -4%',i:'shell',t:1,w:9,to:'perm',v:'def',from:1,max:10},
  pH:{n:'생명의 열매',d:'이 판 동안 모두 최대 체력 +6%',i:'fruit',t:2,w:14,to:'perm',v:'hp',from:1,max:10},
  pM:{n:'샘물 이끼',d:'라운드를 이길 때마다 모두 체력 2% 회복',i:'moss',t:2,w:12,to:'perm',v:'moss',from:1,max:5},
- pX:{n:'깨달음의 부적',d:'이 판 동안 경험치 +20%',i:'exp',t:2,w:9,to:'perm',v:'xp',from:1,max:4},
+ pX:{n:'깨달음의 부적',d:'이 판 동안 경험치 +10%',i:'exp',t:2,w:9,to:'perm',v:'xp',from:1,max:4},
  pG:{n:'재물의 부적',d:'이 판 동안 차원화폐 +25%',i:'coin',t:2,w:7,to:'perm',v:'gold',from:1,max:4},
  th:{n:'마지막 실',d:'쓰러질 피해를 한 번 체력 1로 버텨요',i:'thread',t:3,w:26,to:'perm',v:'thread',from:1,max:3},
  pF:{n:'넉넉한 손',d:'이 판 동안 보상 카드가 한 장 더 나와요',i:'fan',t:3,w:16,to:'perm',v:'card',from:1,max:2},
@@ -229,10 +229,10 @@ function Core(A,rnd0){A_=A;
   if(ko&&mine){E.slain(R,fo);const left=R.foe.findIndex(f=>f.hp>0);if(left<0)o.win=1;else{R.fi=left;o.next=1;if(R.kd!=='cap')R.turn=0;}}
   if(ko&&!mine){const L=E.alive(R);if(!L.length){o.lose=1;R.ph='end';}else{o.down=1;const nx=R.kd==='cap'?-1:E.nxt(R);R.act=nx>=0?nx:E.best(R,fo.S.el);R.used[R.act]=1;}}
   return o;};
- E.slain=(R,f)=>{const k=E.zone(R),D=R.dex[k]=R.dex[k]||{};D[f.no]=(D[f.no]||0)+1;R.kills++;const L=String(A.ELOF[f.no]).split('|').map(gOf).filter(Boolean),g=E.rl==='one'&&R.rng()<.6?gOf(R.rl.el):L.length?L[R.rng()<.7?0:L.length-1]:Object.keys(KIN)[Math.floor(R.rng()*6)],n=Math.round(DROP[f.st]*(f.kd==='map'||f.kd==='b10'?5:1)*TKI[f.tr||0]*(E.rl==='mis'?K.misKi:1));R.bag[g]+=n;(R.got=R.got||[]).push([g,n]);};
+ E.slain=(R,f)=>{const k=E.zone(R),D=R.dex[k]=R.dex[k]||{};D[f.no]=(D[f.no]||0)+1;R.kills++;const L=String(A.ELOF[f.no]).split('|').map(gOf).filter(Boolean),g=E.rl==='one'&&R.rng()<.6?gOf(R.rl.el):L.length?L[R.rng()<.7?0:L.length-1]:Object.keys(KIN)[Math.floor(R.rng()*6)],n=Math.round(DROP[f.st]*(f.kd==='map'||f.kd==='b10'?5:1)*(f.kd==='map'||f.kd==='b10'?K.tkb||TKB:TKI)[f.tr||0]*(E.rl==='mis'?K.misKi:1));R.bag[g]+=n;(R.got=R.got||[]).push([g,n]);};
  /* 라운드 승리 */
  E.win=R=>{const kd=R.kd,o={lv:[],ki:R.got||[],money:0,heal:0};R.got=[];const mul=kd==='map'?3:kd==='b10'?2:kd==='n'||kd==='ev'?1:1.6;
-  R.team.forEach((q,i)=>{if(q.hp<=0)return;const mx=A.maxLv(q.st);if(q.lv>=mx)return;const l0=q.lv;q.x+=mx/K.lvN*mul*(R.used[i]||E.rl==='mis'?1:K.bench)*(1+.2*(R.pm.xp||0))*(q.st<=2?1.5:1)*(1.15-.3*q.lv/mx)*((E.famO(q)||[1,1,1,1,1])[4]);while(q.x>=1&&q.lv<mx){q.x--;q.lv++;}if(q.lv>=mx)q.x=0;if(q.lv>l0)o.lv.push([i,q.lv-l0]);});
+  R.team.forEach((q,i)=>{if(q.hp<=0)return;const mx=A.maxLv(q.st);if(q.lv>=mx)return;const l0=q.lv;q.x+=mx/K.lvN*mul*(R.used[i]||E.rl==='mis'?1:K.bench)*(1+K.pxp*(R.pm.xp||0))*(q.st<=2?1.5:1)*(1.15-.3*q.lv/mx)*((E.famO(q)||[1,1,1,1,1])[4]);while(q.x>=1&&q.lv<mx){q.x--;q.lv++;}if(q.lv>=mx)q.x=0;if(q.lv>l0)o.lv.push([i,q.lv-l0]);});
   const gd=1+.25*(R.pm.gold||0);if(kd!=='n'&&kd!=='ev')o.money=Math.round(waveMoney(R.w)*(kd==='map'?1.8:kd==='b10'?1.3:kd==='cap'?1.2:.8)*gd/10)*10;else o.money=Math.round(waveMoney(R.w)*.1*gd/10)*10;R.money+=o.money;
   if(R.pm.moss)R.team.forEach(q=>{if(q.hp>0)q.hp=Math.min(1,q.hp+.02*R.pm.moss);});
   for(const b in R.bf)if(R.bf[b]>0)R.bf[b]--;R.used={};
@@ -398,16 +398,16 @@ function draw(){const R=V.R,E=V.E,mi=R.m;E_('rfDay').src=im(R.day?'day':'night')
 /* ----- 출현 창 (처음엔 접혀 있음) ----- */
 function seen(k){const E=V.E,o=E.dexGet(A.rf().dex||{},k),n=V.R.dex[k]||{};return no=>(o[no]||0)+(n[no]||0);}
 const pct=p=>p>=.0995?Math.round(p*100)+'%':p>=.00995?(p*100).toFixed(1)+'%':(p*100).toFixed(2)+'%';
-function appear(){const R=V.R,E=V.E,b=E_('rfAb'),e=E_('rfAp');if(!b)return;const k=E.zone(R),L=E.zoneList(k),c=seen(k),P=L.map((no,i)=>[no,i]).filter(z=>E.pub(z[0])),met=P.filter(z=>c(z[0])>0).length;b.innerHTML='<img src="'+ic('app')+'" alt="">출현 <small>'+met+'/'+P.length+'</small>';b.setAttribute('aria-expanded',V.app?'true':'false');b.classList.toggle('on',!!V.app);e.hidden=!V.app;if(!V.app)return;
+function appear(){const R=V.R,E=V.E,ek=E.kind(R)==='elite'||E.kind(R)==='cap'?E.kind(R):'n',b=E_('rfAb'),e=E_('rfAp');if(!b)return;const k=E.zone(R),L=E.zoneList(k),c=seen(k),P=L.map((no,i)=>[no,i]).filter(z=>E.pub(z[0])),met=P.filter(z=>c(z[0])>0).length;b.innerHTML='<img src="'+ic('app')+'" alt="">출현 <small>'+met+'/'+P.length+'</small>';b.setAttribute('aria-expanded',V.app?'true':'false');b.classList.toggle('on',!!V.app);e.hidden=!V.app;if(!V.app)return;
  const G=[['-','항상','',1,R.day,R.wx],['d','낮','day',R.day,1,R.wx],['n','밤','night',!R.day,0,R.wx]],W={};P.forEach(z=>{if(E.zoneRole(k,z[1])[1]==='w'){const w=E.wxOf(R,z[1]),q=w.includes(R.wx)?R.wx:w[0],id=w.slice().sort().join();(W[id]=W[id]||{w,q,on:w.includes(R.wx),l:[]}).l.push(z);}});
  const cell=(z,rt,on)=>{const [no,i]=z,n=c(no),t=+E.zoneRole(k,i)[0],T=E.dexT(k,i),g=T.filter(x=>n>=x).length;return '<button data-rf="apx" data-i="'+i+'" class="k'+t+(on?'':' off')+(V.apx===i?' sel':'')+'" aria-label="'+(n?nm(no):'아직 못 만난 환수')+'">'+ptI(no,n?'':'rfsil')+(g?'<i class="g'+g+'"></i>':'')+'<b>'+pct(rt||0)+'</b></button>';},sec=(t,ic,on,l,rt,sp)=>l.length?'<div class="gp'+(on?'':' off')+'"><h4>'+(ic?'<img src="'+im(ic)+'" alt="">':'')+t+(sp?'<small>'+sp+'</small>':'')+(on&&ic?'<em>지금</em>':'')+'</h4><div>'+l.sort((a,b)=>E.zoneRole(k,a[1])[0]-E.zoneRole(k,b[1])[0]).map(z=>cell(z,rt[z[1]],on)).join('')+'</div></div>':'';
  let h='<header><b>출현</b><span>'+A.esc(zName(R.m,R.sr))+'</span><em>'+met+' / '+P.length+'</em><button data-rf="app" aria-label="출현 창 닫기">✕</button></header>';const x=V.apx!=null&&L[V.apx]!=null?V.apx:null;
  if(x!=null){const no=L[x],n=c(no),r=E.zoneRole(k,x),T=E.dexT(k,x),g=T.filter(q=>n>=q).length,cd=r[1]==='w'?E.wxOf(R,x).map(w=>WX[w][0]).join('·')+' 날씨':r[1]==='b'?'10·20라운드 보스':CDN[r[1]]||'언제나';h+='<div class="dt">'+ptI(no,n?'':'rfsil')+'<div><b>'+(n?nm(no):'아직 못 만난 환수')+'</b>'+trT(+r[0])+(n?elT(A.ELOF[no]):'')+'<small>'+cd+'</small><small>'+(n?'처치 '+n+(g<3?' / '+T[g]:' · 도감 완료'):'만나서 이기면 모습이 드러나요')+'</small></div></div>';}
- G.forEach(z=>{h+=sec(z[1],z[2],z[3],P.filter(p=>E.zoneRole(k,p[1])[1]===z[0]),E.rates(R,'n',z[4],z[5]));});
- Object.values(W).forEach(w=>{h+=sec(w.w.map(q=>WX[q][0]).join('·'),w.q,w.on,w.l,E.rates(R,'n',R.day,w.q));});
- h+=sec('차원 폭풍','storm',R.wx==='storm',P.filter(p=>E.zoneRole(k,p[1])[1]==='s'),E.rates(R,'n',R.day,'storm'));
+ G.forEach(z=>{h+=sec(z[1],z[2],z[3],P.filter(p=>E.zoneRole(k,p[1])[1]===z[0]),E.rates(R,ek,z[4],z[5]));});
+ Object.values(W).forEach(w=>{h+=sec(w.w.map(q=>WX[q][0]).join('·'),w.q,w.on,w.l,E.rates(R,ek,R.day,w.q));});
+ h+=sec('차원 폭풍','storm',R.wx==='storm',P.filter(p=>E.zoneRole(k,p[1])[1]==='s'),E.rates(R,ek,R.day,'storm'));
  const bn=R.r<=10?'b10':'map';h+=sec(bn==='b10'?'10라운드 보스':'지역 보스','bg_'+(bn==='b10'?'boss':'land'),E.isBoss(R),P.filter(p=>E.zoneRole(k,p[1])[1]==='b'),E.rates(R,bn,R.day,R.wx));
- const y=e.scrollTop;e.innerHTML=h+'<p>확률은 보통 라운드 기준이에요. 정예 무리에서는 귀한 환수가 더 자주 나와요.</p>';e.scrollTop=y;}
+ const y=e.scrollTop;e.innerHTML=h+'<p>'+(ek==='n'?'지금은 보통 라운드 확률이에요. 5·13·17라운드 정예 무리에서는 귀한 환수가 더 자주 나와요.':'지금은 정예 라운드 확률이에요 (한 마리마다 · 모두 3마리).')+'</p>';e.scrollTop=y;}
 function team(){team0();arrows();mission();}
 /* 미션의 악마: 흑백 초상 6칸 → 만들면 불이 켜져요 */
 function msTiles(L){return L.map(z=>'<div class="'+(z.ok?'lit':'')+'"><span style="background-image:url('+hj(z.ok?'sl1':'sl0')+')">'+ptI(z.no)+'<i>'+A.FORMS[z.no].st+'</i></span><b>'+nm(z.no)+'</b></div>').join('');}
