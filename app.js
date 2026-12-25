@@ -4974,8 +4974,8 @@ function rfCfg(){const c=(typeof cfg!=='undefined'&&cfg&&cfg.rf)||{},o=Object.as
 function rfOpen(){return !!(rfCfg().open||(typeof TEST!=='undefined'&&TEST));}
 function rfAcc(){const g=acc.rf=acc.rf||{};if(g.rst!==RF_RST)rfReset(g);return g;}
 /* 1.2.008 도감·랭킹 기록 초기화 (한 번만) · 이전 기록은 g.old 에 남겨 둬요 · 꿈조각·상점 구매·받은 뱃지 보상(bc)은 그대로 */
-const RF_RST=1,rfWkId=wk=>'B'+wk;
-function rfReset(g){const K=['dex','best','dbest','bd','runs','clr','druns','dclr'],o={};K.forEach(k=>{if(g[k]!=null){o[k]=g[k];delete g[k];}});if(g.se){o.sb=g.se.sb||0;o.wb=g.se.wb||0;g.se.sb=0;g.se.wb=0;}
+const RF_RST=2,rfWkId=wk=>'C'+wk;/* 1.2.013: 랭킹만 한 번 더 초기화 */
+function rfReset(g){if(g.rst===1){if(g.se){g.old2={sb:g.se.sb||0,wb:g.se.wb||0};g.se.sb=0;g.se.wb=0;}if(g.run&&g.run.sc)g.run.sc.sum=0;g.rst=RF_RST;return;}const K=['dex','best','dbest','bd','runs','clr','druns','dclr'],o={};K.forEach(k=>{if(g[k]!=null){o[k]=g[k];delete g[k];}});if(g.se){o.sb=g.se.sb||0;o.wb=g.se.wb||0;g.se.sb=0;g.se.wb=0;}
  if(g.run){g.run.dex={};g.run.old=1;if(g.run.sc)g.run.sc.sum=0;}if(Object.keys(o).length)g.old=o;g.rst=RF_RST;}
 /* ===== 환몽경계 시즌 ===== cfg.rf.sea 규칙 · seaN 시즌 번호 · seaEnd 끝나는 날(그날 오전 6시, '-'는 정하지 않음) (운영자 페이지 차원의 틈 설정)
    acc.rf.se = {n 시즌, sh 꿈조각, sb 시즌 최고, wk 주, wb 이번 주 최고, by 상점 산 횟수} */
