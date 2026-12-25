@@ -997,17 +997,17 @@ function gspAddBlock(sr,p,ex){const L=gspOf(sr),cap=gspCap(sr),n=L.filter(q=>q!=
  if(sr==='s05'&&p){const ln=bdLine(p.no);if(ln>=0&&L.some(q=>q&&q!==ex&&bdLine(q.no)===ln))return '이 별은 이미 정원에 있어요.';}
  return '';}
 /* 전용 장비 (합성·강화 불가 고정 장비) · 능력치는 같은 등급·강화 수치의 일반 장비와 같아요 */
-const GX={s03:{n:'구름부채',t:'s',g:3,p:5},s2:{n:'말랑이 창',t:'w',g:3,p:7},s04:{n:'운명의 타로 카드',t:'n',g:4,p:3,o:'crit',subs:['eva','pen','def']},s1:{n:'우주비행사 헬멧',t:'a',g:4,p:5},s06:{n:'오락실 조이스틱',t:'s',g:4,p:7},s05:{n:'칠성검',t:'w',g:5,p:3},s07:{n:'특공 합체 로봇',t:'a',g:4,p:3},s08:{n:'고양이쿠션',t:'s',g:3,p:7},s09:{n:'별빛 이야기책',t:'s',g:5,p:5}};
+const GX={s03:{n:'구름부채',t:'s',g:3,p:5},s2:{n:'말랑이 창',t:'w',g:3,p:7},s04:{n:'운명의 타로 카드',t:'n',g:4,p:3,o:'crit',subs:['eva','pen','def']},s1:{n:'우주비행사 헬멧',t:'a',g:4,p:5},s06:{n:'오락실 조이스틱',t:'s',g:4,p:7},s05:{n:'칠성검',t:'w',g:5,p:3},s07:{n:'특공 합체 로봇',t:'a',g:4,p:3},s08:{n:'고양이쿠션',t:'s',g:3,p:7},hj:{n:'호접선',t:'w',g:3,p:7},s09:{n:'별빛 이야기책',t:'s',g:5,p:5}};
 function gxNew(sr){const d=GX[sr],o={u:uid36('x'),t:d.t,g:d.g,p:d.p,gx:sr};if(d.t==='n'){o.o=d.o;o.r=.5;o.subs=d.subs.map(k=>({o:k,r:.5}));}return o;}
-const gxNote=g=>g&&g.gx&&GSP[g.gx]?GSP[g.gx].n+' 완성 보상 · 강화·합성 불가':'';
+const gxNote=g=>g&&g.gx==='hj'?'호접몽 상점 · 강화·합성 불가':g&&g.gx&&GSP[g.gx]?GSP[g.gx].n+' 완성 보상 · 강화·합성 불가':'';
 /* 장비 둘레 반짝임: 등급 오라 대신 그 공간 이펙트 느낌 (CSS) */
-const GXFX_CH={s03:['✿','❀','☁','✿'],s2:['♥','★','♥','★'],s04:['✦','✧','✦','✧'],s1:['✦','✧','·','✦'],s06:['■','▪','■','▪'],s05:['✦','✧','✦','✧'],s07:['★','❄','★','❄'],s08:['♥','✦','♥','✧'],s09:['★','✦','★','✧']};
+const GXFX_CH={hj:['✦','✧','✦','✧'],s03:['✿','❀','☁','✿'],s2:['♥','★','♥','★'],s04:['✦','✧','✦','✧'],s1:['✦','✧','·','✦'],s06:['■','▪','■','▪'],s05:['✦','✧','✦','✧'],s07:['★','❄','★','❄'],s08:['♥','✦','♥','✧'],s09:['★','✦','★','✧']};
 function gxFx(g){return g&&g.gx&&GXFX_CH[g.gx]?'<span class="gxfx gx-'+g.gx+'" aria-hidden="true">'+GXFX_CH[g.gx].map(c=>'<i>'+c+'</i>').join('')+'</span>':'';}
 /* 그림 파일이 있는지 한 번만 확인 (1 있음 · -1 없음 · 0 확인 중) · 있으면 다시 그려서 자동으로 바뀌어요 */
 const GSPX_ART={};
 function gspArt(t,k){const id=t+'_'+k;if(GSPX_ART[id]!=null)return GSPX_ART[id];GSPX_ART[id]=0;
  const im=new Image();im.onload=()=>{GSPX_ART[id]=1;try{if(acc&&(view==='guest'||view==='gear'||view==='home'))render();}catch(e){}};im.onerror=()=>{GSPX_ART[id]=-1;};im.src=(t==='bg'?'i/gsp_'+k+'_full.webp':'eq/gx_'+k+'.png')+'?'+IMG_V;return 0;}
-function gxImg(g){return gspArt('eq',g.gx)===1?'eq/gx_'+g.gx+'.png?'+IMG_V:'';}
+function gxImg(g){return g.gx==='hj'?'eq/gx_hj.webp?'+IMG_V:gspArt('eq',g.gx)===1?'eq/gx_'+g.gx+'.png?'+IMG_V:'';}
 /* 수집 현황 카드 */
 function gspColCard(sr,s){const G=GSP[sr],d=GX[sr],BD=sr==='s05',pct=s.need.length?Math.round(s.got/s.need.length*100):0;
  const cells=s.need.map(no=>{const q=s.pick[no],lo=s.part[no],top=BD?bdTop(no):no,show=q?q.no:lo?lo.no:top,known=!!(q||lo||acc.dex[top]);
@@ -4968,7 +4968,7 @@ const RFR={rank:{},t:{}};
 function rfRank(w){const wk=w==='prev'?wkPrev(weekKey(now())):weekKey(now());if(!RFR.t[wk]||Date.now()-RFR.t[wk]>60000){RFR.t[wk]=Date.now();db.collection('rfweek/'+wk+'/s').orderBy('score','desc').limit(50).get().then(q=>{RFR.rank[wk]={list:q.docs.map(d=>d.data())};}).catch(()=>{RFR.rank[wk]={list:[],err:1};}).then(()=>{if(MODE==='player'&&view==='rf'&&!(RFS.M&&RFS.M.busy()))render();});}return RFR.rank[wk];}
 function rfWeekLeft(){const wk=weekKey(now());let t=now(),s=Math.max(0,Date.parse(wk+'T06:00:00+09:00')+7*864e5-t),d=Math.floor(s/864e5),h=Math.floor(s%864e5/36e5);return d?d+'일 '+h+'시간':h?h+'시간':'1시간 안';}
 /* 호접 상점: 도깨비 9단계 7종 스킨 + 마을·성장창·무기 (그림이 들어오면 art에 1) */
-const RF_HJ={k:'2027-01',art:{},pets:[335,394,309,361,387,401,408],pc:700,big:[{id:'vil',n:'호접몽 마을 스킨',d:'나비와 오로라가 떠도는 꿈속 마을',i:'i/rf/rf_ev_dream.webp',c:1200},{id:'bg',n:'성장창 배경 · 호접몽',d:'성장 화면 꾸미기에서 바꿔요',i:'i/rf/rf_ev_sleep.webp',c:600},{id:'fx',n:'성장창 효과 · 나비와 오로라',d:'성장 화면 꾸미기에서 바꿔요',i:'i/rf/rf_ev_vortex.webp',c:400},{id:'wp',n:'호접선 (영웅 +7급 무기)',d:'영웅 +7강 무기와 같은 능력치 · 강화·합성 불가',i:'eq/3_w.gif',c:1200}]};
+const RF_HJ={k:'2027-01',art:{},pets:[335,394,309,361,387,401,408],pc:700,big:[{id:'vil',n:'호접몽 마을 스킨',d:'나비와 오로라가 떠도는 꿈속 마을',i:'i/rf/rf_ev_dream.webp',c:1200},{id:'bg',n:'성장창 배경 · 호접몽',d:'성장 화면 꾸미기에서 바꿔요',i:'i/rf/rf_ev_sleep.webp',c:600},{id:'fx',n:'성장창 효과 · 나비와 오로라',d:'성장 화면 꾸미기에서 바꿔요',i:'i/rf/rf_ev_vortex.webp',c:400},{id:'wp',n:'호접선 (영웅 +7급 무기)',d:'영웅 +7강 무기와 같은 능력치 · 강화·합성 불가',i:'eq/gx_hj.webp',c:1200,demo:0,own:()=>acc.gear.some(g=>g.gx==='hj'),get:()=>{acc.gear.push(gxNew('hj'));}}]};
 const RF_KIP=[10,30,10];/* 기운 10개 = 꿈조각 30 · 종류마다 한 달 10번 */
 function rfSeaShop(){const T=typeof TEST!=='undefined'&&TEST,hj=rfShopK()===RF_HJ.k,L=hj?RF_HJ.pets.map(no=>({id:'sk'+no,g:'skin',n:'호접 '+NAMES[no],d:'겉모습만 바뀌어요',i:img0(no),c:RF_HJ.pc,demo:2})).concat(RF_HJ.big.map(z=>Object.assign({g:'big',lim:1,demo:2},z))).filter(z=>T||!z.demo):[];
  return L.concat(['fire','water','wood','earth','metal','yy'].map(k=>({id:'ki_'+k,g:'ki',n:ITEMS[KI[k]].n+' '+RF_KIP[0]+'개',d:'',i:ITEMS[KI[k]].img,c:RF_KIP[1],lim:RF_KIP[2],get:()=>{acc.inv[KI[k]]=(acc.inv[KI[k]]||0)+RF_KIP[0];}})),[{id:'coin',g:'coin',n:'환수코인 '+RF_XC[1]+'개',d:'횟수 제한 없어요',i:'i/ui/icon_coin.png',c:RF_XC[0]}],RF_SHOP[rfShopK()]||[]);}
