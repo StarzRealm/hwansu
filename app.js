@@ -4945,7 +4945,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-dg="start"
 /* ================= 차원의 틈 (2026-12) =================
    마을 건물 '차원의 틈'에서 들어가요 · 싸움·지도·보상은 rift.js (들어갈 때만 불러와요)
    acc.rf = {dex:{지역:'환수.처치,…'}, best:[지역,라운드], runs, clr, dbest·druns·dclr:환몽경계, bd:뱃지, bc:받은 뱃지 보상, run:10라운드마다 남기는 정산용 기록} */
-const RF_DEF={open:0,hp:100,atk:100,coin:10,coinClr:50,ki:5,kiClr:30,nDay:1,dDay:5,capSt:6,capBoss:9},RF_U=[1,147,283,410,546,1154];
+const RF_DEF={open:0,hp:100,atk:100,coin:20,coinClr:200,ki:10,kiClr:180,nDay:1,dDay:5,capSt:6,capBoss:9},RF_U=[1,147,283,410,546,1154];
 const RFS={M:null,ld:0,err:0};
 function rfCfg(){const c=(typeof cfg!=='undefined'&&cfg&&cfg.rf)||{},o=Object.assign({},RF_DEF);for(const k in o)if(c[k]!=null&&isFinite(+c[k]))o[k]=+c[k];return o;}
 function rfOpen(){return !!(rfCfg().open||(typeof TEST!=='undefined'&&TEST));}
@@ -4970,10 +4970,10 @@ function rfFinish(r){const g=rfAcc(),o={pets:[],eggs:[],items:[],rec:0};delete g
   o.pets.push({no:p.no,st:p.st,lv:p.lv,cut:q.cut?q.top||0:0});});
  acc.coins+=Math.max(0,Math.round(r.coins||0));(r.eggs||[]).forEach(k=>{if(ITEMS[k]&&rnd()<(RF_EGP[k]!=null?RF_EGP[k]:.03)){acc.inv[k]=(acc.inv[k]||0)+1;o.eggs.push(k);}});
  if(!r.dream){for(const k in r.ki||{}){const n=Math.round(r.ki[k]);if(n>0&&KI[k]){acc.inv[KI[k]]=(acc.inv[KI[k]]||0)+n;o.items.push({i:ITEMS[KI[k]].img,n:ITEMS[KI[k]].n+' ×'+n});}}
-  const gr=[];if((r.cl||0)>=4)gr.push(rnd()<.7?0:1);if((r.cl||0)>=8)gr.push(rnd()<.7?1:2);if(r.end)gr.push(rnd()<.85?2:3);gr.forEach(q=>{const G=gearNew(GT[Math.floor(rnd()*GT.length)],q);acc.gear.push(G);o.items.push({i:gearImg(G),n:gearName(G)});});}
+  const gr=[];if((r.cl||0)>=4)gr.push(rnd()<.7?1:2);if((r.cl||0)>=8)gr.push(rnd()<.7?2:3);if(r.end)gr.push(rnd()<.85?3:4);gr.forEach(q=>{const G=gearNew(GT[Math.floor(rnd()*GT.length)],q);acc.gear.push(G);o.items.push({i:gearImg(G),n:gearName(G)});});}
  const bk=r.dream?'dbest':'best';if(!g[bk]||(r.w||0)>g[bk][1]){o.rec=1;g[bk]=[r.maps||1,r.w||1];}if(r.end){const c=r.dream?'dclr':'clr';g[c]=(g[c]||0)+1;}return o;}
 /* 뱃지: bd={지역:1동·2은·3금} · 달성 보상은 한 번씩 (차원의 알 egg_ch 는 공개된 뒤부터) */
-const RF_MILE=[{id:'b1',g:1,n:5,coin:100,t:'틈을 엿본 자'},{id:'b2',g:1,n:15,egg:1},{id:'b3',g:2,n:10,egg:1,t:'경계를 걷는 자'},{id:'b4',g:1,n:41,egg:1,t:'차원 유랑자'},{id:'b5',g:3,n:5,egg:1},{id:'b6',g:2,n:41,egg:2,t:'틈새의 지배자'},{id:'b7',g:3,n:20,egg:2},{id:'b8',g:3,n:41,egg:3,t:'차원의 주인'}];
+const RF_MILE=[{id:'b1',g:1,n:5,coin:100,t:'틈을 엿본 자'},{id:'b2',g:1,n:15,coin:150,egg:1},{id:'b3',g:2,n:10,coin:200,egg:1,t:'경계를 걷는 자'},{id:'b4',g:1,n:41,coin:250,egg:1,t:'차원 유랑자'},{id:'b5',g:3,n:5,coin:300,egg:1},{id:'b6',g:2,n:41,coin:400,egg:2,t:'틈새의 지배자'},{id:'b7',g:3,n:20,coin:500,egg:2},{id:'b8',g:3,n:41,coin:1000,egg:3,t:'차원의 주인'}];
 const rfBn=g=>Object.values((acc&&acc.rf&&acc.rf.bd)||{}).filter(x=>x>=g).length,rfEggOn=()=>!!ITEMS.egg_ch&&(relOn('ch')||typeof TEST!=='undefined'&&TEST);
 function rfSetBadges(b){const g=rfAcc(),s=JSON.stringify(b);if(JSON.stringify(g.bd||{})!==s){g.bd=b;save();}}
 function rfMile(id){const m=RF_MILE.find(x=>x.id===id),g=rfAcc();if(!m||rfBn(m.g)<m.n||(g.bc||{})[id])return;if(m.egg&&!rfEggOn())return toast('차원의 알이 공개되면 받을 수 있어요.');g.bc=Object.assign({},g.bc,{[id]:1});if(m.coin)acc.coins+=m.coin;if(m.egg)acc.inv.egg_ch=(acc.inv.egg_ch||0)+m.egg;titleCheck();SFX.play('fanfare');toast('뱃지 보상을 받았어요!');commit();}
@@ -4987,7 +4987,7 @@ function vRf(){if(!rfOpen())return krClosed('차원의 틈');const b=acc.vil.b.f
  if(!RFS.M){if(RFS.err){RFS.err=0;return '<section class="card krclosed"><h2 class="serif">차원의 틈</h2><p>불러오지 못했어요.</p><button class="btn" data-view="rf">다시 시도</button></section>';}rfLoad();return '<section class="card krclosed"><p>차원의 틈을 여는 중…</p></section>';}return RFS.M.lobby();}
 Object.assign(BLD,{rift:{n:'차원의 틈',img:'rift',src:'i/rf/rf_building.webp',fix:3,un:2,bt:6*H,cost:{c:300,ki:{yy:50}},d:'찢어진 차원의 문이에요. 유체 3마리와 함께 들어가 여러 지역을 지나며 싸우고 키워요.',modal:()=>{closeLayer();view='rf';render();scrollTo(0,0);}}});
 BLD_ORDER.splice(BLD_ORDER.indexOf('food'),0,'rift');SPR.rift_1=[96,109,48,84,2,84];
-function rfAdmHtml(){const C=rfCfg(),main=isMain(),F=[['hp','상대 세기(체력·공격 바탕) %'],['atk','상대 공격력 %'],['coin','지역 하나당 환수코인'],['coinClr','끝까지 가면 환수코인'],['ki','지역 하나당 기운'],['kiClr','끝까지 가면 기운'],['nDay','일반 하루 횟수'],['dDay','환몽경계 하루 횟수'],['capSt','데려오는 단계 (모두)'],['capBoss','데려오는 단계 (마지막 보스를 이긴 1마리)']];
+function rfAdmHtml(){const C=rfCfg(),main=isMain(),F=[['hp','상대 세기(체력·공격 바탕) %'],['atk','상대 공격력 %'],['coin','지역 하나당 환수코인'],['coinClr','끝까지 가면 환수코인'],['ki','지역 하나당 기운'],['kiClr','끝까지 가면 기운 (6가지 합계)'],['nDay','일반 하루 횟수'],['dDay','환몽경계 하루 횟수'],['capSt','데려오는 단계 (모두)'],['capBoss','데려오는 단계 (마지막 보스를 이긴 1마리)']];
  return '<div class="card adm" style="max-width:760px"><h2>차원의 틈 설정</h2><p class="muted">100%가 기본 난이도예요. 일반을 한 번 더 갈 수 있는 입장권은 [우편]에서 지급해요.</p>'+F.map(([k,n])=>'<label class="f">'+n+'<input type="number" min="0" step="any" id="rfc_'+k+'" value="'+C[k]+'"'+(main?'':' disabled')+'></label>').join('')+(main?'<button class="btn sm" data-x="rfSave">저장</button>':'')+'</div>';}
 AD.rfSave=async function(){if(!isMain())return;const o=Object.assign({},cfg.rf||{});['hp','atk','coin','coinClr','ki','kiClr','nDay','dDay','capSt','capBoss'].forEach(k=>{const e=document.getElementById('rfc_'+k);if(e&&e.value!==''&&isFinite(+e.value))o[k]=Math.max(0,+e.value);});o.hp=Math.max(10,o.hp||100);o.atk=Math.max(10,o.atk||100);o.capSt=Math.min(12,Math.max(2,o.capSt||6));o.capBoss=Math.min(12,Math.max(o.capSt,o.capBoss||9));delete o.tkMax;cfg.rf=o;await saveGlobal('차원의 틈 설정 변경');render();};
 if(/[?&](test|mock)/.test(location.search))window.__DG={dgCards,dgApply,dgNew,dgChestRoll,dgStep,get V(){return DGV;},DGV,dgStart,dgFinish,dgLeft,dgTk,dgExtra,dgCfg,dgReward,dgChestOpen,dgSpawn,acc:()=>acc,go:v=>{view=v;render();},cfg:()=>cfg};
