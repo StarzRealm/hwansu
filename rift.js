@@ -7,7 +7,7 @@ const [RM,RE,RG,RGR,RNR]=TB; // 지역 [이름,열,행,종류,희귀,배경,속�
 const TRN=['일반','드묾','희귀','초희귀','전설'],CDN={'-':'','d':'낮','n':'밤','w':'날씨','s':'차원 폭풍','b':'보스'};
 /* 만날 확률(포켓로그와 같은 뼈대): 보통 라운드 · 정예 · 10라운드 보스 · 지역 보스 · 마지막 보스 */
 const ENC={n:[69.5,24.2,5.1,1,.2],elite:[69.5,24.2,5.1,1,.2],cap:[69.5,24.2,5.1,1,.2],ev:[35,40,19,5,1],b10:[60,24,11,4,1],map:[32,31,22,11,4],end:[0,0,55,32,13]};
-const TPW=[1,1.2,1.3,1.5,2],TKI=[1,1.5,2,4,8],TKB=[1,1.4,1.8,2.4,3];/* TKB: 보스 등급 배율 (줄이려면 [1,1.4,1.8,2.4,3]) */
+const TPW=[1,1.2,1.3,1.5,2],/* 1~3지역 보스만 낮춘 배율 */TPB={1:[1,1.2,1.3,1.2,1.3],2:[1,1.2,1.3,1.3,1.5],3:[1,1.2,1.3,1.4,1.7]},TKI=[1,1.5,2,4,8],TKB=[1,1.4,1.8,2.4,3];/* TKB: 보스 등급 배율 (줄이려면 [1,1.4,1.8,2.4,3]) */
 const WX={clear:['맑음',46],rain:['비',14],snow:['눈',11],fog:['안개',11],wind:['바람',11],storm:['차원 폭풍',7]};
 const WXK=['rain','snow','fog','wind'];
 /* 날씨 효과: 속성별 주는 피해 배율 */
@@ -204,7 +204,7 @@ function Core(A,rnd0){A_=A;
  /* 적 단계 보정: 기준 단계(지역+2)보다 한 단계 높으면 +4%, 낮으면 −4% (최대 ±15%) · 그 지역 평균은 그대로 */
  E.stgK=(R,no)=>1+Math.max(-K.stgM,Math.min(K.stgM,(F[no].st-Math.min(12,R.n+2))*K.stg));
  E.stgA=(R,kd)=>{const L=E.zoneList(E.zone(R)),P=E.rates(R,kd,R.day,R.wx);let a=0,s=0;for(const i in P){if(!(P[i]>0))continue;a+=P[i]*E.stgK(R,L[i]);s+=P[i];}return s?a/s:1;};
- E.foeOf=(R,z,kd)=>{const [no,tr]=z;const st=F[no].st,lv=A.maxLv(st),bs=A.petStats(no,st,lv,0),p=A.powerOf(bs),f=E.foePow(R,kd)*K.stgB*E.stgK(R,no)/E.stgA(R,kd)*TPW[tr]*(.94+R.rng()*.12)/p,S={el:A.ELOF[no]};for(const q in bs)S[q]=bs[q];['hp','atk','def'].forEach(q=>{S[q]=Math.max(1,Math.round(bs[q]*f));});S.atk=Math.max(1,Math.round(S.atk*C.atk/100));if(kd==='map'||kd==='b10'){S.hp=Math.round(S.hp*1.35);}{/* 중후반: 한 방에 끝나지 않게 체력은 높고 공격은 조금 낮게 */const g=1+Math.min(K.tgM,Math.max(0,R.n-2)*K.tg);S.hp=Math.round(S.hp*g);S.atk=Math.max(1,Math.round(S.atk/Math.pow(g,.55)));}
+ E.foeOf=(R,z,kd)=>{const [no,tr]=z;const st=F[no].st,lv=A.maxLv(st),bs=A.petStats(no,st,lv,0),p=A.powerOf(bs),f=E.foePow(R,kd)*K.stgB*E.stgK(R,no)/E.stgA(R,kd)*((kd==='map'||kd==='b10')&&TPB[R.n]||TPW)[tr]*(.94+R.rng()*.12)/p,S={el:A.ELOF[no]};for(const q in bs)S[q]=bs[q];['hp','atk','def'].forEach(q=>{S[q]=Math.max(1,Math.round(bs[q]*f));});S.atk=Math.max(1,Math.round(S.atk*C.atk/100));if(kd==='map'||kd==='b10'){S.hp=Math.round(S.hp*1.35);}{/* 중후반: 한 방에 끝나지 않게 체력은 높고 공격은 조금 낮게 */const g=1+Math.min(K.tgM,Math.max(0,R.n-2)*K.tg);S.hp=Math.round(S.hp*g);S.atk=Math.max(1,Math.round(S.atk/Math.pow(g,.55)));}
   const mt=R.mt&&(kd==='elite'||kd==='cap')?R.mt:'';if(mt){const M=MUT[mt];S.hp=Math.round(S.hp*M.hp*K.mut);S.atk=Math.round(S.atk*M.atk*K.mut);S.def=Math.round(S.def*M.def);}
   return{no,st,kd,tr,mt,S,hp:S.hp,mx:S.hp,lv:Math.max(1,Math.round(R.w*.42)+ (kd==='map'?4:kd==='n'?0:2))};};
  E.newFoe=R=>{const kd=E.kind(R),n=kd==='elite'||kd==='cap'?3:1;R.foe=[];R.mt=E.rl==='mut'&&n>1?Object.keys(MUT)[Math.floor(R.rng()*5)]:'';for(let i=0;i<n;i++)R.foe.push(E.foeOf(R,E.roll(R,kd),kd));R.kd=kd;R.t=0;R.turn=0;R.ph='fight';R.fi=0;};
