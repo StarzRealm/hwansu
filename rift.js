@@ -20,7 +20,7 @@ const K={ // 난이도
  fp:[32,108,175,350,690,1020,1420,1880,2520,3350,4250,5400,6600,7900,9400,11100,12900,14800],elite:.72,cap:.60,b10:1.32,bMap:1.62,bEnd:1.95,
  /* 계열 보정(틈 안에서만): 출발 유체 → [2 · 4 · 6 · 9단계부터 능력 배율, 자라는 속도(경험치 ↑ · 진화 기운 ↓)] */
  fam:{},scM:.72,ref:[0,0,215,420,685,1050,1800,2550,3600,5050,6900,8700,11600],
- lvN:20,roll:750,tg:.12,tgM:.8,lvS:[1,1,1,1,1,1,.9,.75,.58,.4,.28,.22,1],kiS:[1,1,1,1,1,1,1.3,1.7,2.2,3,4,5,5],capA:2,mut:1.12,misKi:1.6,pxp:.1,misSt:[3,6,6,9,9,12],bench:.2,bki:4,msp:.014,stg:.04,stgM:.15,stgB:.965,rp:{mis:.8},adv:1.25,weak:.82,turnMax:70};
+ lvN:20,roll:750,tg:.12,tgM:.8,lvS:[1,1,1,1,1,1,.9,.75,.58,.4,.28,.22,1],kiS:[1,1,1,1,1,1,1.3,1.7,2.2,3,4,5,5],capA:2,mut:1.12,misKi:1.6,pxp:.2,misSt:[3,6,6,9,9,12],bench:.35,bki:4,msp:.014,stg:.04,stgM:.15,stgB:.965,rp:{mis:.8},adv:1.25,weak:.82,turnMax:70};
 const POW=[0,160,250,430,600,800,1340,1800,2300,3500,4900,6200,8600];
 const powAt=s=>{s=Math.max(1,Math.min(12,s));const i=Math.floor(s),f=s-i;return i>=12?POW[12]*(1+(s-12)*.12):POW[i]*Math.pow(POW[i+1]/POW[i],f);};
 const DROP=[0,0,1,1,2,2,3,3,4,4,5,5,6]; // 단계별 떨어지는 기운
@@ -61,7 +61,7 @@ const IT={
  pD:{n:'거북 등껍질',d:'이 판 동안 받는 피해 -3%',i:'shell',t:1,w:9,to:'perm',v:'def',from:1,max:8},
  pH:{n:'생명의 열매',d:'이 판 동안 모두 최대 체력 +4%',i:'fruit',t:2,w:14,to:'perm',v:'hp',from:1,max:8},
  pM:{n:'샘물 이끼',d:'라운드를 이길 때마다 모두 체력 2% 회복',i:'moss',t:3,w:16,to:'perm',v:'moss',from:1,max:3},
- pX:{n:'깨달음의 부적',d:'이 판 동안 경험치 +10%',i:'exp',t:3,w:14,to:'perm',v:'xp',from:1,max:3},
+ pX:{n:'깨달음의 부적',d:'이 판 동안 안 싸운 동료도 경험치 20% 더 받기',i:'exp',t:2,w:14,to:'perm',v:'xp',from:1,max:4},
  pG:{n:'재물의 부적',d:'이 판 동안 차원화폐 +15%',i:'coin',t:2,w:7,to:'perm',v:'gold',from:1,max:3},
  th:{n:'마지막 실',d:'쓰러질 피해를 한 번 체력 1로 버텨요',i:'thread',t:3,w:26,to:'perm',v:'thread',from:1,max:2},
  pF:{n:'넉넉한 손',d:'이 판 동안 보상 카드가 한 장 더 나와요',i:'fan',t:4,w:8,to:'perm',v:'card',from:1,max:1},
@@ -260,7 +260,7 @@ function Core(A,rnd0){A_=A;
  E.slain=(R,f)=>{const k=E.zone(R),D=R.dex[k]=R.dex[k]||{};D[f.no]=(D[f.no]||0)+1;R.kills++;const L=String(A.ELOF[f.no]).split('|').map(gOf).filter(Boolean),g=E.rl==='one'&&R.rng()<.6?gOf(R.rl.el):L.length?L[R.rng()<.7?0:L.length-1]:Object.keys(KIN)[Math.floor(R.rng()*6)],n=Math.round(DROP[f.st]*(f.kd==='map'||f.kd==='b10'?K.bki:1)*(f.kd==='map'||f.kd==='b10'?K.tkb||TKB:TKI)[f.tr||0]*(E.rl==='mis'?K.misKi:1));R.bag[g]+=n;(R.got=R.got||[]).push([g,n]);};
  /* 라운드 승리 */
  E.win=R=>{const kd=R.kd,o={lv:[],ki:R.got||[],money:0,heal:0};R.got=[];const mul=kd==='map'?3:kd==='b10'?2:kd==='n'||kd==='ev'?1:1.6;
-  R.team.forEach((q,i)=>{if(q.hp<=0)return;const mx=A.maxLv(q.st);if(q.lv>=mx)return;const l0=q.lv;q.x+=mx/K.lvN*(K.lvS[q.st]||1)*mul*(R.used[i]||E.rl==='mis'?1:K.bench*(q.st<=6?2:1))*(1+K.pxp*(R.pm.xp||0))*(q.st<=2?1.5:1)*(1.15-.3*q.lv/mx)*((E.famO(q)||[1,1,1,1,1])[4]);while(q.x>=1&&q.lv<mx){q.x--;q.lv++;}if(q.lv>=mx)q.x=0;if(q.lv>l0)o.lv.push([i,q.lv-l0]);});
+  R.team.forEach((q,i)=>{if(q.hp<=0)return;const mx=A.maxLv(q.st);if(q.lv>=mx)return;const l0=q.lv;q.x+=mx/K.lvN*(K.lvS[q.st]||1)*mul*(R.used[i]||E.rl==='mis'?1:Math.min(1,K.bench*(q.st<=6?2:1)+K.pxp*(R.pm.xp||0)))*(q.st<=2?1.5:1)*(1.15-.3*q.lv/mx)*((E.famO(q)||[1,1,1,1,1])[4]);while(q.x>=1&&q.lv<mx){q.x--;q.lv++;}if(q.lv>=mx)q.x=0;if(q.lv>l0)o.lv.push([i,q.lv-l0]);});
   const gd=1+.15*(R.pm.gold||0);if(kd!=='n'&&kd!=='ev')o.money=Math.round(waveMoney(R.w)*(kd==='map'?1.2:kd==='b10'?.85:kd==='cap'?.8:.55)*gd/10)*10;else o.money=Math.round(waveMoney(R.w)*.07*gd/10)*10;R.money+=o.money;
   if(R.pm.moss)R.team.forEach(q=>{if(q.hp>0)q.hp=Math.min(1,q.hp+.02*R.pm.moss);});
   for(const b in R.bf)if(R.bf[b]>0)R.bf[b]--;R.used={};
@@ -286,7 +286,7 @@ function Core(A,rnd0){A_=A;
  /* 보상 카드 */
  E.stoneP=R=>E.isBoss(R)?0:STONE[Math.min(8,Math.floor((R.w-1)/10))];
  E.stoneNeed=R=>R.team.some(q=>{const o=E.evoOpt(R,q,1);return q.lv>=A.maxLv(q.st)&&q.st<E.stCap(R)&&!E.isFinal(q)&&!o.length;});
- E.itemOk=(R,k)=>{const t=IT[k];if(R.w<(t.from||1)||R.w>(t.till||999))return false;if(t.need==='dead'&&!R.team.some(q=>q.hp<=0))return false;if(t.max&&(R.pm[t.v]||0)>=t.max)return false;if(t.to==='heal'&&!R.team.some(q=>q.hp>0&&q.hp<.98))return false;if((t.to==='lv'||t.to==='lvall')&&!R.team.some(q=>q.lv<A.maxLv(q.st)))return false;if(t.to==='buf'&&R.bf[t.v]>1)return false;if(t.to==='full'&&!R.team.some(q=>q.hp<.9))return false;return true;};
+ E.itemOk=(R,k)=>{if(k==='pX'&&(E.rl==='mis'||E.rl==='solo'))return false;const t=IT[k];if(R.w<(t.from||1)||R.w>(t.till||999))return false;if(t.need==='dead'&&!R.team.some(q=>q.hp<=0))return false;if(t.max&&(R.pm[t.v]||0)>=t.max)return false;if(t.to==='heal'&&!R.team.some(q=>q.hp>0&&q.hp<.98))return false;if((t.to==='lv'||t.to==='lvall')&&!R.team.some(q=>q.lv<A.maxLv(q.st)))return false;if(t.to==='buf'&&R.bf[t.v]>1)return false;if(t.to==='full'&&!R.team.some(q=>q.hp<.9))return false;return true;};
  E.offer=R=>{R.hid=0;R.op=0;const n=3+(R.pm.card||0),L=[];let g=0;if(R.rng()<E.stoneP(R)*n/3&&E.stoneNeed(R))L.push('st');
   while(L.length<n&&g++<200){let s=TW.reduce((a,b)=>a+b,0)*R.rng(),t=0;for(;t<4;t++)if((s-=TW[t])<0)break;if(R.evr)t=Math.max(t,g>120?1:R.evr);while(t<4&&R.rng()<UPG)t++;const P=Object.keys(IT).filter(k=>IT[k].t===t&&IT[k].w>0&&!L.includes(k)&&E.itemOk(R,k));if(!P.length)continue;const wt=k=>IT[k].w*(E.rl==='solo'&&IT[k].to==='heal'?2.5:1);let q=P.reduce((a,k)=>a+wt(k),0)*R.rng();for(const k of P)if((q-=wt(k))<0){L.push(k);break;}}
   R.off=L;R.shop=SHOP.filter(z=>R.w>=z[2]&&R.w<=z[3]).map(z=>[z[0],Math.max(10,Math.round(waveMoney(R.w)*z[1]*(E.rl==='solo'&&IT[z[0]].to==='heal'?.5:1)/10)*10)]);if(E.rl==='shop'){R.hid=1;const G=Object.keys(IT).filter(k=>IT[k].t<4&&IT[k].w>0&&!IT[k].dud&&E.itemOk(R,k)&&!['money'].includes(IT[k].to)),Z=[];while(Z.length<4&&G.length)Z.push(G.splice(Math.floor(R.rng()*G.length),1)[0]);R.shop=Z.map(k=>[k,Math.max(10,Math.round(waveMoney(R.w)*[.45,.9,1.7,3.6][IT[k].t]*(.4+R.rng()*1.2)/10)*10)]);}R.roll=R.roll||0;};
