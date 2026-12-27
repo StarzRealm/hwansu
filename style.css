@@ -5276,6 +5276,14 @@ html.exon{overflow:hidden}
 .ipkT{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid #e2d5bb}.ipkT button{border:1px solid #cdbb98;border-radius:18px;background:#fff;padding:6px 12px;font:inherit;font-size:14px;color:#2a2118;cursor:pointer}.ipkT .on{background:#23555c;border-color:#23555c;color:#fff}.ipkT i{font-style:normal;opacity:.65;font-size:12px}
 .ipkL{overflow:auto;padding:12px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;align-content:start;min-height:220px}.ipkI{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px;border:1px solid #e2d5bb;border-radius:8px;background:#fff;font:inherit;font-size:14px;color:#2a2118;cursor:pointer;text-align:left;word-break:keep-all}.ipkI:hover{border-color:#23555c;background:#eef5f3}.ipkI small{display:block;color:#7a6a50;font-size:12px}
 @media(max-width:560px){.ipkH b{flex:1}.ipkH input{order:5;flex:1 0 100%}.ipkL{grid-template-columns:repeat(2,minmax(0,1fr))}.ipkT{flex-wrap:nowrap;overflow-x:auto}.ipkT button{flex:none}}
+/* ===== 카드팩 2: 팩 고르기 · 타로 전용 카드 (그림에 테두리가 있어 아래쪽에만 글씨) ===== */
+.cdtabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.hcard.tar::before{background:linear-gradient(180deg,transparent 62%,rgba(8,6,24,.82) 76%,rgba(8,6,24,.88) 90%,transparent 94%)}
+.hcard.full.tar .cdtop{top:75%;height:5.6%;left:8%;right:8%}.hcard.tar .cdnm{font-size:6cqw}
+.hcard.full.tar .cdsk{top:80.9%;bottom:auto;height:5%;left:8%;right:8%;padding:0!important;background:none;backdrop-filter:none;flex-direction:row;gap:4cqw}
+.hcard.tar .cdsl{flex:1;border:0;padding:0;align-items:center}.hcard.tar .cdsl b{font-size:4.6cqw}.hcard.tar .cdsl span{font-size:5cqw}.hcard.tar .cdsk small{display:none}
+.hcard.full.tar .cdbt{top:86%;height:4.6%;left:8%;right:8%}.hcard.tar .cdbt .cdorb{width:5.4cqw;height:5.4cqw}
+.skcell .sktt{color:#ffd36e;opacity:1}
 /* ===== 차원의 틈 (v1.2) ===== */
 .rflob{display:flex;flex-direction:column;gap:12px}
 .rfhero{position:relative;aspect-ratio:3.3/1;border-radius:14px;border:2px solid var(--gold);background:center/cover no-repeat;overflow:hidden}

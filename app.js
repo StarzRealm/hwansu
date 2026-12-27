@@ -3867,6 +3867,7 @@ const CTL_ITEMS=[
  ['rel_relic','신규 공개','유물 도감','도감 유물 탭 · 유물 뽑기 · 유물 효과 · 유람 유물',...ctlRel('relic')],
  ['rel_pd','신규 공개','팔대천신알','도감 · 진 초월 (알 지급·부화는 꺼져 있어도 돼요)',...ctlRel('pd')],
  ['rel_card','신규 공개','카드팩','상점 카드팩 탭 · 도감 카드 탭 · 카드 보너스 · 우주비행사 스킨 (가격·확률은 아래 카드팩 설정)',...ctlRel('card')],
+ ['rel_card2','신규 공개','카드팩 2 「운명을 읽는 사흉」','두 번째 카드팩 51장 (음양알 16 · 타로 17 · 치이카와 10 · 구름알 8). 위 카드팩이 켜져 있어야 보여요. 박스는 팩마다 주 1회',...ctlRel('card2')],
  ['rel_kk','신규 공개','선계꼬물이알','도감 · 진 초월 (알 지급·부화는 꺼져 있어도 돼요)',...ctlRel('kk')],
  ['rf_ms','선계 마을','차원의 틈 숙련도','끄면 탭이 사라지고 효과도 멈춰요 (점수는 계속 쌓여요)',()=>rfMsOn(),v=>{cfg.rf=Object.assign({},cfg.rf||{},{msOff:v?0:1});}],
  ['isle_on','선계 마을','아랫마을 섬살이','끄면 운영자 계정만 들어가요',()=>!!(cfg.isle&&cfg.isle.on),v=>{cfg.isle=Object.assign({},cfg.isle||{},{on:!!v});}],
@@ -16330,7 +16331,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-cod],[data
  if(t.dataset.cod==='no')codNo(t.dataset.cid);});
 if(/[?&](test|mock)/.test(location.search))window.__COD={CV,codSubmit,codSend,codBuy,codNo,codReturn,codCheck,codLoad,codToday,codSellable};
 /* ================= 환수 카드팩 (2026-12-19 · 운영자 콘텐츠 관리 '카드팩'을 켜야 보여요) =================
-   - 카드 55장: 환수알 최종 6단계 21 · 9단계 12 · 12단계 4 (사성수, 진·극·멸도 같은 카드) + 우주비행사알 9단계 18
+   - 팩이 여러 개예요: 아래 CD_PACKS (두 번째 팩 「운명을 읽는 사흉」 51장은 콘텐츠 관리 '카드팩 2'를 켜야 보여요)
+   - 첫 팩 55장: 환수알 최종 6단계 21 · 9단계 12 · 12단계 4 (사성수, 진·극·멸도 같은 카드) + 우주비행사알 9단계 18
    - 1팩 = 카드 5장 · 150환수코인 · 제한 없음 / 1박스 = 10팩(50장) · 1,250환수코인 · 주 1회(일요일 오전 6시) / 포인트 150점 = 1팩
    - 확률 6단계 80% · 9단계 17% · 12단계 3% (천장·확정 없음)
    - 보너스: 그 환수에게만 · 주속성이 안 올려 주는 능력치 중 약한 2개 · 6·9단계 +3% · 12단계 +2% · 강화 1~4강 +0.25%씩 · 5강 +0.5%
@@ -16352,25 +16354,42 @@ const CD_PLATE={"yang":[3.98,9.17,50.28,93.52],"yin":[4.63,14.91,56.39,95.93],"w
 const CD_KEYS6=[5,8,15,31,47,63,76,79,83,87,91,94,97,100,103,106,109,112,115,118,121],CD_KEYS9=[18,34,50,66,124,127,130,133,136,139,142,145],CD_KEYS12=[24,40,56,72];
 const CD_AST=['s1-03','s1-04','s1-05','s1-06','s1-07','s1-08','s1-09','s1-10','s1-11','s1-12','s1-13','s1-14','s1-15','s1-16','s1-17','s1-18','s1-19','s1-20'];
 /* 스킨 시리즈 (도감 '스킨' 탭에 시리즈별로 나열 · 새 시리즈는 여기에 추가) */
-const CD_SKIN_SERIES=[{id:'astro',n:'우주비행사',d:'첫 카드팩 기념 · 우주를 떠도는 환수들',k:[5,8,66,34,18,24,40,56,72]},{id:'hojeop',n:'호접',d:'환몽경계 시즌 1 한정 · 나비의 꿈을 꾸는 환수들',sea:1,k:[335,394,309,361,387,401,408]}].filter(z=>!z.sea||z.k.some(k=>CD_SKIN_READY.includes(k)));
+const CD_SKIN_SERIES=[{id:'astro',n:'우주비행사',d:'첫 카드팩 기념 · 우주를 떠도는 환수들',k:[5,8,66,34,18,24,40,56,72]},{id:'hojeop',n:'호접',d:'환몽경계 시즌 1 한정 · 나비의 꿈을 꾸는 환수들',sea:1,k:[335,394,309,361,387,401,408]},
+ {id:'tarot',n:'메이저 타로',d:'두 번째 카드팩 기념 · 운명의 카드 22장',rel:'card2',k:[179,241,229,220,173,213,203,217,154,196,210,260,199,189,160,166,185,281,206,254,192,235],
+  t:['광대','마법사','여사제','여황제','황제','교황','연인','전차','힘','은둔자','운명의 수레바퀴','정의','매달린 사람','죽음','절제','악마','탑','별','달','태양','심판','세계']}].filter(z=>!z.sea||z.k.some(k=>CD_SKIN_READY.includes(k)));
 const CD_SKINS=CD_SKIN_SERIES.reduce((a,s)=>a.concat(s.k),[]);
 const cdSkSer=k=>CD_SKIN_SERIES.find(s=>s.k.includes(+k));
+/* 타로 스킨 이름 (0 광대 …) */
+const cdSkT=k=>{const z=cdSkSer(k),i=z&&z.t?z.k.indexOf(+k):-1;return i<0?'':i+' '+z.t[i];};
 const CD_DEF={pack:150,box:1250,pt:150,skin:300,p:[80,17,3],grind:[5,20,100],enh:[90,75,60,45,30]};
 const CD_ENHB=[0,.25,.5,.75,1,1.5],CD_GB={6:3,9:3,12:2};
 const CD_SN={hp:'체력',atk:'공격력',def:'방어력',crit:'치명',pen:'관통',eva:'회피'};
 const CD_ELN={yang:'양',yin:'음',wood:'목',fire:'화',earth:'토',metal:'금',water:'수',cheon:'천',ji:'지',in:'인',neutral:'무'};
 const CD_ELC={yang:'#f0b840',yin:'#6a5ad0',wood:'#4aa050',fire:'#e0503a',earth:'#b88440',metal:'#a8b0bc',water:'#3a88d0',cheon:'#70b8e8',ji:'#6a7a48',in:'#e08aa0',neutral:'#999'};
+/* ===== 카드팩 목록 (새 팩은 여기에 한 줄 · rel = 콘텐츠 관리에서 여는 이름) =====
+   k6·k9·k12 = 환수 번호 · g = 게스트 번호(9단계) · bw = 이번 주 박스를 산 기록 이름 */
+const cdSeq=(s,a,b)=>Array.from({length:b-a+1},(_,i)=>s+'-'+String(a+i).padStart(2,'0'));
+const CD_PACKS=[
+ {id:'p1',n:'우주로 간 사성수',d:'환수알 · 우주비행사알',k6:CD_KEYS6,k9:CD_KEYS9,k12:CD_KEYS12,g:CD_AST,pack:'pack',box:'box',bw:'bw'},
+ {id:'p2',n:'운명을 읽는 사흉',d:'음양알 · 타로 · 치이카와 · 구름알',rel:'card2',k6:[154,173,189,192,196,199,203,206,210,213,217,220],k9:[],k12:[160,166,179,185],g:cdSeq('s04',2,18).concat(cdSeq('s2',2,11),cdSeq('s03',2,9)),pack:'pack2',box:'box2',bw:'bw2'}];
+const CD_GSN={s1:'우주비행사',s2:'치이카와',s03:'팔괘운',s04:'타로'};
+const cdPk=id=>CD_PACKS.find(p=>p.id===id)||CD_PACKS[0];
+const cdPkOn=p=>!p.rel||(typeof relOn==='function'&&relOn(p.rel))||(typeof TEST!=='undefined'&&TEST);
+const cdPkL=()=>CD_PACKS.filter(cdPkOn);
+/* 지금 보고 있는 팩 (안 열린 팩이면 첫 팩) */
+const cdCur=()=>{const p=cdPk(S.cdpk);return cdPkOn(p)?p:CD_PACKS[0];};
+const cdPkTabs=()=>{const L=cdPkL();return L.length<2?'':'<div class="cdtabs">'+L.map(p=>'<button class="btn sm '+(p===cdCur()?'teal':'soft')+'" data-cdpk="'+p.id+'">'+esc(p.n)+'</button>').join('')+'</div>';};
 function cdCfg(){const c=(cfg&&cfg.card)||{},n=(k,d)=>c[k]!=null&&isFinite(+c[k])?Math.max(0,+c[k]):d,a=(k,d)=>Array.isArray(c[k])&&c[k].length===d.length?d.map((x,i)=>isFinite(+c[k][i])?Math.max(0,+c[k][i]):x):d.slice();
  return{pack:n('pack',CD_DEF.pack),box:n('box',CD_DEF.box),pt:n('pt',CD_DEF.pt),skin:n('skin',CD_DEF.skin),p:a('p',CD_DEF.p),grind:a('grind',CD_DEF.grind),enh:a('enh',CD_DEF.enh)};}
 const cdOn=()=>typeof relOn==='function'&&relOn('card')||typeof TEST!=='undefined'&&TEST;
 /* ----- 카드 정보 ----- */
 let CDL=null;
 function cdList(){if(CDL)return CDL;const L=[];
- const add=(k,no,st,ast)=>{const els=String(ast?(GUEST_INFO[k]||[])[1]:ELOF[no]||'neutral').split('|');L.push({k:String(k),no,st,ast:!!ast,el:els[0],els,n:ast?(GUEST_INFO[k]||[k])[0]:NAMES[no]});};
- CD_KEYS6.forEach(no=>add(no,no,6));CD_KEYS9.forEach(no=>add(no,no,9));CD_KEYS12.forEach(no=>add(no,no,12));CD_AST.forEach(g=>add(g,gno(g),9,1));
- L.forEach((c,i)=>{c.i=i+1;});CDL=L;return L;}
+ CD_PACKS.forEach(p=>{let i=0;const add=(k,no,st,ast)=>{const els=String(ast?(GUEST_INFO[k]||[])[1]:ELOF[no]||'neutral').split('|');L.push({k:String(k),no,st,ast:!!ast,pk:p.id,i:++i,tar:/^s04-/.test(k),sn:ast?CD_GSN[String(k).split('-')[0]]||'게스트':'환수',el:els[0],els,n:ast?(GUEST_INFO[k]||[k])[0]:NAMES[no]});};
+  p.k6.forEach(no=>add(no,no,6));p.k9.forEach(no=>add(no,no,9));p.k12.forEach(no=>add(no,no,12));p.g.forEach(g=>add(g,gno(g),9,1));});
+ CDL=L;return L;}
 const cdBy=k=>cdList().find(c=>c.k===String(k));
-const cdG=st=>cdList().filter(c=>c.st===st);
+const cdG=(st,pk)=>cdList().filter(c=>c.st===st&&(!pk||c.pk===pk));
 /* 환수 번호 → 카드 키 (진·극·멸은 원래 사성수 · 게스트는 s1-03 같은 키) */
 function cdKeyOf(no){if(typeof isTr==='function'&&isTr(no))no=FORMS[no].base;const k=isGuest(no)?gidOf(no):String(no);return cdBy(k)?k:null;}
 /* 보너스 능력치: 주속성이 올려 주는 2개를 빼고, 나머지 4개 중 이 환수가 약한 2개 (같은 단계 기본값 대비 비율이 낮은 순) */
@@ -16390,7 +16409,7 @@ function cdWeak(el){return Object.keys(ADV).filter(x=>ADV[x]===el);}
 /* ----- 상태 ----- */
 function cdAcc(){if(!acc.card||typeof acc.card!=='object')acc.card={o:{},pt:0,bw:'',sk:{},sw:{},n:0};const C=acc.card;C.o=C.o||{};C.sk=C.sk||{};C.sw=C.sw||{};C.pt=C.pt|0;return C;}
 const cdHas=k=>!!(acc&&acc.card&&acc.card.o[k]&&acc.card.o[k].n>0);
-const cdOwnN=()=>cdList().filter(c=>cdHas(c.k)).length;
+const cdOwnN=pk=>cdList().filter(c=>(!pk||c.pk===pk)&&cdHas(c.k)).length;
 /* 능력치 보너스 (statsOf에서 불러요 · 내 환수(born 있음)에만) */
 function cardBon(p){if(!p||!p.born||!acc||!acc.card||!cdOn())return null;const k=cdKeyOf(p.no);if(!k)return null;const o=acc.card.o[k];if(!o||!(o.n>0))return null;const c=cdBy(k);return{s:cdStats(k),pct:cdPct(c,o.e)};}
 /* 스킨 그림 (img(환수)에서 불러요) — 스킨을 산 사람의 환수에만 입혀져요
@@ -16398,17 +16417,17 @@ function cardBon(p){if(!p||!p.born||!acc||!acc.card||!cdOn())return null;const k
 function cdWornKey(p){if(!p||!acc||!acc.card||!acc.slots||!acc.slots.includes(p))return null;let k;try{k=cdSkKey(p.no);}catch(e){return null;}return k&&acc.card.sk&&acc.card.sk[k]&&acc.card.sw&&acc.card.sw[k]?k:null;}
 function cdPetSkin(p){if(!p||!CD_SKIN_READY.length)return null;let k=null;if(p.sk){try{k=cdSkKey(p.no);}catch(e){k=null;}}else k=cdWornKey(p);if(!k||!CD_SKIN_READY.includes(+k))return null;return cdSkSrc(k);}
 /* ----- 뽑기 ----- */
-function cdRoll(R){R=R||rnd;const P=cdCfg().p,t=P[0]+P[1]+P[2]||1;let x=R()*t,st=x<P[0]?6:x<P[0]+P[1]?9:12;const L=cdG(st);return L[Math.floor(R()*L.length)].k;}
+function cdRoll(R,pk){R=R||rnd;pk=pk||'p1';const P=cdCfg().p,t=P[0]+P[1]+P[2]||1;let x=R()*t,st=x<P[0]?6:x<P[0]+P[1]?9:12;const L=cdG(st,pk);return L[Math.floor(R()*L.length)].k;}
 function cdGain(k){const C=cdAcc(),o=C.o[k]||(C.o[k]={n:0,e:0}),nw=!(o.n>0);o.n=(o.n|0)+1;return{k,nw};}
-const cdBoxDone=()=>cdAcc().bw===weekKey(now());
-function cdBuy(kind){if(!cdOn())return;const C=cdAcc(),F=cdCfg();
+const cdBoxDone=p=>cdAcc()[(p||CD_PACKS[0]).bw]===weekKey(now());
+function cdBuy(kind,pid){if(!cdOn())return;const PK=cdPk(pid),C=cdAcc(),F=cdCfg();if(!cdPkOn(PK))return toast('아직 열리지 않은 카드팩이에요.');
  const n=kind==='box'?50:5,pr=kind==='box'?F.box:kind==='pt'?F.pt:F.pack,cur=kind==='pt'?'포인트':'환수코인',have=kind==='pt'?C.pt:(acc.coins||0);
- if(kind==='box'&&cdBoxDone())return toast('카드 박스는 이번 주에 이미 샀어요. 일요일 오전 6시에 다시 열려요.');
+ if(kind==='box'&&cdBoxDone(PK))return toast('카드 박스는 이번 주에 이미 샀어요. 일요일 오전 6시에 다시 열려요.');
  if(have<pr)return toast(cur+'가 부족해요 ('+fmt(pr)+(kind==='pt'?'점':'환수코인')+').');
- const go=()=>{const C2=cdAcc();if(kind==='box'&&cdBoxDone())return;if((kind==='pt'?C2.pt:(acc.coins||0))<pr)return;
-  if(kind==='pt')C2.pt-=pr;else acc.coins-=pr;if(kind==='box')C2.bw=weekKey(now());
-  const res=[];for(let i=0;i<n;i++)res.push(cdGain(cdRoll()));C2.n=(C2.n||0)+n;SFX.play('buy');commit();cdOpen(res,kind==='box'?'카드 박스 (10팩)':'카드팩',kind);};
- if(kind==='box')confirmBox('카드 박스','카드 박스(10팩 · 50장)를 '+fmt(pr)+'환수코인에 살까요?\n일주일에 한 번만 살 수 있어요.',go);else go();}
+ const go=()=>{const C2=cdAcc();if(kind==='box'&&cdBoxDone(PK))return;if((kind==='pt'?C2.pt:(acc.coins||0))<pr)return;
+  if(kind==='pt')C2.pt-=pr;else acc.coins-=pr;if(kind==='box')C2[PK.bw]=weekKey(now());
+  const res=[];for(let i=0;i<n;i++)res.push(cdGain(cdRoll(null,PK.id)));C2.n=(C2.n||0)+n;SFX.play('buy');commit();cdOpen(res,PK.n+(kind==='box'?' 박스 (10팩)':''),kind,PK);};
+ if(kind==='box')confirmBox('카드 박스','「'+PK.n+'」 카드 박스(10팩 · 50장)를 '+fmt(pr)+'환수코인에 살까요?\n이 박스는 일주일에 한 번만 살 수 있어요.',go);else go();}
 /* ----- 강화 · 갈기 ----- */
 function cdEnh(k){const C=cdAcc(),o=C.o[k],c=cdBy(k);if(!o||!c)return;if(o.e>=5)return toast('이미 5강이에요.');if(o.n<2)return toast('강화하려면 같은 카드가 1장 더 있어야 해요.');
  const p=cdCfg().enh[o.e|0];confirmBox('카드 강화',esc(c.n)+' 카드 '+(o.e|0)+'강 → '+((o.e|0)+1)+'강\n성공 확률 '+p+'% · 중복 카드 1장을 써요.\n실패하면 재료 카드만 사라지고 강화 단계는 그대로예요.',()=>{
@@ -16420,38 +16439,38 @@ function cdGrind(k,all){const C=cdAcc(),o=C.o[k],c=cdBy(k);if(!o||!c||o.n<2)retu
 function cdGrindMax(){const C=cdAcc();let m=0,v=0;cdList().forEach(c=>{const o=C.o[c.k];if(o&&o.e>=5&&o.n>1){m+=o.n-1;v+=(o.n-1)*cdGrindV(c);}});if(!m)return toast('5강 카드의 중복 카드가 없어요.');
  confirmBox('5강 카드 중복 갈기','5강까지 끝난 카드의 중복 '+m+'장을 갈아서 포인트 '+fmt(v)+'점을 받을까요?',()=>{let v2=0;cdList().forEach(c=>{const o=cdAcc().o[c.k];if(o&&o.e>=5&&o.n>1){v2+=(o.n-1)*cdGrindV(c);o.n=1;}});cdAcc().pt+=v2;SFX.play('coins');toast('포인트 +'+fmt(v2));commit();});}
 /* ----- 스킨 ----- */
-function cdSkinBuy(k){const C=cdAcc(),pr=cdCfg().skin;if((cdSkSer(k)||{}).sea)return toast('환몽경계 꿈조각 상점에서만 얻을 수 있어요.');if(!CD_SKIN_READY.includes(+k))return toast('아직 준비 중인 스킨이에요.');if(C.sk[k])return;if(C.pt<pr)return toast('포인트가 부족해요 ('+fmt(pr)+'점).');
+function cdSkinBuy(k){const C=cdAcc(),pr=cdCfg().skin;if((cdSkSer(k)||{}).sea)return toast('환몽경계 꿈조각 상점에서만 얻을 수 있어요.');if(!CD_SKIN_READY.includes(+k))return toast('아직 준비 중인 스킨이에요.');if(!cdPkOn(cdSkSer(k)||{}))return;if(C.sk[k])return;if(C.pt<pr)return toast('포인트가 부족해요 ('+fmt(pr)+'점).');
  confirmBox('스킨 구매',esc(NAMES[+k])+' '+((cdSkSer(k)||{}).n||'')+' 스킨을 포인트 '+fmt(pr)+'점에 살까요?',()=>{const C2=cdAcc();if(C2.sk[k]||C2.pt<pr)return;C2.pt-=pr;C2.sk[k]=1;C2.sw[k]=1;SFX.play('fanfare');toast('스킨을 입혔어요! (도감 스킨 탭에서 벗을 수 있어요)');commit();cdSkinZoom(k);});}
 function cdSkinWear(k){const C=cdAcc();if(!C.sk[k])return;if(C.sw[k])delete C.sw[k];else C.sw[k]=1;SFX.play('equip');commit();}
 /* ----- 카드 그림 ----- */
 const cdArt=k=>AC+'c/'+k+'.webp?'+IMG_V,cdOrbI=e=>AC+'ui/orb_'+e+'.webp?'+IMG_V;
 function cdOrb(e){return '<i class="cdorb" style="--oc:'+(CD_ELC[e]||'#999')+'"><img src="'+cdOrbI(e)+'" alt="" onload="this.parentNode.classList.add(\'im\')" onerror="this.remove()"><b>'+(CD_ELN[e]||'')+'</b></i>';}
 /* 틀마다 창 위치가 달라서 이름 줄·능력치 칸을 창에 맞춰 옮겨요 */
-function cdTopSt(c){const p=c.st!==12&&CD_PLATE[c.el];if(!p)return '';const h=p[1]-p[0],fs=Math.max(3.6,Math.min(6.6,h*1.5*.62));return ' style="top:'+p[0]+'%;height:'+h.toFixed(2)+'%;--fs:'+fs.toFixed(2)+'cqw"';}
-function cdSkSt(c){const p=c.st!==12&&CD_PLATE[c.el];if(!p)return '';const t=p[2]+1.6,b=p[3]-9.5;return ' style="top:'+t.toFixed(2)+'%;height:'+Math.max(12,b-t).toFixed(2)+'%"';}
-function cdBtSt(c){const p=c.st!==12&&CD_PLATE[c.el];if(!p)return '';return ' style="top:'+(p[3]-8.2).toFixed(2)+'%;height:6.6%"';}
-function cdWinStyle(c){const w=CD_WIN[c.st===12?'full':c.el]||(c.st===12?[0,0,100,100]:[5.08,9.77,89.84,39.9]);return 'left:'+w[0]+'%;top:'+w[1]+'%;width:'+w[2]+'%;height:'+w[3]+'%';}
+function cdTopSt(c){const p=c.st!==12&&!c.tar&&CD_PLATE[c.el];if(!p)return '';const h=p[1]-p[0],fs=Math.max(3.6,Math.min(6.6,h*1.5*.62));return ' style="top:'+p[0]+'%;height:'+h.toFixed(2)+'%;--fs:'+fs.toFixed(2)+'cqw"';}
+function cdSkSt(c){const p=c.st!==12&&!c.tar&&CD_PLATE[c.el];if(!p)return '';const t=p[2]+1.6,b=p[3]-9.5;return ' style="top:'+t.toFixed(2)+'%;height:'+Math.max(12,b-t).toFixed(2)+'%"';}
+function cdBtSt(c){const p=c.st!==12&&!c.tar&&CD_PLATE[c.el];if(!p)return '';return ' style="top:'+(p[3]-8.2).toFixed(2)+'%;height:6.6%"';}
+function cdWinStyle(c){const w=c.tar?[0,0,100,100]:CD_WIN[c.st===12?'full':c.el]||(c.st===12?[0,0,100,100]:[5.08,9.77,89.84,39.9]);return 'left:'+w[0]+'%;top:'+w[1]+'%;width:'+w[2]+'%;height:'+w[3]+'%';}
 /* 카드 앞면 (o = 보유 정보 · 없으면 미리보기) */
-function cdFront(k,o){const c=cdBy(k);if(!c)return '';const lv=o?o.e|0:0,full=c.st===12,S=cdStats(k),pct=cdPct(c,lv),wk=cdWeak(c.el);
+function cdFront(k,o){const c=cdBy(k);if(!c)return '';const lv=o?o.e|0:0,full=c.st===12||c.tar,S=cdStats(k),pct=cdPct(c,lv),wk=cdWeak(c.el);
  const fr=full?AC+'ui/frame_full.webp?'+IMG_V:AC+'ui/frame_'+c.el+'.webp?'+IMG_V;
- return '<div class="hcard g'+c.st+(full?' full':'')+(c.ast?' ast':'')+'" style="--ec:'+(CD_ELC[c.el]||'#999')+'">'+
+ return '<div class="hcard g'+c.st+(full?' full':'')+(c.tar?' tar fr':'')+(c.ast?' ast':'')+'" style="--ec:'+(CD_ELC[c.el]||'#999')+'">'+
   '<div class="cdwin" style="'+cdWinStyle(c)+'"><img class="cdpx" src="'+img0(c.no).replace(/\?.*$/,'')+'" alt=""><img class="cdart" src="'+cdArt(k)+'" alt="" onload="this.parentNode.classList.add(\'art\')" onerror="this.remove()"></div>'+
-  '<img class="cdfr" src="'+fr+'" alt="" onload="this.parentNode.classList.add(\'fr\')" onerror="this.remove()">'+
-  '<div class="cdtop"'+cdTopSt(c)+'><span class="cdlb">'+(c.ast?'우주비행사':'환수')+'</span><b class="cdnm">'+esc(c.n)+'</b><span class="cdst">'+c.st+'단계</span>'+cdOrb(c.el)+'</div>'+
-  '<div class="cdsk"'+cdSkSt(c)+'>'+S.map(s=>'<div class="cdsl"><b>'+CD_SN[s]+'</b><span>+'+(Math.round(pct*100)/100)+'%</span></div>').join('')+'<small>카드 보너스 · 이 환수에게만'+(full?' (진·극·멸 포함)':'')+'</small></div>'+
+  (c.tar?'':'<img class="cdfr" src="'+fr+'" alt="" onload="this.parentNode.classList.add(\'fr\')" onerror="this.remove()">')+
+  '<div class="cdtop"'+cdTopSt(c)+'><span class="cdlb">'+esc(c.sn)+'</span><b class="cdnm"'+(c.tar&&c.n.length>8?' style="font-size:'+Math.max(3.4,48/c.n.length).toFixed(1)+'cqw"':'')+'>'+esc(c.n)+'</b><span class="cdst">'+c.st+'단계</span>'+cdOrb(c.el)+'</div>'+
+  '<div class="cdsk"'+cdSkSt(c)+'>'+S.map(s=>'<div class="cdsl"><b>'+CD_SN[s]+'</b><span>+'+(Math.round(pct*100)/100)+'%</span></div>').join('')+'<small>카드 보너스 · 이 환수에게만'+(c.st===12&&c.pk==='p1'?' (진·극·멸 포함)':'')+'</small></div>'+
   '<div class="cdbt"'+cdBtSt(c)+'><span class="cdwk">약점 '+(wk.length?wk.map(cdOrb).join(''):'<em>없음</em>')+'</span><span class="cdlv">'+(lv?'★'.repeat(lv):'')+'</span><span class="cdno">No.'+esc(dexNo(c.no))+'</span></div>'+
-  (full?'<i class="cdholo"></i>':c.st===9?'<i class="cdshine"></i>':'')+'</div>';}
+  (c.st===12?'<i class="cdholo"></i>':c.st===9?'<i class="cdshine"></i>':'')+'</div>';}
 function cdBack(){return '<div class="hcard back"><img class="cdbk" src="'+AC+'ui/back.webp?'+IMG_V+'" alt="" onload="this.parentNode.classList.add(\'bk\')" onerror="this.remove()"><i class="cdbkf"><b>☯</b></i></div>';}
 /* ----- 개봉 연출 ----- */
 let CDO=null;
 function cdUi(n,c){return '<img class="'+(c||'cdic')+'" src="'+AC+'ui/'+n+'.webp?'+IMG_V+'" alt="" onerror="this.remove()">';}
 const cdPtI=()=>cdUi('icon_point','cdpti');
-function cdOpen(res,title,kind){CDO={res,open:new Set(),title,kind:kind||'pack',intro:1};cdOpenDraw();setTimeout(()=>{if(CDO){CDO.intro=0;const e=document.querySelector('.cdintro');if(e)e.remove();}},1500);}
+function cdOpen(res,title,kind,PK){CDO={PK:PK||CD_PACKS[0],res,open:new Set(),title,kind:kind||'pack',intro:1};cdOpenDraw();setTimeout(()=>{if(CDO){CDO.intro=0;const e=document.querySelector('.cdintro');if(e)e.remove();}},1500);}
 function cdOpenDraw(){if(!CDO)return;const L=document.getElementById('layer'),R=CDO.res,big=R.length>5,all=CDO.open.size>=R.length;
  const best=Math.max(...R.map(x=>cdBy(x.k).st)),nw=R.filter(x=>x.nw).length;
  L.innerHTML='<div class="overlay"><div class="modal cdopen fr'+(big?' big':'')+'" style="--cfw:url('+AC+'ui/open_frame_wide.webp?'+IMG_V+');--cft:url('+AC+'ui/open_frame_tall.webp?'+IMG_V+')" role="dialog" aria-label="카드 개봉"><b class="serif cdot">'+esc(CDO.title)+'</b>'+
   '<p class="muted cdos">'+(all?'새 카드 '+nw+'장 · 12단계 '+R.filter(x=>cdBy(x.k).st===12).length+'장 · 9단계 '+R.filter(x=>cdBy(x.k).st===9).length+'장':'카드를 눌러서 뒤집어요')+'</p>'+
-  (CDO.intro?'<div class="cdintro">'+cdUi(CDO.kind==='box'?'box':CDO.kind==='pt'?'pack_point':'pack','cdintroi'+(CDO.kind==='box'?' wide':''))+'</div>':'')+
+  (CDO.intro?'<div class="cdintro">'+cdUi(CDO.kind==='box'?CDO.PK.box:CDO.kind==='pt'&&CDO.PK.id==='p1'?'pack_point':CDO.PK.pack,'cdintroi'+(CDO.kind==='box'?' wide':''))+'</div>':'')+
   '<div class="cdog">'+R.map((x,i)=>{const op=CDO.open.has(i),c=cdBy(x.k);return '<button class="cdflip'+(op?' op':'')+' g'+c.st+'" data-cdflip="'+i+'">'+(c.st>=9?'<i class="cdburst" style="background-image:url('+AC+'ui/open_burst.webp?'+IMG_V+')"></i>':'')+'<span class="cdin"><span class="cdfa">'+cdBack()+'</span><span class="cdfb">'+cdFront(x.k,cdAcc().o[x.k])+(x.nw?'<i class="cdnew">NEW</i>':'<i class="cddup">중복</i>')+'</span></span></button>';}).join('')+'</div>'+
   '<div class="cdob">'+(all?'<button class="btn teal" data-cdoclose="1">확인</button>':'<button class="btn" data-cdflipall="1">모두 열기</button>')+'</div></div></div>';
  void best;}
@@ -16467,7 +16486,7 @@ function cdZoom(k,fx){const c=cdBy(k);if(!c)return;const C=cdAcc(),o=C.o[k],own=
    '<div class="cdza">'+(lv<5?'<button class="btn sm" data-cdenh="'+k+'" '+(dup<1?'disabled':'')+'>강화 '+lv+'→'+(lv+1)+'강 ('+F.enh[lv]+'%)</button>':'<span class="muted">5강 완료</span>')+
    '<button class="btn soft sm" data-cdgr="'+k+'" '+(dup<1?'disabled':'')+'>1장 갈기 (+'+cdGrindV(c)+'점)</button><button class="btn soft sm" data-cdgra="'+k+'" '+(dup<2?'disabled':'')+'>중복 모두 갈기</button></div>'+
    '<p class="muted" style="font-size:12px;margin:6px 0 0">강화 보너스 1~4강 +0.25%씩 · 5강 +0.5% · 실패하면 재료 카드만 사라져요</p>'
-  :'<b class="serif" style="font-size:20px">아직 못 모은 카드</b><p class="muted">'+c.st+'단계 '+(c.ast?'우주비행사':'환수')+' 카드예요. 카드팩에서 나와요.</p>')+
+  :'<b class="serif" style="font-size:20px">아직 못 모은 카드</b><p class="muted">'+c.st+'단계 '+esc(c.sn)+' 카드예요. 「'+esc(cdPk(c.pk).n)+'」 카드팩에서 나와요.</p>')+
   (sk?'<button class="btn soft sm" data-skz="'+k+'" style="margin-top:8px">이 환수의 스킨 보기</button>':'')+'<button class="btn teal" data-close="1" style="margin-top:8px">닫기</button></div></div></div>';
  cdTiltBind();}
 function cdSkinRow(k){const C=cdAcc(),rd=CD_SKIN_READY.includes(+k),own=!!C.sk[k];
@@ -16477,44 +16496,44 @@ function cdTiltBind(){const el=document.querySelector('[data-cdtilt] .hcard');if
  box.onpointermove=e=>{const r=box.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;el.style.setProperty('--rx',((.5-y)*14)+'deg');el.style.setProperty('--ry',((x-.5)*16)+'deg');el.style.setProperty('--mx',x*100+'%');el.style.setProperty('--my',y*100+'%');};
  box.onpointerleave=()=>{el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg');};}
 /* ----- 도감 카드 탭 ----- */
-function vCard(){const C=cdAcc(),own=cdOwnN(),tot=cdList().length;
- let h='<div class="catbody cdbody"><div class="card catcard cdhead"><div class="rlcnt"><b>'+own+' / '+tot+'</b><div class="stat" style="flex:1;margin:0"><div class="tr"><i style="width:'+own/tot*100+'%;background:linear-gradient(90deg,#7fdcff,#ffd36e,#ff9ad6)"></i></div></div></div>'+
+function vCard(){const C=cdAcc(),PK=cdCur(),own=cdOwnN(PK.id),tot=cdList().filter(c=>c.pk===PK.id).length;
+ let h='<div class="catbody cdbody">'+cdPkTabs()+'<div class="card catcard cdhead"><div class="rlcnt"><b>'+own+' / '+tot+'</b><div class="stat" style="flex:1;margin:0"><div class="tr"><i style="width:'+own/tot*100+'%;background:linear-gradient(90deg,#7fdcff,#ffd36e,#ff9ad6)"></i></div></div></div>'+
   '<div class="cdpt"><span>'+cdPtI()+'포인트 <b>'+fmt(C.pt)+'</b></span><button class="btn teal sm" data-cdshop="1">상점에서 카드팩 사기</button><button class="btn soft sm" data-cdgmax="1">5강 카드 중복 갈기</button></div>'+
-  '<p class="muted" style="margin:6px 0 0;font-size:12px">카드를 누르면 크게 볼 수 있어요. 카드 보너스는 그 환수에게만 붙어요 (12단계 사성수 카드는 진·극·멸에도).</p></div>';
- [[12,'12단계 · 풀아트'],[9,'9단계'],[6,'6단계']].forEach(([st,t])=>{const L=cdG(st),n=L.filter(c=>cdHas(c.k)).length;
+  '<p class="muted" style="margin:6px 0 0;font-size:12px">카드를 누르면 크게 볼 수 있어요. 카드 보너스는 그 환수에게만 붙어요'+(PK.id==='p1'?' (12단계 사성수 카드는 진·극·멸에도)':'')+'.</p></div>';
+ [[12,'12단계 · 풀아트'],[9,'9단계'],[6,'6단계']].forEach(([st,t])=>{const L=cdG(st,PK.id),n=L.filter(c=>cdHas(c.k)).length;if(!L.length)return;
   h+='<div class="rlg"><div class="rlgh cdgh g'+st+'"><b>'+t+'</b><small>'+n+' / '+L.length+'</small></div><div class="cdgrid">'+L.map(c=>{const o=C.o[c.k],ow=o&&o.n>0;
    return '<button class="cdcell'+(ow?' own':'')+'" data-cdz="'+c.k+'">'+(ow?cdFront(c.k,o):cdBack())+(ow&&o.n>1?'<i class="cdcnt">×'+o.n+'</i>':'')+'</button>';}).join('')+'</div></div>';});
  return h+'</div>';}
 /* ----- 상점 카드 탭 ----- */
-function cdShopHtml(){const C=cdAcc(),F=cdCfg(),c=acc.coins||0,bx=cdBoxDone(),t=F.p[0]+F.p[1]+F.p[2]||1,pc=i=>Math.round(F.p[i]/t*1000)/10;
- const it=(t1,sub,price,btn,im)=>'<div class="item cdit"><span class="cdpk'+(im==='box'?' wide':'')+'"><img src="'+AC+'ui/'+im+'.webp?'+IMG_V+'" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'i\'),{className:\'hcard back\'}))"></span><div class="t"><b>'+t1+'</b><small>'+sub+'</small><small>'+price+'</small></div>'+btn+'</div>';
- let h='<div class="catbody cdbody"><div class="card catcard"><h2>환수 카드팩</h2><div class="rlsub">모은 카드 <b>'+cdOwnN()+' / '+cdList().length+'</b> · '+cdPtI()+'포인트 <b>'+fmt(C.pt)+'</b> <button class="btn soft sm" data-cddex="1">카드 도감 보기</button></div><div class="items">'+
-  it('카드팩 1팩','카드 5장 · 환수알 + 우주비행사알',fmt(F.pack)+'환수코인 · 보유 '+fmt(c),'<button class="btn sm" data-cdbuy="pack" '+(c<F.pack?'disabled':'')+'>사기</button>','pack')+
-  it('카드 박스','10팩 · 카드 50장 · 주 1회 · 일요일 오전 6시에 다시 열려요',fmt(F.box)+'환수코인 (할인)','<button class="btn sm" data-cdbuy="box" '+(bx||c<F.box?'disabled':'')+'>'+(bx?'이번 주 완료':'사기')+'</button>','box')+
-  it('포인트 카드팩','카드 5장 · 중복 카드를 갈아서 모은 포인트로',fmt(F.pt)+'점 · 보유 '+fmt(C.pt)+'점','<button class="btn sm" data-cdbuy="pt" '+(C.pt<F.pt?'disabled':'')+'>사기</button>','pack_point')+'</div>'+
+function cdShopHtml(){const C=cdAcc(),PK=cdCur(),F=cdCfg(),c=acc.coins||0,bx=cdBoxDone(PK),t=F.p[0]+F.p[1]+F.p[2]||1,pc=i=>Math.round(F.p[i]/t*1000)/10;
+ const it=(t1,sub,price,btn,im)=>'<div class="item cdit"><span class="cdpk'+(im===PK.box?' wide':'')+'"><img src="'+AC+'ui/'+im+'.webp?'+IMG_V+'" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'i\'),{className:\'hcard back\'}))"></span><div class="t"><b>'+t1+'</b><small>'+sub+'</small><small>'+price+'</small></div>'+btn+'</div>';
+ let h='<div class="catbody cdbody">'+cdPkTabs()+'<div class="card catcard"><h2>「'+esc(PK.n)+'」 카드팩</h2><div class="rlsub">모은 카드 <b>'+cdOwnN(PK.id)+' / '+cdList().filter(x=>x.pk===PK.id).length+'</b> · '+cdPtI()+'포인트 <b>'+fmt(C.pt)+'</b> <button class="btn soft sm" data-cddex="1">카드 도감 보기</button></div><div class="items">'+
+  it('카드팩 1팩','카드 5장 · '+esc(PK.d),fmt(F.pack)+'환수코인 · 보유 '+fmt(c),'<button class="btn sm" data-cdbuy="pack:'+PK.id+'" '+(c<F.pack?'disabled':'')+'>사기</button>',PK.pack)+
+  it('카드 박스','10팩 · 50장 · 팩마다 주 1회 (일요일 오전 6시)',fmt(F.box)+'환수코인 (할인)','<button class="btn sm" data-cdbuy="box:'+PK.id+'" '+(bx||c<F.box?'disabled':'')+'>'+(bx?'이번 주 완료':'사기')+'</button>',PK.box)+
+  it('포인트 카드팩','카드 5장 · 중복 카드를 갈아서 모은 포인트로',fmt(F.pt)+'점 · 보유 '+fmt(C.pt)+'점','<button class="btn sm" data-cdbuy="pt:'+PK.id+'" '+(C.pt<F.pt?'disabled':'')+'>사기</button>',PK.id==='p1'?'pack_point':PK.pack)+'</div>'+
   '<details class="rlinfo"><summary>확률 · 포인트 안내</summary><p>6단계 '+pc(0)+'% · 9단계 '+pc(1)+'% · 12단계 '+pc(2)+'% (단계 안에서는 똑같은 확률)<br>중복 카드 갈기: 6단계 '+F.grind[0]+'점 · 9단계 '+F.grind[1]+'점 · 12단계 '+F.grind[2]+'점<br>카드 강화 성공 확률: '+F.enh.map((x,i)=>(i+1)+'강 '+x+'%').join(' · ')+'</p></details></div>';
  h+='<div class="card catcard"><h2>환수 스킨 <small class="muted">포인트 '+fmt(F.skin)+'점</small></h2><p class="muted" style="margin:4px 0 8px">스킨은 도감 「스킨」 탭에서 시리즈별로 보고 살 수 있어요.</p><button class="btn teal sm" data-cdskdex="1">스킨 보러 가기</button></div>';
  return h+'</div>';}
 
 /* ----- 도감 스킨 탭 ----- */
 const cdSkImg=k=>CD_SKIN_READY.includes(+k)?cdSkSrc(k):null;
-function vSkin(){testSkins();const C=cdAcc(),SR=CD_SKIN_SERIES.filter(S=>!S.sea||rfOpen()||S.k.some(k=>C.sk[k])),CD_SKINS=SR.reduce((a,s)=>a.concat(s.k),[]),own=CD_SKINS.filter(k=>C.sk[k]).length;
+function vSkin(){testSkins();const C=cdAcc(),SR=CD_SKIN_SERIES.filter(S=>S.k.some(k=>C.sk[k])||(S.sea?rfOpen():cdPkOn(S))),CD_SKINS=SR.reduce((a,s)=>a.concat(s.k),[]),own=CD_SKINS.filter(k=>C.sk[k]).length;
  let h='<div class="catbody cdbody"><div class="card catcard cdhead"><div class="rlcnt"><b>'+own+' / '+CD_SKINS.length+'</b><div class="stat" style="flex:1;margin:0"><div class="tr"><i style="width:'+own/CD_SKINS.length*100+'%;background:linear-gradient(90deg,#7fdcff,#c9a2ff)"></i></div></div></div>'+
   '<div class="cdpt"><span>'+cdPtI()+'포인트 <b>'+fmt(C.pt)+'</b></span><span class="muted" style="font-size:12px">스킨 1벌 '+fmt(cdCfg().skin)+'점 · 중복 카드를 갈아서 모아요</span></div>'+
   '<p class="muted" style="margin:6px 0 0;font-size:12px">스킨은 그 환수의 최종 모습에 입혀져요 (12단계 사성수는 진·극·멸까지). 산 사람의 환수에만 입혀지고, 대전에서는 상대에게도 스킨 모습으로 보여요. 겉모습만 바뀌고 능력치는 그대로예요.</p></div>';
  SR.forEach(S=>{const n=S.k.filter(k=>C.sk[k]).length;
   h+='<div class="rlg"><div class="rlgh"><b>'+esc(S.n)+'</b><small>'+n+' / '+S.k.length+' · '+esc(S.d)+'</small></div><div class="skgrid">'+S.k.map(k=>{const ow=!!C.sk[k],im=cdSkImg(k),wear=ow&&C.sw[k];
-   return '<button class="skcell'+(ow?' own':'')+(wear?' wear':'')+(im?'':' wip')+'" data-skz="'+k+'"><img class="px" src="'+(im||img0(k))+'" alt=""><b>'+esc(NAMES[k])+'</b><small>'+(!im?'준비 중':wear?'입는 중':ow?'보유':S.sea?'꿈조각 상점':fmt(cdCfg().skin)+'점')+'</small></button>';}).join('')+'</div></div>';});
+   return '<button class="skcell'+(ow?' own':'')+(wear?' wear':'')+(im?'':' wip')+'" data-skz="'+k+'"><img class="px" src="'+(im||img0(k))+'" alt=""><b>'+esc(NAMES[k])+'</b>'+(S.t?'<small class="sktt">'+cdSkT(k)+'</small>':'')+'<small>'+(!im?'준비 중':wear?'입는 중':ow?'보유':S.sea?'꿈조각 상점':fmt(cdCfg().skin)+'점')+'</small></button>';}).join('')+'</div></div>';});
  return h+'</div>';}
 function cdSkinZoom(k){k=String(k);const C=cdAcc(),im=cdSkImg(k),own=!!C.sk[k],pr=cdCfg().skin,S=cdSkSer(k)||{n:''},L=document.getElementById('layer');
- L.innerHTML='<div class="overlay" data-close="1"><div class="modal skzoom" role="dialog" aria-label="스킨 보기"><b class="serif" style="font-size:20px">'+esc(S.n)+' '+esc(NAMES[+k])+'</b>'+
+ L.innerHTML='<div class="overlay" data-close="1"><div class="modal skzoom" role="dialog" aria-label="스킨 보기"><b class="serif" style="font-size:20px">'+esc(S.n)+' '+(S.t?cdSkT(k)+' · ':'')+esc(NAMES[+k])+'</b>'+
   '<div class="skcmp"><figure><img class="px" src="'+img0(+k)+'" alt=""><figcaption>원래 모습</figcaption></figure><span class="skarr">→</span><figure class="sk"><img class="px" src="'+(im||img0(+k))+'" alt=""'+(im?'':' style="filter:grayscale(1) brightness(.5)"')+'><figcaption>'+(im?'스킨':'준비 중')+'</figcaption></figure></div>'+
   '<p class="muted" style="margin:4px 0 10px">'+([24,40,56,72].includes(+k)?'진·극·멸 모습에도 같이 입혀져요. ':'')+'포인트 '+fmt(C.pt)+'점 보유</p><div class="cdza" style="justify-content:center">'+
   (!im?'<span class="muted">그림 준비 중이에요</span>':own?'<button class="btn sm" data-cdsw="'+k+'">'+(C.sw[k]?'벗기':'입기')+'</button>':S.sea?'<span class="muted">환몽경계 꿈조각 상점에서만 얻을 수 있어요</span>':'<button class="btn sm" data-cdsb="'+k+'" '+(C.pt<pr?'disabled':'')+'>'+fmt(pr)+'점으로 사기</button>')+
   '<button class="btn teal sm" data-close="1">닫기</button></div></div></div>';}
 /* ----- 클릭 ----- */
 function cdClick(ds){if(ds.skz){cdSkinZoom(ds.skz);return true;}if(ds.cdskdex){S.dex='skin';view='dex';document.getElementById('layer').innerHTML='';render();return true;}if(ds.cdshop){S.shop='card';view='shop';document.getElementById('layer').innerHTML='';render();return true;}if(ds.cddex){S.dex='card';view='dex';render();return true;}
- if(ds.cdbuy){cdBuy(ds.cdbuy);return true;}if(ds.cdflip!=null){cdFlip(+ds.cdflip);return true;}if(ds.cdflipall){cdFlipAll();return true;}if(ds.cdoclose){CDO=null;document.getElementById('layer').innerHTML='';render();return true;}
+ if(ds.cdpk){S.cdpk=ds.cdpk;render();return true;}if(ds.cdbuy){const[a,b]=ds.cdbuy.split(':');cdBuy(a,b);return true;}if(ds.cdflip!=null){cdFlip(+ds.cdflip);return true;}if(ds.cdflipall){cdFlipAll();return true;}if(ds.cdoclose){CDO=null;document.getElementById('layer').innerHTML='';render();return true;}
  if(ds.cdz){cdZoom(ds.cdz);return true;}if(ds.cdenh){cdEnh(ds.cdenh);return true;}if(ds.cdgr){cdGrind(ds.cdgr,0);return true;}if(ds.cdgra){cdGrind(ds.cdgra,1);return true;}if(ds.cdgmax){cdGrindMax();return true;}
  if(ds.cdsb){cdSkinBuy(ds.cdsb);return true;}if(ds.cdsw){cdSkinWear(ds.cdsw);if(document.querySelector('.skzoom'))cdSkinZoom(ds.cdsw);render();return true;}return false;}
 /* ----- 운영자: 카드팩 설정 (콘텐츠 관리 아래) ----- */
@@ -16531,7 +16550,7 @@ if(typeof AD!=='undefined'){
   if(!(cfg.card.p[0]+cfg.card.p[1]+cfg.card.p[2]>0))return toast('확률 합이 0이에요.');await saveGlobal('카드팩 설정');render();};
  AD.cdReset=async function(){if(!isMain())return;confirmBox('카드팩 기본값','카드팩 가격·확률을 기본값으로 되돌릴까요?',async()=>{delete cfg.card;await saveGlobal('카드팩 설정 기본값');render();});};}
 if(/[?&](test|mock)/.test(location.search))window.__CD={vSkin,cdSkinZoom,CD_SKIN_SERIES,cdList,cdBy,cdKeyOf,cdStats,cdPct,cdRoll,cdGain,cdBuy,cdEnh,cdGrind,cdGrindMax,cdSkinBuy,cdSkinWear,cdAcc,cardBon,cdPetSkin,cdWornKey,cdZoom,cdOpen,cdCfg,cdFlipAll,vCard,CD_SKIN_READY,CD_WIN,
- sim:(N,R)=>{R=R||Math.random;const tot=cdList().length,out=[];for(let t=0;t<N;t++){const s=new Set();let n=0;while(s.size<tot){s.add(cdRoll(R));n++;}out.push(n);}out.sort((a,b)=>a-b);return{mean:out.reduce((a,b)=>a+b,0)/N,med:out[N>>1]};}};
+ CD_PACKS,cdPkL,sim:(N,R,pk)=>{R=R||Math.random;pk=pk||'p1';const tot=cdList().filter(c=>c.pk===pk).length,out=[];for(let t=0;t<N;t++){const s=new Set();let n=0;while(s.size<tot){s.add(cdRoll(R,pk));n++;}out.push(n);}out.sort((a,b)=>a-b);return{mean:out.reduce((a,b)=>a+b,0)/N,med:out[N>>1]};}};
 // ===== 선계 보물고 (게임 보물상자 → 상자 코드 → 30상자 중 5개 고르기 × 개수 → 보상 코드) =====
 // 상자 코드: P-N-T-K-C (플레이어-상자회차-등급-개수-확인숫자) · C = (P×59 + N×67 + T×73 + K×79 + 3141) mod 9973  (데이터팩 bogo:make 와 같아야 해요)
 // 결과 고정: 같은 코드는 언제 넣어도 같은 판, n번째로 고른 상자에서 같은 보상이 나와요 (어느 칸을 고르든 상관없음)
