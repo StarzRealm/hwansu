@@ -5284,6 +5284,14 @@ html.exon{overflow:hidden}
 .hcard.tar .cdsl{flex:1;border:0;padding:0;align-items:center}.hcard.tar .cdsl b{font-size:4.6cqw}.hcard.tar .cdsl span{font-size:5cqw}.hcard.tar .cdsk small{display:none}
 .hcard.full.tar .cdbt{top:86%;height:4.6%;left:8%;right:8%}.hcard.tar .cdbt .cdorb{width:5.4cqw;height:5.4cqw}
 .skcell .sktt{color:#ffd36e;opacity:1}
+/* 선물용 카드팩 그림은 도트가 아니라 부드럽게 */
+img[src*="/hwansu-cards/ui/"]{image-rendering:auto!important}
+.cdgb{display:flex;flex-direction:column;gap:3px;width:78px}.cdgb .btn{position:static!important;transform:none!important;width:100%!important;white-space:nowrap;padding-left:2px;padding-right:2px;margin:0!important}
+.catbody .item .cdgb{position:absolute;right:9px;top:50%;transform:translateY(-50%)}
+.catbody .item:has(.cdgb) .t b.inq{flex-wrap:wrap;white-space:normal;gap:0 4px}.catbody .item:has(.cdgb) .t b,.catbody .item:has(.cdgb) .t b.inq .inm{white-space:normal;overflow:visible;line-height:1.25;word-break:keep-all}
+main.v-mail .card.mail>div:last-child .btn{white-space:nowrap}
+/* 폰: 우편 [받기] 버튼이 카드 너비에 따라 너무 작아지지 않게 */
+@media (max-width:640px){main.v-mail .card.mail>div:last-child{width:88px!important;height:36px!important;right:12px!important;bottom:9px!important}}
 /* ===== 차원의 틈 (v1.2) ===== */
 .rflob{display:flex;flex-direction:column;gap:12px}
 .rfhero{position:relative;aspect-ratio:3.3/1;border-radius:14px;border:2px solid var(--gold);background:center/cover no-repeat;overflow:hidden}
