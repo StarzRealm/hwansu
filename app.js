@@ -9697,6 +9697,16 @@ const JM_PB={
  brew:{n:'양조장',el:'yin',out:6,kind:'brw',img:'jm_b_brew',slot:[1,2],up:{2:['jade',1000]}},
  smoke:{n:'훈연간',el:'fire',out:6,kind:'snk',img:'jm_b_smoke',slot:[1,1],up:{}},
  fish:{n:'선계 연못 낚시터',el:null,kind:'fish',img:'jm_b_fish',slot:[0,0],up:{}}};
+/* 건물이 하는 일 [한 줄 설명, 나온 것을 쓰는 곳] (안내 창 · 건물 창 · 건설 메뉴에서 같이 써요) */
+const JM_JOB={
+ gather:['쌀·보리·콩·나물·버섯·약초를 모아 와요','거의 모든 요리의 기본 재료 · 가공소와 양조장 재료'],
+ hunt:['꿩·토끼·멧돼지 같은 고기와 알을 구해 와요','고기 요리 · 훈연간 간식 재료'],
+ orchard:['사과·대추·매실 같은 과일을 따 와요','양조장 음료·술 재료 · 일부 요리'],
+ fish:['하루 15번 직접 물고기를 낚아요','생선 요리 · 훈연간 간식 · 남으면 코인과 기운으로 교환'],
+ process:['재료로 쌀가루·두부·국수·장·누룩을 만들어요','4등급 이상 요리 · 술 담그는 누룩'],
+ brew:['재료로 차·음료와 술을 담가요','경영에서 손님에게 따라 줘요 (1병 = 4잔)'],
+ smoke:['고기와 생선으로 간식을 만들어요','경영에서 기다리는 손님에게 주면 인내심이 차요'],
+ house:['직원을 두고 하루 한 번 손님을 받아요','환수코인과 명성을 얻어요']};
 const JM_AGE_SLOT=[1,3],JM_AGE_UP={2:['silver',1000],3:['gold',3000]};
 const JM_ELN={fire:'화',water:'수',wood:'목',metal:'금',earth:'토',yin:'음',yang:'양'};
 /* 재료 등급 확률 [하급, 중급, 상급, 특급, 진귀] · 환수 단계 구간별 */
@@ -9738,7 +9748,7 @@ const JM_MOBILE=()=>{try{return matchMedia('(pointer:coarse)').matches&&Math.min
 const JM_SIGN=[50,57.9,58,11.5]; /* 간판 칸 (그림 기준 %: 가운데 x, 가운데 y, 너비, 높이) */
 Object.assign(BLD,{
  jm_house:{n:'선계주막',img:'jm_house',get src(){return 'jm/jm_house_'+(1+jmRank())+'.png';},fix:4,un:5,bt:12*H,cost:{c:3000,ki:{fire:100,water:100,wood:100,metal:100,earth:100}},jm:'house',d:'주막을 열어 하루 한 번 경영해요. 직원을 배치하고 장부에 메뉴를 올려요.',modal:u=>jmHouseModal(u),bub:o=>jmBubHouse(o)}});
-Object.keys(JM_PB).forEach(k=>{const P=JM_PB[k];BLD['jm_'+k]={n:P.n,img:'jm_'+k,src:WP('jm/'+P.img+'.png'),fix:2,un:5,bt:k==='fish'?4*H:8*H,cost:k==='fish'?{c:300,ki:{water:50}}:{c:500,ki:P.el==='yin'||P.el==='yang'?{yy:100}:{[P.el]:100}},jm:k,d:k==='fish'?'선계 연못에서 하루 15번 줄을 던져 물고기를 낚아요. 남는 물고기는 교환소에서 바꿔요.':'담당 속성 '+JM_ELN[P.el]+' · 칸마다 환수 1마리를 배치해요.',modal:u=>k==='fish'?jmFishModal(u):jmPbModal(u),bub:o=>jmBubPb(o)};});
+Object.keys(JM_PB).forEach(k=>{const P=JM_PB[k];BLD['jm_'+k]={n:P.n,img:'jm_'+k,src:WP('jm/'+P.img+'.png'),fix:2,un:5,bt:k==='fish'?4*H:8*H,cost:k==='fish'?{c:300,ki:{water:50}}:{c:500,ki:P.el==='yin'||P.el==='yang'?{yy:100}:{[P.el]:100}},jm:k,d:JM_JOB[k][0]+'. → '+JM_JOB[k][1]+'.'+(k==='fish'?'':' (담당 속성 '+JM_ELN[P.el]+' · 칸마다 환수 1마리)'),modal:u=>k==='fish'?jmFishModal(u):jmPbModal(u),bub:o=>jmBubPb(o)};});
 const JM_BLDS=['jm_house','jm_gather','jm_hunt','jm_orchard','jm_process','jm_brew','jm_smoke','jm_fish'];
 BLD_ORDER.push(...JM_BLDS);
 Object.assign(SPR,{"jm_house_1":[128,173,64,140,38,112]});JM_BLDS.slice(1).forEach(k=>{SPR[BLD[k].img+'_1']=[64,86,32,69,2,56];});
@@ -9812,12 +9822,24 @@ function jmAssign(b,i,born){const p=jmPet(born);if(!p||p.vb)return;if(b.k==='jm_
  p.vb=b.u;SFX.play('equip');toast(NAMES[p.no]+'을(를) '+BLD[b.k].n+'에 배치했어요.');commit();}
 function jmUnassign(b,born){const p=jmPet(born);if(!p)return;if(b.k==='jm_house'){const J=jmSt();J.staff=J.staff.filter(x=>x!==born);}else jmPbSt(b).s.forEach(s=>{if(s.pet===born){s.pet=null;if(JM_PB[b.k.slice(3)].kind==='raw')s.job=null;}});
  if(p.vb===b.u)p.vb=null;const c=vilFreeCell(petSz(p));p.vx=c[0];p.vy=c[1];SFX.play('clank');commit();}
-function jmPickModal(u,i){const b=bOf(u),L=document.getElementById('layer'),F=jmFreePets(),P=b.k==='jm_house'?null:JM_PB[b.k.slice(3)];
- L.innerHTML='<div class="overlay" data-close="1"><div class="modal" role="dialog" aria-label="환수 배치"><b class="serif" style="font-size:20px">'+esc(BLD[b.k].n)+'에 배치할 환수</b><p class="muted" style="color:#c9d8d5;margin:0">'+(P?'담당 속성 <b>'+JM_ELN[P.el]+'</b> 환수면 단계가 높을수록 빨라지고 좋은 것이 나와요.':'주 속성이 역할을 정해요: 화 요리 · 수 음료 · 목 서빙 · 금 치우기 · 토 계산·문지기 · 음양 만능(75%)')+'</p><div class="bmlist">'+
-  (F.length?F.map(p=>{const e=jmEl(p),ok=P?e===P.el:!!JM_ROLE[e];return '<button class="btn teal bmrow" data-jmas="'+u+':'+i+':'+p.born+'"><img class="px" src="'+img(p)+'" alt=""><span>'+esc(NAMES[p.no])+' · '+stN(p)+' · '+(JM_ELN[e]||elName(ELOF[p.no]))+(ok?' ✓':'')+'<small>'+(P?(e===P.el?durK(jmCycle(P,p))+'마다 · '+jmMake(p.st||1)+'등급까지':'다른 속성 · 12시간 · 5등급만'):jmRoleTxt(p))+'</small></span></button>';}).join(''):'<p class="muted">배치할 수 있는 마을 환수가 없어요.</p>')+'</div><button class="btn ghost" data-close="1">닫기</button></div></div>';}
+/* 부 속성이 주막에서 하는 일 (요리는 주 속성만 돼요 · 나머지는 50%로 거들어요) */
+function jmSubTxt(p){const e=jmEl(p),e2=jmEl2(p);if(!e2||e2===e||e==='yin'||e==='yang')return '';if(e2==='fire')return '부 속성 화 · 요리는 못 해요 (요리는 주 속성만)';return JM_ROLE[e2]&&JM_ELN[e2]&&e2!=='yin'&&e2!=='yang'?'부 속성 '+JM_ELN[e2]+' · '+JM_ROLE[e2]+' 50%로 거들어요':'';}
+const JM_RORD=['fire','water','wood','metal','earth','yy'],jmRKey=p=>{const e=jmEl(p);return e==='yin'||e==='yang'?'yy':JM_ROLE[e]?e:'';};
+const JM_RTAB={fire:'화 요리',water:'수 음료',wood:'목 서빙',metal:'금 정리',earth:'토 계산',yy:'음양 만능'};
+/* 추천 직원: 요리(화) → 음료(수) → 만능(음양) → 서빙(목) → 계산(토) → 정리(금) · 요리·음료 자리는 없으면 음양이 대신해요 */
+function jmRecStaff(){const mx=JM_REP[jmRank()].staff,have=jmStaff(),F=jmFreePets().filter(p=>jmRKey(p)).sort((a,b)=>(b.st||1)-(a.st||1)||cp(b)-cp(a)),out=[],on=k=>have.concat(out).some(p=>jmRKey(p)===k),pick=k=>F.find(p=>!out.includes(p)&&jmRKey(p)===k);
+ for(const k of ['fire','water','yy','wood','earth','metal']){if(have.length+out.length>=mx)break;if(on(k))continue;const p=pick(k)||(k==='fire'||k==='water'?pick('yy'):null);if(p)out.push(p);}return out;}
+function jmPickModal(u,i,rk){const b=bOf(u),L=document.getElementById('layer'),P=b.k==='jm_house'?null:JM_PB[b.k.slice(3)],J=jmSt(),tut=J.tut>0&&J.tut<99&&(J.tut===2||J.tut===6||J.tut===9);
+ let F=jmFreePets();const cnt={};F.forEach(p=>{const q=jmRKey(p);cnt[q]=(cnt[q]||0)+1;});
+ const have=P?[]:jmStaff().map(jmRKey),rec=P?[]:jmRecStaff(),fit=p=>P?jmEl(p)===P.el:rec.includes(p);
+ if(!P&&rk)F=F.filter(p=>jmRKey(p)===rk);
+ F=F.slice().sort((a,c)=>(fit(c)-fit(a))||(P?0:(JM_RORD.indexOf(jmRKey(a))+9)%9-(JM_RORD.indexOf(jmRKey(c))+9)%9)||(c.st||1)-(a.st||1));
+ L.innerHTML='<div class="overlay"'+(tut?'':' data-close="1"')+'><div class="modal jmpk" role="dialog" aria-label="환수 배치"><b class="serif" style="font-size:20px">'+esc(BLD[b.k].n)+'에 배치할 환수</b><p class="muted" style="color:#c9d8d5;margin:0">'+(P?'<b>주 속성이 '+JM_ELN[P.el]+'</b>인 환수가 담당이에요. 단계가 높을수록 빨라지고 좋은 것이 나와요. 부 속성은 상관없어요.':'<b>주 속성</b>이 하는 일을 정해요. 부 속성은 조금 거들기만 하고, <b>요리는 주 속성이 화인 환수(또는 음양)</b>만 할 수 있어요.')+'</p>'+
+  (P?'':'<div class="jmrt"><button class="'+(rk?'':'on')+'" data-jmpick="'+u+':'+i+'">전체</button>'+JM_RORD.map(q=>'<button class="'+(rk===q?'on':'')+'" data-jmpick="'+u+':'+i+':'+q+'">'+JM_RTAB[q]+' <i>'+(cnt[q]||0)+'</i>'+(have.includes(q)?' ✓':'')+'</button>').join('')+'</div>')+'<div class="bmlist">'+
+  (F.length?F.map(p=>{const e=jmEl(p),e2=jmEl2(p),sub=P?(e!==P.el&&e2===P.el?'부 속성만 '+JM_ELN[e2]+' · 담당으로 안 쳐요':''):jmSubTxt(p);return '<button class="btn teal bmrow'+(fit(p)?' jmfit':'')+'" data-jmas="'+u+':'+i+':'+p.born+'"><img class="px" src="'+img(p)+'" alt=""><span>'+esc(NAMES[p.no])+' · '+stN(p)+' <em class="jmel">주 '+(JM_ELN[e]||elName(e))+(e2&&JM_ELN[e2]?' · 부 '+JM_ELN[e2]:'')+'</em>'+(fit(p)?' <u class="jmrc">'+(P?'담당 ✓':'추천')+'</u>':'')+'<small>'+(P?(e===P.el?durK(jmCycle(P,p))+'마다 · '+jmMake(p.st||1)+'등급까지':'다른 속성 · 12시간 · 5등급만'):'<b>'+jmRoleTxt(p)+'</b>')+(sub?'<br><span class="jmsub">'+sub+'</span>':'')+'</small></span></button>';}).join(''):'<p class="muted">'+(rk?'이 일을 할 수 있는 마을 환수가 없어요. 음양 환수가 대신할 수 있어요.':'배치할 수 있는 마을 환수가 없어요.')+'</p>')+'</div>'+(tut?'<button class="btn ghost" data-jmt="back">튜토리얼로 돌아가기</button>':'<button class="btn ghost" data-close="1">닫기</button>')+'</div></div>';}
 /* ----- 생산 건물 창 ----- */
 function jmPbModal(u){const b=bOf(u);if(!b)return;jmTick();const P=JM_PB[b.k.slice(3)],J=jmPbSt(b),L=document.getElementById('layer'),t=now();
- let h='<div class="overlay" data-close="1"><div class="modal bmod jmmod" role="dialog" aria-label="'+esc(P.n)+'"><div class="bmh"><img class="px" src="'+OGI(P.img)+'" alt="" data-emo="🏠"><div><b class="serif" style="font-size:22px;color:#ffd36e">'+esc(P.n)+'</b> <span class="chip">담당 '+JM_ELN[P.el]+'</span><div class="muted" style="color:#c9d8d5">담당 속성 환수: 1단계 12시간 → 12단계 8시간 · 다른 속성 12시간'+(P.kind==='raw'?' · 한 바퀴에 8개 · 칸마다 2바퀴(16개)까지 쌓여요':P.kind==='brw'?' · 한 번에 6병 (1병 = 경영 4잔)':' · 한 번에 '+P.out+'개')+'</div></div></div>';
+ let h='<div class="overlay" data-close="1"><div class="modal bmod jmmod" role="dialog" aria-label="'+esc(P.n)+'"><div class="bmh"><img class="px" src="'+OGI(P.img)+'" alt="" data-emo="🏠"><div><b class="serif" style="font-size:22px;color:#ffd36e">'+esc(P.n)+'</b> <span class="chip">담당 '+JM_ELN[P.el]+'</span> <button class="btn sm soft jmq" data-jmguide="bld">건물 안내</button><div class="jmjob">'+JM_JOB[b.k.slice(3)][0]+'<br><b>쓰는 곳</b> '+JM_JOB[b.k.slice(3)][1]+'</div><div class="muted" style="color:#c9d8d5">담당 속성 환수: 1단계 12시간 → 12단계 8시간 · 다른 속성 12시간'+(P.kind==='raw'?' · 한 바퀴에 8개 · 칸마다 2바퀴(16개)까지 쌓여요':P.kind==='brw'?' · 한 번에 6병 (1병 = 경영 4잔)':' · 한 번에 '+P.out+'개')+'</div></div></div>';
  J.s.forEach((s,i)=>{const p=s.pet!=null?jmPet(s.pet):null;h+='<div class="bmsec jmslot"><b>'+(i+1)+'번 칸</b>'+(p?'<button class="bmp" data-jmun="'+u+':'+p.born+'"><img class="px" src="'+img(p)+'" alt=""><small>'+esc(NAMES[p.no])+'<br>'+stN(p)+' · '+(JM_ELN[jmEl(p)]||'?')+(jmEl(p)===P.el?' ✓':'')+'</small><span>빼기</span></button>':'<button class="bmp add" data-jmpick="'+u+':'+i+'">＋<small>환수 배치</small></button>');
   if(P.kind==='raw'){const n=pendN(s);h+='<div class="jmst">'+(s.job?pgBar(s.job.s,s.job.e,'big'):p?'<small class="warn">보관이 가득 찼어요 · 수확하면 다시 시작해요</small>':'<small class="muted">환수를 배치하면 시작해요</small>')+'<div class="jmpend">'+Object.keys(s.pend).map(k=>'<span class="jmchip">'+jmIco(k)+'<b>'+esc(jmInfo(k).n)+'</b>×'+s.pend[k]+'</span>').join('')+'</div><small>보관 '+n+' / '+P.out*JM_PEND+'</small></div>';}
   else if(s.job){const done=s.job.done;h+='<div class="jmst"><span class="jmchip">'+jmIco(s.job.k)+'<b>'+esc(jmInfo(s.job.k).n)+'</b>×'+s.job.n+'</span>'+(done?(P.kind==='brw'?'<small>숙성 '+jmAgeOf(s.job.e,1)+'단계 · 그대로 두면 12시간마다 익어요(이 칸은 못 써요)</small><div class="jmbtns"><button class="btn sm teal" data-jmbt="'+u+':'+i+'">창고로 꺼내기</button><button class="btn sm" data-jmag="'+u+':'+i+'">숙성칸으로 옮기기</button></div>':'<button class="btn sm teal" data-jmcol="'+u+'">창고로 받기</button>'):pgBar(s.job.s,s.job.e,'big'))+'</div>';}
@@ -9852,12 +9874,29 @@ function jmPlayed(){const J=jmSt();return J.play===dayKey(now());}
 let jmResetChk=0;async function jmResetCheck(){if(jmResetChk)return;jmResetChk=1;try{const d=await db.doc('jmreset/'+acc.uid).get();if(d.exists){const J=jmSt(),t=d.data().t||0;if(t>(J.resetSeen||0)){J.resetSeen=t;J.name='';J.nameAt=0;save();toast('운영자가 주막 이름을 초기화했어요. 새 이름을 지어 주세요.');}}}catch(e){}}
 function jmHouseModal(u){const b=bOf(u)||jmB('jm_house');if(!b)return;const J=jmSt();jmTick();if(!jmResetChk){jmResetCheck().then(()=>jmHouseModal(u));return;}if(!J.name)return jmNameModal(true);const L=document.getElementById('layer'),rk=jmRank(),R=JM_REP[rk],nx=JM_REP[rk+1],S2=jmStaff(),tst=jmTaste();
  L.innerHTML='<div class="overlay" data-close="1"><div class="modal bmod jmmod" role="dialog" aria-label="선계주막"><div class="jmhead"><div class="jmhimg"><img class="px" src="'+OGI('jm_house_'+(rk+1))+'" alt="" data-emo="🏮"><span class="jmsign">'+esc(J.name)+'</span></div><div><b class="serif" style="font-size:24px;color:#ffd36e">'+esc(J.name)+'</b><div class="jmrank">'+(J.rep?ogImg('jm_rank_'+(rk+1),'🏅','jmmedal')+' 명성 <b>'+R.n+'</b> · '+J.rep+(nx?' / '+nx.need:''):'명성 <b>없음</b> · 첫 경영 정산을 하면 동')+'</div><div class="jmtaste">'+ogImg('jm_taste_'+tst,'🍚','jmtic')+' 오늘은 <b>'+JM_TASTE[tst]+'</b>이(가) 당기는 날</div></div></div>'+
-  '<div class="jmbtns big"><button class="btn teal" data-jmplay="1" '+(jmPlayed()?'disabled':'')+'>'+(jmPlayed()?'오늘 경영 끝 (내일 오전 6시)':'주막 경영하기 · 오늘 1번')+'</button><button class="btn" data-jmmenu="1">장부</button><button class="btn" data-jmwh="1">창고</button><button class="btn soft" data-jmrep="1">명성</button><button class="btn soft" data-jmdex="1">도감</button><button class="btn soft" data-jmname="1">이름 바꾸기</button></div>'+
+  '<div class="jmbtns big"><button class="btn teal" data-jmplay="1" '+(jmPlayed()?'disabled':'')+'>'+(jmPlayed()?'오늘 경영 끝 (내일 오전 6시)':'주막 경영하기 · 오늘 1번')+'</button><button class="btn" data-jmprac="1">연습 경영</button><button class="btn soft" data-jmguide="play">주막 안내</button><button class="btn" data-jmmenu="1">장부</button><button class="btn" data-jmwh="1">창고</button><button class="btn soft" data-jmrep="1">명성</button><button class="btn soft" data-jmdex="1">도감</button><button class="btn soft" data-jmname="1">이름 바꾸기</button></div>'+
   (JM_MOBILE()?'<p class="warn" style="margin:0">경영은 PC 웹에서만 할 수 있어요. 장부·창고·생산 건물·낚시는 모바일에서도 돼요.</p>':'')+
-  '<div class="bmsec"><b>직원 '+S2.length+' / '+R.staff+'</b> <small class="muted" style="color:#c9d8d5">주 속성이 역할 · 단계가 다룰 등급 · 전투력이 속도</small><div class="bmpets">'+S2.map(p=>'<button class="bmp" data-jmun="'+b.u+':'+p.born+'"><img class="px" src="'+img(p)+'" alt=""><small>'+esc(NAMES[p.no])+'<br>'+esc(jmRoleTxt(p))+'</small><span>빼기</span></button>').join('')+(S2.length<R.staff?'<button class="bmp add" data-jmpick="'+b.u+':0">＋<small>직원 배치</small></button>':'')+'</div>'+
+  (J.tut>0&&J.tut<99?'<button class="btn teal" data-jmt="back">튜토리얼 이어서 하기</button>':'')+jmReadyH()+
+  '<div class="bmsec"><b>직원 '+S2.length+' / '+R.staff+'</b> <small class="muted" style="color:#c9d8d5">주 속성이 역할 · 단계가 다룰 등급 · 전투력이 속도</small><div class="bmpets">'+S2.map(p=>'<button class="bmp" data-jmun="'+b.u+':'+p.born+'"><img class="px" src="'+img(p)+'" alt=""><small>'+esc(NAMES[p.no])+'<br>'+esc(jmRoleTxt(p))+(jmSubTxt(p)?'<br><i class="jmsub">'+esc(jmSubTxt(p))+'</i>':'')+'</small><span>빼기</span></button>').join('')+(S2.length<R.staff?'<button class="bmp add" data-jmpick="'+b.u+':0">＋<small>직원 배치</small></button>':'')+'</div>'+(S2.length<R.staff&&jmRecStaff().length?'<div class="jmbtns"><button class="btn sm teal" data-jmrec="1">추천 직원 채우기</button></div>':'')+
   '<small class="muted jmtip">화·수는 꼭 두세요 — 요리와 술은 직원 단계가 등급을 정해요. 직원 칸이 3개인 초반에는 화·수 + 음양이 좋아요. 도둑이 신경 쓰이면 토, 손님이 밀리면 목·금을 넣어요.</small></div>'+
   '<div class="bmsec"><b>오늘의 장부</b><div class="jmgrid">'+(J.menu.length?J.menu.map(k=>'<span class="jmchip">'+(J.dex[k]?jmIco(k):ogImg('q_64','❔','jmic'))+'<b>'+esc(jmInfo(k).n)+'</b><i>'+jmInfo(k).g+'등급</i></span>').join(''):'<small class="muted">장부에 메뉴가 없어요</small>')+J.drinks.map(d=>'<span class="jmchip">'+jmIco(d.k)+'<b>'+esc(jmInfo(d.k).n)+'</b>'+ogImg('jm_age_'+d.a,'🏺','jmage')+'×'+btN(d.k,d.a)+'병</span>').join('')+'</div></div>'+
   '<button class="btn ghost" data-close="1" style="width:100%">닫기</button></div></div>';}
+/* 오늘 경영 준비: 빠진 것을 바로 채울 수 있게 */
+function jmReady(){const J=jmSt(),S2=jmStaff(),K=S2.map(jmRKey),yy=K.includes('yy'),ok=J.menu.filter(m=>J.dex[m]&&JM_DISH[m][2].every(x=>J.shelf.includes(x)&&whN(x)>0)),bowls=ok.reduce((a,m)=>a+Math.min(...JM_DISH[m][2].map(x=>whN(x))),0),cups=J.drinks.reduce((a,d)=>a+btN(d.k,d.a)*4+(J.cup[d.k+':'+d.a]||0),0);
+ return[['직원',S2.length>0&&(K.includes('fire')||yy),!S2.length?'직원이 없어요':!K.includes('fire')&&!yy?'요리할 직원이 없어요 (주 속성 화 또는 음양). 직접 하면 느리고 5등급만 돼요':S2.length+'마리'+(K.includes('water')||yy?'':' · 음료 따를 직원(수·음양)이 없어서 직접 따라야 해요')],
+  ['메뉴',J.menu.length>0,J.menu.length?J.menu.length+'가지':'장부에서 팔 요리를 골라 주세요','menu'],
+  ['선반 재료',J.shelf.length>0&&(bowls>=15||J.menu.some(m=>!J.dex[m])),!J.shelf.length?'장부 → 선반에서 재료를 올려 주세요':'아는 요리 약 '+bowls+'그릇 (손님 28명)'+(bowls<15?' · 재료를 더 모은 뒤 여는 걸 추천해요':''),'shelf'],
+  ['음료·술',cups>0,cups?cups+'잔':'없어도 되지만 있으면 점수가 커져요','drink']];}
+function jmReadyH(){return '<div class="bmsec jmready"><b>오늘 경영 준비</b>'+jmReady().map(x=>'<div class="jmrd '+(x[1]?'jy':'jn')+'"><i>'+(x[1]?'✓':'!')+'</i><b>'+x[0]+'</b><span>'+x[2]+'</span>'+(x[3]&&!x[1]?'<button class="btn sm" data-jmtab="'+x[3]+'">채우기</button>':'')+'</div>').join('')+'</div>';}
+/* 주막 안내: 건물 · 직원 · 경영 */
+function jmGuideModal(tab){const L=document.getElementById('layer'),T=[['bld','건물 역할'],['staff','직원 역할'],['play','경영하는 법']];let h='';
+ const row=(k,im,n,el)=>'<div class="jmgd"><img class="px" src="'+OGI(im)+'" alt="" data-emo="🏠"><div><b>'+n+'</b>'+(el?' <em class="jmel">담당 '+JM_ELN[el]+'</em>':'')+' <i class="'+(jmB('jm_'+k)?'on':'')+'">'+(jmB('jm_'+k)?'지음':'아직 없음')+'</i><p>'+JM_JOB[k][0]+'</p><small>쓰는 곳: '+JM_JOB[k][1]+'</small></div></div>';
+ if(tab==='bld')h='<div class="jmflow"><span>재료 모으기<small>채집터 · 수렵터 · 과수원 · 낚시터</small></span><i>→</i><span>만들기<small>가공소 · 양조장 · 훈연간</small></span><i>→</i><span>팔기<small>선계주막</small></span></div><h4>재료를 모으는 곳</h4>'+['gather','hunt','orchard','fish'].map(k=>row(k,JM_PB[k].img,JM_PB[k].n,JM_PB[k].el)).join('')+'<h4>재료로 만드는 곳</h4>'+['process','brew','smoke'].map(k=>row(k,JM_PB[k].img,JM_PB[k].n,JM_PB[k].el)).join('')+'<h4>파는 곳</h4>'+row('house','jm_house_'+(jmRank()+1),'선계주막')+'<p class="jmnote">처음에는 <b>채집터 → 양조장 → 가공소</b> 순서로 지으면 5등급 요리와 막걸리를 꾸준히 팔 수 있어요. 만든 것은 모두 주막 창고로 들어와요.</p>';
+ else if(tab==='staff')h='<p class="jmnote">직원이 하는 일은 <b>주 속성</b>이 정해요. 이름 옆에 「주 금 · 부 화」라고 나오면 <b>금 환수</b>라서 정리를 맡아요.</p>'+[['fire','요리사','솥에 넣은 재료를 요리해요. 단계가 높을수록 높은 등급 요리를 할 수 있어요.','꼭 필요해요'],['water','바텐더','차와 술을 잔에 따라요. 단계가 높을수록 좋은 술을 팔 수 있어요.','꼭 필요해요'],['wood','서빙','다 된 요리와 잔을 손님에게 날라요.',''],['metal','정리','손님이 떠난 자리를 치워요. 치워야 다음 손님이 앉아요.',''],['earth','계산·문지기','다 먹은 손님을 계산하고 도깨비 도둑을 절반 막아요.',''],['yin','만능 (음·양)','비어 있는 일을 75% 속도로 다 해요. 요리와 음료도 돼요.','초반에 좋아요']].map(x=>'<div class="jmgd s"><em class="jmel big">'+(x[0]==='yin'?'음양':JM_ELN[x[0]])+'</em><div><b>'+x[1]+'</b>'+(x[3]?' <i class="on">'+x[3]+'</i>':'')+'<p>'+x[2]+'</p></div></div>').join('')+'<p class="jmnote"><b>부 속성</b>이 수·목·금·토면 그 일을 50% 속도로 거들어요. <b>요리는 부 속성으로 못 해요.</b><br>직원이 3마리뿐인 초반에는 <b>화 + 수 + 음양</b>을 추천해요.</p>';
+ else h='<div class="jmst2">'+[['준비','장부에서 메뉴를 고르고, 선반에 재료를 올리고, 직원을 배치해요.'],['주문 보기','손님이 앉으면 위에 주문표가 생겨요. 주문표에 필요한 재료가 그려져 있어요.'],['요리하기','아래 선반의 재료를 누르면 솥에 들어가요. 재료를 다 넣고 「조리」, 다 되면 「꺼내기」를 눌러요.'],['나르기','목·음양 직원이 있으면 알아서 날라요. 없으면 다 된 요리를 누르고 손님을 눌러요.'],['음료 따르기','수·음양 직원이 있으면 알아서 따라요. 없으면 손님 머리 위의 잔 그림을 눌러요.'],['계산·치우기','손님의 💰와 자리의 「치우기」를 눌러요. 직원이 있으면 알아서 해요.'],['도깨비 도둑','나타나면 바로 눌러서 쫓아내요. 여러 번 눌러야 하는 도깨비도 있어요.']].map((x,i)=>'<div><i>'+(i+1)+'</i><span><b>'+x[0]+'</b><br>'+x[1]+'</span></div>').join('')+'</div><p class="jmnote">경영은 PC에서 하루 1번, 5분 동안 해요. 「?」인 요리는 재료를 조합해 직접 알아내요. <b>연습 경영</b>은 재료와 횟수를 쓰지 않으니 먼저 해 보세요.</p>';
+ L.innerHTML='<div class="overlay" data-close="1"><div class="modal bmod jmmod" role="dialog" aria-label="주막 안내"><b class="serif" style="font-size:22px;color:#ffd36e">주막 안내</b><div class="tmode">'+T.map(([q,n])=>'<button class="'+(q===tab?'on':'')+'" data-jmguide="'+q+'">'+n+'</button>').join('')+'</div>'+h+(jmSt().tut>0&&jmSt().tut<99?'<button class="btn ghost" data-jmt="back" style="width:100%">튜토리얼로 돌아가기</button>':'<div class="jmbtns">'+(jmB('jm_house')&&jmSt().name?'<button class="btn" data-jmprac="1">연습 경영 해 보기</button><button class="btn ghost" data-jmhome="1">주막으로</button>':'')+'<button class="btn ghost" data-close="1">닫기</button></div>')+'</div></div>';}
+/* 연습 경영: 창고 재료와 하루 횟수를 쓰지 않아요 */
+function jmPracGo(){if(JM_MOBILE())return toast('경영은 PC 웹에서만 할 수 있어요.');view='jm';S.jmStarting=1;closeLayer();render();setTimeout(()=>{S.jmStarting=0;jmGameStart(true);},30);}
 function jmBubHouse(o){if(o.bt||o.lv<1)return '';const J=acc.jm;return '<span class="jmsign v" style="left:'+JM_SIGN[0]+'%;top:'+JM_SIGN[1]+'%;width:'+JM_SIGN[2]+'%;height:'+JM_SIGN[3]+'%">'+esc((J&&J.name)||'선계주막')+'</span>'+(!VS.visiting&&J&&J.name&&!jmPlayed()?'<button class="vbub full" data-jmopen="'+o.u+'" style="top:-4px">'+ogImg('jm_pot_1','🍲')+'<b>경영</b></button>':'');}
 /* ----- 이름 ----- */
 function jmNameOk(s){s=String(s||'').trim();if(!s)return '';if(!/^[가-힣A-Za-z0-9 ]{2,8}$/.test(s)||/ {2,}/.test(s)||(s.match(/ /g)||[]).length>1)return null;const low=s.toLowerCase().replace(/ /g,'');if(JM_BAN.some(w=>low.includes(w)))return null;return s;}
@@ -9890,7 +9929,10 @@ if(typeof TITLE_DEF!=='undefined'){TITLE_DEF.push({n:'선계 숙수',g:'rare',co
 function jmClick(ds){
  if(ds.jmopen){const b=bOf(ds.jmopen);if(b)bModal(b.u);return true;}
  if(ds.jmhome){jmHouseModal();return true;}
- if(ds.jmpick){const [u,i]=ds.jmpick.split(':');jmPickModal(u,+i);return true;}
+ if(ds.jmpick){const [u,i,q]=ds.jmpick.split(':');jmPickModal(u,+i,q);return true;}
+ if(ds.jmguide){jmGuideModal(ds.jmguide);return true;}
+ if(ds.jmprac){jmPracGo();return true;}
+ if(ds.jmrec){const b=jmB('jm_house');if(b){const R=jmRecStaff();if(!R.length)toast('더 추천할 환수가 마을에 없어요.');R.forEach(p=>jmAssign(b,0,p.born));if(J_TUT_HOOK())return true;jmHouseModal(b.u);}return true;}
  if(ds.jmas){const [u,i,b]=ds.jmas.split(':');const B=bOf(u);if(B){jmAssign(B,+i,+b);if(J_TUT_HOOK())return true;bModal(u);}return true;}
  if(ds.jmun){const [u,b]=ds.jmun.split(':');const B=bOf(u);if(B){jmUnassign(B,+b);bModal(u);}return true;}
  if(ds.jmcol){const b=bOf(ds.jmcol);if(b){jmTick();jmCollect(b);commit();if(document.querySelector('.jmmod'))jmPbModal(b.u);}return true;}
@@ -9921,9 +9963,10 @@ function jmClick(ds){
 function J_TUT_HOOK(){return typeof jmTutAfterAssign==='function'&&jmTutAfterAssign();}
 /* 경영 시작 버튼 (안내 → 게임 화면) */
 function jmPlayGo(){const J=jmSt();if(jmPlayed())return toast('오늘은 이미 경영했어요. 내일 오전 6시에 다시 열어요.');if(JM_MOBILE())return toast('경영은 PC 웹에서만 할 수 있어요.');if(!J.menu.length)return toast('장부에 메뉴를 먼저 올려 주세요.');if(!J.shelf.length)return toast('선반에 재료를 올려 주세요.');if(!jmStaff().length)return toast('직원을 1마리 이상 배치해 주세요.');
- confirmBox('주막 경영하기','5분 동안 손님 28명을 받아요. 시작하면 선반 재료와 장부의 병이 경영에 쓰여요.\n\n※ 중간에 창을 닫거나 다른 화면으로 가면 그때까지 점수로 정산하고 그날 경영은 끝나요. 쓴 재료는 돌려주지 않아요.',()=>{view='jm';S.jmStarting=1;closeLayer();render();setTimeout(()=>{S.jmStarting=0;jmGameStart(false);},30);});}
+ const bad=jmReady().filter((x,i)=>i<3&&!x[1]).map(x=>'· '+x[0]+': '+x[2]);
+ confirmBox('주막 경영하기',(bad.length?'아직 부족한 것이 있어요!\n'+bad.join('\n')+'\n\n':'')+(J.last?'':'처음이라면 「연습 경영」을 먼저 해 보는 걸 추천해요.\n\n')+'5분 동안 손님 28명을 받아요. 시작하면 선반 재료와 장부의 병이 경영에 쓰여요.\n\n※ 중간에 창을 닫거나 다른 화면으로 가면 그때까지 점수로 정산하고 그날 경영은 끝나요. 쓴 재료는 돌려주지 않아요.',()=>{view='jm';S.jmStarting=1;closeLayer();render();setTimeout(()=>{S.jmStarting=0;jmGameStart(false);},30);});}
 setInterval(()=>{if(!acc||MODE!=='player'||view==='jm')return;if(jmTick()){save();if(view==='village')render();}},60000);
-if(/[?&](test|mock)/.test(location.search))window.__JM={jmSt,jmTick,jmPbTick,jmPbSt,jmCollect,jmStart,jmAssign,jmUnassign,jmCycle,jmRollRaw,whAdd,whN,btAdd,btN,jmRecNeed,jmBrewTake,jmBrewAge,jmAgeTake,jmHouseModal,jmPbModal,jmMenuModal,jmWhModal,jmRepModal,jmDexModal,jmNameOk,jmRank,jmCapOf,jmStaff,jmSpd,jmTaste,jmShelfAuto,JM_DISH,JM_BRW,JM_PRC,JM_SNK,JM_ING,JM_FISH,jmInfo,JM_CUST,JM_GAME};
+if(/[?&](test|mock)/.test(location.search))window.__JM={jmSt,jmTick,jmPbTick,jmPbSt,jmCollect,jmStart,jmAssign,jmUnassign,jmCycle,jmRollRaw,whAdd,whN,btAdd,btN,jmRecNeed,jmBrewTake,jmBrewAge,jmAgeTake,jmHouseModal,jmPbModal,jmMenuModal,jmPickModal,jmGuideModal,jmRecStaff,jmReady,jmPracGo,jmSubTxt,jmWhModal,jmRepModal,jmDexModal,jmNameOk,jmRank,jmCapOf,jmStaff,jmSpd,jmTaste,jmShelfAuto,JM_DISH,JM_BRW,JM_PRC,JM_SNK,JM_ING,JM_FISH,jmInfo,JM_CUST,JM_GAME};
 /* ================= 선계주막 · 경영 미니게임 (v296 · PC 웹 전용) =================
    - 5분 · 손님 28명(마지막 30초 마감 러시) · 자리 8개 · 주문 → 솥에 재료 → 조리 → 서빙 → 계산 → 치우기
    - 플레이어: 선반 재료를 솥에 끌어 넣고(눌러서도 돼요) 「조리」, 주문표 순서 바꾸기, 간식 내주기, 도깨비 쫓기, 밀린 일 직접 거들기(직원 50% 속도)
@@ -9971,13 +10014,15 @@ function jmgPickDish(G,c){const M=G.menu.filter(k=>jmgMenuOk(G,k));if(!M.length)
 function jmgPickDrink(G,c){let L=G.drinks.filter(d=>d.cups+d.bottles*4>0&&JM_BRW[d.k][1]>=G.barCap);if(c.type==='drinker'||c.type==='vip'){const s=L.filter(d=>JM_BRW[d.k][3]==='s'&&(c.type!=='vip'||JM_BRW[d.k][1]<=2));if(s.length)L=s;}if(!L.length)return null;const d=L[Math.floor(jmgR(G)*L.length)];return d.k+':'+d.a;}
 /* ----- 한 걸음 (dt초) ----- */
 function jmgStep(G,dt){if(G.done)return;G.t+=dt;const t=G.t;
+ /* 연습: 첫 손님을 끝까지 대접하면 다음 손님이 와요 · 시간과 인내심은 넉넉히 */
+ if(G.practice){G.dur=t+60;if(G.served>=G.nCust&&!G.tables.some(x=>x.dirty))return jmgEnd(G);if(!G.cust.some(c=>c.st!=='out'&&c.st!=='gone')&&!G.tables.some(x=>x.dirty)){const c=G.cust.find(c=>c.st==='out'&&c.at>1e8);if(c&&!G.cust.some(x=>x.st==='out'&&x.at<1e8))c.at=t+1.2;}}
  /* 도착 → 줄 → 자리 */
  G.cust.forEach(c=>{if(c.st==='out'&&t>=c.at){c.st='queue';G.queue.push(c.id);}});
  while(G.queue.length){const tb=G.tables.find(x=>!x.c&&!x.dirty);if(!tb)break;const c=jmgC(G,G.queue.shift());c.tb=tb.i;tb.c=c.id;c.st='wait';const n=JM_CUST[c.type].two?2:1;
   for(let j=0;j<n;j++){const d=jmgPickDish(G,c),k=jmgPickDrink(G,c);if(!d){c.st='leave';break;}c.orders.push({d,dk:k,dd:0,kd:!k,fail:0,cupQ:0});}
   if(c.st==='leave'){jmgLeave(G,c,'sold');}}
  /* 인내심 */
- G.cust.forEach(c=>{if(c.st==='queue'||c.st==='wait'){c.pat-=dt*100/c.patS;if(c.pat<=50&&c.fast&&c.st==='wait'&&!c.lateSaid){c.lateSaid=1;jmgSay(G,c,'late');}if(c.pat<=0){c.pat=0;jmgLeave(G,c,'angry');}}
+ G.cust.forEach(c=>{if(c.st==='queue'||c.st==='wait'){if(!G.practice)c.pat-=dt*100/c.patS;if(c.pat<=50&&c.fast&&c.st==='wait'&&!c.lateSaid){c.lateSaid=1;jmgSay(G,c,'late');}if(c.pat<=0){c.pat=0;jmgLeave(G,c,'angry');}}
   if(c.st==='eat'&&t>=c.eatE){c.st='pay';}if(c.line&&t>c.lineT)c.line=null;});
  /* 솥 */
  G.pots.forEach(p=>{if(p.st==='cook'&&t>=p.e){p.st='done';}});
@@ -10049,6 +10094,9 @@ function vJm(){if(JM_MOBILE())return '<section class="card"><h2>선계주막</h2
  if(!JMG.G&&!S.jmStarting)return '<section class="card"><h2>선계주막</h2><p class="muted">진행 중인 경영이 없어요. 마을의 주막에서 「주막 경영하기」를 눌러 주세요.</p><button class="btn" data-view="village">마을로</button></section>';
  return '<section class="jmgwrap"><div id="jmg" class="jmg" tabindex="0"><div class="jmgin" id="jmgIn"></div></div></section>';}
 function jmGameStart(practice){const J=jmSt(),st=jmStaff();if(!practice&&jmPlayed())return;
+ /* 연습: 창고와 상관없이 쌀과 막걸리를 빌려 써요 */
+ if(practice){const G=jmgNew({staff:st.map(p=>({st:p.st||1,cp:cp(p),el:jmEl(p),el2:jmEl2(p),n:NAMES[p.no],no:p.no})),menu:['jumeokbap'],drinks:[{k:'makgeolli',a:1,bottles:3,cups:0}],shelf:{rice:12},snack:[],dex:{jumeokbap:1},rank:0,taste:null,practice,seed:(Date.now()^0x9e3779b9)>>>0,nCust:3});
+  G.t0=Date.now();G.cust.forEach((c,i)=>{c.at=i?1e9:1;});JMG.G=G;JMG.sel=JMG.pick=JMG.snk=null;setTimeout(jmgMount,0);return;}
  /* 선반·간식·병을 창고에서 꺼내요 (끝나면 남은 것은 돌려줘요) */
  const shelf={};J.shelf.forEach(k=>{const n=whN(k);if(n>0){shelf[k]=n;whTake(k,n);}});const snack=[];J.snack.forEach(k=>{if(whTake(k,1))snack.push(k);});
  const drinks=[];J.drinks.forEach(d=>{const n=btN(d.k,d.a);if(n<=0&&!(J.cup[d.k+':'+d.a]>0))return;btAdd(d.k,d.a,-n);drinks.push({k:d.k,a:d.a,bottles:n,cups:J.cup[d.k+':'+d.a]||0});delete J.cup[d.k+':'+d.a];});
@@ -10057,16 +10105,37 @@ function jmGameStart(practice){const J=jmSt(),st=jmStaff();if(!practice&&jmPlaye
 function jmgMount(){const root=document.getElementById('jmg');if(!root)return;jmgFit();root.onpointerdown=jmgDown;addEventListener('pointermove',jmgMove);addEventListener('pointerup',jmgUp);addEventListener('resize',jmgFit);
  document.addEventListener('visibilitychange',jmgVis);addEventListener('beforeunload',jmgUnload);JMG.last=performance.now();cancelAnimationFrame(JMG.raf);JMG.raf=requestAnimationFrame(jmgLoop);}
 function jmgFit(){const r=document.getElementById('jmg');if(!r)return;const s=Math.min(innerWidth/1280,innerHeight/720);r.style.setProperty('--s',s);r.style.width=(1280*s)+'px';r.style.height=(720*s)+'px';}
-function jmgVis(){if(document.hidden&&JMG.G&&!JMG.G.done){jmgEnd(JMG.G);jmgSettle(true);}}
+function jmgVis(){if(document.hidden&&JMG.G&&!JMG.G.done&&!JMG.G.practice){jmgEnd(JMG.G);jmgSettle(true);}}
 function jmgUnload(){if(JMG.G&&!JMG.G.done){jmgEnd(JMG.G);jmgSettle(true);}}
 function jmgLoop(ts){const G=JMG.G;if(!G)return;if(view!=='jm'||!document.getElementById('jmg')){if(!G.done){jmgEnd(G);jmgSettle(true);}return jmgUnmount();}
  const dt=Math.min(.25,(ts-JMG.last)/1000);JMG.last=ts;if(!G.done)jmgStep(G,dt);if(G.done&&!G.settled){jmgSettle(false);jmgDraw();return;}jmgDraw();if(!G.done)JMG.raf=requestAnimationFrame(jmgLoop);}
 function jmgUnmount(){cancelAnimationFrame(JMG.raf);removeEventListener('pointermove',jmgMove);removeEventListener('pointerup',jmgUp);removeEventListener('resize',jmgFit);document.removeEventListener('visibilitychange',jmgVis);removeEventListener('beforeunload',jmgUnload);}
+/* 지금 할 일: [글, 빛낼 곳] · 연습에서는 늘, 본 경영에서는 도움말을 켰을 때 */
+const jmgHintOn=G=>G.practice||(acc.jm&&(acc.jm.hint!=null?acc.jm.hint:(acc.jm.rep||0)<JM_REP[1].need?1:0));
+const jmgHas=(G,r)=>G.workers.some(W=>W.roles[r]||(W.yy&&jmgFree(G,r)));
+function jmgHint(G){const T=G.thieves.find(x=>x.st==='on');if(T)return['도깨비 도둑이에요! 눌러서 쫓아내세요.','[data-g="hit"][data-k="'+T.id+'"]'];
+ const pd=G.pots.findIndex(p=>p.st==='done');if(pd>=0)return['요리가 다 됐어요! 「꺼내기」를 누르세요.','[data-g="take"][data-k="'+pd+'"]'];
+ if(JMG.pick!=null){const x=G.pass.find(y=>y.id===JMG.pick),to=x&&x.t!=='fail'&&jmgTarget(G,x);if(to)return['이제 이 음식을 기다리는 손님을 누르세요.','.jmgc[data-k="'+to.c.id+'"]'];}
+ if(!jmgHas(G,'serve')){const x=G.pass.find(y=>y.t!=='fail'&&jmgTarget(G,y)&&!G.tasks.some(k=>k.r==='serve'&&k.x===y.id));if(x)return['서빙 직원(목·음양)이 없어요. 음식을 누른 다음 손님을 눌러 직접 가져다주세요.','[data-g="pass"][data-k="'+x.id+'"]'];}
+ if(!jmgHas(G,'pay')){const c=G.cust.find(c=>c.st==='pay'&&!G.tasks.some(k=>k.r==='pay'&&k.c===c.id));if(c)return['손님이 다 먹었어요. 💰를 눌러 계산하세요.','[data-g="pay"][data-k="'+c.id+'"]'];}
+ if(!jmgHas(G,'clean')){const tb=G.tables.find(x=>x.dirty&&!G.tasks.some(k=>k.r==='clean'&&k.tb===x.i));if(tb)return['「치우기」를 눌러 자리를 비워 주세요. 치워야 다음 손님이 앉아요.','[data-g="clean"][data-k="'+tb.i+'"]'];}
+ const pi=G.pots.findIndex(p=>p.st==='idle'),W=G.cust.filter(c=>c.st==='wait').sort((a,b)=>a.pat-b.pat),busy=G.pots.filter(p=>p.st==='cook').map(p=>p.dish).concat(G.pass.filter(x=>x.t==='dish').map(x=>x.k));
+ const need=[];W.forEach(c=>c.orders.forEach((o,j)=>{if(!o.dd){const i=busy.indexOf(o.d);if(i>=0)busy.splice(i,1);else need.push([c,o,j]);}}));
+ if(need.length&&pi>=0){const p=G.pots[pi],kn=need.find(([c,o])=>G.dex[o.d]&&JM_DISH[o.d][1]>=p.cap),[c,o,j]=kn||need[0],D=JM_DISH[o.d];
+  if(kn){const left=D[2].slice();p.items.forEach(k=>{const i=left.indexOf(k);if(i>=0)left.splice(i,1);});
+   if(p.items.length&&p.items.some(k=>!D[2].includes(k))||p.items.length>D[2].length)return[D[0]+'에 안 들어가는 재료가 있어요. 「빼기」를 눌러 비우세요.','[data-g="back"][data-k="'+pi+'"]'];
+   if(!left.length)return['재료를 다 넣었어요. 「조리」를 누르세요.','[data-g="cook"][data-k="'+pi+'"]'];
+   const si=G.shelf.findIndex(s=>s.k===left[0]&&s.n>0);if(si>=0)return['손님이 '+D[0]+'을(를) 주문했어요. 아래 선반에서 「'+jmInfo(left[0]).n+'」을(를) 누르세요.','[data-g="sh"][data-k="'+si+'"]'];}
+  else return[D[0]+'은(는) 아직 모르는 요리예요. '+JM_TIERN[5-D[1]]+' 재료 '+D[2].length+'개를 짐작해서 솥에 넣고 「조리」해 보세요.','[data-g="sel"][data-k="'+c.id+':'+j+'"]'];}
+ if(!jmgHas(G,'bar')){for(const c of W)for(let j=0;j<c.orders.length;j++){const o=c.orders[j];if(o.dk&&!o.kd&&!o.cupQ&&jmgCupHave(G,o.dk)&&!G.tasks.some(k=>k.r==='bar'&&k.c===c.id&&k.j===j))return['음료 직원(수·음양)이 없어요. 손님 머리 위의 잔 그림을 눌러 따라 주세요.','[data-g="pour"][data-k="'+c.id+':'+j+'"]'];}}
+ if(G.pots.some(p=>p.st==='cook'))return['요리하는 중이에요. 잠깐 기다리면 「꺼내기」가 나와요.',''];
+ if(G.tasks.length)return['직원이 일하고 있어요. 다음 주문을 준비하세요.',''];
+ if(G.cust.some(c=>c.st==='eat'))return['손님이 맛있게 먹고 있어요.',''];return['손님을 기다리고 있어요.',''];}
 const jx=(x,y,w,h)=>'left:'+x+'px;top:'+y+'px'+(w?';width:'+w+'px':'')+(h?';height:'+h+'px':'');
 function jmgDraw(){const G=JMG.G,el=document.getElementById('jmgIn');if(!G||!el)return;const J=acc.jm||{},t=G.t,left=Math.max(0,G.dur-t);
  let h=ogImg('jm_bg','🏮','jmgbg');
  /* 위 */
- h+='<div class="jmgtop"><b class="serif">'+esc(J.name||'선계주막')+(G.practice?' · 연습':'')+'</b><span class="jmgtime'+(left<=JM_GAME.rush&&!G.practice?' rush':'')+'">'+Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0')+(left<=JM_GAME.rush&&!G.practice?' 마감 러시!':'')+'</span><span>점수 <b>'+fmt(Math.round(G.score))+'</b></span><span>손님 '+G.served+' / '+G.nCust+'</span>'+(G.taste?'<span class="jmgtaste">'+ogImg('jm_taste_'+G.taste,'🍚','')+JM_TASTE[G.taste]+'</span>':'')+'<button class="jmgx" data-g="quit">그만하기</button></div>';
+ h+='<div class="jmgtop"><b class="serif">'+esc(J.name||'선계주막')+(G.practice?' · 연습':'')+'</b><span class="jmgtime'+(left<=JM_GAME.rush&&!G.practice?' rush':'')+'">'+(G.practice?'시간 제한 없음':'')+(G.practice?'':Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0')+(left<=JM_GAME.rush?' 마감 러시!':''))+'</span><span>점수 <b>'+fmt(Math.round(G.score))+'</b></span><span>손님 '+G.served+' / '+G.nCust+'</span>'+(G.taste?'<span class="jmgtaste">'+ogImg('jm_taste_'+G.taste,'🍚','')+JM_TASTE[G.taste]+'</span>':'')+''+(G.practice?'':'<button class="jmgx jmghb" data-g="hint">도움말 '+(jmgHintOn(G)?'끄기':'켜기')+'</button>')+'<button class="jmgx'+(G.practice?'':' q')+'" data-g="quit">그만하기</button></div>';
  /* 직원 */
  h+='<div class="jmgstaff">'+G.workers.map(W=>'<span class="jmgw'+(W.busy?' busy':'')+'"><img class="px" src="'+img(W)+'" alt=""><i>'+(JM_ROLE[W.el]||'-')+'</i>'+(W.busy?'<em style="width:'+Math.min(100,(t-W.busy.s)/(W.busy.e-W.busy.s)*100)+'%"></em>':'')+'</span>').join('')+'</div>';
  /* 주문표 */
@@ -10082,7 +10151,7 @@ function jmgDraw(){const G=JMG.G,el=document.getElementById('jmgIn');if(!G||!el)
  const q=G.queue.length;if(q)h+='<div class="jmgq">대기 '+q+'명</div>';
  /* 솥 */
  h+='<div class="jmgpots">'+G.pots.map((p,i)=>{const W=G.workers[p.w];return '<div class="jmgpot" data-g="pot" data-k="'+i+'">'+ogImg(p.st==='cook'?'jm_pot_1':p.st==='done'?(p.dish==='fail'?'jm_pot_fail':'jm_pot_2'):'jm_pot_0','🍲','jmgpotimg')+'<small>'+(W?esc(JM_ROLE[W.el]||'')+' '+(p.f<1?Math.round(p.f*100)+'%':''):'직접 50%')+' · '+p.cap+'등급까지</small>'+
-  (p.st==='idle'?'<span class="jmgin">'+[0,1,2,3].map(j=>p.items[j]?jmIco(p.items[j],'jmgic'):'<i></i>').join('')+'</span><span class="jmgpb"><button data-g="cook" data-k="'+i+'" '+(p.items.length?'':'disabled')+'>조리</button><button data-g="back" data-k="'+i+'" '+(p.items.length?'':'disabled')+'>빼기</button></span>':p.st==='cook'?'<span class="jmgprog"><i style="width:'+Math.min(100,(t-p.s)/(p.e-p.s)*100)+'%"></i></span>':'<button class="jmgdone" data-g="take" data-k="'+i+'">'+jmIco(p.dish,'jmgic')+(p.dish==='fail'?' 실패…':' 꺼내기')+'</button>')+'</div>';}).join('')+'</div>';
+  (p.st==='idle'?'<span class="jmgip">'+[0,1,2,3].map(j=>p.items[j]?jmIco(p.items[j],'jmgic'):'<i></i>').join('')+'</span><span class="jmgpb"><button data-g="cook" data-k="'+i+'" '+(p.items.length?'':'disabled')+'>조리</button><button data-g="back" data-k="'+i+'" '+(p.items.length?'':'disabled')+'>빼기</button></span>':p.st==='cook'?'<span class="jmgprog"><i style="width:'+Math.min(100,(t-p.s)/(p.e-p.s)*100)+'%"></i></span>':'<button class="jmgdone" data-g="take" data-k="'+i+'">'+jmIco(p.dish,'jmgic')+(p.dish==='fail'?' 실패…':' 꺼내기')+'</button>')+'</div>';}).join('')+'</div>';
  /* 나갈 상 */
  h+='<div class="jmgpass">'+G.pass.map(x=>'<span class="jmgx2'+(x.t==='fail'?' fail':'')+(JMG.pick===x.id?' on':'')+(G.tasks.some(k=>k.r==='serve'&&k.x===x.id)?' go':'')+'" data-g="pass" data-k="'+x.id+'">'+jmIco(x.t==='cup'?x.k.split(':')[0]:x.k,'jmgic')+'</span>').join('')+'<span class="jmgtrash" data-g="trash">'+ogImg('jm_trash','🗑️','jmgic')+'</span></div>';
  /* 음료 */
@@ -10094,12 +10163,14 @@ function jmgDraw(){const G=JMG.G,el=document.getElementById('jmgIn');if(!G||!el)
  /* 도둑 */
  G.thieves.forEach(T=>{if(T.st==='on'||T.st==='chased'||T.st==='block'){const D=JM_THIEF[T.k],x=T.x||600,y=T.y||480;h+='<button class="jmgth '+T.st+'" style="'+jx(x-36,y-72,72,72)+'" data-g="hit" data-k="'+T.id+'"><img class="px" src="i/dg/'+(T.k==='broom'?'dg_k5o_broom':T.k==='fat'?'dg_m9':T.k==='fast'?'dg_m4':'dg_m1')+'.png?'+IMG_V+'" alt="" onerror="this.outerHTML=\'👹\'"><b>'+(T.st==='block'?'문지기가 막았다!':T.st==='chased'?'쫓아냈다!':esc(D.n)+(T.hp>1?' ×'+T.hp:''))+'</b></button>';}});
  G.fx.forEach(f=>{if(f.t==='pts')h+='<span class="jmgpts" style="'+jx(f.x-30,f.y)+'">+'+f.v+'</span>';});
+ const HN=!G.done&&jmgHintOn(G)?jmgHint(G):null;if(HN)h+='<div class="jmghint"><b>지금 할 일</b>'+esc(HN[0])+'</div>';
  if(G.done)h+=jmgResultH(G);
- el.innerHTML=h;}
+ el.innerHTML=h;if(HN&&HN[1]){const q=el.querySelector(HN[1]);if(q){q.classList.add('jmghl');q.style.setProperty('--a',(.55+.45*Math.sin(performance.now()/170)).toFixed(2));}}}
 /* ----- 입력 ----- */
 function jmgXY(e){const r=document.getElementById('jmgIn').getBoundingClientRect(),s=r.width/1280;return[(e.clientX-r.left)/s,(e.clientY-r.top)/s];}
 function jmgDown(e){const G=JMG.G;if(!G)return;const t=e.target.closest('[data-g]');if(!t)return;const g=t.dataset.g,k=t.dataset.k;
- if(g==='quit'){if(G.done)return jmgClose();confirmBox('경영 그만하기','지금까지의 점수로 정산하고 오늘 경영을 끝낼까요?',()=>{jmgEnd(G);jmgSettle(false);});return;}
+ if(g==='quit'){if(G.done)return jmgClose();if(G.practice){jmgEnd(G);jmgSettle(true);return jmgClose();}confirmBox('경영 그만하기','지금까지의 점수로 정산하고 오늘 경영을 끝낼까요?',()=>{jmgEnd(G);jmgSettle(false);});return;}
+ if(g==='hint'){const J=jmSt();J.hint=jmgHintOn(G)?0:1;save();return;}
  if(g==='close')return jmgClose();if(G.done)return;
  if(g==='sh'){JMG.drag={si:+k,x0:e.clientX,y0:e.clientY,moved:0};return;}
  if(g==='sel'){G.sel=G.sel===k?null:k;JMG.drag={tk:k,x0:e.clientX,y0:e.clientY,moved:0};return;}
@@ -10126,10 +10197,11 @@ function jmgUp(e){const D=JMG.drag;JMG.drag=null;const gh=document.getElementByI
 /* ----- 정산 ----- */
 function jmgCoins(G){return G.practice?0:Math.max(10,Math.min(300,Math.floor(G.score/10)));}
 function jmgSettle(quiet){const G=JMG.G;if(!G||G.settled)return;G.settled=1;const J=jmSt();
+ if(G.practice){G.res={coins:0};if((J.tut||0)<99&&J.tut>0)J.tut=Math.max(J.tut,12);save();return;}
  /* 남은 재료·간식·잔 돌려주기 */
  G.shelf.forEach(s=>{if(s.n>0)whAdd(s.k,s.n);});G.snack.forEach(k=>{if(k)whAdd(k,1);});G.drinks.forEach(d=>{if(d.bottles>0)btAdd(d.k,d.a,d.bottles);if(d.cups>0)J.cup[d.k+':'+d.a]=(J.cup[d.k+':'+d.a]||0)+d.cups;});
  G.newDex.forEach(k=>{J.dex[k]=1;});
- if(G.practice){G.res={coins:0};J.tut=Math.max(J.tut||0,12);save();return;}
+
  const real=(Date.now()-(G.t0||Date.now()))/1000,coins=jmgCoins(G),valid=G.score<=JM_GAME.maxScore&&G.served<=JM_GAME.cust&&(G.t<JM_GAME.dur-1||real>=JM_GAME.dur*.9);
  const R={coins:valid?coins:0,rep:0,bonus:{},valid};
  if(valid){acc.coins+=coins;R.rep=Math.round(10+G.score/150);J.rep=(J.rep||0)+R.rep;
@@ -10145,8 +10217,8 @@ function jmgSettle(quiet){const G=JMG.G;if(!G||G.settled)return;G.settled=1;cons
 function jmgResultH(G){const R=G.res||{coins:jmgCoins(G),rep:0,bonus:{}};
  return '<div class="jmgres"><div class="jmgrp">'+ogImg('jm_result','📜','jmgrimg')+'<b class="serif jmgrt">'+(G.practice?'연습 결과':'경영 결과')+'</b><div class="jmgrin"><div class="jmgrs"><span>점수 <b>'+fmt(G.score)+'</b></span><span>환수코인 <b>+'+fmt(R.coins)+'</b></span>'+(G.practice?'':'<span>명성 <b>+'+(R.rep||0)+'</b></span>')+'</div><small>대접한 손님 '+G.served+' / '+G.nCust+' · 떠난 손님 '+G.left+' · 실패한 요리 '+G.fails+' · 놓친 도둑 '+G.miss+(G.perfect?' · <b>완벽 보너스 +200!</b>':'')+'</small>'+
   (Object.keys(R.bonus||{}).length?'<div class="jmgrb">명성 보너스: '+Object.keys(R.bonus).map(k=>ITEMS[k].n+' ×'+R.bonus[k]).join(' · ')+'</div>':'')+(R.rkUp?'<div class="jmgrb jmgegg">명성 '+R.rkUp.join('·')+' 달성 보상: '+Object.keys(R.rkRw).map(k=>(k==='coins'?'환수코인':ITEMS[k].n)+' ×'+R.rkRw[k]).join(' · ')+'</div>':'')+(R.kkN?'<div class="jmgrb jmgegg"><img class="px" src="'+AP+'h/1074.webp" alt="">선계꼬물이알 ×'+R.kkN+' <small>('+[R.kkUp?'명성 '+R.kkUp.join('·')+' 달성 ×'+R.kkUpN:'',R.kkLuck?'행운 1% ×1':''].filter(Boolean).join(' · ')+') · 가방에 들어갔어요</small></div>':'')+(G.newDex.length?'<div class="jmgrb">새 레시피: '+G.newDex.map(k=>esc(JM_DISH[k][0])).join(' · ')+'</div>':'')+(R.valid===false?'<div class="warn">기록이 맞지 않아 보상을 주지 않았어요.</div>':'')+'<button class="btn teal" data-g="close">'+(G.practice?'다음':'주막으로')+'</button></div></div></div>';}
-function jmgClose(){const G=JMG.G;JMG.G=null;jmgUnmount();view='village';render();if(G&&G.practice&&typeof jmTutGo==='function')return jmTutGo();setTimeout(()=>{const b=jmB('jm_house');if(b)jmHouseModal(b.u);},50);}
-if(/[?&](test|mock)/.test(location.search))window.__JMG={JMG,jmgNew,jmgStep,jmgCook,jmgPotAdd,jmgPotTake,jmgManual,jmgSnack,jmgHit,jmgEnd,jmgMatch,jmgC,jmgDeliver,jmgCoins,jmGameStart,jmgDraw,jmgSettle,jmgResultH};
+function jmgClose(){const G=JMG.G;JMG.G=null;jmgUnmount();view='village';render();if(G&&G.practice&&acc.jm&&acc.jm.tut>0&&acc.jm.tut<99)return jmTutGo();setTimeout(()=>{const b=jmB('jm_house');if(b)jmHouseModal(b.u);},50);}
+if(/[?&](test|mock)/.test(location.search))window.__JMG={JMG,jmgHint,jmgHas,jmgNew,jmgStep,jmgCook,jmgPotAdd,jmgPotTake,jmgManual,jmgSnack,jmgHit,jmgEnd,jmgMatch,jmgC,jmgDeliver,jmgCoins,jmGameStart,jmgDraw,jmgSettle,jmgResultH};
 /* ================= 선계주막 · 낚시 · 교환소 · 튜토리얼 (v296) =================
    - 낚시: 하루 15번 줄 던지기 · 찌가 크게 잠길 때 누르기 · 릴 감기(누르고 있으면 초록 칸이 올라가요) · 순수 운 · 모바일도 돼요
    - 교환소: 남는 물고기를 환수코인이나 무작위 기운으로
@@ -10194,23 +10266,23 @@ function jmfDraw(){const F=JF.st,el=document.getElementById('jmfIn');if(!F||!el)
  el.innerHTML=h;}
 function jmFishClick(ds){if(ds.jmfish){jmFishOpen();return true;}if(ds.jmfclose){jmfClose();return true;}if(ds.jmfx){const [k,h,c]=ds.jmfx.split(':');jmFx(k,h,c);return true;}return false;}
 /* ================= 튜토리얼: 주막의 시작 ================= */
-const JT_SCN=(img,txt,btn,data)=>'<div class="overlay"><div class="modal ogmod jmtut" role="dialog" aria-label="주막의 시작">'+(img?'<div class="jmtscn">'+ogImg(img,'🌄','')+'</div>':'')+'<div class="jmtline">'+txt+'</div><div class="jmbtns">'+btn+'</div></div></div>';
+const JT_N=[1,2,3,4,5,6,7,8,9,10,11,12],JT_SCN=(img,txt,btn,data)=>'<div class="overlay"><div class="modal ogmod jmtut" role="dialog" aria-label="주막의 시작"><div class="jmtpg">'+JT_N.map(i=>'<i class="'+(i<=Math.max(1,(jmSt().tut||0))?'on':'')+'"></i>').join('')+'</div>'+(img?'<div class="jmtscn">'+ogImg(img,'🌄','')+'</div>':'')+'<div class="jmtline">'+txt+'</div><div class="jmbtns">'+btn+'</div></div></div>';
 function jmTutReady(){return acc&&acc.vil&&centerLv()>=5&&(!acc.jm||(acc.jm.tut||0)<99);}
 function jmFreeBuild(k){if(acc.vil.b.some(b=>b.k===k))return acc.vil.b.find(b=>b.k===k);const o={u:uid36('b'),k,lv:1,x:24,y:24,pets:[],pt:now()};const k0=VS.isl;VS.isl='main';GEO=null;try{vFreeFor(o);}catch(e){}VS.isl=k0;GEO=null;acc.vil.b.push(o);try{petsOff(o);}catch(e){}return o;}
 function jmTutGo(){const J=jmSt(),L=document.getElementById('layer'),s=J.tut||0,nx=(n,lab)=>'<button class="btn teal" data-jmt="'+n+'">'+lab+'</button>',skip='<button class="btn ghost" data-jmt="skip">나중에</button>';
  if(s<=1)L.innerHTML=JT_SCN('jm_tut_1','<b>주막의 시작</b><br>중심부 5단계가 됐어요! 선계에서 재료를 모아 나만의 주막을 열어 볼까요?<br>먼저 산자락에 <b>채집터</b>를 지어요. (튜토리얼 건물은 건설비 없이 바로 지어져요)',nx(2,'채집터 짓기')+skip);
- else if(s===2){const b=jmB('jm_gather');L.innerHTML=JT_SCN('','<b>채집터</b>에 환수를 배치해요. 채집터의 담당 속성은 <b>토</b>예요. 토 환수가 없으면 아무 환수나 괜찮아요.',vilPets().some(p=>!p.vb)?'<button class="btn teal" data-jmpick="'+b.u+':0">환수 배치하기</button>':nx(3,'마을 환수가 없어요 · 넘어가기'));}
+ else if(s===2){const b=jmB('jm_gather')||jmFreeBuild('jm_gather');L.innerHTML=JT_SCN('','<b>채집터</b>는 쌀·콩·나물 같은 <b>요리 재료를 모아 오는 곳</b>이에요. 여기서 일할 환수를 배치해요.<br>주 속성이 <b>토</b>인 환수가 담당이라 더 빠르고, 없으면 아무 환수나 괜찮아요.',vilPets().some(p=>!p.vb)?'<button class="btn teal" data-jmpick="'+b.u+':0">환수 배치하기</button>':nx(3,'마을 환수가 없어요 · 넘어가기'));}
  else if(s===3)L.innerHTML=JT_SCN('','첫 수확은 바로 끝나요! <b>쌀 8개</b>가 주막 창고로 들어왔어요. 🌾',nx(4,'다음'));
  else if(s===4)L.innerHTML=JT_SCN('jm_tut_1','갓 수확한 쌀로 주먹밥을 빚어 한 입…<br><b>"맛있다! 나도 장사나 해 볼까?"</b>',nx(5,'다음'));
- else if(s===5)L.innerHTML=JT_SCN('','"밥에는 술이 빠질 수 없지."<br><b>양조장</b>을 지어요. 담당 속성은 <b>음</b>이에요.',nx(6,'양조장 짓기'));
- else if(s===6){const b=jmB('jm_brew');L.innerHTML=JT_SCN('','<b>양조장</b>에 환수를 배치해요.',vilPets().some(p=>!p.vb)?'<button class="btn teal" data-jmpick="'+b.u+':0">환수 배치하기</button>':nx(7,'넘어가기'));}
+ else if(s===5)L.innerHTML=JT_SCN('','"밥에는 술이 빠질 수 없지."<br><b>양조장</b>은 재료로 <b>차와 술을 담그는 곳</b>이에요. 담당 속성은 <b>음</b>이에요.',nx(6,'양조장 짓기'));
+ else if(s===6){const b=jmB('jm_brew')||jmFreeBuild('jm_brew');L.innerHTML=JT_SCN('','<b>양조장</b>에 환수를 배치해요.',vilPets().some(p=>!p.vb)?'<button class="btn teal" data-jmpick="'+b.u+':0">환수 배치하기</button>':nx(7,'넘어가기'));}
  else if(s===7)L.innerHTML=JT_SCN('','<b>누룩</b>을 선물로 받았어요! 쌀 4개 + 누룩 1개로 <b>막걸리 6병</b>을 담갔어요. 🍶<br>막걸리 1병은 경영에서 4잔으로 나눠 팔아요. 꺼내지 않고 두면 12시간마다 한 단계씩 익어 <b>숙성 3단계</b>까지 올라가고, 잔당 점수가 커져요. (튜토리얼은 1단계로 바로 꺼냈어요)',nx(8,'다음'));
  else if(s===8)L.innerHTML=JT_SCN('jm_tut_2','"이제 팔 곳만 있으면 돼!"<br>초가 <b>주막</b>을 지어요.',nx(9,'주막 짓기'));
- else if(s===9){const b=jmB('jm_house');if(!J.name)return jmNameModal(true);L.innerHTML=JT_SCN('jm_tut_2','「'+esc(J.name)+'」 간판을 달았어요! 주막에서 일할 <b>직원</b>을 배치해요. 주 속성이 역할을 정해요 (화 요리 · 수 음료 · 목 서빙 · 금 치우기 · 토 계산 · 음양 만능).',vilPets().some(p=>!p.vb)?'<button class="btn teal" data-jmpick="'+b.u+':0">직원 배치하기</button>':nx(10,'넘어가기'));}
- else if(s===10)L.innerHTML=JT_SCN('','<b>장부</b>에 주먹밥과 막걸리를 올리고, <b>선반</b>에 쌀을 올렸어요.<br>이제 손님 3명만 오는 <b>연습 경영</b>을 해 봐요. 쌀을 솥에 끌어 넣고(눌러도 돼요) 「조리」를 누르면 주먹밥이 돼요. 코인은 안 주고, 하루 횟수도 안 써요.',(JM_MOBILE()?nx(12,'경영은 PC에서 · 넘어가기'):nx(11,'연습 경영 시작')));
- else if(s===12){L.innerHTML=JT_SCN('jm_tut_2','<b>"어떤 요리가 나올지는 직접 만들어 봐야 알 수 있어."</b><br>처음엔 모든 요리가 「? ? ?」예요. 손님 앞에서 직접 부딪혀 보며 레시피를 알아가요. 나머지 생산 건물(수렵터·과수원·가공소·훈연간·낚시터)은 건설 메뉴에서 직접 지어요.',nx(99,'주막 열기!'));}
+ else if(s===9){const b=jmB('jm_house')||jmFreeBuild('jm_house'),W=jmStaff(),mx=JM_REP[jmRank()].staff,K=W.map(jmRKey),free=jmFreePets().length;if(!J.name)return jmNameModal(true);L.innerHTML=JT_SCN('jm_tut_2','「'+esc(J.name)+'」 간판을 달았어요! 이제 <b>직원 '+mx+'마리</b>를 배치해요. 하는 일은 환수의 <b>주 속성</b>이 정해요.<div class="jmtrole">'+JM_RORD.map(q=>'<span class="'+(K.includes(q)?'on':'')+'">'+JM_RTAB[q]+(K.includes(q)?' ✓':'')+'</span>').join('')+'</div><b>요리(화)와 음료(수)가 가장 중요</b>하고, 없으면 음양 환수가 대신해요. 「주 금 · 부 화」 환수는 금이라서 요리가 아니라 <b>정리</b>를 해요.<div class="jmtw">'+W.map(p=>'<span><img class="px" src="'+img(p)+'" alt=""><b>'+esc(NAMES[p.no])+'</b>'+esc(jmRoleTxt(p).split(' · ')[0])+'</span>').join('')+'</div>',(W.length<mx&&jmRecStaff().length?'<button class="btn teal" data-jmrec="1">추천 직원으로 채우기</button>':'')+(W.length<mx&&free?'<button class="btn'+(jmRecStaff().length?' soft':' teal')+'" data-jmpick="'+b.u+':0">직접 고르기</button>':'')+(W.length||!free?nx(10,W.length?'다 골랐어요':'넘어가기'):''));}
+ else if(s===10)L.innerHTML=JT_SCN('','<b>장부</b>에 주먹밥과 막걸리를 올리고, <b>선반</b>에 쌀을 올렸어요.<br>이제 손님 3명만 오는 <b>연습 경영</b>을 해 봐요. 화면 아래에 <b>지금 할 일</b>이 나오고, 눌러야 할 곳이 노랗게 빛나요. 연습에서는 손님이 화내지 않으니 천천히 해도 돼요.<br>재료와 하루 횟수를 쓰지 않아요.',(JM_MOBILE()?nx(12,'경영은 PC에서 · 넘어가기'):nx(11,'연습 경영 시작')));
+ else if(s===12){L.innerHTML=JT_SCN('jm_tut_2','<b>"어떤 요리가 나올지는 직접 만들어 봐야 알 수 있어."</b><br>주먹밥은 이제 알고, 나머지 요리는 「? ? ?」예요. 재료를 조합해 보며 레시피를 알아가요.<div class="jmtb">'+['gather','hunt','orchard','fish','process','brew','smoke'].map(q=>'<span><b>'+JM_PB[q].n+'</b>'+JM_JOB[q][0]+'</span>').join('')+'</div>다음 건물은 마을의 <b>건설</b> 메뉴에서 지어요. <b>가공소</b>(두부·누룩)를 먼저 추천해요. 자세한 건 주막의 <b>「주막 안내」</b>에서 언제든 다시 볼 수 있어요.',nx(99,'주막 열기!')+(JM_MOBILE()?'':'<button class="btn ghost" data-jmt="11">연습 한 번 더</button>'));}
  else closeLayer();}
-function jmTutStep(n){const J=jmSt();if(n==='skip'){S.jmTutAsk=1;closeLayer();return;}n=+n;
+function jmTutStep(n){const J=jmSt();if(n==='skip'){S.jmTutAsk=1;closeLayer();toast('마을의 채집터나 주막을 누르면 튜토리얼을 이어서 할 수 있어요.');return;}if(n==='back'){jmTutGo();return;}n=+n;
  if(n===2){jmFreeBuild('jm_gather');SFX.play('build');}
  if(n===3&&J.tut<3){whAdd('rice',8);SFX.play('coins');}
  if(n===6)jmFreeBuild('jm_brew');
@@ -10222,10 +10294,10 @@ function jmTutStep(n){const J=jmSt();if(n==='skip'){S.jmTutAsk=1;closeLayer();re
  if(n===99){J.dex.jumeokbap=1;J.tut=99;commit();closeLayer();SFX.play('fanfare');toast('선계주막이 열렸어요! 주막을 눌러 경영해 보세요.');return;}
  J.tut=Math.max(J.tut||0,n);commit();if(n===9&&!J.name)return jmNameModal(true);jmTutGo();}
 /* 배치 단계 다음으로 */
-function jmTutAfterAssign(){const J=acc.jm;if(!J||!(J.tut>0&&J.tut<99))return false;if(J.tut===2){J.tut=3;whAdd('rice',8);save();jmTutGo();return true;}if(J.tut===6){J.tut=7;whAdd('nuruk',1);whTake('rice',Math.min(4,whN('rice')));whTake('nuruk',1);btAdd('makgeolli',1,6);save();jmTutGo();return true;}if(J.tut===9){J.tut=10;save();jmTutStep(10);return true;}return false;}
+function jmTutAfterAssign(){const J=acc.jm;if(!J||!(J.tut>0&&J.tut<99))return false;if(J.tut===2){J.tut=3;whAdd('rice',8);save();jmTutGo();return true;}if(J.tut===6){J.tut=7;whAdd('nuruk',1);whTake('rice',Math.min(4,whN('rice')));whTake('nuruk',1);btAdd('makgeolli',1,6);save();jmTutGo();return true;}if(J.tut===9){save();jmTutGo();return true;}return false;}
 function jmTutClick(ds){if(ds.jmt){jmTutStep(ds.jmt);return true;}return false;}
 /* 마을에 들어오면 한 번 안내 (나중에를 누르면 이번 접속 동안 안 떠요) · 연습 경영 뒤에는 마무리 */
-setInterval(()=>{if(!acc||MODE!=='player'||view!=='village'||document.querySelector('#layer .overlay'))return;const J=acc.jm;if(J&&J.tut===11){J.tut=12;jmTutGo();return;}if(jmTutReady()&&!S.jmTutAsk&&!(J&&J.tut>=2)){S.jmTutAsk=1;jmTutGo();}},3000);
+setInterval(()=>{if(!acc||MODE!=='player'||view!=='village'||document.querySelector('#layer .overlay'))return;const J=acc.jm;if(J&&J.tut===11){J.tut=12;jmTutGo();return;}if(jmTutReady()&&!S.jmTutAsk){S.jmTutAsk=1;jmTutGo();}},3000);
 if(/[?&](test|mock)/.test(location.search))window.__JF={JF,jmFishOpen,jmfPress,jmFishLeft,jmFx,jmFishModal,jmTutGo,jmTutStep,jmTutAfterAssign,jmFreeBuild};
 /* ================= 선계 풍류각 · 핵심 계산 (v296) =================
    - 화투 20장: id = (월-1)*2 + (a면 0, b면 1) · a/b 종류는 그림 프롬프트 표 그대로
