@@ -16366,10 +16366,10 @@ const AC=AP_ON?'/hwansu-cards/':'';
 /* 랭킹용 얼굴: 25마리씩 한 장(5×5, f/번호÷25.webp) · 스킨은 f/sk.webp · 목록에 없는 새 환수는 원래 그림을 멈춰서 */
 const FC_R=[[0,698],[700,730],[750,841],[900,961],[1000,1202],[1300,1468]],FC_SK=[5,8,18,24,34,40,56,66,72,335,394,309,361,387,401,408],FC_SK2=[179,241,229,220,173,213,203,217,154,196,210,260,199,189,160,166,185,281,206,254,192,235],FC_U=(AP_ON?'/hwansu-cards/':'')+'f/';
 function petFace(x,c){const o=x&&typeof x==='object',no=+(o?x.no:x);c=c?' '+c:'';if(!FORMS[no])return '';const sk=o&&cdPetSkin(x);let f=null,i=no%25;if(sk){const m=/(\d+)\.webp/.exec(sk);i=m?FC_SK.indexOf(+m[1]):-1;if(i>=0)f='sk';else if(m&&(i=FC_SK2.indexOf(+m[1]))>=0)f='sk2';}else if(FC_R.some(z=>no>=z[0]&&no<=z[1]))f=Math.floor(no/25);
- return f==null?'<img class="pface'+c+'" data-still="1" src="'+img(x)+'" alt="">':'<span class="pface'+c+'" role="img" aria-label="'+esc(NAMES[no]||'')+'" style="background-image:url('+FC_U+f+'.webp?'+(f==='sk2'?2:1)+');background-position:'+(i%5)*25+'% '+Math.floor(i/5)*25+'%"></span>';}
+ return f==null?'<img class="pface'+c+'" data-still="1" src="'+img(x)+'" alt="">':'<span class="pface'+c+'" role="img" aria-label="'+esc(NAMES[no]||'')+'" style="background-image:url('+FC_U+f+'.webp?'+(f==='sk2'?4:1)+');background-position:'+(i%5)*25+'% '+Math.floor(i/5)*25+'%"></span>';}
 /* 움직이는 그림을 첫 장면으로 멈추기 */
 const STILL={};document.addEventListener('load',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.still!=='1')return;const u=t.src;t.dataset.still='2';try{if(!STILL[u]){const c=document.createElement('canvas');c.width=t.naturalWidth;c.height=t.naturalHeight;c.getContext('2d').drawImage(t,0,0);STILL[u]=c.toDataURL('image/webp',.95);}t.src=STILL[u];}catch(_){}},true);
-const CD_SKIN_READY=[5,8,18,24,34,40,56,66,72,335,394,309,361,387,401,408,179,241,229,220,173,213,203,217,154,196,210,260,199,189,160];/*CD_SKIN_READY*/
+const CD_SKIN_READY=[5,8,18,24,34,40,56,66,72,335,394,309,361,387,401,408,179,241,229,220,173,213,203,217,154,196,210,260,199,189,160,166,185,281,206,254,192,235];/*CD_SKIN_READY*/
 const CD_WIN={"yang":[4.31,9.26,91.39,41.02],"yin":[4.31,15.0,91.53,41.48],"wood":[5.69,14.17,88.47,37.5],"fire":[4.86,13.15,90.14,39.63],"earth":[4.58,15.09,90.97,38.61],"metal":[4.86,10.28,90.14,38.52],"water":[4.17,10.56,91.67,39.81],"cheon":[5.28,12.04,89.44,38.24],"ji":[5.42,12.22,89.17,38.61],"in":[5.0,13.52,90.14,38.06]};/*CD_WIN*/
 const CD_PLATE={"yang":[3.98,9.17,50.28,93.52],"yin":[4.63,14.91,56.39,95.93],"wood":[5.65,14.07,51.76,94.44],"fire":[5.0,13.06,52.87,94.35],"earth":[6.02,14.91,53.89,94.07],"metal":[4.72,10.19,48.8,94.81],"water":[5.09,10.46,51.2,92.96],"cheon":[6.11,11.94,50.28,93.15],"ji":[5.37,12.04,50.74,93.43],"in":[5.19,13.43,51.57,95.0]};/*CD_PLATE*/
 const CD_KEYS6=[5,8,15,31,47,63,76,79,83,87,91,94,97,100,103,106,109,112,115,118,121],CD_KEYS9=[18,34,50,66,124,127,130,133,136,139,142,145],CD_KEYS12=[24,40,56,72];
@@ -16417,7 +16417,7 @@ function cdKeyOf(no){if(typeof isTr==='function'&&isTr(no))no=FORMS[no].base;con
 const CDS={};
 /* 스킨은 카드가 없는 환수(도깨비 등)에도 있어요 */
 function cdSkKey(no){if(typeof isTr==='function'&&isTr(no))no=FORMS[no].base;return !isGuest(no)&&CD_SKINS.includes(+no)?String(no):null;}
-const cdSkSrc=k=>(cdSkSer(k)||{}).t?AC+'s/'+k+'.webp?'+IMG_V:(cdSkSer(k)||{}).sea?'i/sk/'+k+'.webp?'+IMG_V:AP+'h/sk_'+k+'.webp?'+IMG_V;
+const cdSkSrc=k=>(cdSkSer(k)||{}).t?AC+'s/'+k+'.webp?2':(cdSkSer(k)||{}).sea?'i/sk/'+k+'.webp?'+IMG_V:AP+'h/sk_'+k+'.webp?'+IMG_V;
 /* 테스트 페이지(?test): 모든 스킨·꾸미기를 바로 입어 볼 수 있게 열어요 (실제 계정에는 영향 없음) */
 let TSK=null;
 function testSkins(){if(typeof TEST==='undefined'||!TEST||!acc||TSK===acc)return;TSK=acc;const C=cdAcc();CD_SKIN_READY.forEach(k=>{C.sk[k]=1;});acc.decoOwn=acc.decoOwn||{};Object.values(DECO_OPT).forEach(L=>L.forEach(([k])=>{if(k)acc.decoOwn[k]=1;}));if(acc.vil){acc.vil.skins=acc.vil.skins||['base'];Object.keys(SKINS).forEach(k=>{if(!acc.vil.skins.includes(k))acc.vil.skins.push(k);});}else TSK=null;}
