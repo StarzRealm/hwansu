@@ -3094,7 +3094,7 @@ async function loadAccount(uid){
  if(MODE==='player'){tickAll();try{dgSettle();}catch(e){}try{smSettle();}catch(e){}try{rfSettle();}catch(e){}render();save();
   arenaKey=null;PV.list=null;PV.logs=null;PV.loaded=false;syncArena();
   {const st=attCheck();if(st){save();render();attModal(true);}passLoad();}
-  try{if(typeof giftStart==='function'&&MODE==='player')giftStart();}catch(e){}try{if(typeof codStart==='function'&&MODE==='player')codStart();}catch(e){}try{if(typeof gmFeedListen==='function')setTimeout(gmFeedListen,3000);}catch(e){}if(unsubMe)unsubMe();unsubMe=db.doc('accounts/'+uid).onSnapshot(s=>{if(!s.exists||!acc||s.metadata&&s.metadata.hasPendingWrites)return;const r=s.data();if(MODE==='player'&&r.sess&&r.sess!==SESS){if(!S.kicked){S.kicked=true;acc=normAcc(r);acc.uid=uid;vilInit();render();kickModal();}return;}if((r.rev||0)>(acc.rev||0)){if(r.banned){toast('정지된 계정이에요.');return logout();}const before=(acc.mail||[]).length;acc=normAcc(r);acc.uid=uid;S.clC=acc.coins;vilInit();tickAll();render();if(acc.mail.length>before){SFX.play('egg');toast('우편이 도착했어요! 우편함을 확인해 주세요.');}else toast('계정 정보가 새로 바뀌었어요.');}else if(MODE==='player')mailSnap(r.mail||[]);},()=>{});}
+  try{if(typeof giftStart==='function'&&MODE==='player')giftStart();}catch(e){}try{if(typeof codStart==='function'&&MODE==='player')codStart();}catch(e){}try{if(typeof gmFeedListen==='function')setTimeout(gmFeedListen,3000);}catch(e){}if(unsubMe)unsubMe();unsubMe=db.doc('accounts/'+uid).onSnapshot(s=>{if(!s.exists||!acc||s.metadata&&s.metadata.hasPendingWrites)return;const r=s.data();if(MODE==='player'&&r.sess&&r.sess!==SESS){if(!S.kicked){S.kicked=true;acc=normAcc(r);acc.uid=uid;vilInit();render();kickModal();}return;}if((r.rev||0)>(acc.rev||0)){if(r.banned){toast('정지된 계정이에요.');return logout();}const before=(acc.mail||[]).length;acc=normAcc(r);acc.uid=uid;S.clC=acc.coins;vilInit();tickAll();try{if(typeof KRN!=='undefined'&&KRN.w){clearTimeout(KRN.wait);KRN.wait=null;KRN.w.contentWindow.LOB_reload();}}catch(e){}render();if(acc.mail.length>before){SFX.play('egg');toast('우편이 도착했어요! 우편함을 확인해 주세요.');}else toast('계정 정보가 새로 바뀌었어요.');}else if(MODE==='player')mailSnap(r.mail||[]);},()=>{});}
  else{render();if(isAdmin()){AD.loadList();setTimeout(spAuto,2000);setTimeout(()=>{try{rjSettle();}catch(e){}},4000);setTimeout(()=>{try{jpSettle();}catch(e){}},6000);}}
 }
 async function logout(){if(unsubMe){unsubMe();unsubMe=null;}acc=null;AS.tgt=null;AS.list=null;try{await HS.signOut();}catch(e){}render();}
@@ -5724,11 +5724,24 @@ function aKrn(){const main=isMain(),cw=weekKey(now()),last=wkPrev(cw),wk=AS.krnw
  '<h3 class="serif adh3">주간 랭킹</h3><div class="admrow">'+tb('krnm','s',m,'달리기')+tb('krnm','r',m,'이어달리기')+tb('krnw',cw,wk,'이번 주')+tb('krnw',last,wk,'지난주')+'<span class="muted">'+wk+' 주</span>'+(ok&&D.st?'<b style="color:#2b6a4e">정산 완료</b>':'')+'</div>'+
  (!ok?'<p class="muted">불러오는 중…</p>':!L?'<p class="muted">기록을 불러오지 못했어요. 파이어베이스 규칙을 게시했는지 확인해 주세요.</p>':!L.length?'<p class="muted">기록이 없어요.</p>':'<div style="overflow-x:auto"><table class="t"><tr><th>순위</th><th>닉네임</th><th>점수</th><th>스테이지</th><th>시간</th><th></th></tr>'+L.slice(0,50).map((r,i)=>'<tr'+(krnScoreOk(r.score,r.t)?'':' style="background:#fde8e6"')+'><td>'+(i+1)+'</td><td>'+esc(r.nick)+'</td><td>'+fmt(r.score)+'</td><td>'+(+r.stage||0)+'</td><td>'+dgClock(+r.t||0)+'</td><td>'+(main?'<button class="btn red sm" data-x="krnDel" data-u="'+esc(r.uid)+'">삭제</button>':'')+'</td></tr>').join('')+'</table></div>')+
  '<h3 class="serif adh3">보상 ('+(m==='s'?'달리기':'이어달리기')+')</h3><div style="overflow-x:auto"><table class="t"><tr><th>순위</th><th>환수코인</th><th>무작위 기운</th><th>음양알</th><th>엽전</th><th>보물함</th><th>개수</th></tr>'+krnRw(m).map((r,i)=>'<tr><td>'+KRN_TN[i][0]+'</td>'+[0,1,2,3].map(j=>'<td><input type="number" min="0" id="krnR'+i+'_'+j+'" value="'+r[j]+'" style="width:'+(j===3?92:64)+'px"></td>').join('')+'<td><select id="krnR'+i+'_4"><option value="-1">없음</option>'+KRN_BX.map((n,k)=>'<option value="'+k+'"'+(k===r[4]?' selected':'')+'>'+n+'</option>').join('')+'</select></td><td><input type="number" min="0" max="10" id="krnR'+i+'_5" value="'+r[5]+'" style="width:56px"></td></tr>').join('')+'</table></div>'+
- (main?'<div class="admrow"><button class="btn teal sm" data-x="krnSave">보상 저장</button><button class="btn teal sm" data-x="krnSettle"'+(wk===cw||!ok||!L||!L.length||D.st?' disabled':'')+'>'+wk+' 주 '+(m==='s'?'달리기':'이어달리기')+' 보상 우편 보내기</button></div><p class="muted">지난주만 보낼 수 있고, 두 랭킹을 따로 한 번씩 보내요.</p>'+krnGive():'')+'</div>';}
+ (main?'<div class="admrow"><button class="btn teal sm" data-x="krnSave">보상 저장</button><button class="btn teal sm" data-x="krnSettle"'+(wk===cw||!ok||!L||!L.length||D.st?' disabled':'')+'>'+wk+' 주 '+(m==='s'?'달리기':'이어달리기')+' 보상 우편 보내기</button></div><p class="muted">지난주만 보낼 수 있고, 두 랭킹을 따로 한 번씩 보내요.</p>'+krnGive()+krnBackUi():'')+'</div>';}
 /* 하트 · 엽전 지급: 우편으로 보내고, 유저가 우편을 받은 뒤 근두운에 들어가면 더해져요 */
 function krnGive(){if(!AS.list)setTimeout(()=>AD.loadList(),0);const L=(AS.list||[]).filter(a=>!a.banned).sort((a,b)=>String(a.nick||a.id).localeCompare(String(b.nick||b.id),'ko'));
  return '<h3 class="serif adh3">하트 · 엽전 보내기</h3><div class="admrow"><label class="f">받는 사람<select id="krnTo"><option value="">고르기</option><option value="*">모든 유저 ('+L.filter(a=>a.role==='player').length+'명)</option>'+L.map(a=>'<option value="'+esc(a.uid)+'">'+esc(a.nick||a.id)+' ('+esc(a.id)+')</option>').join('')+'</select></label><label class="f">하트<input type="number" id="krnH" min="0" value="0" style="width:80px"></label><label class="f">엽전<input type="number" id="krnC" min="0" value="0" style="width:120px"></label><label class="f" style="flex:1;min-width:160px">한마디<input type="text" id="krnM" maxlength="100" placeholder="비워 두면 기본 문구로 보내요"></label><button class="btn teal sm" data-x="krnSend">우편으로 보내기</button></div>'+(AS.list?'':'<p class="muted">유저 목록을 불러오는 중…</p>')+'<p class="muted">유저가 우편을 받고 근두운 질주에 들어가면 바로 더해져요. [우편] 탭에서도 아이템의 [근두운] 묶음에서 고를 수 있어요.</p>';}
-['krnSave','krnDel','krnSettle','krnSend'].forEach(k=>MAIN_ONLY.add(k));
+/* 잘못 보낸 엽전 회수: 안 받은 우편 → 받아 두고 아직 안 들어간 것 → 근두운 안의 엽전 순서로 한 번만 빼요 (0 밑으로는 안 내려가요) */
+const krnCoin=a=>{try{return Math.max(0,Math.floor(+JSON.parse(a.krn||'null').coin||0));}catch(e){return 0;}};
+function krnBackWhere(a,n){const it=m=>Math.floor(+((m&&m.items)||{}).krn_tok||0);if((a.mail||[]).some(m=>it(m)===n))return 'mail';if((+((a.inv||{}).krn_tok)||0)>=n)return 'inv';return krnCoin(a)>0||(+((a.inv||{}).krn_tok)||0)>0?'in':'';}
+/* 계정 기록 하나에서 n만큼 빼기 → {up: 바꿀 칸, got: 실제로 뺀 수, w: 어디서} */
+function krnBackCalc(a,n){const w=krnBackWhere(a,n),up={};if(!w)return{up,got:0,w};
+ if(w==='mail'){let hit=0;up.mail=(a.mail||[]).map(m=>{if(hit||!m||Math.floor(+(m.items||{}).krn_tok||0)!==n)return m;hit=1;const it=Object.assign({},m.items);delete it.krn_tok;const rest=Object.keys(it).length||m.coins||m.evc||m.eggs||m.yyEggs||(m.gear||[]).length||(m.pets||[]).length;return rest?Object.assign({},m,{items:it}):null;}).filter(Boolean);return{up,got:n,w};}
+ let left=n;const h=Math.floor(+((a.inv||{}).krn_tok)||0),x=Math.min(h,left);if(x>0){up.inv=Object.assign({},a.inv);if(h-x>0)up.inv.krn_tok=h-x;else delete up.inv.krn_tok;left-=x;}
+ if(left>0&&a.krn){const g=JSON.parse(a.krn),y=Math.min(krnCoin(a),left);if(y>0){g.coin=krnCoin(a)-y;up.krn=JSON.stringify(g);left-=y;}}
+ return{up,got:n-left,w};}
+function krnBackUi(){const B=AS.krnB,T={mail:'우편을 아직 안 받음',inv:'받았지만 아직 안 들어감',in:'이미 근두운에 들어감'};
+ return '<h3 class="serif adh3">잘못 보낸 엽전 회수</h3><div class="admrow"><label class="f">한 사람당 회수할 엽전<input type="number" id="krnB" min="1" value="'+(B?B.n:'')+'" placeholder="보낸 수 그대로" style="width:140px"></label><button class="btn soft sm" data-x="krnBFind">받은 사람 찾기</button></div>'+
+ (B?(B.L.length?'<div style="overflow-x:auto"><table class="t"><tr><th></th><th>닉네임</th><th>상태</th><th>지금 근두운 엽전</th></tr>'+B.L.map(r=>'<tr><td><input type="checkbox" class="krnBc" value="'+esc(r.uid)+'"'+(r.w==='in'?'':' checked')+' aria-label="'+esc(r.nick)+' 회수"></td><td>'+esc(r.nick)+'</td><td>'+T[r.w]+'</td><td>'+fmt(r.c)+'</td></tr>').join('')+'</table></div><div class="admrow"><button class="btn red sm" data-x="krnBDo">체크한 사람에게서 '+fmt(B.n)+' 엽전 회수</button></div>':'<p class="muted">엽전을 가진 사람이 없어요.</p>'):'')+
+ '<p class="muted">같은 수의 엽전이 든 우편이나 대기 중인 엽전은 자동으로 체크돼요. 「이미 근두운에 들어감」은 잘못 받은 사람인지 알 수 없어서 체크를 꺼 두었으니, 받은 사람만 직접 골라 주세요. 이미 써서 모자라면 남은 만큼만 빼요.</p>';}
+['krnBFind','krnBDo','krnSave','krnDel','krnSettle','krnSend'].forEach(k=>MAIN_ONLY.add(k));
 Object.assign(AD,{
  krnSet(b){AS[b.dataset.a]=b.dataset.v;AS.krnd=null;render();},
  async krnSave(){const m=AS.krnm||'s',g=(i,j)=>+document.getElementById('krnR'+i+'_'+j).value||0;cfg.krn=Object.assign({},cfg.krn||{},{[m]:[0,1,2,3].map(i=>({v0:Math.max(0,g(i,0)),v1:Math.max(0,g(i,1)),v2:Math.min(3,Math.max(0,g(i,2))),v3:Math.max(0,g(i,3)),v4:g(i,4),v5:Math.min(10,Math.max(0,g(i,5)))}))});await saveGlobal('근두운 질주 개편판 보상 변경');},
@@ -5736,13 +5749,21 @@ Object.assign(AD,{
   const T=(AS.list||[]).filter(a=>!a.banned&&(to==='*'?a.role==='player':a.uid===to)),what=[h?'하트 '+fmt(h)+'개':'',c?'엽전 '+fmt(c):''].filter(Boolean).join(', ');if(!T.length)return toast('받는 사람이 없어요.');if(!confirm((to==='*'?'모든 유저 '+T.length+'명':(T[0].nick||T[0].id)+'님')+'에게 '+what+'을(를) 보낼까요?'))return;
   const items={};if(h)items.krn_ht=h;if(c)items.krn_tok=c;let ok=0;for(const a of T){try{await db.doc('accounts/'+a.uid).pushMail(stampMail({title:'근두운 질주 선물',msg:msg||'근두운 질주에서 쓸 수 있는 선물이에요. 우편을 받고 들어가면 바로 더해져요!',coins:0,items,gear:[],pets:[],eggs:0,yyEggs:0,from:'운영자'}));ok++;}catch(e){}}
   log('근두운 지급 '+what+' → '+(to==='*'?ok+'명':T[0].id));toast(ok+'명에게 보냈어요.'+(ok<T.length?' ('+(T.length-ok)+'명 실패)':''));},
+ async krnBFind(){const n=Math.floor(+document.getElementById('krnB').value||0);if(n<1)return toast('회수할 엽전 수를 적어 주세요.');await AD.loadList();const O={mail:0,inv:1,in:2};
+  AS.krnB={n,L:(AS.list||[]).map(a=>({uid:a.uid,nick:a.nick||a.id,w:krnBackWhere(a,n),c:krnCoin(a)})).filter(r=>r.w).sort((a,b)=>O[a.w]-O[b.w]||b.c-a.c)};render();},
+ async krnBDo(b){const B=AS.krnB;if(!B)return;const ids=[...document.querySelectorAll('.krnBc:checked')].map(x=>x.value);if(!ids.length)return toast('회수할 사람을 체크해 주세요.');if(!confirm(ids.length+'명에게서 '+fmt(B.n)+' 엽전씩 회수할까요?'))return;b.disabled=true;
+  const R=[];let bad=0;for(const uid of ids){const p='accounts/'+uid,nm=(B.L.find(r=>r.uid===uid)||{}).nick;let c=null;try{
+    const f=a=>{c=krnBackCalc(a,B.n);return c.got?Object.assign({},c.up,{rev:(a.rev||0)+1}):null;};
+    if(db.tx)await db.tx(async T=>{const d=await T.get(p);c=null;const u=d.exists&&f(d.data());if(u)T.update(p,u);});else{const d=await db.doc(p).get(),u=d.exists&&f(d.data());if(u)await db.doc(p).update(u);}
+    R.push(nm+' '+fmt(c?c.got:0)+(c&&c.got<B.n?'(부족)':''));}catch(e){bad++;}}
+  await log('근두운 엽전 회수 '+fmt(B.n)+' → '+R.join(', '));AS.krnB=null;await AD.loadList();toast(R.length+'명 처리했어요.'+(R.some(x=>x.endsWith('(부족)'))?' 엽전이 모자란 사람은 남은 만큼만 뺐어요.':'')+(bad?' ('+bad+'명 실패)':''));render();},
  async krnDel(b){const wk=AS.krnw||weekKey(now()),m=AS.krnm||'s';if(!confirm('이 기록을 지울까요?'))return;await db.doc('krweek/'+wk+'_'+m+'/s/'+b.dataset.u).delete();log('근두운 개편판 기록 삭제 '+wk+'_'+m+' '+b.dataset.u);AS.krnd=null;render();},
  async krnSettle(){const wk=AS.krnw,m=AS.krnm||'s',nm=m==='s'?'달리기':'이어달리기';if(!wk||wk===weekKey(now()))return;const ref=db.doc('krweek/'+wk+'_'+m),x=await ref.get();if(x.exists&&x.data().settled)return toast('이미 정산한 주예요.');
   const L=(await krnBoard(wk,m,1)).filter(r=>krnScoreOk(r.score,r.t)),RW=krnRw(m);if(!confirm(wk+' 주 '+nm+' '+L.length+'명에게 보상 우편을 보낼까요?'))return;let ok=0;
   for(let i=0;i<L.length;i++){const r=L[i],R=RW[KRN_TN.findIndex(t=>i+1>=t[1]&&i+1<=t[2])],items={};for(let z=0,ks=Object.values(KI);z<R[1];z++){const k=ks[Math.floor(Math.random()*ks.length)];items[k]=(items[k]||0)+1;}if(R[3])items.krn_tok=R[3];if(R[4]>=0&&R[5])items['kr_bx'+R[4]]=R[5];
    try{await db.doc('accounts/'+r.uid).pushMail(stampMail({title:'근두운 질주 '+nm+' 주간 보상 ('+(i+1)+'위)',msg:wk+' 주 '+(i+1)+'위 · '+fmt(r.score)+'점',coins:R[0],items,gear:[],pets:[],eggs:0,yyEggs:R[2]||0,from:'운영자'}));ok++;}catch(e){}}
   await ref.set({settled:1,at:Date.now(),n:ok});log('근두운 개편판 정산 '+wk+' '+nm+' '+ok+'명');toast(ok+'명에게 보냈어요.');AS.krnd=null;render();}});
-if(/[?&](test|mock)/.test(location.search))window.__KRN={KRN,krnEnter,krnClose,krnTake,krnRw,aKrn,AD,AS,get db(){return db;},get acc(){return acc;},go:v=>{view=v;render();}};
+if(/[?&](test|mock)/.test(location.search))window.__KRN={krnBackCalc,krnBackWhere,KRN,krnEnter,krnClose,krnTake,krnRw,aKrn,AD,AS,get db(){return db;},get acc(){return acc;},go:v=>{view=v;render();}};
 /* ===== 이십팔수 성도 (도감 → 이십팔수 성도) · 그림: i/sky/ ===== */
 // [한자, 한글, 방위, 칠전사 번호, 설명, 별 좌표(u 방위각 0~1, v 안→밖 0~1), 선(번호 이어 그리기)]
 const SKY_M=[
@@ -16339,16 +16360,16 @@ if(/[?&](test|mock)/.test(location.search))window.__COD={CV,codSubmit,codSend,co
    - 강화: 0강 중복 1장 사용 · 성공 90/75/60/45/30% · 실패하면 재료만 사라짐 / 갈기: 중복 1장 → 6단계 5 · 9단계 20 · 12단계 100점
    - 스킨: 포인트 300점 · 우주비행사 9종 (12단계 사성수 스킨은 진·극·멸에도 입혀져요)
    - 그림 (없으면 글자·색으로 대신 보여요 → 올리면 바로 바뀌어요)
-     카드 그림 AC+'c/번호.webp' · 틀 AC+'ui/frame_속성.webp' · 풀아트 틀 AC+'ui/frame_full.webp' · 뒷면 AC+'ui/back.webp' · 구슬 AC+'ui/orb_속성.webp' · 스킨 AP+'h/sk_번호.webp' */
+     카드 그림 AC+'c/번호.webp' · 틀 AC+'ui/frame_속성.webp' · 풀아트 틀 AC+'ui/frame_full.webp' · 뒷면 AC+'ui/back.webp' · 구슬 AC+'ui/orb_속성.webp' · 스킨 AP+'h/sk_번호.webp' · 타로 스킨 AC+'s/번호.webp' (얼굴 모음 f/sk2.webp) */
 const AC=AP_ON?'/hwansu-cards/':'';
 /* ↓ 그림 넣는 스크립트(gen/card_import.py)가 고쳐 써요 */
 /* 랭킹용 얼굴: 25마리씩 한 장(5×5, f/번호÷25.webp) · 스킨은 f/sk.webp · 목록에 없는 새 환수는 원래 그림을 멈춰서 */
-const FC_R=[[0,698],[700,730],[750,841],[900,961],[1000,1202],[1300,1468]],FC_SK=[5,8,18,24,34,40,56,66,72,335,394,309,361,387,401,408],FC_U=(AP_ON?'/hwansu-cards/':'')+'f/';
-function petFace(x,c){const o=x&&typeof x==='object',no=+(o?x.no:x);c=c?' '+c:'';if(!FORMS[no])return '';const sk=o&&cdPetSkin(x);let f=null,i=no%25;if(sk){const m=/(\d+)\.webp/.exec(sk);i=m?FC_SK.indexOf(+m[1]):-1;if(i>=0)f='sk';}else if(FC_R.some(z=>no>=z[0]&&no<=z[1]))f=Math.floor(no/25);
- return f==null?'<img class="pface'+c+'" data-still="1" src="'+img(x)+'" alt="">':'<span class="pface'+c+'" role="img" aria-label="'+esc(NAMES[no]||'')+'" style="background-image:url('+FC_U+f+'.webp?1);background-position:'+(i%5)*25+'% '+Math.floor(i/5)*25+'%"></span>';}
+const FC_R=[[0,698],[700,730],[750,841],[900,961],[1000,1202],[1300,1468]],FC_SK=[5,8,18,24,34,40,56,66,72,335,394,309,361,387,401,408],FC_SK2=[179,241,229,220,173,213,203,217,154,196,210,260,199,189,160,166,185,281,206,254,192,235],FC_U=(AP_ON?'/hwansu-cards/':'')+'f/';
+function petFace(x,c){const o=x&&typeof x==='object',no=+(o?x.no:x);c=c?' '+c:'';if(!FORMS[no])return '';const sk=o&&cdPetSkin(x);let f=null,i=no%25;if(sk){const m=/(\d+)\.webp/.exec(sk);i=m?FC_SK.indexOf(+m[1]):-1;if(i>=0)f='sk';else if(m&&(i=FC_SK2.indexOf(+m[1]))>=0)f='sk2';}else if(FC_R.some(z=>no>=z[0]&&no<=z[1]))f=Math.floor(no/25);
+ return f==null?'<img class="pface'+c+'" data-still="1" src="'+img(x)+'" alt="">':'<span class="pface'+c+'" role="img" aria-label="'+esc(NAMES[no]||'')+'" style="background-image:url('+FC_U+f+'.webp?'+(f==='sk2'?2:1)+');background-position:'+(i%5)*25+'% '+Math.floor(i/5)*25+'%"></span>';}
 /* 움직이는 그림을 첫 장면으로 멈추기 */
 const STILL={};document.addEventListener('load',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.still!=='1')return;const u=t.src;t.dataset.still='2';try{if(!STILL[u]){const c=document.createElement('canvas');c.width=t.naturalWidth;c.height=t.naturalHeight;c.getContext('2d').drawImage(t,0,0);STILL[u]=c.toDataURL('image/webp',.95);}t.src=STILL[u];}catch(_){}},true);
-const CD_SKIN_READY=[5,8,18,24,34,40,56,66,72,335,394,309,361,387,401,408];/*CD_SKIN_READY*/
+const CD_SKIN_READY=[5,8,18,24,34,40,56,66,72,335,394,309,361,387,401,408,179,241,229,220,173,213,203,217,154,196,210,260,199,189,160];/*CD_SKIN_READY*/
 const CD_WIN={"yang":[4.31,9.26,91.39,41.02],"yin":[4.31,15.0,91.53,41.48],"wood":[5.69,14.17,88.47,37.5],"fire":[4.86,13.15,90.14,39.63],"earth":[4.58,15.09,90.97,38.61],"metal":[4.86,10.28,90.14,38.52],"water":[4.17,10.56,91.67,39.81],"cheon":[5.28,12.04,89.44,38.24],"ji":[5.42,12.22,89.17,38.61],"in":[5.0,13.52,90.14,38.06]};/*CD_WIN*/
 const CD_PLATE={"yang":[3.98,9.17,50.28,93.52],"yin":[4.63,14.91,56.39,95.93],"wood":[5.65,14.07,51.76,94.44],"fire":[5.0,13.06,52.87,94.35],"earth":[6.02,14.91,53.89,94.07],"metal":[4.72,10.19,48.8,94.81],"water":[5.09,10.46,51.2,92.96],"cheon":[6.11,11.94,50.28,93.15],"ji":[5.37,12.04,50.74,93.43],"in":[5.19,13.43,51.57,95.0]};/*CD_PLATE*/
 const CD_KEYS6=[5,8,15,31,47,63,76,79,83,87,91,94,97,100,103,106,109,112,115,118,121],CD_KEYS9=[18,34,50,66,124,127,130,133,136,139,142,145],CD_KEYS12=[24,40,56,72];
@@ -16396,7 +16417,7 @@ function cdKeyOf(no){if(typeof isTr==='function'&&isTr(no))no=FORMS[no].base;con
 const CDS={};
 /* 스킨은 카드가 없는 환수(도깨비 등)에도 있어요 */
 function cdSkKey(no){if(typeof isTr==='function'&&isTr(no))no=FORMS[no].base;return !isGuest(no)&&CD_SKINS.includes(+no)?String(no):null;}
-const cdSkSrc=k=>(cdSkSer(k)||{}).sea?'i/sk/'+k+'.webp?'+IMG_V:AP+'h/sk_'+k+'.webp?'+IMG_V;
+const cdSkSrc=k=>(cdSkSer(k)||{}).t?AC+'s/'+k+'.webp?'+IMG_V:(cdSkSer(k)||{}).sea?'i/sk/'+k+'.webp?'+IMG_V:AP+'h/sk_'+k+'.webp?'+IMG_V;
 /* 테스트 페이지(?test): 모든 스킨·꾸미기를 바로 입어 볼 수 있게 열어요 (실제 계정에는 영향 없음) */
 let TSK=null;
 function testSkins(){if(typeof TEST==='undefined'||!TEST||!acc||TSK===acc)return;TSK=acc;const C=cdAcc();CD_SKIN_READY.forEach(k=>{C.sk[k]=1;});acc.decoOwn=acc.decoOwn||{};Object.values(DECO_OPT).forEach(L=>L.forEach(([k])=>{if(k)acc.decoOwn[k]=1;}));if(acc.vil){acc.vil.skins=acc.vil.skins||['base'];Object.keys(SKINS).forEach(k=>{if(!acc.vil.skins.includes(k))acc.vil.skins.push(k);});}else TSK=null;}
