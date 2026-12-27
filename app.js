@@ -578,7 +578,7 @@ const ITEMS={
  sec_cancel:{n:'진화취소비서',p:0,img:'i/sec_cancel.gif',cat:'운영자',d:'직전 진화를 되돌려요',admin:1},
  sec_xp50:{n:'경험의 비서 (50%)',p:0,img:'i/sec_xp50.png',cat:'운영자',d:'다음 수련(또는 진행 중인 수련) 경험치 +50%',admin:1},
  sec_gm:{n:'귀문충전비서',p:0,img:'i/sec_gm.png',cat:'운영자',d:'오늘 귀문방어전 단계 도전 또는 무한 모드 입장 +1 (가방·귀문방어전 화면에서 사용, 그 모드 입장을 다 썼을 때)',admin:1},
- sec_kr:{n:'근두운충전비서',p:0,img:'i/sec_kr.png',cat:'운영자',d:'오늘 근두운 질주 입장 +1 (가방·근두운 질주 화면에서 사용, 오늘 입장을 다 썼을 때)',admin:1},
+ sec_kr:{n:'근두운충전비서',p:0,img:'i/sec_kr.png',cat:'운영자',d:'근두운 질주를 한 판 더 달릴 수 있어요 (가방·근두운 질주 화면에서 사용)',admin:1},
  xd_tk:{n:'루돌프 배달 입장권',p:0,img:'i/xd_tk.png',cat:'운영자',d:'루돌프 선물 배달 1번 (오늘 입장을 다 쓰면 배달 화면에서 자동으로 써요)',admin:1},
  xs_tk:{n:'양말 채우기권',p:0,img:'i/xs_tk.png',cat:'운영자',d:'양말 출석에서 양말 하나를 미리·늦게 채워요 — 빠진 지난날부터, 없으면 내일 이후 날 (가방·양말 출석 화면에서 사용)',admin:1},
  rf_tk:{n:'차원의 틈 입장권',p:0,img:'i/rf/rf_ticket.webp',cat:'운영자',d:'차원의 틈(일반)에 한 번 더 들어갈 수 있어요. 오늘 횟수를 다 쓰면 자동으로 써요',admin:1},
@@ -591,7 +591,13 @@ const ITEMS={
 };
 /* 근두운 질주: 엽전·부적도 아이템으로 지급할 수 있게 (받으면 근두운 질주로 들어가요 · 가방에는 안 보임) */
 const KR_CHN={glass:'유리 구름',bat:'도깨비 방망이',thread:'월하노인의 실',thunder:'천둥 부적',pouch:'복주머니',basket:'선도 바구니',bell:'수호 방울',pinwheel:'바람개비',orb:'여의주 조각',herb:'불로초',shell:'거북 등껍질',haetae:'해태 부적',feather:'질풍 깃털',toad:'금두꺼비',mirror:'청동 거울',lantern:'청사초롱'};
-ITEMS.kr_tok={n:'엽전',p:0,img:'i/kr/kr_coin.png',cat:'근두운',d:'근두운 질주에서 갈래 트리와 부적에 쓰는 엽전',admin:1};
+ITEMS.kr_tok={n:'예전 근두운 엽전',p:0,img:'i/kr/kr_coin.png',cat:'근두운',d:'근두운 질주에서 갈래 트리와 부적에 쓰는 엽전',admin:1};
+/* 근두운 질주 개편판 아이템 (여기 있어야 설정을 다시 불러와도 지워지지 않아요) */
+const KRN_BX=['동 보물함','은 보물함','금 보물함','무지개 보물함'];
+const KRN_A='/hwansu-cards/run/';
+ITEMS.krn_ht={n:'근두운 하트',p:0,img:KRN_A+'n_heart.webp',cat:'근두운',d:'근두운 질주에 들어가면 하트가 늘어요 (10개를 넘겨서 가질 수 있어요)',admin:1};
+ITEMS.krn_tok={n:'근두운 엽전',p:0,img:KRN_A+'i_coin.webp',cat:'근두운',d:'근두운 질주에서 뽑기와 강화에 쓰는 엽전 (들어가면 바로 더해져요)',admin:1};
+KRN_BX.forEach((n,i)=>{ITEMS['kr_bx'+i]={n:'근두운 '+n,p:0,img:KRN_A+'bx'+i+'.webp',cat:'근두운',d:'근두운 질주에 들어가면 보물함에 들어가요',admin:1};});
 for(const k in KR_CHN)for(let L=0;L<=5;L++)ITEMS['kr_c_'+k+'_'+L]={n:'부적 '+KR_CHN[k]+' '+L+'강',p:0,img:'i/kr/kr_c_'+k+'_'+L+'.png',cat:'근두운',d:'근두운 질주 부적 (근두운 질주 화면에서 끼워요)',admin:1};
 /* ===== 장비 ===== */
 const GN=['일반','고급','희귀','영웅','전설','신화','신물·신기'], TN={w:'무기',a:'방어구',s:'보조무기',n:'노리개',b:'방울'}, GT=['w','a','s','n','b'];
@@ -1480,7 +1486,7 @@ function vShop(){const ad=accDaily(),tab=S.shop||'item';
  if(tab==='deco'){vilInit();h+=skinShopHtml()+rjSkShopHtml()+islShopHtml()+'<h2 class="shsec serif">마을 꾸미기</h2><p class="muted shnote">산 꾸미기는 마을 보관함에 들어가요. 마을의 [배치 모드 → 보관함]에서 꺼내 놓으세요. 기본 돌길은 무료·무제한이에요. <b>기운 장식</b>은 종류마다 1개만 가질 수 있고, 마을에 놓아 두면 그 기운 건물의 생산 속도가 +'+KD_BOOST+'% 빨라져요.</p><div class="decogrid">'+DECO_SHOP_N().map(d=>decoCard(d.img,d.n,(d.k==='tile:5'?'연못 5×5':d.k.startsWith('tile')?'길·바닥':PROPS[+d.k.slice(5)]&&PROPS[+d.k.slice(5)].el?ITEMS[KI[PROPS[+d.k.slice(5)].el]].n.replace('의 기운','')+' +'+KD_BOOST+'%':'소품 2×2'),d.p,((acc.vil.store||{})[d.k]||0),'data-buydeco="'+d.k+'"')).join('')+'</div>';}
  if(tab==='ex'){h+='<div class="extitle serif">기운 교환소</div><p class="muted shnote">같은 기운 3개를 다른 기운 1개로 바꿔요. 음양의 기운은 교환할 수 없어요 (음양의 기운 건물에서만 생산).</p><div class="exg2">'+EL.map(a=>{const hv=acc.inv[KI[a]]||0;return '<div class="exrow"><div class="exsrc"><img class="px" src="'+ITEMS[KI[a]].img+'" alt=""><div><b>'+ITEMS[KI[a]].n+' ×3</b><small>보유 '+fmt(hv)+'</small></div></div><img class="exarr px" src="i/ui3/shop_ex_arrow.png" alt="→"><div class="extg">'+EL.filter(b=>b!==a).map(b=>'<button class="exb" data-kix="'+a+':'+b+'" '+(hv>=3?'':'disabled')+'><img class="px" src="'+ITEMS[KI[b]].img+'" alt=""><span>'+ELK[b]+'</span></button>').join('')+'</div></div>';}).join('')+'</div>';}
  return h;}
-function bagBtn(k){if(k==='sec_gm')return '<button class="btn teal sm" data-gmfill="1" '+(gmLeft()>0&&gmELeft()>0?'disabled':'')+'>사용</button>';return ITEMS[k].cat==='알'?'<button class="btn teal sm" data-hatch="'+k+'" '+(acc.slots.some(q=>!q)?'':'disabled')+'>부화</button>':k==='wish_note'?'<button class="btn teal sm" data-wishnote="1">열기</button>':k==='sec_vil'?'<button class="btn teal sm" data-usevil="1">사용</button>':k==='sec_kr'?'<button class="btn teal sm" data-krfill="1" '+(krLeft()>0?'disabled':'')+'>사용</button>':k==='sec_dg'?'<button class="btn teal sm" data-dgfill="1" '+(dgLeft()>0?'disabled':'')+'>사용</button>':k==='sec_errand'?'<button class="btn teal sm" data-errfill="1" '+((accDaily().errand||0)>0?'':'disabled')+'>사용</button>':k==='xs_tk'?'<button class="btn teal sm" data-xd="fillpast" '+(typeof xdTkDays==='function'&&xdTkDays().length?'':'disabled title="채울 날이 없어요"')+'>사용</button>':k.startsWith('isl_')?'<button class="btn teal sm" data-useisl="'+k.slice(4)+'">사용</button>':ITEMS[k].cat==='인게임'?'<button class="btn soft sm" data-bagtab="ig">코드화</button>':'';}
+function bagBtn(k){if(k==='sec_gm')return '<button class="btn teal sm" data-gmfill="1" '+(gmLeft()>0&&gmELeft()>0?'disabled':'')+'>사용</button>';return ITEMS[k].cat==='알'?'<button class="btn teal sm" data-hatch="'+k+'" '+(acc.slots.some(q=>!q)?'':'disabled')+'>부화</button>':k==='wish_note'?'<button class="btn teal sm" data-wishnote="1">열기</button>':k==='sec_vil'?'<button class="btn teal sm" data-usevil="1">사용</button>':k==='sec_kr'?'<button class="btn teal sm" data-krfill="1" '+(!krnOn()&&krLeft()>0?'disabled':'')+'>사용</button>':k==='sec_dg'?'<button class="btn teal sm" data-dgfill="1" '+(dgLeft()>0?'disabled':'')+'>사용</button>':k==='sec_errand'?'<button class="btn teal sm" data-errfill="1" '+((accDaily().errand||0)>0?'':'disabled')+'>사용</button>':k==='xs_tk'?'<button class="btn teal sm" data-xd="fillpast" '+(typeof xdTkDays==='function'&&xdTkDays().length?'':'disabled title="채울 날이 없어요"')+'>사용</button>':k.startsWith('isl_')?'<button class="btn teal sm" data-useisl="'+k.slice(4)+'">사용</button>':ITEMS[k].cat==='인게임'?'<button class="btn soft sm" data-bagtab="ig">코드화</button>':'';}
 function skinShopHtml(){const v=acc.vil,L=Object.entries(SKINS).filter(([k,s])=>skinSale(s));if(!L.length)return '';return '<h2 class="shsec serif">마을 스킨</h2><p class="muted shnote">스킨을 사면 선계 마을의 섬·길·하늘·날씨가 바뀌어요. 마을 화면 [스킨]에서 언제든 바꿔 쓸 수 있어요.</p><div class="igrid">'+L.map(([k,s])=>{const o=v.skins.includes(k),C={c:s.shop.c,ki:s.shop.ki||{}};return '<div class="icard2'+(o?' own':'')+'"><img class="iim" src="'+s.icon+'" alt=""><div class="it"><b class="serif">'+esc(s.n)+'</b><small>섬 · 길 · 하늘 · 날씨 · 전용 소품 6종</small><span class="xinfo">'+(o?(v.skin===k?'사용 중':'보유 중'):'<b>'+fmt(C.c)+'</b>환수코인'+Object.entries(C.ki).map(([e,n])=>' + <b>'+n+'</b>'+ITEMS[KI[e]].n.replace('의 기운','')+' 기운').join(''))+'</span></div><div class="ibtn">'+(o?(v.skin===k?'':'<button class="btn soft" data-useskin="'+k+'">적용</button>'):'<button class="btn" data-buyskin="'+k+'">구매</button>')+'</div></div>';}).join('')+'</div>';}
 function decoCard(im,n,sub,price,have,attr){return '<div class="dcard2"><div class="dimg"><img src="'+im+'" alt=""></div><b class="dname2">'+esc(n)+'</b><div class="dbot"><small>'+esc(sub)+' · 보관 '+have+'</small><button class="btn sm" '+attr+'>'+fmt(price)+'환수코인</button></div></div>';}
 function expBreak(p,G){const e=cfg.ev&&cfg.ev.exp,evm=Math.round((cfg.expMult||1)*(evOn(e)?(+e.m||1):1)*100)/100,tx=titleEff('xp'),gx=G?Math.round(G.exp||0):0,hx=p?HEART_BON[hearts(p)]:0,L=[];
@@ -3612,7 +3618,7 @@ function aDetail0(){const t=AS.tgt,main=isMain();
  h+='<!--SEC:arena--><h3 class="serif" style="margin:18px 0 6px">대전 · 무혼패</h3>'+(AS.tgtArena===undefined?'<p class="muted">불러오는 중…</p>':!AS.tgtArena?'<p class="muted">아직 대전에 참여하지 않았어요 (대표 환수 미지정).</p>':(()=>{const e=aEff(AS.tgtArena),pt=AS.tgtArena.pet;return '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><img class="px" src="i/ui2/muhon_pae.png" alt="" width="40" height="40"><b style="font-size:22px">'+e.m+'</b><span class="muted">이번 주 · 공격 '+e.w+'승 '+e.l+'패 · 방어 '+e.dw+'승 '+e.dl+'패'+(pt?' · 대표 '+esc(NAMES[pt.no])+' (전투력 '+fmt(pt.cp)+')':' · 대표 환수 없음')+'</span></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px"><label class="f">무혼패<input type="number" id="xMedal" value="10" min="0" style="width:90px"></label><button class="btn sm" data-x="medalAdd">추가</button><button class="btn soft sm" data-x="medalSub">차감</button><button class="btn soft sm" data-x="medalSet">이 값으로 설정</button><button class="btn soft sm" data-x="medalReset">100으로 초기화</button></div><p class="muted" style="margin:4px 0 0">이번 주 점수만 바뀌어요. 위의 메모 칸에 적은 내용이 변경 기록에 같이 남아요.</p>';})());
  h+='<!--SEC:mail--><h3 class="serif" style="margin:18px 0 6px">우편 보내기</h3>'+mailForm('mU')+'<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn teal sm" data-x="sendOne">이 유저에게 보내기</button>'+(t.mail&&t.mail.length?'<span class="muted">안 받은 우편 '+t.mail.length+'개: '+t.mail.map(m=>esc(m.title||'우편')).join(', ')+'</span>':'')+'</div>';
  if(!main)return h+'<p class="muted" style="margin-top:10px">보조 운영자는 환수코인과 우편만 다룰 수 있어요.</p></div>';
- const itemOpts=Object.entries(ITEMS).map(([k,v])=>'<option value="'+k+'">'+v.n+'</option>').join('');
+ const itemOpts=ipkOpts('');
  h+='<!--SEC:inv--><h3 class="serif" style="margin:18px 0 6px">아이템창</h3><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="f">아이템<select id="xItem">'+itemOpts+'</select></label><label class="f">수량<input type="number" id="xQty" value="10" min="1" style="width:80px"></label><button class="btn sm" data-x="itemGive">지급</button></div><div class="items" style="margin-top:10px">'+Object.entries(ITEMS).map(([k,v])=>'<label class="item" style="cursor:default"><img class="px" src="'+v.img+'" alt=""><span class="t"><b>'+v.n+'</b></span><input type="number" min="0" data-xinv="'+k+'" value="'+(t.inv[k]||0)+'" style="width:72px"></label>').join('')+'</div><div style="margin-top:8px"><button class="btn sm" data-x="invSave">아이템 수량 저장</button></div>';
  h+='<!--SEC:deco--><h3 class="serif" style="margin:18px 0 6px">마을 꾸미기 지급 (보관함)</h3><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="f">꾸미기<select id="xDeco">'+TILES.map((d,n)=>d.free?'':'<option value="tile:'+n+'">길·바닥 · '+d.n+'</option>').join('')+PROPS.map((d,n)=>'<option value="deco:'+n+'">소품 · '+d.n+'</option>').join('')+THEME_KEYS.map(k=>THEMES[k].props.map((n,i)=>'<option value="tp:'+k+':'+(i+1)+'">'+THEMES[k].n+' 소품 · '+n+'</option>').join('')).join('')+'</select></label><label class="f">수량<input type="number" id="xDecoN" value="1" min="1" style="width:70px"></label><button class="btn sm" data-x="decoGive">지급</button><label class="f">마을 한도<input type="number" id="xVilCap" value="'+((t.vil&&t.vil.cap)||VIL_CAP0)+'" min="15" max="40" style="width:70px"></label><button class="btn soft sm" data-x="vilCapSet">한도 저장</button></div>';
  h+='<!--SEC:gear--><h3 class="serif" style="margin:18px 0 6px">장비</h3><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="f">종류<select id="xEqT">'+EQ_OPTS().map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('')+'</select></label><label class="f">등급<select id="xEqG">'+GN.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')+'</select></label><label class="f">강화<input type="number" id="xEqP" value="0" min="0" max="9" style="width:70px"></label><button class="btn sm" data-x="eqGive">장비 지급</button></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:10px">'+(t.gear.length?t.gear.map(g=>'<div class="gear g'+g.g+'"><img class="px" src="'+gearImg(g)+'" alt="" style="width:56px;height:56px"><b class="c'+g.g+'" style="font-size:12px">'+gearName(g)+' +'+g.p+'</b><button class="btn red sm" data-xgdel="'+esc(g.u)+'">회수</button></div>').join(''):'<p class="muted">장비가 없어요.</p>')+'</div>';
@@ -3628,8 +3634,7 @@ function aDetail0(){const t=AS.tgt,main=isMain();
  h+='<!--SEC:dex--><h3 class="serif" style="margin:18px 0 6px">도감 ('+owned.length+'/'+DEX_N+')</h3><p class="muted" style="margin:0 0 6px">'+(owned.length?owned.map(i=>dexNo(i)+' '+NAMES[i]+(t.dex[i].freed?'(解)':'')).join(', '):'비어 있어요')+'</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="f">도감 번호<input type="text" id="xDex" value="0" placeholder="12 또는 s1-03" style="width:110px" list="xDexL"><datalist id="xDexL">'+NAMES.map((n,i)=>'<option value="'+dexNo(i)+'">'+esc(n)+'</option>').join('')+'</datalist></label><button class="btn sm" data-x="dexAdd">채우기</button><button class="btn soft sm" data-x="dexDel">지우기</button><button class="btn soft sm" data-x="dexFree">解 표시 켜기/끄기</button></div>';
  h+='<!--SEC:acct--><h3 class="serif" style="margin:18px 0 6px">계정</h3><div style="display:flex;gap:8px;flex-wrap:wrap">'+(t.uid!==acc.uid?'<button class="btn soft sm'+(t.banned?' unban':'')+'" data-x="ban">'+(t.banned?'정지 해제':'계정 정지')+'</button><button class="btn red sm" data-x="delAcc">게임 데이터 삭제</button>':'')+'</div><h3 class="serif" style="margin:18px 0 6px">💾 수동 저장 기록 (최근 5개)</h3>'+(AS.bk&&AS.bk.uid===t.uid?(AS.bk.list.length?bkRows(AS.bk.list,t):'<p class="muted">이 유저는 아직 수동 저장을 한 적이 없어요.</p>'):'<button class="btn soft sm" data-x="bkLoad">수동 저장 기록 불러오기</button>')+'<p class="muted">비밀번호를 잊은 유저는 Firebase 콘솔 → Authentication에서 그 사용자를 삭제한 뒤, "계정 만들기"에서 같은 아이디로 다시 만들면 게임 데이터가 그대로 이어져요.</p></div>';
  return h;}
-function mailItemRow(px,k,n){const opts='<option value="">없음</option>'+Object.entries(ITEMS).map(([kk,v])=>'<option value="'+kk+'"'+(k===kk?' selected':'')+'>'+v.n+'</option>').join('');
- return '<div class="mrow" style="display:flex;gap:6px;align-items:flex-end"><label class="f">아이템<select class="mi">'+opts+'</select></label><label class="f">수량<input type="number" class="mq" min="1" value="'+(n||1)+'" style="width:72px"></label><button class="btn ghost sm" data-x="mailDelRow" title="빼기">✕</button></div>';}
+function mailItemRow(px,k,n){return '<div class="mrow" style="display:flex;gap:6px;align-items:flex-end"><div class="f">아이템<input type="hidden" class="mi" value="'+esc(k||'')+'"><button type="button" class="ipkB" data-ipk="open">'+ipkLbl(k)+'</button></div><label class="f">수량<input type="number" class="mq" min="1" value="'+(n||1)+'" style="width:84px"></label><button class="btn ghost sm" data-x="mailDelRow" title="빼기">✕</button></div>';}
 function mailGearRow(px,g){return '<div class="mrow" style="display:flex;gap:6px;align-items:flex-end"><label class="f">장비<select class="mgt"><option value="">없음</option>'+EQ_OPTS().map(([k,n])=>'<option value="'+k+'"'+(g&&(g.t+(g.o?':'+g.o:g.k?':'+g.k:''))===k?' selected':'')+'>'+n+'</option>').join('')+'</select></label><label class="f">등급<select class="mgg">'+GN.map((n,i)=>'<option value="'+i+'"'+(g&&g.g===i?' selected':'')+'>'+n+'</option>').join('')+'</select></label><label class="f">강화<input type="number" class="mgp" min="0" max="9" value="'+(g?g.p:0)+'" style="width:64px"></label><button class="btn ghost sm" data-x="mailDelRow" title="빼기">✕</button></div>';}
 function mailPetRow(px,pt){return '<div class="mrow" style="display:flex;gap:6px;align-items:flex-end"><label class="f">환수<select class="mpn"><option value="">없음</option>'+NAMES.map((n,i)=>'<option value="'+i+'"'+(pt&&pt.no===i?' selected':'')+'>no.'+dexNo(i)+' '+esc(n)+' ('+(FORMS[i]?FORMS[i].st:'?')+'단계 · '+gradeOf(i)+')</option>').join('')+'</select></label><label class="f">레벨<input type="number" class="mpl" min="1" max="99" value="'+(pt?pt.lv:1)+'" style="width:64px"></label><button class="btn ghost sm" data-x="mailDelRow" title="빼기">✕</button></div>';}
 function mailForm(px,m){m=m||{};const its=Object.entries(m.items||{}).filter(([k])=>k!=='egg_pd'&&k!=='egg_kk'),gs=m.gear||[],ps=m.pets||[];
@@ -3873,6 +3878,7 @@ const CTL_ITEMS=[
  ['yg','원정대','요계원정대','',()=>{const c=(cfg&&cfg.yg)||{};return !c.shut&&!!(c.open||now()>=YG_OPEN_AT);},v=>{cfg.yg=Object.assign({},cfg.yg||{},{open:v?1:0,shut:v?0:1});}],
  ['dg','미니게임','도깨비 야행','',...ctlOpen('dg',()=>dgCfg().open)],
  ['kr','미니게임','근두운 질주','',...ctlOpen('kr',()=>krCfg().open)],
+ ['kr2','미니게임','근두운 질주 개편판','켜면 새 근두운 질주로 바뀌어요 (캐릭터 · 짝꿍 · 보물 · 이어달리기). 끄면 예전 근두운 질주로 돌아가요. 두 쪽 기록은 따로 저장돼요',()=>!!krCfg().v2,v=>{cfg.kr=Object.assign({},cfg.kr||{},{v2:v?1:0});}],
  ['sj','미니게임','삼재여의주','',...ctlOpen('sj',()=>sjCfg().open)],
  ['rj','미니게임','환수장단','',...ctlOpen('rj',()=>rjCfg().open)],
  ['bogo','미니게임','선계 보물고','게임 보물상자 코드로 여는 보물고 (보상표는 [인게임 코드] 탭)',...ctlOpen('bogo',()=>bqCfg().open)],
@@ -3891,6 +3897,32 @@ function aCtl(){const main=isMain();
   '</div>'+(main?'<div style="margin-top:10px"><button class="btn sm" data-x="ctlSave">저장</button></div>':'')+'</div>'+(typeof cdAdmHtml==='function'?cdAdmHtml():'');}
 AD.ctlSave=async function(){if(!isMain())return;const ch=[];CTL_ITEMS.forEach(([k,g,n,d,get,set])=>{const e=document.getElementById('ctl_'+k);if(!e)return;if(!!e.checked!==get()){set(e.checked);ch.push(n+' '+(e.checked?'열기':'닫기'));}});
  if(!ch.length)return toast('바뀐 게 없어요.');await saveGlobal('콘텐츠 관리: '+ch.join(', '));render();};
+/* ===== 운영자: 아이템 고르기 창 (우편 · 가입 보상 · 보상표에서 같이 써요) =====
+   새 아이템은 이름과 원래 분류를 보고 자동으로 들어가요. 자리를 바꾸고 싶으면 IPK_FIX 에 한 줄 적어요 */
+const IPK_CATS=['재화','입장권','충전비서','기운','비서','먹이·생활','강화','알','섬 열쇠','인게임','근두운','예전 근두운','기타'];
+const IPK_FIX={star_shard:'재화',sinsu_tear:'재화',tr_ess:'재화',trial_tok:'재화',xm_seal:'재화',yg_m1:'재화',yg_m2:'재화',yg_m3:'재화',yg_tk:'입장권',ex_tk:'입장권',xs_tk:'입장권',reset_ki:'기운',elixir:'먹이·생활',sec_fix:'먹이·생활',sec_cure:'먹이·생활',
+ sec_active:'충전비서',sec_tower:'충전비서',sec_pvp:'충전비서',sec_boss:'충전비서',sec_gm:'충전비서',sec_kr:'충전비서',sec_dg:'충전비서',sec_errand:'충전비서',sec_cancel:'비서',tal_time:'비서',krn_tok:'근두운',krn_ht:'근두운',kr_tok:'예전 근두운'};
+function ipkCat(k){const v=ITEMS[k]||{},n=v.n||'';if(IPK_FIX[k])return IPK_FIX[k];if(/^kr_c_/.test(k))return '예전 근두운';if(/^egg_/.test(k))return '알';if(/입장권/.test(n))return '입장권';if(/^isl_/.test(k))return '섬 열쇠';if(/^(ki_|sus_)/.test(k))return '기운';
+ return ({근두운:'근두운',인게임:'인게임',먹이:'먹이·생활',생활:'먹이·생활',약:'먹이·생활',강화:'강화',재료:'재화',기운:'기운'})[v.cat]||(/비서/.test(n)?(/충전|재도전/.test(n)?'충전비서':'비서'):'기타');}
+function ipkOpts(sel){const G={};Object.keys(ITEMS).forEach(k=>{(G[ipkCat(k)]=G[ipkCat(k)]||[]).push(k);});return IPK_CATS.filter(c=>G[c]).map(c=>'<optgroup label="'+c+'">'+G[c].map(k=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+esc(ITEMS[k].n)+'</option>').join('')+'</optgroup>').join('');}
+const ipkIc=k=>{const s=ITEMS[k]&&ITEMS[k].img;return s?'<img class="px" src="'+esc(s)+'" alt="" onerror="this.style.visibility=\'hidden\'">':'<span class="px"></span>';};
+const ipkLbl=k=>k&&ITEMS[k]?ipkIc(k)+'<span>'+esc(ITEMS[k].n)+'</span>':'<span>아이템 고르기</span>';
+const IPK={row:null,cat:'',q:''};
+const ipkRec=()=>{try{return JSON.parse(localStorage.getItem('hs_ipk')||'[]').filter(k=>ITEMS[k]);}catch(e){return[];}};
+function ipkList(){const q=IPK.q.trim().replace(/\s/g,''),rec=ipkRec(),all=Object.keys(ITEMS);
+ const L=q?all.filter(k=>ITEMS[k].n.replace(/\s/g,'').includes(q)):IPK.cat==='최근'?rec:all.filter(k=>ipkCat(k)===IPK.cat);
+ return L.length?L.map(k=>'<button type="button" class="ipkI" data-ipk="pick" data-k="'+k+'">'+ipkIc(k)+'<span>'+esc(ITEMS[k].n)+(q?'<small>'+ipkCat(k)+'</small>':'')+'</span></button>').join(''):'<p class="muted">'+(q?'찾는 아이템이 없어요.':'아직 없어요.')+'</p>';}
+function ipkDraw(){const cnt={};Object.keys(ITEMS).forEach(k=>{const c=ipkCat(k);cnt[c]=(cnt[c]||0)+1;});const rec=ipkRec();
+ let w=document.getElementById('ipkw');if(!w){w=document.createElement('div');w.id='ipkw';document.body.appendChild(w);}
+ w.innerHTML='<div class="ipkP" role="dialog" aria-label="아이템 고르기"><div class="ipkH"><b>아이템 고르기</b><input type="search" id="ipkQ" placeholder="이름으로 찾기" value="'+esc(IPK.q)+'"><button type="button" class="btn soft sm" data-ipk="none">비우기</button><button type="button" class="btn soft sm" data-ipk="close">닫기</button></div><div class="ipkT">'+
+  (rec.length?['최근']:[]).concat(IPK_CATS.filter(c=>cnt[c])).map(c=>'<button type="button" class="'+(!IPK.q&&c===IPK.cat?'on':'')+'" data-ipk="cat" data-k="'+c+'">'+c+(cnt[c]?' <i>'+cnt[c]+'</i>':'')+'</button>').join('')+'</div><div class="ipkL" id="ipkL">'+ipkList()+'</div></div>';}
+function ipkOpen(row){IPK.row=row;IPK.q='';const v=row.querySelector('.mi').value;IPK.cat=v&&ITEMS[v]?ipkCat(v):ipkRec().length?'최근':'재화';ipkDraw();if(matchMedia('(hover:hover)').matches)document.getElementById('ipkQ').focus();}
+function ipkClose(){const w=document.getElementById('ipkw');if(w)w.remove();IPK.row=null;}
+function ipkSet(k){if(IPK.row){IPK.row.querySelector('.mi').value=k;IPK.row.querySelector('.ipkB').innerHTML=ipkLbl(k);if(k)try{localStorage.setItem('hs_ipk',JSON.stringify([k,...ipkRec().filter(x=>x!==k)].slice(0,12)));}catch(e){}}ipkClose();}
+document.addEventListener('click',e=>{if(e.target.id==='ipkw')return ipkClose();const t=e.target.closest('[data-ipk]');if(!t)return;e.stopPropagation();e.preventDefault();const a=t.dataset.ipk,k=t.dataset.k;
+ if(a==='open')ipkOpen(t.closest('.mrow'));else if(a==='close')ipkClose();else if(a==='none')ipkSet('');else if(a==='pick')ipkSet(k);else if(a==='cat'){IPK.cat=k;IPK.q='';ipkDraw();}},true);
+document.addEventListener('input',e=>{if(e.target.id!=='ipkQ')return;IPK.q=e.target.value;document.getElementById('ipkL').innerHTML=ipkList();document.querySelectorAll('.ipkT button').forEach(b=>b.classList.toggle('on',!IPK.q.trim()&&b.dataset.k===IPK.cat));});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('ipkw')){e.stopPropagation();ipkClose();}},true);
 /* ===== 칭호 ===== */
 const TG_N={normal:'일반',rare:'희귀',hero:'영웅',legend:'전설'};
 const EFF_N={xp:'수련 경험치',prod:'마을 생산 시간 단축',cp:'전투력'};
@@ -5386,7 +5418,7 @@ function krMutBan(){const m=krMut();if(!m)return '<div class="krmut none"><div c
  return '<div class="krmut"><div class="krmutb">'+krImg('m_'+m)+'</div><div><small>이번 주 변이</small><b>'+KR_MUT[m][0]+'</b><span>'+KR_MUT[m][1]+'</span></div></div>';}
 
 /* --- 입장 화면 --- */
-function vKr(){if(!krOpen())return krClosed('근두운 질주');const R=dgRep('kr'),p=R&&R.p,C=krCfg(),K=krAcc(),left=krLeft(),tot=C.daily+mgEv('krEnt')+(accDaily().krBonus||0),sec=acc.inv.sec_kr||0,wk=weekKey(now());
+function vKr(){if(!krOpen())return krClosed('근두운 질주');if(krnOn())return vKrn();const R=dgRep('kr'),p=R&&R.p,C=krCfg(),K=krAcc(),left=krLeft(),tot=C.daily+mgEv('krEnt')+(accDaily().krBonus||0),sec=acc.inv.sec_kr||0,wk=weekKey(now());
  const el=p?krElOf(p.no):'yang',M=krMods({tree:K.tree,charms:krEqList(),mut:krMut(),el,relic:{hp:relicV('krhp'),pe:relicV('krpeach')}}),mh=p?Math.max(1,Math.min(10,krMaxHp(cp(p))+M.hpAdd)):3;
  if(KRV.resetMsg){const [sp,back]=KRV.resetMsg;KRV.resetMsg=0;setTimeout(()=>toast('새 주가 시작돼서 갈래 트리가 초기화됐어요. 트리에 쓴 엽전 '+sp+'개 중 '+back+'개를 돌려받았어요.'),200);}
  const tab=KRV.tab||'tree',tb=(k,n)=>'<button class="krtab'+(tab===k?' on':'')+'" data-kr="tab" data-t="'+k+'">'+n+'</button>';
@@ -5590,7 +5622,7 @@ function krFinish(){const G=KRV.G;if(!G||KRV.done)return;KRV.done=1;KRV.pause=1;
   '<button class="btn teal" data-krb="close">확인</button></div>','end');}
 
 /* --- 비서 · 버튼 --- */
-function krRefill(){if(krLeft()>0)return toast('아직 오늘 입장 횟수가 남아 있어요.');if(!take('sec_kr'))return;const d=accDaily();d.krBonus=(d.krBonus||0)+1;save();SFX.play('magic');toast('근두운 질주 입장이 1번 늘었어요!');render();}
+function krRefill(){if(krnOn())return krnRefill();if(krLeft()>0)return toast('아직 오늘 입장 횟수가 남아 있어요.');if(!take('sec_kr'))return;const d=accDaily();d.krBonus=(d.krBonus||0)+1;save();SFX.play('magic');toast('근두운 질주 입장이 1번 늘었어요!');render();}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-kr],[data-krfill]');if(!t||t.disabled||t.closest('#krw'))return;e.stopPropagation();
  if(t.dataset.krfill)return krRefill();const a=t.dataset.kr,k=t.dataset.k,i=+t.dataset.i;SFX.play('tap');
  if(a==='view'){krAcc().view=t.dataset.v;save();return render();}if(a==='tab'){KRV.tab=t.dataset.t;return render();}
@@ -5599,7 +5631,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-kr],[data-
  if(a==='eq')return krEquip(k,i);if(a==='uneq')return krUnequip(i);if(a==='buy')return krBuy(k);if(a==='mergep')return krMergePop(k);if(a==='merge')return krMergeDo(k);},true);
 
 /* --- 운영자 --- */
-function aKrCfg(){const C=krCfg(),main=isMain(),wk=AS.krwk||weekKey(now()),RK=KRV.rank[wk];if(!RK)krRankLoad(wk,1).then(()=>{if(MODE==='admin'&&AS.tab==='krcfg')render();});
+function aKrCfg(){return aKrn()+'<details class="krold"><summary>예전 근두운 질주 설정 (개편판을 껐을 때만 쓰여요)</summary>'+aKrCfg0()+'</details>';}
+function aKrCfg0(){const C=krCfg(),main=isMain(),wk=AS.krwk||weekKey(now()),RK=KRV.rank[wk];if(!RK)krRankLoad(wk,1).then(()=>{if(MODE==='admin'&&AS.tab==='krcfg')render();});
  const n=(id,l,v,w)=>'<label class="f">'+l+'<input type="number" id="'+id+'" value="'+v+'" min="0" style="width:'+(w||72)+'px"></label>';
  const cw=weekKey(now()),last=wkPrev(weekKey(now())),fut=[0,1,2,3,4].map(i=>weekKey(now()+i*7*86400000)),fv=C.mForceWk===cw?C.mForce:'';
  const mrow=KR_MUTS.map(k=>'<label class="krmrow"><input type="checkbox" class="krMOn" value="'+k+'"'+(C.mOff.includes(k)?'':' checked')+'>'+krImg('m_'+k)+'<span><b>'+KR_MUT[k][0]+'</b><small>'+KR_MUT[k][1]+'</small></span></label>').join('');
@@ -5634,6 +5667,81 @@ Object.assign(AD,{
   await db.doc('krweek/'+wk).set({settled:1,at:Date.now(),n:ok});(KRV.rank[wk]||{}).settled=1;log('근두운 주간 정산 '+wk+' '+ok+'명');toast(ok+'명에게 보냈어요.');render();}});
 if(/[?&](test|mock)/.test(location.search))window.__KR={KRV,accDaily,krStart,krFinish,krLeft,krCfg,krAcc,krRankLoad,krMods,krMergeDo,krBuy,krLearn,KR_TREE,KR_CH,KR_MUT,krMut,mgEv,go:v=>{view=v;render();},__step:krStep};
 if(/[?&](test|mock)/.test(location.search))window.__DK={petStats,hitCalc,seeded,evoCheck,evoPick,dkTargets,newPet,FORMS,NAMES,GRADE_N,ELOF,DK_RULE,gCap,GAUGES,acc:()=>acc,img,skillOf,cp,hatch,DEX_N,gMigrate,isGuest,gno,go:v=>{view=v;render();}};
+/* ===== 근두운 질주 개편판 =====
+   게임 자체는 run/ 폴더의 독립된 화면(iframe)이고, 여기서는 저장 · 환수코인 · 랭킹 · 하트 · 정산만 이어 줘요.
+   - 저장: acc.krn (JSON 글자 하나). 예전 근두운(acc.kr · 부적)은 건드리지 않고 이어받지도 않아요
+   - 열기: 운영자 > 콘텐츠 관리 > '근두운 질주 개편판' (cfg.kr.v2). 끄면 예전 화면으로 돌아가요
+   - 주간 기록: krweek/{주}_s · {주}_r / s / {uid}   · 들어온 유저 목록: krrun/{uid}   · 하트: krheart/{날짜_보낸이_받는이} */
+const KRN_V='1.3.000';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
+const KRN={w:null,t:0,c:{},wait:null,res:[]};
+function krnOn(){return !!(krCfg().v2||(typeof TEST!=='undefined'&&TEST));}
+/* 순위별 보상 [환수코인, 무작위 기운, 음양알, 엽전, 보물함 종류(0~3 · 없으면 -1), 보물함 수] */
+const KRN_TN=[['1등',1,1],['2등',2,2],['3등',3,3],['참가',4,99999]];
+const KRN_RW=[[150,50,0,0,-1,0],[100,30,0,0,-1,0],[75,20,0,0,-1,0],[50,10,0,0,-1,0]],KRN_DEF={s:KRN_RW,r:KRN_RW};
+function krnRw(m){const c=((cfg&&cfg.krn)||{})[m];return KRN_DEF[m].map((d,i)=>d.map((v,j)=>{const x=c&&c[i]?+c[i]['v'+j]:NaN;return Number.isFinite(x)?x:v;}));}
+function krnGet(){try{return JSON.parse(acc.krn||'null');}catch(e){return null;}}
+/* 우편으로 받은 하트 · 엽전 · 보물함은 가방(안 보임)에 있다가, 근두운 질주에 들어갈 때 넘어가요. 예전 근두운 엽전(kr_tok)은 넘어가지 않아요 */
+function krnTake(){const v=acc.inv||(acc.inv={}),n=k=>{const x=Math.max(0,Math.floor(+v[k]||0));delete v[k];return x;};return{ht:n('krn_ht'),coin:n('krn_tok'),box:[0,1,2,3].flatMap(i=>Array(n('kr_bx'+i)).fill(i))};}
+function krnPush(){clearTimeout(KRN.wait);KRN.wait=null;return save().then(ok=>{if(ok===false&&KRN.w){try{KRN.w.contentWindow.LOB_reload&&KRN.w.contentWindow.LOB_reload();}catch(e){}}return ok;});}
+function krnC(k,ms,f,force){const o=KRN.c[k];if(!force&&o&&Date.now()-o.t<ms)return o.p;const p=f();KRN.c[k]={t:Date.now(),p};p.catch(()=>{delete KRN.c[k];});return p;}
+const krnDay=()=>Math.floor((now()+108e5)/864e5);   // 오전 6시(한국)에 바뀌는 날짜 번호 · firestore.rules 의 krheart 와 같은 계산
+window.KRH={
+ get uid(){return acc.uid;},nick:()=>acc.nick||acc.id,now:()=>now(),wk:()=>weekKey(now()),
+ get:()=>acc.krn||'',take:()=>krnTake(),put(j){acc.krn=j;if(!KRN.wait)KRN.wait=setTimeout(krnPush,350);},
+ hc:()=>acc.coins||0,setHc(v){acc.coins=Math.max(0,Math.round(v));},
+ bonus:()=>({hp:relicV('krhp')*5,pe:relicV('krpeach'),coin:relicV('krcoin'),tok:mgM('krTok')}),
+ rewards(){const f=m=>krnRw(m).map((r,i)=>[KRN_TN[i][0],r[0],r[1],r[2],r[3],r[4]>=0&&r[5]?KRN_BX[r[4]].replace(' 보물함','')+' '+r[5]+'개':'']);return{s:f('s'),r:f('r')};},
+ users:force=>krnC('u',60000,async()=>(await db.collection('krrun').limit(500).get()).docs.map(d=>d.data()),0),
+ board:(m,force)=>krnBoard(weekKey(now()),m,force),
+ submit(m,score,stage,t,ch){const wk=weekKey(now());if(!krnScoreOk(score,t))return;db.doc('krweek/'+wk+'_'+m+'/s/'+acc.uid).set({uid:acc.uid,nick:acc.nick||acc.id,score:Math.floor(score),stage,t:Math.ceil(t),ch:ch.filter(Boolean).join(','),at:Date.now()}).then(()=>{delete KRN.c['b'+wk+m];}).catch(()=>{});},
+ hearts:force=>krnC('h',20000,async()=>(await db.collection('krheart').where('to','==',acc.uid).get()).docs.map(d=>Object.assign({_id:d.id},d.data())),force),
+ async heart(to){const id=krnDay()+'_'+acc.uid+'_'+to,ref=db.doc('krheart/'+id);
+  await ref.set({from:acc.uid,fn:acc.nick||acc.id,to,day:krnDay(),t:Date.now()}).catch(e=>{if(e&&/permission/.test(e.code||e.message||''))throw Object.assign(new Error('dup'),{dup:1});throw e;});},
+ async takeHearts(L){let n=0;for(const h of L){try{await db.doc('krheart/'+h._id).delete();n++;}catch(e){}}delete KRN.c.h;if(L.length&&!n)throw new Error('heart');return n;},
+ close:()=>krnClose()};
+const krnScoreOk=(s,t)=>s>=0&&t>=1&&t<=7200&&s<=t*150000+2000;
+const krnBoard=(wk,m,force)=>krnC('b'+wk+m,60000,async()=>(await db.collection('krweek/'+wk+'_'+m+'/s').orderBy('score','desc').limit(300).get()).docs.map(d=>d.data()),force);
+function krnEnter(){if(KRN.w)return;if(!krOpen())return;
+ const me={uid:acc.uid,nick:acc.nick||acc.id,at:Date.now()};if(KRN.me!==me.uid+me.nick+krnDay()){KRN.me=me.uid+me.nick+krnDay();db.doc('krrun/'+acc.uid).set(me).catch(()=>{KRN.me='';});}
+ const f=document.createElement('iframe');f.id='krnw';f.title='근두운 질주';f.allow='autoplay; fullscreen';f.src='run/index.html?v='+KRN_V;f.onload=()=>{try{f.contentWindow.LOB_reload=()=>f.contentWindow.eval('LOB.reload()');f.contentWindow.focus();}catch(e){}};
+ document.body.appendChild(f);document.documentElement.classList.add('dgon');KRN.w=f;}
+function krnClose(){if(!KRN.w)return;KRN.w.remove();KRN.w=null;document.documentElement.classList.remove('dgon');if(KRN.wait)krnPush();render();}
+addEventListener('pagehide',()=>{if(KRN.wait)krnPush();});
+function vKrn(){const g=krnGet()||{},wk=weekKey(now()),w=g.wk&&g.wk.k===wk?g.wk:{s:0,r:0},n=(g.ht?g.ht.n:10)+(acc.inv.krn_ht||0),own=g.own?g.own.ch.length:1,sec=acc.inv.sec_kr||0;
+ return '<section class="card krnc"><div class="krnh"><h2 class="serif">근두운 질주</h2><p>떡시루가 엎어졌어요! 쏟아진 떡을 따라 선계에서 아랫마을까지 달려요</p></div>'+
+ '<div class="krnb"><button class="btn teal krstart" data-krn="go">들어가기</button>'+
+ '<div class="krmeta"><div><small>하트</small><b>'+n+' <i>/ 10</i></b></div><div><small>모은 캐릭터</small><b>'+own+' <i>/ 19</i></b></div><div><small>이번 주 달리기</small><b>'+fmt(w.s||0)+'</b></div><div><small>이번 주 이어달리기</small><b>'+fmt(w.r||0)+'</b></div></div>'+
+ (sec>0?'<button class="btn soft krfill" data-krfill="1"><img class="px" src="'+ITEMS.sec_kr.img+'" alt="">근두운충전비서 사용 · 하트 +1 (보유 '+sec+')</button>':'')+
+ '<p class="krnote">한 판에 하트 1개를 쓰고, 2시간마다 1개씩 다시 차요. 주간 랭킹은 일요일 오전 6시에 새로 시작해요.</p></div></section>';}
+function krnRefill(){if(!take('sec_kr'))return;acc.inv.krn_ht=(acc.inv.krn_ht||0)+1;save();SFX.play('magic');toast('근두운 질주 하트가 1개 늘었어요!');render();}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-krn]');if(!t)return;e.stopPropagation();SFX.play('tap');krnEnter();},true);
+/* --- 운영자: 개편판 랭킹 · 보상 · 정산 --- */
+function aKrn(){const main=isMain(),cw=weekKey(now()),last=wkPrev(cw),wk=AS.krnw||cw,m=AS.krnm||'s',key=wk+m,D=AS.krnd;
+ if(!D||D.key!==key)Promise.all([krnBoard(wk,m,1).catch(()=>null),db.doc('krweek/'+wk+'_'+m).get().catch(()=>null)]).then(([L,x])=>{AS.krnd={key,L,st:!!(x&&x.exists&&x.data().settled)};if(MODE==='admin'&&AS.tab==='krcfg')render();});
+ const ok=D&&D.key===key,L=ok&&D.L,on=krCfg().v2,tb=(a,v,cur,t)=>'<button class="btn '+(v===cur?'teal':'soft')+' sm" data-x="krnSet" data-a="'+a+'" data-v="'+v+'">'+t+'</button>';
+ return '<div class="card adm"><h2>근두운 질주 개편판</h2><div class="admopen '+(on?'on':'')+'"><div><b>'+(on?'유저에게 열려 있어요':'아직 닫혀 있어요')+'</b><small>'+(on?'유저가 새 근두운 질주로 달려요. 아래 예전 근두운 설정은 쓰이지 않아요.':'유저는 예전 근두운 질주를 봐요. (테스트 모드에서는 항상 개편판이 보여요)')+'</small></div><button class="btn soft sm" data-xtab="ctl">콘텐츠 관리에서 바꾸기</button></div>'+
+ '<h3 class="serif adh3">주간 랭킹</h3><div class="admrow">'+tb('krnm','s',m,'달리기')+tb('krnm','r',m,'이어달리기')+tb('krnw',cw,wk,'이번 주')+tb('krnw',last,wk,'지난주')+'<span class="muted">'+wk+' 주</span>'+(ok&&D.st?'<b style="color:#2b6a4e">정산 완료</b>':'')+'</div>'+
+ (!ok?'<p class="muted">불러오는 중…</p>':!L?'<p class="muted">기록을 불러오지 못했어요. 파이어베이스 규칙을 게시했는지 확인해 주세요.</p>':!L.length?'<p class="muted">기록이 없어요.</p>':'<div style="overflow-x:auto"><table class="t"><tr><th>순위</th><th>닉네임</th><th>점수</th><th>스테이지</th><th>시간</th><th></th></tr>'+L.slice(0,50).map((r,i)=>'<tr'+(krnScoreOk(r.score,r.t)?'':' style="background:#fde8e6"')+'><td>'+(i+1)+'</td><td>'+esc(r.nick)+'</td><td>'+fmt(r.score)+'</td><td>'+(+r.stage||0)+'</td><td>'+dgClock(+r.t||0)+'</td><td>'+(main?'<button class="btn red sm" data-x="krnDel" data-u="'+esc(r.uid)+'">삭제</button>':'')+'</td></tr>').join('')+'</table></div>')+
+ '<h3 class="serif adh3">보상 ('+(m==='s'?'달리기':'이어달리기')+')</h3><div style="overflow-x:auto"><table class="t"><tr><th>순위</th><th>환수코인</th><th>무작위 기운</th><th>음양알</th><th>엽전</th><th>보물함</th><th>개수</th></tr>'+krnRw(m).map((r,i)=>'<tr><td>'+KRN_TN[i][0]+'</td>'+[0,1,2,3].map(j=>'<td><input type="number" min="0" id="krnR'+i+'_'+j+'" value="'+r[j]+'" style="width:'+(j===3?92:64)+'px"></td>').join('')+'<td><select id="krnR'+i+'_4"><option value="-1">없음</option>'+KRN_BX.map((n,k)=>'<option value="'+k+'"'+(k===r[4]?' selected':'')+'>'+n+'</option>').join('')+'</select></td><td><input type="number" min="0" max="10" id="krnR'+i+'_5" value="'+r[5]+'" style="width:56px"></td></tr>').join('')+'</table></div>'+
+ (main?'<div class="admrow"><button class="btn teal sm" data-x="krnSave">보상 저장</button><button class="btn teal sm" data-x="krnSettle"'+(wk===cw||!ok||!L||!L.length||D.st?' disabled':'')+'>'+wk+' 주 '+(m==='s'?'달리기':'이어달리기')+' 보상 우편 보내기</button></div><p class="muted">지난주만 보낼 수 있고, 두 랭킹을 따로 한 번씩 보내요.</p>'+krnGive():'')+'</div>';}
+/* 하트 · 엽전 지급: 우편으로 보내고, 유저가 우편을 받은 뒤 근두운에 들어가면 더해져요 */
+function krnGive(){if(!AS.list)setTimeout(()=>AD.loadList(),0);const L=(AS.list||[]).filter(a=>!a.banned).sort((a,b)=>String(a.nick||a.id).localeCompare(String(b.nick||b.id),'ko'));
+ return '<h3 class="serif adh3">하트 · 엽전 보내기</h3><div class="admrow"><label class="f">받는 사람<select id="krnTo"><option value="">고르기</option><option value="*">모든 유저 ('+L.filter(a=>a.role==='player').length+'명)</option>'+L.map(a=>'<option value="'+esc(a.uid)+'">'+esc(a.nick||a.id)+' ('+esc(a.id)+')</option>').join('')+'</select></label><label class="f">하트<input type="number" id="krnH" min="0" value="0" style="width:80px"></label><label class="f">엽전<input type="number" id="krnC" min="0" value="0" style="width:120px"></label><label class="f" style="flex:1;min-width:160px">한마디<input type="text" id="krnM" maxlength="100" placeholder="비워 두면 기본 문구로 보내요"></label><button class="btn teal sm" data-x="krnSend">우편으로 보내기</button></div>'+(AS.list?'':'<p class="muted">유저 목록을 불러오는 중…</p>')+'<p class="muted">유저가 우편을 받고 근두운 질주에 들어가면 바로 더해져요. [우편] 탭에서도 아이템의 [근두운] 묶음에서 고를 수 있어요.</p>';}
+['krnSave','krnDel','krnSettle','krnSend'].forEach(k=>MAIN_ONLY.add(k));
+Object.assign(AD,{
+ krnSet(b){AS[b.dataset.a]=b.dataset.v;AS.krnd=null;render();},
+ async krnSave(){const m=AS.krnm||'s',g=(i,j)=>+document.getElementById('krnR'+i+'_'+j).value||0;cfg.krn=Object.assign({},cfg.krn||{},{[m]:[0,1,2,3].map(i=>({v0:Math.max(0,g(i,0)),v1:Math.max(0,g(i,1)),v2:Math.min(3,Math.max(0,g(i,2))),v3:Math.max(0,g(i,3)),v4:g(i,4),v5:Math.min(10,Math.max(0,g(i,5)))}))});await saveGlobal('근두운 질주 개편판 보상 변경');},
+ async krnSend(){const v=id=>document.getElementById(id).value,to=v('krnTo'),h=Math.max(0,Math.floor(+v('krnH')||0)),c=Math.max(0,Math.floor(+v('krnC')||0)),msg=v('krnM').trim();if(!to)return toast('받는 사람을 골라 주세요.');if(!h&&!c)return toast('하트나 엽전 수를 적어 주세요.');
+  const T=(AS.list||[]).filter(a=>!a.banned&&(to==='*'?a.role==='player':a.uid===to)),what=[h?'하트 '+fmt(h)+'개':'',c?'엽전 '+fmt(c):''].filter(Boolean).join(', ');if(!T.length)return toast('받는 사람이 없어요.');if(!confirm((to==='*'?'모든 유저 '+T.length+'명':(T[0].nick||T[0].id)+'님')+'에게 '+what+'을(를) 보낼까요?'))return;
+  const items={};if(h)items.krn_ht=h;if(c)items.krn_tok=c;let ok=0;for(const a of T){try{await db.doc('accounts/'+a.uid).pushMail(stampMail({title:'근두운 질주 선물',msg:msg||'근두운 질주에서 쓸 수 있는 선물이에요. 우편을 받고 들어가면 바로 더해져요!',coins:0,items,gear:[],pets:[],eggs:0,yyEggs:0,from:'운영자'}));ok++;}catch(e){}}
+  log('근두운 지급 '+what+' → '+(to==='*'?ok+'명':T[0].id));toast(ok+'명에게 보냈어요.'+(ok<T.length?' ('+(T.length-ok)+'명 실패)':''));},
+ async krnDel(b){const wk=AS.krnw||weekKey(now()),m=AS.krnm||'s';if(!confirm('이 기록을 지울까요?'))return;await db.doc('krweek/'+wk+'_'+m+'/s/'+b.dataset.u).delete();log('근두운 개편판 기록 삭제 '+wk+'_'+m+' '+b.dataset.u);AS.krnd=null;render();},
+ async krnSettle(){const wk=AS.krnw,m=AS.krnm||'s',nm=m==='s'?'달리기':'이어달리기';if(!wk||wk===weekKey(now()))return;const ref=db.doc('krweek/'+wk+'_'+m),x=await ref.get();if(x.exists&&x.data().settled)return toast('이미 정산한 주예요.');
+  const L=(await krnBoard(wk,m,1)).filter(r=>krnScoreOk(r.score,r.t)),RW=krnRw(m);if(!confirm(wk+' 주 '+nm+' '+L.length+'명에게 보상 우편을 보낼까요?'))return;let ok=0;
+  for(let i=0;i<L.length;i++){const r=L[i],R=RW[KRN_TN.findIndex(t=>i+1>=t[1]&&i+1<=t[2])],items={};for(let z=0,ks=Object.values(KI);z<R[1];z++){const k=ks[Math.floor(Math.random()*ks.length)];items[k]=(items[k]||0)+1;}if(R[3])items.krn_tok=R[3];if(R[4]>=0&&R[5])items['kr_bx'+R[4]]=R[5];
+   try{await db.doc('accounts/'+r.uid).pushMail(stampMail({title:'근두운 질주 '+nm+' 주간 보상 ('+(i+1)+'위)',msg:wk+' 주 '+(i+1)+'위 · '+fmt(r.score)+'점',coins:R[0],items,gear:[],pets:[],eggs:0,yyEggs:R[2]||0,from:'운영자'}));ok++;}catch(e){}}
+  await ref.set({settled:1,at:Date.now(),n:ok});log('근두운 개편판 정산 '+wk+' '+nm+' '+ok+'명');toast(ok+'명에게 보냈어요.');AS.krnd=null;render();}});
+if(/[?&](test|mock)/.test(location.search))window.__KRN={KRN,krnEnter,krnClose,krnTake,krnRw,aKrn,AD,AS,get db(){return db;},get acc(){return acc;},go:v=>{view=v;render();}};
 /* ===== 이십팔수 성도 (도감 → 이십팔수 성도) · 그림: i/sky/ ===== */
 // [한자, 한글, 방위, 칠전사 번호, 설명, 별 좌표(u 방위각 0~1, v 안→밖 0~1), 선(번호 이어 그리기)]
 const SKY_M=[
