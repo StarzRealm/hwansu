@@ -5672,7 +5672,7 @@ if(/[?&](test|mock)/.test(location.search))window.__DK={petStats,hitCalc,seeded,
    - 저장: acc.krn (JSON 글자 하나). 예전 근두운(acc.kr · 부적)은 건드리지 않고 이어받지도 않아요
    - 열기: 운영자 > 콘텐츠 관리 > '근두운 질주 개편판' (cfg.kr.v2). 끄면 예전 화면으로 돌아가요
    - 주간 기록: krweek/{주}_s · {주}_r / s / {uid}   · 들어온 유저 목록: krrun/{uid}   · 하트: krheart/{날짜_보낸이_받는이} */
-const KRN_V='1.3.002';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
+const KRN_V='1.3.003';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
 const KRN={w:null,t:0,c:{},wait:null,res:[]};
 function krnOn(){return !!(krCfg().v2||(typeof TEST!=='undefined'&&TEST));}
 /* 순위별 보상 [환수코인, 무작위 기운, 음양알, 엽전, 보물함 종류(0~3 · 없으면 -1), 보물함 수] */
@@ -5693,7 +5693,7 @@ window.KRH={
  rewards(){const f=m=>krnRw(m).map((r,i)=>[KRN_TN[i][0],r[0],r[1],r[2],r[3],r[4]>=0&&r[5]?KRN_BX[r[4]].replace(' 보물함','')+' '+r[5]+'개':'']);return{s:f('s'),r:f('r')};},
  users:force=>krnC('u',60000,async()=>(await db.collection('krrun').limit(500).get()).docs.map(d=>d.data()),0),
  board:(m,force)=>krnBoard(weekKey(now()),m,force),
- submit(m,score,stage,t,ch){const wk=weekKey(now());if(!krnScoreOk(score,t))return;db.doc('krweek/'+wk+'_'+m+'/s/'+acc.uid).set({uid:acc.uid,nick:acc.nick||acc.id,score:Math.floor(score),stage,t:Math.ceil(t),ch:ch.filter(Boolean).join(','),at:Date.now()}).then(()=>{delete KRN.c['b'+wk+m];}).catch(()=>{});},
+ submit(m,score,stage,t,ch,pt){const wk=weekKey(now());if(!krnScoreOk(score,t))return;db.doc('krweek/'+wk+'_'+m+'/s/'+acc.uid).set({uid:acc.uid,nick:acc.nick||acc.id,score:Math.floor(score),stage,t:Math.ceil(t),ch:ch.join(','),pt:(pt||[]).map(x=>x||'').join(','),at:Date.now()}).then(()=>{delete KRN.c['b'+wk+m];}).catch(()=>{});},
  hearts:force=>krnC('h',20000,async()=>(await db.collection('krheart').where('to','==',acc.uid).get()).docs.map(d=>Object.assign({_id:d.id},d.data())),force),
  async heart(to){const id=krnDay()+'_'+acc.uid+'_'+to,ref=db.doc('krheart/'+id);
   await ref.set({from:acc.uid,fn:acc.nick||acc.id,to,day:krnDay(),t:Date.now()}).catch(e=>{if(e&&/permission/.test(e.code||e.message||''))throw Object.assign(new Error('dup'),{dup:1});throw e;});},
