@@ -1308,7 +1308,9 @@ function gaugeBars(p){const cap=gCapP(p),need_=gEls(p.no);
  return (welHit(p)?'<div class="welnote">'+welChip()+' · 진화에 필요한 기운 -'+(+welCfg().ki||0)+'% (최대치 '+cap+')</div>':'')+GAUGES.map(k=>{const v=p.g[k]||0,full=cap>0&&v>=cap;return '<div class="el"><div class="orb'+(full?' glow':'')+'"><img class="px elmed" src="'+ITEMS[KI[k]].img+'" alt=""></div><div style="flex:1;display:flex;flex-direction:column;gap:3px"><div style="display:flex;justify-content:space-between;font-size:13px"><b style="color:'+ELC[k]+'">'+ELK[k]+(need_.includes(k)?' <small class="muted">주 속성</small>':'')+'</b><b>'+v+' <span class="muted">/ '+cap+'</span></b></div><div class="trk'+(full?' glow':'')+'" style="border:1px solid '+ELC[k]+'"><i style="width:'+(cap?v/cap*100:0)+'%;background:linear-gradient(90deg,'+ELG[k]+')"></i></div></div></div>';}).join('');}
 function statBlock(p){const s=statsOf(p),pc=x=>(x*100).toFixed(1).replace(/\.0$/,'')+'%';
  return '<div class="sgrid"><span>체력</span><b>'+fmt(s.hp)+'</b><span>공격력</span><b>'+fmt(s.atk)+'</b><span>방어력</span><b>'+fmt(s.def)+'</b><span>치명</span><b>'+s.crit+' <small>('+pc(critP(s.crit))+')</small></b><span>회피</span><b>'+s.eva+' <small>(최대 '+pc(evaP(s.eva,0))+')</small></b><span>직격</span><b>'+s.pen+' <small>(방어 무시 '+pc(penP(s.pen))+')</small></b></div>';}
-function stageBg(p){if(p.train)return TMAP[p.train.m].img;if(p.errand)return ERR[p.errand.m].img;return 'm/home.webp';}
+function stageBg(p){if(p.train)return TMAP[p.train.m].img;if(p.errand)return ERR[p.errand.m].img;return xmBgOn()?'m/home.webp':'m/home_day.webp';}
+/* 대기 배경: 성탄 이벤트(설화 던전·성탄 선물)가 열려 있는 동안만 눈 내린 배경, 끝나면 원래 배경으로 저절로 돌아가요 */
+function xmBgOn(){return !!((typeof TEST==='undefined'||!TEST)&&((typeof xmOn==='function'&&xmOn())||(typeof xdOn==='function'&&xdOn())));}
 function vHome(){
  const p=P();
  if(!p){const n=acc.notice[sel],eggs=['egg_n','egg_yy','egg_x','egg_dk','egg_zd','egg_sj','egg_tal','egg_pd','egg_kk','egg_hwatu','egg_ch','egg_ys','egg_g1','egg_g2','egg_g3','egg_g4','egg_g5','egg_g6','egg_g7','egg_g8','egg_g9'].filter(k=>acc.inv[k]>0),vp=vilPets();
