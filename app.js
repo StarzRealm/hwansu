@@ -589,9 +589,10 @@ const ITEMS={
  sec_errand:{n:'심부름충전비서',p:0,img:'i/sec_errand.gif',cat:'운영자',d:'오늘 심부름 횟수 +1 (가방·심부름 화면에서 사용)',admin:1},
  sec_xp100:{n:'경험의 비서 (100%)',p:0,img:'i/sec_xp100.png',cat:'운영자',d:'다음 수련(또는 진행 중인 수련) 경험치 +100%',admin:1}
 };
-/* 근두운 질주: 엽전·부적도 아이템으로 지급할 수 있게 (받으면 근두운 질주로 들어가요 · 가방에는 안 보임) */
+/* 예전 근두운 질주의 엽전·부적: 이제 안 쓰여요. 목록(운영자 아이템 고르기 등)에는 안 나오고, 예전 우편·기록에 남은 이름만 읽을 수 있게 숨겨 두어요 */
 const KR_CHN={glass:'유리 구름',bat:'도깨비 방망이',thread:'월하노인의 실',thunder:'천둥 부적',pouch:'복주머니',basket:'선도 바구니',bell:'수호 방울',pinwheel:'바람개비',orb:'여의주 조각',herb:'불로초',shell:'거북 등껍질',haetae:'해태 부적',feather:'질풍 깃털',toad:'금두꺼비',mirror:'청동 거울',lantern:'청사초롱'};
-ITEMS.kr_tok={n:'예전 근두운 엽전',p:0,img:'i/kr/kr_coin.png',cat:'근두운',d:'근두운 질주에서 갈래 트리와 부적에 쓰는 엽전',admin:1};
+const krOld=(k,n)=>Object.defineProperty(ITEMS,k,{enumerable:false,configurable:true,writable:true,value:{n,p:0,img:'i/kr/kr_coin.png',cat:'근두운',d:'예전 근두운 질주에서 쓰던 것이라 이제 쓸 수 없어요',admin:1}});
+krOld('kr_tok','예전 근두운 엽전');
 /* 근두운 질주 개편판 아이템 (여기 있어야 설정을 다시 불러와도 지워지지 않아요) */
 const KRN_BX=['동 보물함','은 보물함','금 보물함','무지개 보물함'];
 const KRN_A='/hwansu-cards/run/';
@@ -602,7 +603,7 @@ ITEMS.krn_tok={n:'근두운 엽전',p:0,img:KRN_A+'i_coin.webp',cat:'근두운',
  ITEMS['cdpk_'+p]={n:'카드팩 「'+n+'」',p:0,img:'/hwansu-cards/ui/'+a+'.webp',cat:'카드팩',d:'열면 카드 5장',admin:1};
  ITEMS['cdbx_'+p]={n:'카드 박스 「'+n+'」',p:0,img:'/hwansu-cards/ui/'+b+'.webp',cat:'카드팩',d:'열면 카드 50장',admin:1};});
 KRN_BX.forEach((n,i)=>{ITEMS['kr_bx'+i]={n:'근두운 '+n,p:0,img:KRN_A+'bx'+i+'.webp',cat:'근두운',d:'근두운 질주에 들어가면 보물함에 들어가요',admin:1};});
-for(const k in KR_CHN)for(let L=0;L<=5;L++)ITEMS['kr_c_'+k+'_'+L]={n:'부적 '+KR_CHN[k]+' '+L+'강',p:0,img:'i/kr/kr_c_'+k+'_'+L+'.png',cat:'근두운',d:'근두운 질주 부적 (근두운 질주 화면에서 끼워요)',admin:1};
+for(const k in KR_CHN)for(let L=0;L<=5;L++)krOld('kr_c_'+k+'_'+L,'예전 부적 '+KR_CHN[k]+' '+L+'강');
 /* ===== 장비 ===== */
 const GN=['일반','고급','희귀','영웅','전설','신화','신물·신기'], TN={w:'무기',a:'방어구',s:'보조무기',n:'노리개',b:'방울'}, GT=['w','a','s','n','b'];
 const MAXP=[3,3,5,5,7,9,9], ECOST=[3,6,12,25,50,100,200], SFEE=[10,20,50,120,300,600];
@@ -1492,7 +1493,7 @@ function vShop(){const ad=accDaily(),tab=S.shop||'item';
  if(tab==='deco'){vilInit();h+=skinShopHtml()+rjSkShopHtml()+islShopHtml()+'<h2 class="shsec serif">마을 꾸미기</h2><p class="muted shnote">산 꾸미기는 마을 보관함에 들어가요. 마을의 [배치 모드 → 보관함]에서 꺼내 놓으세요. 기본 돌길은 무료·무제한이에요. <b>기운 장식</b>은 종류마다 1개만 가질 수 있고, 마을에 놓아 두면 그 기운 건물의 생산 속도가 +'+KD_BOOST+'% 빨라져요.</p><div class="decogrid">'+DECO_SHOP_N().map(d=>decoCard(d.img,d.n,(d.k==='tile:5'?'연못 5×5':d.k.startsWith('tile')?'길·바닥':PROPS[+d.k.slice(5)]&&PROPS[+d.k.slice(5)].el?ITEMS[KI[PROPS[+d.k.slice(5)].el]].n.replace('의 기운','')+' +'+KD_BOOST+'%':'소품 2×2'),d.p,((acc.vil.store||{})[d.k]||0),'data-buydeco="'+d.k+'"')).join('')+'</div>';}
  if(tab==='ex'){h+='<div class="extitle serif">기운 교환소</div><p class="muted shnote">같은 기운 3개를 다른 기운 1개로 바꿔요. 음양의 기운은 교환할 수 없어요 (음양의 기운 건물에서만 생산).</p><div class="exg2">'+EL.map(a=>{const hv=acc.inv[KI[a]]||0;return '<div class="exrow"><div class="exsrc"><img class="px" src="'+ITEMS[KI[a]].img+'" alt=""><div><b>'+ITEMS[KI[a]].n+' ×3</b><small>보유 '+fmt(hv)+'</small></div></div><img class="exarr px" src="i/ui3/shop_ex_arrow.png" alt="→"><div class="extg">'+EL.filter(b=>b!==a).map(b=>'<button class="exb" data-kix="'+a+':'+b+'" '+(hv>=3?'':'disabled')+'><img class="px" src="'+ITEMS[KI[b]].img+'" alt=""><span>'+ELK[b]+'</span></button>').join('')+'</div></div>';}).join('')+'</div>';}
  return h;}
-function bagBtn(k){if(/^cd(pk|bx)_/.test(k))return cdGiftBtn(k);if(k==='sec_gm')return '<button class="btn teal sm" data-gmfill="1" '+(gmLeft()>0&&gmELeft()>0?'disabled':'')+'>사용</button>';return ITEMS[k].cat==='알'?'<button class="btn teal sm" data-hatch="'+k+'" '+(acc.slots.some(q=>!q)?'':'disabled')+'>부화</button>':k==='wish_note'?'<button class="btn teal sm" data-wishnote="1">열기</button>':k==='sec_vil'?'<button class="btn teal sm" data-usevil="1">사용</button>':k==='sec_kr'?'<button class="btn teal sm" data-krfill="1" '+(!krnOn()&&krLeft()>0?'disabled':'')+'>사용</button>':k==='sec_dg'?'<button class="btn teal sm" data-dgfill="1" '+(dgLeft()>0?'disabled':'')+'>사용</button>':k==='sec_errand'?'<button class="btn teal sm" data-errfill="1" '+((accDaily().errand||0)>0?'':'disabled')+'>사용</button>':k==='xs_tk'?'<button class="btn teal sm" data-xd="fillpast" '+(typeof xdTkDays==='function'&&xdTkDays().length?'':'disabled title="채울 날이 없어요"')+'>사용</button>':k.startsWith('isl_')?'<button class="btn teal sm" data-useisl="'+k.slice(4)+'">사용</button>':ITEMS[k].cat==='인게임'?'<button class="btn soft sm" data-bagtab="ig">코드화</button>':'';}
+function bagBtn(k){if(/^cd(pk|bx)_/.test(k))return cdGiftBtn(k);if(k==='sec_gm')return '<button class="btn teal sm" data-gmfill="1" '+(gmLeft()>0&&gmELeft()>0?'disabled':'')+'>사용</button>';return ITEMS[k].cat==='알'?'<button class="btn teal sm" data-hatch="'+k+'" '+(acc.slots.some(q=>!q)?'':'disabled')+'>부화</button>':k==='wish_note'?'<button class="btn teal sm" data-wishnote="1">열기</button>':k==='sec_vil'?'<button class="btn teal sm" data-usevil="1">사용</button>':k==='sec_kr'?'<button class="btn teal sm" data-krfill="1" >사용</button>':k==='sec_dg'?'<button class="btn teal sm" data-dgfill="1" '+(dgLeft()>0?'disabled':'')+'>사용</button>':k==='sec_errand'?'<button class="btn teal sm" data-errfill="1" '+((accDaily().errand||0)>0?'':'disabled')+'>사용</button>':k==='xs_tk'?'<button class="btn teal sm" data-xd="fillpast" '+(typeof xdTkDays==='function'&&xdTkDays().length?'':'disabled title="채울 날이 없어요"')+'>사용</button>':k.startsWith('isl_')?'<button class="btn teal sm" data-useisl="'+k.slice(4)+'">사용</button>':ITEMS[k].cat==='인게임'?'<button class="btn soft sm" data-bagtab="ig">코드화</button>':'';}
 function skinShopHtml(){const v=acc.vil,L=Object.entries(SKINS).filter(([k,s])=>skinSale(s));if(!L.length)return '';return '<h2 class="shsec serif">마을 스킨</h2><p class="muted shnote">스킨을 사면 선계 마을의 섬·길·하늘·날씨가 바뀌어요. 마을 화면 [스킨]에서 언제든 바꿔 쓸 수 있어요.</p><div class="igrid">'+L.map(([k,s])=>{const o=v.skins.includes(k),C={c:s.shop.c,ki:s.shop.ki||{}};return '<div class="icard2'+(o?' own':'')+'"><img class="iim" src="'+s.icon+'" alt=""><div class="it"><b class="serif">'+esc(s.n)+'</b><small>섬 · 길 · 하늘 · 날씨 · 전용 소품 6종</small><span class="xinfo">'+(o?(v.skin===k?'사용 중':'보유 중'):'<b>'+fmt(C.c)+'</b>환수코인'+Object.entries(C.ki).map(([e,n])=>' + <b>'+n+'</b>'+ITEMS[KI[e]].n.replace('의 기운','')+' 기운').join(''))+'</span></div><div class="ibtn">'+(o?(v.skin===k?'':'<button class="btn soft" data-useskin="'+k+'">적용</button>'):'<button class="btn" data-buyskin="'+k+'">구매</button>')+'</div></div>';}).join('')+'</div>';}
 function decoCard(im,n,sub,price,have,attr){return '<div class="dcard2"><div class="dimg"><img src="'+im+'" alt=""></div><b class="dname2">'+esc(n)+'</b><div class="dbot"><small>'+esc(sub)+' · 보관 '+have+'</small><button class="btn sm" '+attr+'>'+fmt(price)+'환수코인</button></div></div>';}
 function expBreak(p,G){const e=cfg.ev&&cfg.ev.exp,evm=Math.round((cfg.expMult||1)*(evOn(e)?(+e.m||1):1)*100)/100,tx=titleEff('xp'),gx=G?Math.round(G.exp||0):0,hx=p?HEART_BON[hearts(p)]:0,L=[];
@@ -2256,7 +2257,7 @@ const IG_KEYS_NOW=()=>IG.map(x=>x.k);
 /* ----- 이벤트 ----- */
 function evOn(e){if(!e||!e.on)return false;const t=now();return (!e.s||t>=Date.parse(e.s))&&(!e.e||t<Date.parse(e.e));}
 /* 미니게임 이벤트 (운영자 이벤트 화면에서 켜고 끔) */
-const MG_EV=[['krTok','근두운 질주 · 엽전 획득','배율',2,'m','근두운 엽전 {v}배'],['krEnt','근두운 질주 · 하루 입장 추가','추가 횟수',1,'n','근두운 입장 +{v}'],['krCoin','근두운 질주 · 환수코인 보상','배율',1.5,'m','근두운 코인 보상 {v}배'],['krMerge','근두운 질주 · 부적 합성 축복','성공률 +%p',10,'n','부적 합성 성공률 +{v}%p'],
+const MG_EV=[['krTok','근두운 질주 · 엽전 획득','배율',2,'m','근두운 엽전 {v}배'],
  ['dgRew','도깨비 야행 · 보상(코인·기운)','배율',2,'m','도깨비 야행 보상 {v}배'],['dgEnt','도깨비 야행 · 하루 입장 추가','추가 횟수',1,'n','도깨비 야행 입장 +{v}'],['dgBox','도깨비 야행 · 상자 행운','장비 등급↑ 확률 %',20,'n','도깨비 상자 행운 +{v}%'],['dgEgg','도깨비 야행 · 알 출현','배율',2,'m','도깨비 야행 알 {v}배'],['dgXp','도깨비 야행 · 경험치 보석','배율',1.5,'m','도깨비 야행 성장 {v}배'],
  ['smRew','백두산 심마니 · 보상(코인·기운)','배율',2,'m','백두산 심마니 보상 {v}배'],['smEnt','백두산 심마니 · 입장 추가','추가 횟수',1,'n','백두산 심마니 입장 +{v}']];
 function mgEv(k){const e=cfg&&cfg.ev&&cfg.ev[k];if(!evOn(e))return 0;const r=MG_EV.find(x=>x[0]===k);if(r&&r[0].startsWith('kr')&&typeof krOpen==='function'&&!krOpen())return 0;if(r&&r[0].startsWith('dg')&&typeof dgOpen==='function'&&!dgOpen())return 0;if(r&&r[0].startsWith('sm')&&typeof smOpen==='function'&&!smOpen())return 0;return Math.max(0,+e.v||0);}
@@ -3885,7 +3886,6 @@ const CTL_ITEMS=[
  ['yg','원정대','요계원정대','',()=>{const c=(cfg&&cfg.yg)||{};return !c.shut&&!!(c.open||now()>=YG_OPEN_AT);},v=>{cfg.yg=Object.assign({},cfg.yg||{},{open:v?1:0,shut:v?0:1});}],
  ['dg','미니게임','도깨비 야행','',...ctlOpen('dg',()=>dgCfg().open)],
  ['kr','미니게임','근두운 질주','',...ctlOpen('kr',()=>krCfg().open)],
- ['kr2','미니게임','근두운 질주 개편판','켜면 새 근두운 질주로 바뀌어요 (캐릭터 · 짝꿍 · 보물 · 이어달리기). 끄면 예전 근두운 질주로 돌아가요. 두 쪽 기록은 따로 저장돼요',()=>!!krCfg().v2,v=>{cfg.kr=Object.assign({},cfg.kr||{},{v2:v?1:0});}],
  ['sj','미니게임','삼재여의주','',...ctlOpen('sj',()=>sjCfg().open)],
  ['rj','미니게임','환수장단','',...ctlOpen('rj',()=>rjCfg().open)],
  ['bogo','미니게임','선계 보물고','게임 보물상자 코드로 여는 보물고 (보상표는 [인게임 코드] 탭)',...ctlOpen('bogo',()=>bqCfg().open)],
@@ -3906,10 +3906,10 @@ AD.ctlSave=async function(){if(!isMain())return;const ch=[];CTL_ITEMS.forEach(([
  if(!ch.length)return toast('바뀐 게 없어요.');await saveGlobal('콘텐츠 관리: '+ch.join(', '));render();};
 /* ===== 운영자: 아이템 고르기 창 (우편 · 가입 보상 · 보상표에서 같이 써요) =====
    새 아이템은 이름과 원래 분류를 보고 자동으로 들어가요. 자리를 바꾸고 싶으면 IPK_FIX 에 한 줄 적어요 */
-const IPK_CATS=['재화','카드팩','입장권','충전비서','기운','비서','먹이·생활','강화','알','섬 열쇠','인게임','근두운','예전 근두운','기타'];
+const IPK_CATS=['재화','카드팩','입장권','충전비서','기운','비서','먹이·생활','강화','알','섬 열쇠','인게임','근두운','기타'];
 const IPK_FIX={star_shard:'재화',sinsu_tear:'재화',tr_ess:'재화',trial_tok:'재화',xm_seal:'재화',yg_m1:'재화',yg_m2:'재화',yg_m3:'재화',yg_tk:'입장권',ex_tk:'입장권',xs_tk:'입장권',reset_ki:'기운',elixir:'먹이·생활',sec_fix:'먹이·생활',sec_cure:'먹이·생활',
- sec_active:'충전비서',sec_tower:'충전비서',sec_pvp:'충전비서',sec_boss:'충전비서',sec_gm:'충전비서',sec_kr:'충전비서',sec_dg:'충전비서',sec_errand:'충전비서',sec_cancel:'비서',tal_time:'비서',krn_tok:'근두운',krn_ht:'근두운',kr_tok:'예전 근두운'};
-function ipkCat(k){const v=ITEMS[k]||{},n=v.n||'';if(IPK_FIX[k])return IPK_FIX[k];if(/^kr_c_/.test(k))return '예전 근두운';if(/^egg_/.test(k))return '알';if(/입장권/.test(n))return '입장권';if(/^isl_/.test(k))return '섬 열쇠';if(/^(ki_|sus_)/.test(k))return '기운';
+ sec_active:'충전비서',sec_tower:'충전비서',sec_pvp:'충전비서',sec_boss:'충전비서',sec_gm:'충전비서',sec_kr:'충전비서',sec_dg:'충전비서',sec_errand:'충전비서',sec_cancel:'비서',tal_time:'비서',krn_tok:'근두운',krn_ht:'근두운'};
+function ipkCat(k){const v=ITEMS[k]||{},n=v.n||'';if(IPK_FIX[k])return IPK_FIX[k];if(/^egg_/.test(k))return '알';if(/입장권/.test(n))return '입장권';if(/^isl_/.test(k))return '섬 열쇠';if(/^(ki_|sus_)/.test(k))return '기운';
  return ({카드팩:'카드팩',근두운:'근두운',인게임:'인게임',먹이:'먹이·생활',생활:'먹이·생활',약:'먹이·생활',강화:'강화',재료:'재화',기운:'기운'})[v.cat]||(/비서/.test(n)?(/충전|재도전/.test(n)?'충전비서':'비서'):'기타');}
 function ipkOpts(sel){const G={};Object.keys(ITEMS).forEach(k=>{(G[ipkCat(k)]=G[ipkCat(k)]||[]).push(k);});return IPK_CATS.filter(c=>G[c]).map(c=>'<optgroup label="'+c+'">'+G[c].map(k=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+esc(ITEMS[k].n)+'</option>').join('')+'</optgroup>').join('');}
 const ipkIc=k=>{const s=ITEMS[k]&&ITEMS[k].img;return s?'<img class="px" src="'+esc(s)+'" alt="" onerror="this.style.visibility=\'hidden\'">':'<span class="px"></span>';};
@@ -5182,506 +5182,30 @@ function dgDrawNewB(c,G,T,p){
    if(!dgSheetOnce(sk,pr,b.x,b.y-w*.12,w,w)){const fy=b.landed?0:-(1-(b.age||0)/b.land)*220;c.strokeStyle=k==='ev_cheoljeon'?'#dfe6f0':'#7a4a2a';c.lineWidth=4;c.beginPath();c.moveTo(b.x,b.y+fy-34);c.lineTo(b.x,b.y+fy);c.stroke();c.fillStyle=k==='ev_cheoljeon'?'#ffffff':'#c8281e';c.fillRect(b.x-5,b.y+fy-40,10,8);}continue;}
   if(k==='ev_ilwol'){const sun=b.i===0,R=95*dgSz(G);c.globalAlpha=.25;c.fillStyle=sun?'#ffcf5a':'#a8c8ff';c.beginPath();c.arc(b.x,b.y,R,0,7);c.fill();c.globalAlpha=1;const im=dgI('cw_ev_ilwol');if(im){if(sun){const A=Math.atan2(b.y-p.y,b.x-p.x)*180/Math.PI,f=((Math.round((A+45)/45)%8)+8)%8,fw=im.width/8,s=135*dgSz(G)*2.75;c.globalAlpha=.65;c.drawImage(im,f*fw,0,fw,im.height,p.x-s/2,p.y-s/2,s,s);c.globalAlpha=1;}}else{c.fillStyle=sun?'#ffd24a':'#d8e6ff';c.beginPath();c.arc(b.x,b.y,b.r*.7,0,7);c.fill();c.strokeStyle=sun?'#ff8a2a':'#7aa0e0';c.lineWidth=3;c.stroke();}continue;}}
  c.globalAlpha=1;for(const f of G.FX){const pr=f.t/f.life;c.globalAlpha=1;if(f.k==='hwago'){/* 가운데 번쩍임(1~2프레임)은 환수를 가려서 건너뛰어요 */c.globalAlpha=.5;dgSheetOnce('cw_ev_hwago',.25+.75*pr,f.x,f.y,f.r*2.7,f.r*2.7);c.globalAlpha=1;}else if(f.k==='samul4'){const im=dgI('cw_ev_samul');if(im){const fw=im.width/8,s=f.r*2.15,fi=6+(pr>.5?1:0);c.globalAlpha=.6;c.drawImage(im,fi*fw,0,fw,im.height,f.x-s/2,f.y-s/2,s,s);}}else if(f.k==='rfl'){c.strokeStyle='rgba(255,245,200,'+(1-pr)+')';c.lineWidth=3;c.beginPath();c.arc(f.x,f.y,8+pr*18,0,7);c.stroke();}else if(f.k==='spark'){c.strokeStyle='rgba(255,255,255,'+(1-pr)+')';c.lineWidth=3;c.beginPath();c.moveTo(f.x-14,f.y-14);c.lineTo(f.x+14,f.y+14);c.moveTo(f.x+14,f.y-14);c.lineTo(f.x-14,f.y+14);c.stroke();}}c.globalAlpha=1;}
-/* ===== 근두운 질주 · 게임 계산부 (화면과 분리) — 가상 높이 540 기준 ===== */
-const KR_VH=540,KR_PX=.26,KR_STAGE=40;
-const KR_ZONES=['구름 위 마을 하늘','노을 산맥','천둥 구름대','은하수','선계 궁궐'];
-const KR_ZOB=[['goblin','kite'],['talisman','whirl','goblin'],['thunder','bolt','whirl'],['meteor','wisp','talisman'],['goblin','kite','talisman','whirl','thunder','bolt','meteor','wisp','pillar']];
-const KR_OB={goblin:{r:30},kite:{r:30},talisman:{r:22,vx:260},whirl:{r:40},thunder:{r:38},meteor:{r:28,vx:200,vy:200},wisp:{r:20},pillar:{w:70,h:300},bolt:{}};
-function krDef(){return{wreset:1,carry:60,open:0,daily:3,perStage:1,dailyCap:30,tc:[50,35,20,10,3],tk:[10,5,3,0,0],ty:[1,0,0,0,0],tt:[60,40,25,10,5],tch:[2,1,1,0,0],tcl:[1,1,0,0,0],rushT:25,drain:100,obst:100,mOff:[],mForce:'',mForceWk:''};}
-function krRushDur(st){return st>=10?6:st>=7?5:st>=4?4:3;}
-function krMaxHp(cp){return Math.min(8,3+Math.floor(cp/1000));}
-const krPct=x=>Math.round(x*100)+'%',krF=x=>(Math.round(x*100)/100)+'';
-
-/* --- 부적 (영구 보관 · 같은 종류 같은 단계 2개 + 엽전으로 합성) --- */
-// [이름, 등급(1 일반 · 2 희귀 · 3 전설), 좋은 효과(L), 나쁜 효과, 적용]
-const KR_CH={
- glass:['유리 구름',3,L=>'모든 점수 ×'+krF(1.4+.06*L),'최대 체력 -2',(M,L)=>{M.score*=1.4+.06*L;M.hpAdd-=2;}],
- bat:['도깨비 방망이',2,L=>'부순 장애물마다 '+krPct(.15+.05*L)+' 확률로 엽전','장애물 +20%',(M,L)=>{M.smashTok+=.15+.05*L;M.obst*=1.2;}],
- thread:['월하노인의 실',2,L=>'하트 회복 +'+krF(1+.2*L)+'칸','복숭아 점수 -20%',(M,L)=>{M.heartAmt+=1+.2*L;M.peachPts*=.8;}],
- thunder:['천둥 부적',2,L=>'번개에 다치지 않음 · 번개가 칠 때마다 +'+(10+6*L)+'점','번개 예고선이 안 보임',(M,L)=>{M.boltSafe=1;M.boltHide=1;M.boltPts+=10+6*L;}],
- pouch:['복주머니',1,L=>'엽전 +'+krPct(.4+.1*L),'점수 -10%',(M,L)=>{M.tokMul*=1.4+.1*L;M.score*=.9;}],
- basket:['선도 바구니',1,L=>'복숭아 +'+krPct(.25+.05*L),'체력 감소 +15%',(M,L)=>{M.peachN*=1.25+.05*L;M.drain*=1.15;}],
- bell:['수호 방울',1,L=>'판마다 피격 '+(1+(L>=3)+(L>=5))+'번 막기','',(M,L)=>{M.shield+=1+(L>=3)+(L>=5);}],
- pinwheel:['바람개비',1,L=>'오르내림 +'+krPct(.3+.04*L)+' 빠르게','',(M,L)=>{M.lift*=1.3+.04*L;}],
- orb:['여의주 조각',2,L=>'여의주 간격 -'+krPct(.28+.03*L),'고속질주 간격 +20%',(M,L)=>{M.pearlT*=.72-.03*L;M.rushT*=1.2;}],
- herb:['불로초',1,L=>'체력 감소 -'+krPct(.22+.03*L),'점수 -15%',(M,L)=>{M.drain*=.78-.03*L;M.score*=.85;}],
- shell:['거북 등껍질',1,L=>'최대 체력 +'+(L>=4?2:1),'점수 -10%',(M,L)=>{M.hpAdd+=L>=4?2:1;M.score*=.9;}],
- haetae:['해태 부적',2,L=>'피격 뒤 무적 시간 ×'+krF(2+.2*L),'',(M,L)=>{M.invMul*=2+.2*L;}],
- feather:['질풍 깃털',3,L=>'점수 +'+krPct(.15+.03*L),'속도 +15% (더 어려워요)',(M,L)=>{M.score*=1.15+.03*L;M.speed*=1.15;}],
- toad:['금두꺼비',3,L=>'큰 복숭아 점수 ×'+krF(2+.2*L),'작은 복숭아 점수 -10%',(M,L)=>{M.bigPts*=2+.2*L;M.peachPts*=.9;}],
- mirror:['청동 거울',3,L=>'고속질주 중 점수 ×'+krF(2+.2*L),'고속질주 시간 -1초',(M,L)=>{M.rushPts*=2+.2*L;M.rushDur-=1;}],
- lantern:['청사초롱',2,L=>'부딪히는 범위 -'+krPct(.1+.02*L)+' · 번개 예고 +0.5초','점수 -5%',(M,L)=>{M.hitR*=.9-.02*L;M.boltWarn+=.5;M.score*=.95;}],
-};
-const KR_CHP=[0,30,50,80];               // 0강 상점 가격 (등급별)
-const KR_MG={cost:[10,20,35,60,100],ok:[100,70,50,30,10],big:[0,0,10,20,30]}; // 합성: n강→n+1강
-function krChKey(id,L){return 'kr_c_'+id+'_'+L;}
-function krChParse(k){const m=/^kr_c_([a-z]+)_([0-5])$/.exec(k||'');return m&&KR_CH[m[1]]?[m[1],+m[2]]:null;}
-function krMergeOdds(L,bless){const ok=Math.min(100,KR_MG.ok[L]+(bless||0)),rest=100-ok;let big=KR_MG.big[L]*(bless?.5:1);big=Math.min(rest,big);return{ok,fail:rest-big,big,cost:KR_MG.cost[L]};}
-
-/* --- 갈래 트리 (매주 초기화) --- r:줄 c:칸(0~2) req:앞 칸(배열이면 그중 하나) --- */
-const KR_BR=[['surv','생존','#2f8f6b'],['col','수집','#d9677f'],['rush','질주','#e07a2a'],['asc','승천','#c9a227']];
-const KR_TREE={
- dur:{b:'surv',r:0,c:1,n:'내구',mx:3,cost:[3,6,9],d:L=>'체력이 닳는 속도 -'+8*L+'%',f:(M,L)=>{M.drain*=1-.08*L;}},
- hp:{b:'surv',r:1,c:0,req:'dur',n:'단단한 몸',mx:2,cost:[8,12],d:L=>'최대 체력 +'+L,f:(M,L)=>{M.hpAdd+=L;}},
- inv:{b:'surv',r:1,c:2,req:'dur',n:'잔상',mx:3,cost:[5,8,11],d:L=>'피격 뒤 무적 +'+krF(.3*L)+'초',f:(M,L)=>{M.invAdd+=.3*L;}},
- heal:{b:'surv',r:2,c:0,req:'hp',n:'꽃 하트',mx:2,cost:[8,12],d:L=>'하트 회복 +'+krF(.5*L)+'칸',f:(M,L)=>{M.heartAmt+=.5*L;}},
- shield:{b:'surv',r:2,c:2,req:'inv',n:'구름 방패',mx:2,cost:[10,15],d:L=>'출발할 때 보호막 '+L+'번',f:(M,L)=>{M.shield+=L;}},
- revive:{b:'surv',r:3,c:1,req:['heal','shield'],n:'기사회생',mx:1,cost:[25],d:()=>'한 번 쓰러져도 체력 절반으로 다시 날아요',f:M=>{M.revive+=1;}},
- mag:{b:'col',r:0,c:1,n:'자석',mx:3,cost:[3,6,9],d:L=>'끌어오는 범위 +'+25*L,f:(M,L)=>{M.mag+=25*L;}},
- peach:{b:'col',r:1,c:0,req:'mag',n:'풍년',mx:3,cost:[5,8,11],d:L=>'복숭아 +'+10*L+'%',f:(M,L)=>{M.peachN*=1+.1*L;}},
- big:{b:'col',r:1,c:2,req:'mag',n:'큰 복숭아',mx:2,cost:[8,12],d:L=>'큰 복숭아 +'+40*L+'%',f:(M,L)=>{M.bigRate*=1+.4*L;}},
- coin:{b:'col',r:2,c:0,req:'peach',n:'엽전 운',mx:2,cost:[8,12],d:L=>'엽전 +'+25*L+'%',f:(M,L)=>{M.tokMul*=1+.25*L;}},
- chain:{b:'col',r:2,c:2,req:'big',n:'연속 수확',mx:2,cost:[10,15],d:L=>'복숭아를 끊기지 않고 10개 먹을 때마다 +'+40*L+'점',f:(M,L)=>{M.chain+=40*L;}},
- golden:{b:'col',r:3,c:1,req:['coin','chain'],n:'황금 복숭아 줄',mx:1,cost:[25],d:()=>'25초마다 황금 복숭아(30점) 줄이 나와요',f:M=>{M.golden=1;}},
- boost:{b:'rush',r:0,c:1,n:'출발 가속',mx:3,cost:[3,6,9],d:L=>'출발하자마자 고속질주 '+L+'초',f:(M,L)=>{M.startRush+=L;}},
- rcd:{b:'rush',r:1,c:0,req:'boost',n:'바람 모으기',mx:3,cost:[5,8,11],d:L=>'고속질주 간격 -'+8*L+'%',f:(M,L)=>{M.rushT*=1-.08*L;}},
- rdur:{b:'rush',r:1,c:2,req:'boost',n:'긴 질주',mx:2,cost:[8,12],d:L=>'고속질주 시간 +'+krF(.5*L)+'초',f:(M,L)=>{M.rushDur+=.5*L;}},
- rmag:{b:'rush',r:2,c:0,req:'rcd',n:'질주 자석',mx:2,cost:[8,12],d:L=>'고속질주 중 끌어오는 범위 +'+60*L,f:(M,L)=>{M.rushMag+=60*L;}},
- rpts:{b:'rush',r:2,c:2,req:'rdur',n:'질주 점수',mx:2,cost:[10,15],d:L=>'고속질주 중 점수 +'+25*L+'%',f:(M,L)=>{M.rushPts*=1+.25*L;}},
- comet:{b:'rush',r:3,c:1,req:['rmag','rpts'],n:'혜성 꼬리',mx:1,cost:[25],d:()=>'고속질주가 끝날 때 화면의 장애물을 부수고 하나에 +30점',f:M=>{M.comet=1;}},
- asc:{b:'asc',r:0,c:1,n:'승천 시간',mx:3,cost:[3,6,9],d:L=>'승천 타임 +'+krF(.6*L)+'초',f:(M,L)=>{M.ascAdd+=.6*L;}},
- pearl:{b:'asc',r:1,c:0,req:'asc',n:'여의주 부름',mx:3,cost:[5,8,11],d:L=>'여의주 간격 -'+10*L+'%',f:(M,L)=>{M.pearlT*=1-.1*L;}},
- ascpts:{b:'asc',r:1,c:2,req:'asc',n:'승천 점수',mx:2,cost:[8,12],d:L=>'승천 중 복숭아 점수 +'+30*L+'%',f:(M,L)=>{M.ascPts*=1+.3*L;}},
- ascheal:{b:'asc',r:2,c:0,req:'pearl',n:'승천 회복',mx:2,cost:[8,12],d:L=>'승천할 때 체력 +'+krF(.5*L)+'칸',f:(M,L)=>{M.ascHeal+=.5*L;}},
- step:{b:'asc',r:2,c:2,req:'ascpts',n:'구름 계단',mx:2,cost:[10,15],d:L=>'승천이 끝난 뒤 무적 '+L+'초',f:(M,L)=>{M.ascInv+=L;}},
- dragon:{b:'asc',r:3,c:1,req:['ascheal','step'],n:'용의 승천',mx:1,cost:[25],d:()=>'승천 중 큰 복숭아가 훨씬 많이 나와요',f:M=>{M.dragon=1;}},
-};
-function krTreeOk(T,id){const n=KR_TREE[id];if(!n.req)return true;const R=Array.isArray(n.req)?n.req:[n.req];return R.some(q=>(T[q]||0)>=1);}
-function krTreeSpent(T){let s=0;for(const id in T){const n=KR_TREE[id];if(!n)continue;for(let i=0;i<Math.min(T[id],n.mx);i++)s+=n.cost[i];}return s;}
-
-/* --- 속성별 고속질주 --- */
-const KR_ELFX={fire:'질주가 끝날 때 화면의 장애물을 모두 태워요',water:'고속질주 시간 +1초',wood:'질주가 끝날 때 하트가 생겨요',metal:'질주 중 부수기 점수 +50',earth:'질주가 끝나면 보호막 1번',yin:'질주를 시작할 때 화면의 복숭아 30%가 큰 복숭아로',yang:'질주 중에는 체력이 줄지 않아요'};
-
-/* --- 주간 변이 --- */
-const KR_MUT={
- thunder:['천둥의 주','번개가 2배 자주 떨어져요 · 번개가 칠 때마다 +30점',M=>{M.addW.bolt=2;M.boltPts+=30;}],
- harvest:['선도 풍년','복숭아 +50% · 대신 체력이 15% 더 빨리 닳아요',M=>{M.peachN*=1.5;M.drain*=1.15;}],
- bigpeach:['큰 복숭아의 주','큰 복숭아가 2배 자주 · 큰 복숭아 점수 +50%',M=>{M.bigRate*=2;M.bigPts*=1.5;}],
- goblin:['도깨비 행렬','도깨비가 많아져요 · 부수기 점수 2배',M=>{M.addW.goblin=3;M.smashMul*=2;}],
- tailwind:['순풍','속도 +15% · 점수 +15%',M=>{M.speed*=1.15;M.score*=1.15;}],
- dry:['메마른 하늘','하트가 절반만 나와요 · 대신 체력이 25% 천천히 닳아요',M=>{M.heartRate*=.5;M.drain*=.75;}],
- five:['오행 공명','고속질주가 30% 더 자주 · 속성 질주 효과가 강해져요',M=>{M.rushT*=.7;M.elB=1.5;}],
- pearl:['여의주 축제','여의주가 2배 자주 · 승천 타임 +1초',M=>{M.pearlT*=.5;M.ascAdd+=1;}],
- whirl:['회오리 계절','회오리가 많아지고 하늘이 흔들려요 · 회오리를 지나칠 때마다 +20점',M=>{M.addW.whirl=3;M.passPts.whirl=20;M.sway=1;}],
- yinyang:['음양 조화','20초마다 낮과 밤이 바뀌어요 · 낮엔 복숭아 점수 +30%, 밤엔 부수기 점수 +50%',M=>{M.dayNight=1;}],
- heavy:['무거운 구름','근두운이 더 빨리 떨어져요 · 점수 +25%',M=>{M.fall*=1.3;M.score*=1.25;}],
- meteor:['별똥별 비','별똥별이 많이 떨어져요 · 부순 별똥별은 30% 확률로 엽전',M=>{M.addW.meteor=3;M.meteorTok=.3;}],
-};
-const KR_MUTS=Object.keys(KR_MUT);
-function krHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
-function krMutOf(wk,C){C=C||krDef();if(C.mForce&&C.mForceWk===wk)return C.mForce==='none'?'':(KR_MUT[C.mForce]?C.mForce:'');
- const on=KR_MUTS.filter(k=>!(C.mOff||[]).includes(k));if(!on.length)return '';return on[krHash('kr'+wk)%on.length];}
-
-/* --- 보정치 계산 --- */
-function krMods(o){const M={score:1,speed:1,drain:1,obst:1,hpAdd:0,invMul:1,invAdd:0,shield:0,revive:0,heartAmt:1,heartRate:1,lift:1,fall:1,hitR:1,
-  peachN:1,peachPts:1,bigRate:1,bigPts:1,tokMul:1,mag:0,rushMag:0,rushT:1,rushDur:0,rushPts:1,startRush:0,ascAdd:0,ascPts:1,ascHeal:0,ascInv:0,pearlT:1,
-  smashMul:1,smashTok:0,meteorTok:0,boltSafe:0,boltHide:0,boltPts:0,boltWarn:0,chain:0,golden:0,comet:0,dragon:0,elB:1,addW:{},passPts:{},sway:0,dayNight:0};
- const T=o.tree||{};for(const id in T){const n=KR_TREE[id];if(n&&T[id]>0)n.f(M,Math.min(T[id],n.mx));}
- if(o.relic){M.hpAdd+=o.relic.hp||0;M.peachPts*=1+(o.relic.pe||0)/100;M.bigPts*=1+(o.relic.pe||0)/100;}
- const seen={};(o.charms||[]).forEach(c=>{const d=c&&KR_CH[c[0]];if(!d||seen[c[0]])return;seen[c[0]]=1;d[4](M,Math.max(0,Math.min(5,c[1]|0)));});
- if(o.mut&&KR_MUT[o.mut])KR_MUT[o.mut][2](M);
- if(o.el==='water')M.rushDur+=1*M.elB;
- return M;}
-
-function krNew(o){const C=Object.assign(krDef(),o.cfg||{}),M=krMods(o);
- const mh=Math.max(1,Math.min(10,krMaxHp(o.cp||0)+M.hpAdd));
- const G={t:0,dist:0,score:0,peach:0,big:0,tok:0,tokF:0,smash:0,stage:1,zone:0,vw:o.vw||960,cp:o.cp||0,st:o.st||1,el:o.el||'yang',C,M,mut:o.mut||'',
-  p:{y:KR_VH-96,vy:0,hp:mh,mhp:mh,inv:0,sh:M.shield},O:[],K:[],FX:[],ev:[],seq:1,obT:1.6,pkT:.6,hrT:12/M.heartRate,plT:(55+Math.random()*15)*M.pearlT,gdT:25,
-  rushC:0,rush:0,rushMax:1,asc:0,dead:0,quit:0,shake:0,hold:0,rev:M.revive,combo:0,comboT:0,rnd:o.rnd||Math.random};
- if(M.startRush>0)krRushGo(G,M.startRush);
- return G;}
-const krPX=G=>G.vw*KR_PX;
-function krSpeed(G){const base=320*Math.min(2.2,1+.05*(G.stage-1))*G.M.speed;return base*(G.rush>0?2:G.asc>0?1.5:1);}
-function krMag(G){return (G.rush>0?260+G.M.rushMag:G.asc>0?200:30)+20+G.M.mag;}
-function krNight(G){return G.M.dayNight&&Math.floor(G.t/20)%2===1;}
-function krPts(G,v,kind){let m=G.M.score;if(G.rush>0)m*=G.M.rushPts;
- if(kind==='peach'||kind==='big'){if(G.asc>0)m*=G.M.ascPts;if(G.M.dayNight&&!krNight(G))m*=1.3;}
- if(kind==='smash'&&krNight(G))m*=1.5;G.score+=v*m;}
-function krRushDurOf(G){return Math.max(1,krRushDur(G.st)+G.M.rushDur);}
-function krRushGo(G,d){G.rush=d;G.rushMax=d;G.ev.push({k:'rush'});
- if(G.el==='yin'){const pr=Math.min(.9,.3*G.M.elB);for(const q of G.K)if(q.k==='peach'&&G.rnd()<pr)q.k='peach_big';}}
-function krRushEnd(G){G.rush=0;G.ev.push({k:'rushend'});const M=G.M,px=krPX(G);
- if(G.el==='fire'||M.comet){for(const o of G.O){if(o.hit||o.k==='bolt'||o.x>G.vw+20||o.x<px-80)continue;o.hit=1;G.smash++;krPts(G,(G.el==='fire'?20*M.smashMul:0)+(M.comet?30:0),'smash');G.FX.push({k:'smash',x:o.x,y:o.y||KR_VH/2,t:0,life:.4});}
-  G.O=G.O.filter(o=>!o.hit);}
- if(G.el==='wood')G.K.push({id:G.seq++,k:'heart',x:px+260,y:Math.max(80,Math.min(KR_VH-100,G.p.y))});
- if(G.el==='earth'){G.p.sh+=Math.round(1*G.M.elB);G.ev.push({k:'shield'});}}
-
-/* --- 만들기 --- */
-function krPeachLine(G,y,n,shape,big,gold){const x0=G.vw+40;for(let i=0;i<n;i++){let yy=y;if(shape==='arc')yy=y-Math.sin(i/(n-1)*Math.PI)*90;else if(shape==='wave')yy=y+Math.sin(i*.7)*60;
-  G.K.push({id:G.seq++,k:gold?'peach_gold':big&&i===n-1?'peach_big':'peach',x:x0+i*46,y:Math.max(40,Math.min(KR_VH-50,yy))});}}
-function krPickOb(G){const L=KR_ZOB[G.zone],W={};L.forEach(k=>W[k]=1);const A=G.M.addW;for(const k in A)W[k]=(W[k]||0)+A[k];
- let s=0;for(const k in W)s+=W[k];let r=G.rnd()*s;for(const k in W){r-=W[k];if(r<=0)return k;}return L[0];}
-function krSpawnOb(G){const k=krPickOb(G),x=G.vw+80,T=KR_OB[k];
- if(k==='pillar'){const top=G.rnd()<.5;G.O.push({id:G.seq++,k,x,y:top?0:KR_VH-T.h,w:T.w,h:T.h,top});return;}
- if(k==='bolt'){G.O.push({id:G.seq++,k,x:x+120,warn:1.5+G.M.boltWarn,strike:0,life:2.2+G.M.boltWarn});return;}
- if(k==='wisp'){const y0=80+G.rnd()*(KR_VH-300);for(let i=0;i<3;i++)G.O.push({id:G.seq++,k,x:x+i*20,y:y0+i*64,y0:y0+i*64,r:T.r,ph:i});return;}
- if(k==='meteor'){G.O.push({id:G.seq++,k,x:x+80,y:-40,r:T.r,vx:T.vx,vy:T.vy+G.rnd()*80});return;}
- const y=k==='thunder'?60+G.rnd()*150:60+G.rnd()*(KR_VH-130);
- G.O.push({id:G.seq++,k,x,y,y0:y,r:T.r,vx:T.vx||0,ph:G.rnd()*6});}
-function krSpawn(G,dt){const M=G.M;
- if(G.asc>0){G.pkT-=dt;if(G.pkT<=0){G.pkT=.22;krPeachLine(G,80+G.rnd()*(KR_VH-160),1,'line',G.rnd()<(M.dragon?.6:.25));}return;}
- const dens=Math.min(2.4,(1+.07*(G.stage-1))*(G.C.obst/100)*M.obst);
- G.obT-=dt;if(G.obT<=0){G.obT=Math.max(.45,(1.7-.06*(G.stage-1))/dens*(.75+G.rnd()*.5));krSpawnOb(G);}
- G.pkT-=dt;if(G.pkT<=0){G.pkT=1.1+G.rnd()*.6;const sh=['line','arc','wave'][Math.floor(G.rnd()*3)],n=Math.min(14,Math.round((6+Math.floor(G.rnd()*5))*M.peachN));krPeachLine(G,90+G.rnd()*(KR_VH-180),n,sh,G.rnd()<Math.min(.9,.25*M.bigRate));
-  if(G.rnd()<.35)G.K.push({id:G.seq++,k:'coin',x:G.vw+80+G.rnd()*200,y:70+G.rnd()*(KR_VH-140)});}
- G.hrT-=dt;if(G.hrT<=0){G.hrT=(11+G.rnd()*4)/M.heartRate;G.K.push({id:G.seq++,k:'heart',x:G.vw+60,y:80+G.rnd()*(KR_VH-160)});}
- G.plT-=dt;if(G.plT<=0){G.plT=(55+G.rnd()*20)*M.pearlT;G.K.push({id:G.seq++,k:'pearl',x:G.vw+60,y:90+G.rnd()*(KR_VH-180)});}
- if(M.golden){G.gdT-=dt;if(G.gdT<=0){G.gdT=25;krPeachLine(G,90+G.rnd()*(KR_VH-180),8,'wave',0,1);G.ev.push({k:'golden'});}}}
-
-/* --- 진행 --- */
-function krInvT(G){return 1.2*G.M.invMul+G.M.invAdd;}
-function krHurt(G){if(G.p.inv>0||G.rush>0||G.asc>0)return false;const p=G.p;
- if(p.sh>0){p.sh--;p.inv=Math.max(.8,krInvT(G)*.6);G.FX.push({k:'shield',x:krPX(G),y:p.y,t:0,life:.45});G.ev.push({k:'block'});return true;}
- p.hp=Math.max(0,p.hp-1);p.inv=krInvT(G);G.shake=.35;G.FX.push({k:'hit',x:krPX(G),y:p.y,t:0,life:.4});G.ev.push({k:'hurt'});if(p.hp<=0)krDie(G);return true;}
-function krDie(G){const p=G.p;if(G.rev>0){G.rev--;p.hp=Math.max(1,p.mhp/2);p.inv=2.5;G.O.forEach(o=>{if(o.k!=='bolt')o.hit=1;});G.ev.push({k:'revive'});return;}p.hp=0;G.dead=1;G.ev.push({k:'end'});}
-function krStep(G,dt,hold){if(G.dead||G.quit)return;dt=Math.min(dt,.05);G.t+=dt;const p=G.p,px=krPX(G),M=G.M;
- const st=1+Math.floor(G.t/KR_STAGE);if(st!==G.stage){G.stage=st;G.zone=(st-1)%5;G.ev.push({k:'stage',st});}
- if(M.dayNight){const ph=Math.floor(G.t/20)%2;if(ph!==G.dn){if(G.dn!==undefined)G.ev.push({k:ph?'night':'day'});G.dn=ph;}}
- // 조작
- G.hold=hold?1:0;if(hold)p.vy=Math.max(-430,p.vy-1600*M.lift*dt);else p.vy=Math.min(500*Math.sqrt(M.fall),p.vy+1350*M.fall*(1+(M.lift-1)*.5)*dt);
- p.y+=p.vy*dt;if(p.y<36){p.y=36;p.vy=Math.max(0,p.vy);}if(p.y>KR_VH-96){p.y=KR_VH-96;p.vy=Math.min(0,p.vy);}
- if(p.inv>0)p.inv-=dt;if(G.shake>0)G.shake-=dt;if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)G.combo=0;}
- // 체력 감소
- const drain=(1/22)*(1+.12*(G.stage-1))*(G.C.drain/100)*M.drain;
- if(G.asc<=0&&!(G.rush>0&&G.el==='yang'))p.hp-=drain*dt;if(p.hp<=0){krDie(G);if(G.dead)return;}
- // 고속질주·승천
- if(G.rush>0){G.rush-=dt;if(G.rush<=0)krRushEnd(G);}
- else if(G.asc<=0){G.rushC+=dt;if(G.rushC>=G.C.rushT*M.rushT){G.rushC=0;krRushGo(G,krRushDurOf(G));}}
- if(G.asc>0){G.asc-=dt;if(G.asc<=0){G.asc=0;G.ev.push({k:'ascend'});if(M.ascInv>0)p.inv=Math.max(p.inv,M.ascInv);}}
- const v=krSpeed(G);G.dist+=v*dt;krPts(G,v*dt/10,'dist');
- krSpawn(G,dt);
- // 장애물
- const hr=M.hitR;
- for(const o of G.O){o.x-=(v+(o.vx||0))*dt;
-  if(o.k==='goblin'||o.k==='wisp'){o.ph+=dt*2.4;o.y=o.y0+Math.sin(o.ph)*(o.k==='wisp'?30:60);}
-  if(o.k==='meteor')o.y+=o.vy*dt;
-  if(o.k==='bolt'){o.life-=dt;if(o.warn>0){o.warn-=dt;if(o.warn<=0){o.strike=.45;G.ev.push({k:'bolt'});}}else if(o.strike>0){o.strike-=dt;if(o.strike<=0&&!o.zap&&M.boltPts){krPts(G,M.boltPts,'bolt');G.FX.push({k:'pts',x:o.x,y:80,t:0,life:.8,v:Math.round(M.boltPts)});}}}
-  if(!o.hit&&!o.passed&&M.passPts[o.k]&&o.x+(o.w||o.r||0)<px-30){o.passed=1;krPts(G,M.passPts[o.k],'pass');G.FX.push({k:'pts',x:px,y:o.y||p.y,t:0,life:.8,v:M.passPts[o.k]});}
-  if(o.hit)continue;
-  let col=false;
-  if(o.k==='pillar'){const cx=Math.max(o.x,Math.min(px,o.x+o.w)),cy=Math.max(o.y,Math.min(p.y,o.y+o.h));col=(cx-px)**2+(cy-p.y)**2<(24*hr)**2;}
-  else if(o.k==='bolt')col=o.strike>0&&Math.abs(o.x-px)<34*hr&&!M.boltSafe;
-  else col=(o.x-px)**2+(o.y-p.y)**2<((o.r+24)*hr)**2;
-  if(col){if(G.rush>0||G.asc>0){if(o.k!=='bolt'){o.hit=1;G.smash++;krPts(G,(20+(G.rush>0&&G.el==='metal'?50*M.elB:0))*M.smashMul,'smash');G.FX.push({k:'smash',x:o.x,y:o.y||p.y,t:0,life:.4});
-     const tc=M.smashTok+(o.k==='meteor'?M.meteorTok:0);if(tc>0&&G.rnd()<tc){G.tokF+=M.tokMul;G.tok=Math.floor(G.tokF);G.FX.push({k:'tok',x:o.x,y:(o.y||p.y)-30,t:0,life:.7});}}}
-   else if(krHurt(G)){o.hit=1;if(o.k==='bolt')o.zap=1;}}}
- G.O=G.O.filter(o=>o.x>-160&&(o.k!=='bolt'||o.life>0)&&!(o.hit&&o.k!=='bolt'&&(G.rush>0||G.asc>0))&&(o.k!=='meteor'||o.y<KR_VH+80));
- // 획득물
- const MG=krMag(G);
- for(const q of G.K){q.x-=v*dt;const dx=px-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);
-  if(d<MG&&q.k!=='pearl'&&q.k!=='heart'||q.pull){q.pull=1;const s=Math.max(500,v*1.6);q.x+=dx/(d||1)*s*dt;q.y+=dy/(d||1)*s*dt;}
-  if(d<30){q.got=1;
-   if(q.k==='peach'||q.k==='peach_gold'||q.k==='peach_big'){
-    if(q.k==='peach_big'){G.big++;krPts(G,100*M.bigPts,'big');}else{G.peach++;krPts(G,(q.k==='peach_gold'?30:10)*M.peachPts,'peach');}
-    G.combo++;G.comboT=1.3;if(M.chain&&G.combo%10===0){krPts(G,M.chain,'chain');G.FX.push({k:'pts',x:px,y:p.y-40,t:0,life:.8,v:Math.round(M.chain)});}}
-   else if(q.k==='coin'){G.tokF+=M.tokMul;G.tok=Math.floor(G.tokF);}
-   else if(q.k==='heart'){p.hp=Math.min(p.mhp,p.hp+M.heartAmt);G.ev.push({k:'heal'});}
-   else if(q.k==='pearl'){G.asc=4+M.ascAdd;if(M.ascHeal)p.hp=Math.min(p.mhp,p.hp+M.ascHeal);G.O.forEach(o=>o.hit=1);G.ev.push({k:'ascstart'});}
-   G.FX.push({k:q.k==='heart'?'heal':'get',x:px,y:p.y,t:0,life:.35});}}
- G.K=G.K.filter(q=>!q.got&&q.x>-60);
- for(const f of G.FX)f.t+=dt;G.FX=G.FX.filter(f=>f.t<f.life);}
-
-/* --- 보상 --- */
-function krReward(G,coinLeft,ev){ev=ev||{};const stage=G.stage,cm=(ev.coin||1)*(1+(ev.rlc||0)/100),want=Math.round(stage*G.C.perStage*cm),c=Math.max(0,Math.min(want,coinLeft));
- return{t:Math.round(G.t),stage,score:Math.floor(G.score),peach:G.peach+G.big,tok:Math.floor(G.tok*(ev.tok||1)),tokBase:G.tok,coins:c,full:coinLeft<want};}
-function krScoreOk(score,t){return t>=1&&t<=3600&&score<=t*5000+2000;}
-/* --- 자동 조종 (시뮬레이터) --- */
-function krBot(G){const px=krPX(G),p=G.p;let ty=KR_VH/2,danger=null,dd=1e9;
- for(const o of G.O){if(o.hit)continue;const dx=o.x-px;if(dx<-40||dx>260)continue;const oy=o.k==='pillar'?o.y+o.h/2:o.k==='bolt'?null:o.y;if(oy==null)continue;if(dx<dd){dd=dx;danger={y:oy,o};}}
- let best=null,bd=1e9;for(const q of G.K){const dx=q.x-px;if(dx>0&&dx<220&&dx<bd){bd=dx;best=q;}}
- if(best)ty=best.y;
- if(danger){const o=danger.o;if(o.k==='pillar')ty=o.top?KR_VH-90:90;else if(Math.abs(danger.y-ty)<90)ty=danger.y<KR_VH/2?danger.y+140:danger.y-140;}
- return p.y>ty+8||(p.y>ty-20&&p.vy>120);}
-function krSim(cp,st,cfg,o){o=o||{};const G=krNew(Object.assign({cp,st,cfg},o));const dt=1/30;while(!G.dead&&G.t<1200){krStep(G,dt,krBot(G));G.ev.length=0;}return{t:G.t,stage:G.stage,score:Math.floor(G.score),tok:G.tok,peach:G.peach+G.big};}
-/* ===== 근두운 질주 · 화면 (그림: i/kr/) ===== */
-const KRV={G:null,raf:0,pause:0,ov:'',hold:0,last:0,hudT:0,done:0,rank:{},rankT:{},banT:0,ban:'',tab:'tree'};
-const KRI={};
-function krI(k){let o=KRI[k];if(!o){o=KRI[k]={im:new Image(),ok:0};o.im.onload=()=>{o.ok=1;};o.im.onerror=()=>{o.ok=-1;};o.im.src=WP('i/kr/kr_'+k+'.png?'+IMG_V);}return o.ok===1?o.im:null;}
-function krSpr(k,w,h){const im=krI(k);if(!im)return null;const d=Math.min(2,devicePixelRatio||1),bw=Math.max(8,Math.ceil(w*d/8)*8),bh=Math.max(8,Math.ceil((h||w*im.height/im.width)*d/8)*8),key=k+'@'+bw+'x'+bh;let c=KRI[key];
- if(!c){c=KRI[key]=document.createElement('canvas');c.width=bw;c.height=bh;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,bw,bh);}return c;}
-function krCfg(){const c=Object.assign(krDef(),(cfg&&cfg.kr)||{});['daily','perStage','dailyCap','rushT','drain','obst','wreset','carry'].forEach(k=>{c[k]=Math.max(0,+c[k]||0);});c.rushT=c.rushT||25;c.drain=c.drain||100;c.obst=c.obst||100;
- if(!Array.isArray(c.mOff))c.mOff=[];c.mForce=c.mForce||'';c.mForceWk=c.mForceWk||'';return c;}
+/* 예전 근두운 질주 규칙은 2026-12-28에 지웠어요 (build.sh 에서도 빠졌어요). 지금 근두운 질주는 n23b_krn.js + run/ 이에요. */
+/* ===== 미니게임 공용 (닫힘 안내 · 운영자 열기 버튼) + 근두운 질주 열림 확인 =====
+   예전 근두운 질주(구름 날기 · 갈래 트리 · 부적 · 주간 변이)는 2026-12-28에 지웠어요. 지금 근두운 질주는 n23b_krn.js + run/ 이에요.
+   유저 계정에 남아 있는 예전 기록(acc.kr · 부적)은 그대로 두고 화면에만 안 보여요. */
+function krCfg(){return Object.assign({open:0},(cfg&&cfg.kr)||{});}
 function krOpen(){return !!(krCfg().open||(typeof TEST!=='undefined'&&TEST));}
 function dgOpen(){return !!(dgCfg().open||(typeof TEST!=='undefined'&&TEST));}
-function krAcc(){acc.kr=acc.kr||{};const k=acc.kr;k.tok=k.tok||0;k.tree=k.tree&&typeof k.tree==='object'?k.tree:{};if(!Array.isArray(k.eq))k.eq=[null,null,null];while(k.eq.length<3)k.eq.push(null);
- if(acc.inv&&acc.inv.kr_tok){k.tok+=acc.inv.kr_tok;delete acc.inv.kr_tok;}
- if(k.up){let s=0;const old=[10,20,40,70,110];for(const q in k.up)for(let i=0;i<(k.up[q]||0);i++)s+=old[i]||0;k.tok+=s;delete k.up;}  // 예전 강화 → 엽전으로 돌려줌
- const wk=weekKey(now()),C=krCfg();if(k.upWk!==wk){if(k.upWk&&C.wreset){const sp=krTreeSpent(k.tree),back=Math.min(sp,C.carry);k.tree={};k.tok+=back;if(sp)KRV.resetMsg=[sp,back];}k.upWk=wk;}
- const seen={};k.eq=k.eq.map(q=>{const c=krChParse(q);if(!c||!(acc.inv[q]>0)||seen[c[0]])return null;seen[c[0]]=1;return q;});
- return k;}
-function krEqList(){return krAcc().eq.map(krChParse).filter(Boolean);}
-function krMut(){return krMutOf(weekKey(now()),krCfg());}
-function krLeft(){const d=accDaily();return Math.max(0,krCfg().daily+mgEv('krEnt')+(d.krBonus||0)-(d.kr||0));}
-function krCap(){return Math.round(krCfg().dailyCap*mgM('krCoin'));}
-function krCoinLeft(){const d=accDaily();return Math.max(0,krCap()-(d.krCoin||0));}
-function krCloud(){let s=0;const T=krAcc().tree;for(const id in T)s+=T[id]||0;return s>=24?'cloud3':s>=10?'cloud2':'cloud1';}
-function krImg(k,cls,fb){return '<img class="px '+(cls||'')+'" src="i/kr/kr_'+k+'.png?'+IMG_V+'" alt="" onerror="this.onerror=null;'+(fb?'this.src=\''+fb+'\'':'this.style.display=\'none\'')+'">';}
-function krChImg(id,L,cls){return '<img class="px '+(cls||'')+'" src="i/kr/kr_c_'+id+'_'+L+'.png?'+IMG_V+'" alt="" onerror="this.onerror=null;this.src=\'i/kr/kr_c_'+id+'_0.png\'">';}
-const KR_GN=['','일반','희귀','전설'];
-function krChName(id,L){return KR_CH[id][0]+' <i class="krlv">'+L+'강</i>';}
-function krChTxt(id,L){const d=KR_CH[id];return '<span class="krpro">▲ '+d[2](L)+'</span>'+(d[3]?'<span class="krcon">▼ '+d[3]+'</span>':'');}
 function krClosed(name){return '<section class="card krclosed"><h2 class="serif">'+name+'</h2><p>지금은 열려 있지 않아요. 운영자가 열면 이곳에 나타나요.</p></section>';}
-function krMutBan(){const m=krMut();if(!m)return '<div class="krmut none"><div class="krmutb">'+krImg('m_tailwind','','')+'</div><div><b>이번 주 변이 없음</b><small>평범한 하늘이에요.</small></div></div>';
- return '<div class="krmut"><div class="krmutb">'+krImg('m_'+m)+'</div><div><small>이번 주 변이</small><b>'+KR_MUT[m][0]+'</b><span>'+KR_MUT[m][1]+'</span></div></div>';}
-
-/* --- 입장 화면 --- */
-function vKr(){if(!krOpen())return krClosed('근두운 질주');if(krnOn())return vKrn();const R=dgRep('kr'),p=R&&R.p,C=krCfg(),K=krAcc(),left=krLeft(),tot=C.daily+mgEv('krEnt')+(accDaily().krBonus||0),sec=acc.inv.sec_kr||0,wk=weekKey(now());
- const el=p?krElOf(p.no):'yang',M=krMods({tree:K.tree,charms:krEqList(),mut:krMut(),el,relic:{hp:relicV('krhp'),pe:relicV('krpeach')}}),mh=p?Math.max(1,Math.min(10,krMaxHp(cp(p))+M.hpAdd)):3;
- if(KRV.resetMsg){const [sp,back]=KRV.resetMsg;KRV.resetMsg=0;setTimeout(()=>toast('새 주가 시작돼서 갈래 트리가 초기화됐어요. 트리에 쓴 엽전 '+sp+'개 중 '+back+'개를 돌려받았어요.'),200);}
- const tab=KRV.tab||'tree',tb=(k,n)=>'<button class="krtab'+(tab===k?' on':'')+'" data-kr="tab" data-t="'+k+'">'+n+'</button>';
- return '<section class="card krcard"><div class="krhero"><div class="krherot"><div class="krlogo"><h2 class="serif">근두운 질주</h2></div><p>누르고 있으면 떠오르고, 떼면 내려가요 · 천도복숭아를 모아 점수를 올려요</p></div></div><div class="krbody">'+
- (p?'<div class="krrep"><div class="krrepv"><img class="px krc" src="i/kr/kr_'+krCloud()+'.png?'+IMG_V+'" alt=""><img class="px krp" src="'+img(p)+'" alt=""></div><div class="dgrepi"><div class="dgrepn"><b class="serif">'+esc(NAMES[p.no])+'</b><span>'+p.st+'단계 · Lv '+p.lv+'</span></div>'+
-  '<div class="dgchips"><span class="dgchip">체력 <b>'+mh+'칸</b> <small>(전투력 '+fmt(cp(p))+')</small></span><span class="dgchip">고속질주 <b>'+DG_ELN[el]+' · '+krF(Math.max(1,krRushDur(p.st)+M.rushDur))+'초</b></span></div><p class="krelfx"><b>'+DG_ELN[el]+' 속성</b> '+KR_ELFX[el]+'</p><button class="btn soft sm mgpick" data-mgpet="kr">출전 환수 바꾸기</button></div></div>':'<p class="dgwarn">출전할 환수가 없어요.</p>')+
- krMutBan()+
- '<div class="krmeta"><div><small>오늘 남은 입장</small><b>'+left+' <i>/ '+tot+'</i></b></div><div><small>보유 엽전</small><b><img class="px" src="i/kr/kr_coin.png" alt="">'+fmt(K.tok)+'</b></div><div><small>이번 주 최고</small><b>'+fmt(K.wk===wk?K.wbest||0:0)+'</b></div></div>'+
- (!left&&sec>0?'<button class="btn soft krfill" data-krfill="1"><img class="px" src="'+ITEMS.sec_kr.img+'" alt="">근두운충전비서 사용 · 입장 +1 (보유 '+sec+')</button>':'')+
- '<div class="krview"><span>모바일 화면</span><button class="btn sm '+(K.view!=='port'?'teal':'soft')+'" data-kr="view" data-v="land">가로로 보기</button><button class="btn sm '+(K.view==='port'?'teal':'soft')+'" data-kr="view" data-v="port">세로로 보기</button></div>'+'<button class="btn teal krstart" data-kr="start"'+(p&&left?'':' disabled')+'>'+(!p?'대표 환수가 필요해요':!left?'오늘 입장을 다 했어요':'출발하기')+'</button>'+
- '<p class="krnote">판 보상: 도달 스테이지 × 환수코인 '+C.perStage+(mgEv('krCoin')?' × '+mgEv('krCoin'):'')+' · 오늘 받을 수 있는 코인 <b>'+krCoinLeft()+'</b> / '+krCap()+(mgEv('krTok')?' · <b class="krevt">엽전 '+mgEv('krTok')+'배 이벤트 중</b>':'')+'</p>'+
- '<div class="krtabs">'+tb('tree','갈래 트리')+tb('charm','부적')+tb('rank','주간 랭킹')+'</div>'+
- (tab==='tree'?krTreeView(K,C):tab==='charm'?krCharmView(K):krRankView(wk))+'</div></section>';}
-function krRankView(wk){krRankLoad(wk);const RK=KRV.rank[wk],me=RK&&RK.list.findIndex(r=>r.uid===acc.uid);
- const rows=RK?(RK.list.length?RK.list.slice(0,10).map((r,i)=>krRow(r,i,r.uid===acc.uid)).join('')+(me>=10?krRow(RK.list[me],me,1):''):'<p class="krmuted">이번 주 기록이 아직 없어요. 첫 기록의 주인공이 되어 보세요!</p>'):'<p class="krmuted">순위를 불러오는 중…</p>';
- return '<h3 class="krh3 serif">주간 랭킹 <small>'+wk+' 주 · 일요일 오전 6시 정산</small></h3><div class="krrank">'+rows+'</div>'+
- '<details class="krrules"><summary>주간 랭킹 보상</summary><ul>'+krTiers().map(t=>'<li><b>'+t[0]+'</b> '+krTierTxt(t)+'</li>').join('')+'</ul></details>';}
-function krRow(r,i,me){return '<div class="krrow'+(me?' me':'')+'"><span class="krno">'+(i<3?'<img class="px" src="i/kr/kr_crown'+(i+1)+'.png" alt="'+(i+1)+'위">':'<b>'+(i+1)+'</b>')+'</span><span class="krnm">'+esc(r.nick||'?')+'</span><span class="krsc">'+fmt(r.score)+'<small>'+r.stage+'스테이지</small></span></div>';}
-const KR_TN=[['1위',1,1],['2~3위',2,3],['4~10위',4,10],['11~30위',11,30],['참여',31,99999]];
-function krTiers(){const C=krCfg(),g=(a,i)=>Math.max(0,+(C[a]||[])[i]||0);return KR_TN.map((t,i)=>[t[0],t[1],t[2],{c:g('tc',i),ki:g('tk',i),yy:g('ty',i),tok:g('tt',i),ch:g('tch',i),cl:Math.min(5,g('tcl',i))}]);}
-function krTierTxt(t){const r=t[3];return ['환수코인 '+r.c,r.ki?'기운세트 '+r.ki:'',r.yy?'음양알 '+r.yy:'',r.tok?'엽전 '+r.tok:'',r.ch?'무작위 부적 '+r.cl+'강 ×'+r.ch:''].filter(Boolean).join(' + ');}
-async function krRankLoad(wk,force){if(!force&&(KRV.rankT[wk]&&Date.now()-KRV.rankT[wk]<60000))return;KRV.rankT[wk]=Date.now();
- try{const r=await db.collection('krweek/'+wk+'/s').orderBy('score','desc').limit(100).get();let st=0;try{const m=await db.doc('krweek/'+wk).get();st=m.exists&&m.data().settled?1:0;}catch(x){}KRV.rank[wk]={list:r.docs.map(d=>d.data()),settled:st};}catch(e){KRV.rank[wk]={list:[],err:1};}
- if(MODE==='player'&&view==='kr'&&!KRV.G&&(KRV.tab==='rank'))render();}
-
-/* --- 갈래 트리 --- */
-function krNodeSt(T,id){const n=KR_TREE[id],lv=T[id]||0;return lv>=n.mx?'full':krTreeOk(T,id)?'open':'lock';}
-function krTreeView(K,C){const T=K.tree,sp=krTreeSpent(T);
- const br=KR_BR.map(([b,bn,col])=>{const ids=Object.keys(KR_TREE).filter(id=>KR_TREE[id].b===b);let used=0;ids.forEach(id=>{const n=KR_TREE[id];for(let i=0;i<(T[id]||0);i++)used+=n.cost[i];});
-  const cx=n=>50+100*n.c,cy=n=>50+100*n.r;let lines='';ids.forEach(id=>{const n=KR_TREE[id];if(!n.req)return;(Array.isArray(n.req)?n.req:[n.req]).forEach(q=>{const a=KR_TREE[q],on=(T[q]||0)>=1;lines+='<line x1="'+cx(a)+'" y1="'+cy(a)+'" x2="'+cx(n)+'" y2="'+cy(n)+'" class="'+(on?'on':'')+'"/>';});});
-  const nodes=ids.map(id=>{const n=KR_TREE[id],lv=T[id]||0,s=krNodeSt(T,id);return '<button class="krnode '+s+(lv?' has':'')+'" data-kr="node" data-k="'+id+'" style="left:'+(n.c*2+1)/6*100+'%;top:'+(n.r*2+1)/8*100+'%" aria-label="'+n.n+'">'+krImg('n_'+id,'kricon')+'<i>'+lv+'/'+n.mx+'</i></button>';}).join('');
-  return '<div class="krbr" style="--bc:'+col+'"><div class="krbrh">'+krImg('b_'+b)+'<b>'+bn+'</b><small>'+used+'</small></div><div class="krbrg"><svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">'+lines+'</svg>'+nodes+'</div></div>';}).join('');
- return '<h3 class="krh3 serif">갈래 트리 <small>엽전으로 배워요 · 아래 칸은 위 칸을 배워야 열려요</small></h3>'+
-  '<div class="krtree"><img class="px krcrest" src="i/kr/kr_tree_crest.png?'+IMG_V+'" alt="" onerror="this.remove()"><div class="krbrs">'+br+'</div></div>'+
-  '<p class="krnote">이번 주 트리에 쓴 엽전 <b>'+sp+'</b>'+(C.wreset?' · 매주 일요일 오전 6시에 트리가 초기화돼요. 남은 엽전은 그대로 두고, 트리에 쓴 엽전은 최대 <b>'+C.carry+'개</b>까지 돌려받아요.':'')+'</p>';}
-function krNodePop(id){const n=KR_TREE[id],K=krAcc(),T=K.tree,lv=T[id]||0,s=krNodeSt(T,id),cost=n.cost[lv],br=KR_BR.find(b=>b[0]===n.b);
- const req=n.req?(Array.isArray(n.req)?n.req:[n.req]).map(q=>KR_TREE[q].n).join(' 또는 '):'';
- krPop('<div class="krpopn" style="--bc:'+br[2]+'"><div class="krpopi krnode '+s+'">'+krImg('n_'+id,'kricon')+'</div><div><small>'+br[1]+' 갈래</small><b class="serif">'+n.n+'</b><span>Lv '+lv+' / '+n.mx+'</span></div></div>'+
-  '<ul class="krpopl">'+(lv?'<li><small>지금</small>'+n.d(lv)+'</li>':'')+(lv<n.mx?'<li class="nx"><small>'+(lv?'다음 단계':'배우면')+'</small>'+n.d(lv+1)+'</li>':'<li><small>다 배웠어요</small></li>')+'</ul>'+
-  (s==='lock'?'<p class="krwarn">먼저 '+req+'을(를) 배워야 해요.</p>':'')+
-  '<div class="dgbtns">'+(lv<n.mx?'<button class="btn teal" data-kr="learn" data-k="'+id+'"'+(s!=='open'||K.tok<cost?' disabled':'')+'><img class="px" src="i/kr/kr_coin.png" alt="">'+cost+' 배우기</button>':'')+'<button class="btn soft" data-close="1">닫기</button></div><p class="krnote">보유 엽전 '+fmt(K.tok)+'</p>');}
-function krLearn(id){const n=KR_TREE[id],K=krAcc(),lv=K.tree[id]||0;if(!n||lv>=n.mx||!krTreeOk(K.tree,id))return;const cost=n.cost[lv];if(K.tok<cost)return toast('엽전이 부족해요.');
- K.tok-=cost;K.tree[id]=lv+1;save();SFX.play('up');toast(n.n+' Lv '+(lv+1)+'!');render();krNodePop(id);}
-
-/* --- 부적 --- */
-function krOwned(){const L=[];for(const k in acc.inv){const c=krChParse(k);if(c&&acc.inv[k]>0)L.push([c[0],c[1],acc.inv[k],k]);}const ord=Object.keys(KR_CH);return L.sort((a,b)=>b[1]-a[1]||ord.indexOf(a[0])-ord.indexOf(b[0]));}
-function krCharmView(K){const eq=K.eq;
- const slots=eq.map((q,i)=>{const c=krChParse(q);return '<button class="krcs'+(c?' on':'')+'" data-kr="slot" data-i="'+i+'">'+(c?krChImg(c[0],c[1])+'<b>'+krChName(c[0],c[1])+'</b>':'<span>'+(i+1)+'번 칸<br><small>비어 있어요</small></span>')+'</button>';}).join('');
- const own=krOwned(),owned=own.length?own.map(([id,L,n,k])=>'<button class="krch g'+KR_CH[id][1]+(eq.includes(k)?' eq':'')+'" data-kr="ch" data-k="'+k+'">'+krChImg(id,L)+'<b>'+KR_CH[id][0]+'</b><i class="krlv">'+L+'강</i>'+(n>1?'<em>×'+n+'</em>':'')+(eq.includes(k)?'<u>장착</u>':'')+'</button>').join(''):'<p class="krmuted">아직 부적이 없어요. 아래 상점에서 0강 부적을 사 보세요.</p>';
- const shop=Object.keys(KR_CH).map(id=>{const d=KR_CH[id],pr=KR_CHP[d[1]];return '<div class="krshop g'+d[1]+'">'+krChImg(id,0)+'<div><b>'+d[0]+' <small>'+KR_GN[d[1]]+'</small></b>'+krChTxt(id,0)+'</div><button class="btn sm teal" data-kr="buy" data-k="'+id+'"'+(K.tok<pr?' disabled':'')+'><img class="px" src="i/kr/kr_coin.png" alt="">'+pr+'</button></div>';}).join('');
- return '<h3 class="krh3 serif">장착한 부적 <small>3칸까지 · 같은 종류는 하나만</small></h3><div class="krcslots">'+slots+'</div>'+
-  '<h3 class="krh3 serif">내 부적 <small>눌러서 끼우기 · 합성 · 영구 보관</small></h3><div class="krchs">'+owned+'</div>'+
-  '<details class="krrules"><summary>합성 규칙</summary><p>같은 종류 · 같은 단계 부적 2개 + 엽전으로 합성해요. 성공하면 한 단계 높은 부적 1개, 실패하면 엽전만 사라지고, 대실패하면 부적 1개가 깨져요.</p><ul>'+[0,1,2,3,4].map(L=>{const o=krMergeOdds(L,mgEv('krMerge'));return '<li><b>'+L+'강→'+(L+1)+'강</b> 엽전 '+o.cost+' · 성공 '+o.ok+'% · 실패 '+o.fail+'% · 대실패 '+o.big+'%</li>';}).join('')+'</ul>'+(mgEv('krMerge')?'<p class="krevt">합성 축복 이벤트 중: 성공률 +'+mgEv('krMerge')+'%p, 대실패 절반</p>':'')+'</details>'+
-  '<h3 class="krh3 serif">부적 상점 <small>0강 부적 · 보유 엽전 '+fmt(K.tok)+'</small></h3><div class="krshops">'+shop+'</div>';}
-function krChPop(k){const c=krChParse(k);if(!c)return;const [id,L]=c,K=krAcc(),n=acc.inv[k]||0,d=KR_CH[id],si=K.eq.indexOf(k),other=K.eq.findIndex(q=>q&&q!==k&&krChParse(q)[0]===id),free=K.eq.indexOf(null);
- let eqb='';if(si>=0)eqb='<button class="btn soft" data-kr="uneq" data-i="'+si+'">빼기</button>';else if(other>=0)eqb='<button class="btn teal" data-kr="eq" data-k="'+k+'" data-i="'+other+'">'+(other+1)+'번 칸과 바꾸기</button>';
- else if(free>=0)eqb='<button class="btn teal" data-kr="eq" data-k="'+k+'" data-i="'+free+'">끼우기</button>';else eqb=K.eq.map((q,i)=>'<button class="btn teal sm" data-kr="eq" data-k="'+k+'" data-i="'+i+'">'+(i+1)+'번 칸과 바꾸기</button>').join('');
- krPop('<div class="krpopn g'+d[1]+'"><div class="krpopi krcsi">'+krChImg(id,L)+'</div><div><small>'+KR_GN[d[1]]+' 부적 · 보유 '+n+'개</small><b class="serif">'+krChName(id,L)+'</b></div></div>'+
-  '<div class="krpopl">'+krChTxt(id,L)+'</div>'+(L<5?'<p class="krnote">'+(L+1)+'강: '+d[2](L+1)+'</p>':'<p class="krnote">최고 단계예요!</p>')+
-  '<div class="dgbtns">'+eqb+(L<5?'<button class="btn soft" data-kr="mergep" data-k="'+k+'"'+(n<2?' disabled':'')+'>합성'+(n<2?' (2개 필요)':'')+'</button>':'')+'<button class="btn soft" data-close="1">닫기</button></div>');}
-function krEquip(k,i){const K=krAcc();if(!(acc.inv[k]>0))return;const c=krChParse(k);K.eq=K.eq.map(q=>q&&krChParse(q)&&krChParse(q)[0]===c[0]?null:q);K.eq[i]=k;save();SFX.play('ok');closeLayer();render();}
-function krUnequip(i){const K=krAcc();K.eq[i]=null;save();SFX.play('tap');closeLayer();render();}
-function krBuy(id){const d=KR_CH[id],K=krAcc();if(!d)return;const pr=KR_CHP[d[1]];if(K.tok<pr)return toast('엽전이 부족해요.');K.tok-=pr;const k=krChKey(id,0);acc.inv[k]=(acc.inv[k]||0)+1;save();SFX.play('coins');toast(d[0]+' 0강을 샀어요!');render();}
-function krMergePop(k,res){const c=krChParse(k);if(!c)return;const [id,L]=c,K=krAcc(),n=acc.inv[k]||0,o=krMergeOdds(L,mgEv('krMerge')),d=KR_CH[id];
- const fx=res?'<div class="krmfx '+(res==='ok'?'ok':'no')+'"></div>':'';
- const rTxt=res==='ok'?'<p class="krmres ok">합성 성공! '+d[0]+' '+(L+1)+'강을 얻었어요.</p>':res==='fail'?'<p class="krmres">아쉬워요, 실패했어요. 부적은 그대로예요.</p>':res==='big'?'<p class="krmres bad">대실패! 부적 1개가 깨졌어요.</p>':'';
- krPop('<b class="serif krpopt">부적 합성</b><div class="krmerge"><div class="krms kma">'+(n>=1?krChImg(id,L):'')+'</div><div class="krms kmb">'+(n>=2?krChImg(id,L):'')+'</div><div class="krms kmc'+(res==='ok'?' kgot':'')+'">'+krChImg(id,Math.min(5,L+1))+'</div>'+fx+'</div>'+rTxt+
-  '<p class="krmodds"><b>'+d[0]+' '+L+'강 ×2 → '+(L+1)+'강</b><span>성공 '+o.ok+'% · 실패 '+o.fail+'% · 대실패 '+o.big+'%</span>'+(o.big?'<small>대실패하면 부적 1개가 깨져요</small>':'')+'</p>'+
-  '<div class="dgbtns"><button class="btn teal" data-kr="merge" data-k="'+k+'"'+(n<2||L>=5||K.tok<o.cost?' disabled':'')+'><img class="px" src="i/kr/kr_coin.png" alt="">'+o.cost+' 합성</button><button class="btn soft" data-close="1">닫기</button></div><p class="krnote">보유 '+n+'개 · 엽전 '+fmt(K.tok)+'</p>','krpopm');}
-function krMergeDo(k){const c=krChParse(k);if(!c)return;const [id,L]=c,K=krAcc();if(L>=5||(acc.inv[k]||0)<2)return;const o=krMergeOdds(L,mgEv('krMerge'));if(K.tok<o.cost)return toast('엽전이 부족해요.');
- const go=()=>{K.tok-=o.cost;const r=Math.random()*100;let res;
-  if(r<o.ok){res='ok';acc.inv[k]-=2;const nk=krChKey(id,L+1);acc.inv[nk]=(acc.inv[nk]||0)+1;K.eq=K.eq.map(q=>q===k&&!(acc.inv[k]>0)?nk:q);}
-  else if(r<o.ok+o.fail)res='fail';else{res='big';acc.inv[k]-=1;}
-  if(!(acc.inv[k]>0)){delete acc.inv[k];K.eq=K.eq.map(q=>q===k?null:q);}
-  K.merges=(K.merges||0)+1;save();SFX.play(res==='ok'?'fanfare':res==='big'?'sad':'thud');render();krMergePop(res==='ok'&&!(acc.inv[k]>=2)?krChKey(id,L+1):k,res);};
- if(o.big>0)confirmBox('부적 합성','대실패('+o.big+'%)하면 '+KR_CH[id][0]+' '+L+'강 1개가 깨져요. 합성할까요?',go);else go();}
-function krPop(h,cls){const L=document.getElementById('layer');L.innerHTML='<div class="overlay" data-close="1"><div class="krpop '+(cls||'')+'" role="dialog">'+h+'</div></div>';}
-
-/* --- 시작 --- */
-function krStart(){if(!krOpen())return;const R=dgRep('kr'),p=R&&R.p,C=krCfg(),K=krAcc();if(!p)return toast('출전 환수가 없어요.');if(!krLeft())return toast('오늘 입장 횟수를 다 썼어요.');
- const d=accDaily();d.kr=(d.kr||0)+1;K.runs=(K.runs||0)+1;save();
- const mut=krMut(),G=krNew({cp:cp(p),st:p.st,el:krElOf(p.no),cfg:C,tree:K.tree,charms:krEqList(),mut,relic:{hp:relicV('krhp'),pe:relicV('krpeach')}});KRV.G=G;KRV.pet=p;KRV.petImg=new Image();KRV.petImg.src=img(p);KRV.pause=0;KRV.ov='';KRV.hold=0;KRV.done=0;KRV.banT=0;KRV.tip=3;
- ['bg1','bg2','bg3','bg4','bg5','floor',krCloud(),'trail','peach','peach_big','heart','coin','pearl','rush_'+G.el+(p.st>=10?'2':''),'ascend','get','hit','heal','bolt','warn','o_goblin','o_kite','o_talisman','o_whirl','o_thunder','o_meteor','o_wisp','o_pillar','heart_full','heart_empty','tap'].forEach(k=>krI(k));
- const L=document.getElementById('layer');
- L.innerHTML='<div class="dgw krw" id="krw"><canvas id="krc"></canvas><div class="krhud"><div class="krtop"><div class="krscore"><b id="krS">0</b></div><div class="krstage"><b id="krSt">1</b><small id="krZn">'+KR_ZONES[0]+'</small></div>'+
-  '<button class="dgpbtn" data-krb="pause" aria-label="일시정지">'+krImg('ic_pause')+'<span class="fb">Ⅱ</span></button></div><div class="krhp" id="krH"></div><div class="krsub" id="krSub"></div><div class="krrush"><div><i id="krR"></i></div></div><div class="krban" id="krB" hidden></div></div><div id="krov"></div></div>';
- const w=document.getElementById('krw');krOrient();w.addEventListener('click',krClick);
- const c=document.getElementById('krc');c.addEventListener('pointerdown',krPD);addEventListener('pointerup',krPU);addEventListener('pointercancel',krPU);
- addEventListener('keydown',krKD);addEventListener('keyup',krKU);document.addEventListener('visibilitychange',krVis);addEventListener('blur',krBlur);
- document.documentElement.classList.add('dgon');SFX.play('whoosh');KRV.last=performance.now();KRV.raf=requestAnimationFrame(krLoop);
- if(mut)setTimeout(()=>{if(KRV.G===G&&G.t<3)krBanner(KR_MUT[mut][0],KR_MUT[mut][1]);},300);}
-function krUnbind(){document.documentElement.classList.remove('dgon');removeEventListener('pointerup',krPU);removeEventListener('pointercancel',krPU);removeEventListener('keydown',krKD);removeEventListener('keyup',krKU);document.removeEventListener('visibilitychange',krVis);removeEventListener('blur',krBlur);cancelAnimationFrame(KRV.raf);}
-function krVis(){if(document.hidden)krPauseMenu();}
-function krBlur(){krPauseMenu();}
-function krPD(e){if(KRV.pause)return;KRV.hold=1;KRV.tip=0;e.preventDefault();}
-function krPU(){KRV.hold=0;}
-const KR_KEYS={' ':1,arrowup:1,w:1,spacebar:1};
-function krKD(e){const k=e.key.toLowerCase();if(KR_KEYS[k]){KRV.hold=1;KRV.tip=0;e.preventDefault();}if(k==='escape'||k==='p'){if(KRV.ov==='pause')krResume();else krPauseMenu();}}
-function krKU(e){if(KR_KEYS[e.key.toLowerCase()])KRV.hold=0;}
-
-function krOrient(){const w=document.getElementById('krw');if(!w)return;const on=krAcc().view!=='port'&&innerHeight>innerWidth;if(w.classList.contains('krrot')!==on)w.classList.toggle('krrot',on);}
-function krLoop(now){const G=KRV.G;if(!G||!document.getElementById('krc'))return krUnbind();krOrient();KRV.raf=requestAnimationFrame(krLoop);
- let dt=(now-KRV.last)/1000;KRV.last=now;if(dt>.25)dt=.25;
- if(!KRV.pause&&!KRV.done){let left=dt;while(left>0){const s=Math.min(.033,left);left-=s;krStep(G,s,KRV.hold);if(G.dead)break;}krEvents();}
- if(KRV.banT>0)KRV.banT-=dt;krDraw(now/1000);KRV.hudT-=dt;if(KRV.hudT<=0){KRV.hudT=.1;krHud();}}
-function krBanner(t,s){const b=document.getElementById('krB');if(!b)return;b.hidden=false;b.innerHTML='<b>'+t+'</b>'+(s?'<small>'+s+'</small>':'');KRV.banT=2.4;}
-function krEvents(){const G=KRV.G;for(const e of G.ev.splice(0)){
-  if(e.k==='stage'){krBanner(e.st+' 스테이지',KR_ZONES[(e.st-1)%5]+((e.st-1)%5===0&&e.st>1?' · 더 빨라져요!':''));SFX.play('up');}
-  else if(e.k==='rush'){SFX.play('magic');}else if(e.k==='ascstart'){krBanner('승천 타임!','천도복숭아가 쏟아져요');SFX.play('fanfare');}
-  else if(e.k==='hurt'){SFX.play('thud');if(navigator.vibrate)try{navigator.vibrate(40);}catch(x){}}
-  else if(e.k==='block'){SFX.play('tap');}else if(e.k==='shield'){SFX.play('ok');}
-  else if(e.k==='revive'){krBanner('기사회생!','다시 날아올라요');SFX.play('fanfare');}
-  else if(e.k==='golden'){SFX.play('coins');}
-  else if(e.k==='day'){krBanner('낮','복숭아 점수 +30%');}else if(e.k==='night'){krBanner('밤','부수기 점수 +50%');}
-  else if(e.k==='heal'){SFX.play('ok');}
-  else if(e.k==='end'){return krFinish();}}}
-function krHud(){const G=KRV.G,$=id=>document.getElementById(id);if(!$('krS'))return;
- dgSet('krS',fmt(Math.floor(G.score)));dgSet('krSt',G.stage+'');dgSet('krZn',KR_ZONES[G.zone]);
- const H=$('krH'),n=G.p.mhp,f=G.p.hp,key=n+':'+Math.ceil(f*4);if(H._k!==key){H._k=key;let h='';for(let i=0;i<n;i++){const v=Math.max(0,Math.min(1,f-i));h+='<span class="krht"><img class="px" src="i/kr/kr_heart_empty.png" alt=""><img class="px full" src="i/kr/kr_heart_full.png" alt="" style="clip-path:inset(0 '+Math.round((1-v)*100)+'% 0 0)"></span>';}H.innerHTML=h;}
- const sb=(G.p.sh>0?'<span>보호막 ×'+G.p.sh+'</span>':'')+(G.rev>0?'<span>기사회생 ×'+G.rev+'</span>':'');const SB=$('krSub');if(SB&&SB._h!==sb){SB._h=sb;SB.innerHTML=sb;}
- const R=$('krR'),v=G.rush>0?G.rush/G.rushMax:G.rushC/(G.C.rushT*G.M.rushT);if(R){R.style.width=Math.round(Math.min(1,v)*100)+'%';R.classList.toggle('on',G.rush>0);}
- if(KRV.banT<=0&&!$('krB').hidden)$('krB').hidden=true;}
-
-/* --- 그리기 --- */
-function krDraw(T){const cv=document.getElementById('krc');if(!cv)return;const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;
- if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
- const c=cv.getContext('2d'),G=KRV.G,p=G.p,M=G.M,z=Math.min(H/KR_VH,W/480),oy=Math.max(0,H-KR_VH*z);G.vw=W/z;c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingEnabled=false;
- let sx=0,sy=0;if(G.shake>0){sx=(Math.random()-.5)*10;sy=(Math.random()-.5)*10;}if(M.sway)sy+=Math.sin(T*1.3)*7*z;
- // 배경 (구간별, 넘어갈 때 1.5초 섞기)
- const zt=G.t%KR_STAGE,prevZ=(G.zone+4)%5,fade=G.stage>1&&zt<1.5?zt/1.5:1;
- const drawBg=(zi,a)=>{const im=krI('bg'+(zi+1));c.globalAlpha=a;if(im){const bw=im.width*H/im.height,off=-((G.dist*.45)%bw);for(let x=off;x<W;x+=bw)c.drawImage(im,x,0,bw+1,H);}else{const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,['#8fd0ff','#ffb27a','#4a4466','#1b2350','#ffe7a8'][zi]);g.addColorStop(1,['#e8f6ff','#ffe1c8','#76708e','#3a3f7a','#fff6dc'][zi]);c.fillStyle=g;c.fillRect(0,0,W,H);}c.globalAlpha=1;};
- if(fade<1)drawBg(prevZ,1);drawBg(G.zone,fade);
- if(krNight(G)){const ph=(G.t%20);c.fillStyle='rgba(16,20,60,'+(.38*Math.min(1,ph/1.2,(20-ph)/1.2))+')';c.fillRect(0,0,W,H);}
- if(G.asc>0){c.fillStyle='rgba(255,230,150,'+(.18+.06*Math.sin(T*6))+')';c.fillRect(0,0,W,H);}
- if(G.rush>0&&G.st>=7){c.fillStyle=({fire:'rgba(255,90,40,.12)',water:'rgba(60,150,255,.12)',wood:'rgba(80,200,90,.12)',metal:'rgba(220,230,255,.14)',earth:'rgba(200,150,70,.14)',yin:'rgba(130,80,220,.16)',yang:'rgba(255,210,100,.16)'})[G.el];c.fillRect(0,0,W,H);}
- c.save();c.translate(sx,sy+oy);c.scale(z,z);const VW=G.vw;
- // 아래 구름 띠
- const fl=krI('floor');if(fl){const fh=110,fw=fl.width*fh/fl.height,off=-((G.dist)%fw);c.globalAlpha=.95;for(let x=off;x<VW;x+=fw)c.drawImage(fl,x,KR_VH-fh+18,fw+1,fh);c.globalAlpha=1;}
- // 속도감: 바람 줄기와 빠르게 스치는 구름 조각
- {const sp=krSpeed(G),n=G.rush>0||G.asc>0?22:10;c.strokeStyle='rgba(255,255,255,'+(G.rush>0?.7:.45)+')';c.lineWidth=2;
-  for(let i=0;i<n;i++){const h=dgHash(i,7),y=30+h*(KR_VH-80),len=40+h*90*(sp/320),x=VW-((G.dist*(1.2+h*.8)+i*173)%(VW+200));c.beginPath();c.moveTo(x,y);c.lineTo(x+len,y);c.stroke();}
-  for(let i=0;i<5;i++){const h=dgHash(i,31),y=KR_VH-60-h*120,x=VW-((G.dist*1.6+i*397)%(VW+260))+130,r=16+h*22;c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.ellipse(x,y,r*1.8,r*.7,0,0,7);c.ellipse(x+r,y-r*.35,r,r*.6,0,0,7);c.fill();}}
- // 번개
- for(const o of G.O){if(o.k!=='bolt')continue;if(o.warn>0){if(M.boltHide)continue;const wi=krI('warn');c.globalAlpha=.55+.45*Math.sin(T*20);if(wi){c.save();c.translate(o.x,KR_VH/2);c.rotate(Math.PI/2);c.drawImage(wi,-KR_VH/2,-10,KR_VH,20);c.restore();}else{c.setLineDash([10,8]);c.strokeStyle='#ffe066';c.lineWidth=3;c.beginPath();c.moveTo(o.x,0);c.lineTo(o.x,KR_VH);c.stroke();c.setLineDash([]);}c.globalAlpha=1;}
-  else if(o.strike>0){const bi=krI('bolt'),pr=1-o.strike/.45;if(bi){const fw=bi.width/8,f=Math.min(7,Math.floor(pr*8));c.drawImage(bi,f*fw,0,fw,bi.height,o.x-60,0,120,KR_VH);}else{c.strokeStyle='#fff6a0';c.lineWidth=8;c.beginPath();c.moveTo(o.x,0);for(let y=0;y<KR_VH;y+=60)c.lineTo(o.x+(Math.random()-.5)*30,y);c.stroke();}}}
- // 획득물
- for(const q of G.K){const gd=q.k==='peach_gold',k=gd?'peach':q.k,s=k==='peach'?(gd?40:34):k==='peach_big'?54:k==='pearl'?56:k==='heart'?46:34,im=krSpr(k,s,s),bob=Math.sin(T*5+q.x*.05)*3;
-  if(gd){c.fillStyle='rgba(255,215,80,'+(.45+.2*Math.sin(T*8+q.x))+')';c.beginPath();c.arc(q.x,q.y+bob,s*.62,0,7);c.fill();}
-  if(im)c.drawImage(im,q.x-s/2,q.y-s/2+bob,s,s);else{c.fillStyle={peach:'#ffb3c6',peach_big:'#ff8fb0',heart:'#e5484d',coin:'#ffd36e',pearl:'#bfe3ff'}[k];c.beginPath();c.arc(q.x,q.y+bob,s/2.4,0,7);c.fill();}
-  if(gd){c.strokeStyle='#ffd34d';c.lineWidth=3;c.beginPath();c.arc(q.x,q.y+bob,s*.55,0,7);c.stroke();}}
- // 장애물
- for(const o of G.O){if(o.k==='bolt'||o.hit)continue;
-  if(o.k==='pillar'){const im=krSpr('o_pillar',o.w+30,o.h);if(im){c.save();c.translate(o.x+o.w/2,o.y+o.h/2);if(o.top)c.scale(1,-1);c.drawImage(im,-(o.w+30)/2,-o.h/2,o.w+30,o.h);c.restore();}else{c.fillStyle='#5a5470';c.fillRect(o.x,o.y,o.w,o.h);}continue;}
-  const s=o.r*2.9,im=krSpr('o_'+o.k,s,s);c.save();c.translate(o.x,o.y);if(o.k==='whirl')c.rotate(Math.sin(T*8)*.15);if(o.k==='kite')c.rotate(Math.sin(T*3+o.id)*.12);
-  if(im)c.drawImage(im,-s/2,-s/2,s,s);else{c.fillStyle={goblin:'#7a5cc8',kite:'#e8d8b0',talisman:'#ffd36e',whirl:'#b8e0ff',thunder:'#4a4466',meteor:'#ff7a3d',wisp:'#8a7cff'}[o.k]||'#888';c.beginPath();c.arc(0,0,o.r,0,7);c.fill();}c.restore();}
- // 환수 + 근두운
- const px=krPX(G),cl=krSpr(krCloud(),120,60),tr=krI('trail'),grd=p.y>=KR_VH-97,tilt=Math.max(-.25,Math.min(.25,p.vy/1600))+(grd?-.06+Math.sin(T*22)*.05:-.04),rb=grd?Math.abs(Math.sin(T*18))*-6:Math.sin(T*6)*3;
- if(grd&&!KRV.pause){KRV.puT=(KRV.puT||0)-1/60;if(KRV.puT<=0){KRV.puT=.08;(KRV.pu=KRV.pu||[]).push({x:px-50,y:p.y+56,t:0});}}
- for(const q of (KRV.pu||[])){q.t+=1/60;q.x-=krSpeed(G)/60;c.fillStyle='rgba(255,255,255,'+Math.max(0,.75-q.t*1.5)+')';c.beginPath();c.arc(q.x,q.y-q.t*20,8+q.t*26,0,7);c.fill();}KRV.pu=(KRV.pu||[]).filter(q=>q.t<.5);
- if(tr){const fw=tr.width/8,f=Math.floor(T*14)%8;c.globalAlpha=.85;c.drawImage(tr,f*fw,0,fw,tr.height,px-118,p.y+4,80,80);c.globalAlpha=1;}
- // 고속질주 잔상(4단계+)
- if(G.rush>0&&G.st>=4){for(let i=1;i<=3;i++){c.globalAlpha=.18/i;const pi=KRV.petImg;if(pi&&pi.complete&&pi.naturalWidth)c.drawImage(pi,px-36-i*26,p.y-58,72,72);}c.globalAlpha=1;}
- if(G.rush>0){const awk=G.st>=10,k='rush_'+G.el+(awk?'2':''),im=krI(k)||krI('rush_'+G.el),sz=(awk?280:G.st>=7?250:G.st>=4?220:200);if(im){const fw=im.width/8,f=Math.floor(T*14)%8;c.drawImage(im,f*fw,0,fw,im.height,px-sz*.62,p.y-sz/2,sz,sz);}else{c.fillStyle='rgba(255,220,120,.35)';c.beginPath();c.ellipse(px-20,p.y,120,60,0,0,7);c.fill();}}
- if(G.asc>0){const im=krI('ascend');if(im){const fw=im.width/8,f=Math.floor(T*14)%8;c.drawImage(im,f*fw,0,fw,im.height,px-200,p.y-130,300,260);}}
- c.save();c.translate(px,p.y+rb);c.rotate(tilt);if(p.inv>0&&Math.floor(T*16)%2)c.globalAlpha=.45;
- if(cl)c.drawImage(cl,-60,8,120,60);else{c.fillStyle='#fff';c.beginPath();c.ellipse(0,26,52,18,0,0,7);c.fill();}
- const pi=KRV.petImg;if(pi&&pi.complete&&pi.naturalWidth){const fl2=!FACE_R.has(KRV.pet.no);c.save();if(fl2)c.scale(-1,1);c.drawImage(pi,-38,-50,76,76);c.restore();}
- c.restore();c.globalAlpha=1;
- if(p.sh>0){c.strokeStyle='rgba(150,230,255,'+(.6+.25*Math.sin(T*5))+')';c.lineWidth=4;c.fillStyle='rgba(170,235,255,.16)';c.beginPath();c.arc(px,p.y-4,58,0,7);c.fill();c.stroke();}
- // 효과
- for(const f of G.FX){const pr=f.t/f.life;
-  if(f.k==='pts'){c.globalAlpha=1-pr;c.font='bold 22px sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#5a2a10';c.fillStyle='#ffe066';const ty=f.y-pr*40;c.strokeText('+'+f.v,f.x,ty);c.fillText('+'+f.v,f.x,ty);c.globalAlpha=1;continue;}
-  if(f.k==='tok'){const im=krSpr('coin',30,30);c.globalAlpha=1-pr;if(im)c.drawImage(im,f.x-15,f.y-15-pr*40,30,30);c.globalAlpha=1;continue;}
-  if(f.k==='shield'){c.strokeStyle='rgba(150,230,255,'+(1-pr)+')';c.lineWidth=6;c.beginPath();c.arc(f.x,f.y,50+pr*40,0,7);c.stroke();continue;}
-  const k=f.k==='smash'?'hit':f.k,im=krI(k);if(im){const fw=im.width/8,fr=Math.min(7,Math.floor(pr*8)),s=f.k==='smash'?110:80;c.drawImage(im,fr*fw,0,fw,im.height,f.x-s/2,f.y-s/2,s,s);}else{c.strokeStyle='rgba(255,255,255,'+(1-pr)+')';c.lineWidth=3;c.beginPath();c.arc(f.x,f.y,20+pr*30,0,7);c.stroke();}}
- if(G.rush>0&&G.st>=10&&G.rush<.3){c.fillStyle='rgba(255,255,255,'+(.5*(1-G.rush/.3))+')';c.fillRect(0,0,VW,KR_VH);}
- c.restore();
- // 시작 안내
- if(KRV.tip>0&&!KRV.pause){KRV.tip-=1/60;const ti=krI('tap'),s=Math.min(110,H*.2);c.globalAlpha=Math.min(1,KRV.tip);if(ti)c.drawImage(ti,W*.55-s/2,H*.5-s/2+Math.sin(T*6)*6,s,s);c.font='bold '+Math.max(14,Math.round(H*.035))+'px sans-serif';c.textAlign='center';c.fillStyle='#fff';c.strokeStyle='#1a2a3a';c.lineWidth=4;const tx='누르고 있으면 떠올라요';c.strokeText(tx,W*.55,H*.5+s*.75);c.fillText(tx,W*.55,H*.5+s*.75);c.globalAlpha=1;}}
-
-/* --- 겹창 --- */
-function krOv(h,cls){const o=document.getElementById('krov');if(o)o.innerHTML=h?'<div class="dgovb krovb '+(cls||'')+'">'+h+'</div>':'';}
-function krPauseMenu(){if(!KRV.G||KRV.done||KRV.ov)return;KRV.pause=1;KRV.ov='pause';KRV.hold=0;const G=KRV.G;
- krOv('<div class="krpanel"><h3 class="serif">잠시 멈춤</h3><div class="dgpst"><span>점수<b>'+fmt(Math.floor(G.score))+'</b></span><span>스테이지<b>'+G.stage+'</b></span><span>복숭아<b>'+(G.peach+G.big)+'</b></span><span>엽전<b>'+G.tok+'</b></span></div><div class="dgbtns"><button class="btn teal" data-krb="resume">계속하기</button><button class="btn soft" data-krb="quit">그만하기</button></div></div>','pause');}
-function krResume(){if(KRV.done)return;KRV.ov='';KRV.pause=0;krOv('');KRV.last=performance.now();}
-function krClick(e){const t=e.target.closest('[data-krb]');e.stopPropagation();if(!t)return;const a=t.dataset.krb,G=KRV.G;if(!G)return;SFX.play('tap');
- if(a==='pause')return krPauseMenu();if(a==='resume')return krResume();
- if(a==='quit'){KRV.ov='quitc';return krOv('<div class="krpanel"><h3 class="serif">그만할까요?</h3><p>지금까지 점수 <b>'+fmt(Math.floor(G.score))+'</b>, '+G.stage+' 스테이지 보상을 받고 끝나요.</p><div class="dgbtns"><button class="btn teal" data-krb="resume">계속하기</button><button class="btn soft" data-krb="quitok">그만하고 보상 받기</button></div></div>','pause');}
- if(a==='quitok'){G.quit=1;return krFinish();}
- if(a==='close'){krUnbind();KRV.G=null;closeLayer();render();}}
-function krFinish(){const G=KRV.G;if(!G||KRV.done)return;KRV.done=1;KRV.pause=1;KRV.ov='end';KRV.hold=0;
- const K=krAcc(),d=accDaily(),r=krReward(G,krCoinLeft(),{tok:mgM('krTok'),coin:mgM('krCoin'),rlc:relicV('krcoin')}),wk=weekKey(now());
- acc.coins=(acc.coins||0)+r.coins;d.krCoin=(d.krCoin||0)+r.coins;K.tok+=r.tok;K.best=Math.max(K.best||0,r.score);
- if(K.wk!==wk){K.wk=wk;K.wbest=0;}const rec=r.score>(K.wbest||0);if(rec)K.wbest=r.score;save();
- if(rec&&krScoreOk(r.score,r.t)){const p=KRV.pet;db.doc('krweek/'+wk+'/s/'+acc.uid).set({uid:acc.uid,nick:acc.nick||acc.id,score:r.score,stage:r.stage,t:r.t,no:p?p.no:0,mut:G.mut||'',at:Date.now()}).then(()=>{KRV.rankT[wk]=0;}).catch(()=>{});}
- SFX.play(rec?'fanfare':'ok');
- krOv('<div class="krres">'+krImg('result','krbg')+'<div class="krrt"><h3 class="serif">'+(rec?'이번 주 최고 기록!':G.quit?'수고했어요':'추락했어요')+'</h3></div>'+
-  '<div class="krbig"><small>점수</small><b>'+fmt(r.score)+'</b></div>'+
-  '<div class="dgstat krst"><span>스테이지<b>'+r.stage+'</b></span><span>비행 시간<b>'+dgClock(r.t)+'</b></span><span>천도복숭아<b>'+r.peach+'</b></span></div>'+
-  '<ul class="krrw"><li><img class="px" src="i/ui/icon_coin.png" alt="">환수코인 <b>+'+r.coins+'</b>'+(r.full?' <small>(오늘 받을 수 있는 코인을 다 받았어요)</small>':'')+'</li><li><img class="px" src="i/kr/kr_coin.png" alt="">엽전 <b>+'+r.tok+'</b> <small>'+(r.tok>r.tokBase?'이벤트 '+mgM('krTok')+'배 · ':'')+'갈래 트리·부적에 써요</small></li></ul>'+
-  '<button class="btn teal" data-krb="close">확인</button></div>','end');}
-
-/* --- 비서 · 버튼 --- */
-function krRefill(){if(krnOn())return krnRefill();if(krLeft()>0)return toast('아직 오늘 입장 횟수가 남아 있어요.');if(!take('sec_kr'))return;const d=accDaily();d.krBonus=(d.krBonus||0)+1;save();SFX.play('magic');toast('근두운 질주 입장이 1번 늘었어요!');render();}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-kr],[data-krfill]');if(!t||t.disabled||t.closest('#krw'))return;e.stopPropagation();
- if(t.dataset.krfill)return krRefill();const a=t.dataset.kr,k=t.dataset.k,i=+t.dataset.i;SFX.play('tap');
- if(a==='view'){krAcc().view=t.dataset.v;save();return render();}if(a==='tab'){KRV.tab=t.dataset.t;return render();}
- if(a==='start')return krStart();if(a==='node')return krNodePop(k);if(a==='learn')return krLearn(k);
- if(a==='ch')return krChPop(k);if(a==='slot'){const q=krAcc().eq[i];if(q)return krChPop(q);KRV.tab='charm';return toast('아래 "내 부적"에서 끼울 부적을 눌러 주세요.');}
- if(a==='eq')return krEquip(k,i);if(a==='uneq')return krUnequip(i);if(a==='buy')return krBuy(k);if(a==='mergep')return krMergePop(k);if(a==='merge')return krMergeDo(k);},true);
-
+function vKr(){return krOpen()?vKrn():krClosed('근두운 질주');}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-krfill]');if(!t||t.disabled)return;e.stopPropagation();SFX.play('tap');krnRefill();},true);
 /* --- 운영자 --- */
-function aKrCfg(){return aKrn()+'<details class="krold"><summary>예전 근두운 질주 설정 (개편판을 껐을 때만 쓰여요)</summary>'+aKrCfg0()+'</details>';}
-function aKrCfg0(){const C=krCfg(),main=isMain(),wk=AS.krwk||weekKey(now()),RK=KRV.rank[wk];if(!RK)krRankLoad(wk,1).then(()=>{if(MODE==='admin'&&AS.tab==='krcfg')render();});
- const n=(id,l,v,w)=>'<label class="f">'+l+'<input type="number" id="'+id+'" value="'+v+'" min="0" style="width:'+(w||72)+'px"></label>';
- const cw=weekKey(now()),last=wkPrev(weekKey(now())),fut=[0,1,2,3,4].map(i=>weekKey(now()+i*7*86400000)),fv=C.mForceWk===cw?C.mForce:'';
- const mrow=KR_MUTS.map(k=>'<label class="krmrow"><input type="checkbox" class="krMOn" value="'+k+'"'+(C.mOff.includes(k)?'':' checked')+'>'+krImg('m_'+k)+'<span><b>'+KR_MUT[k][0]+'</b><small>'+KR_MUT[k][1]+'</small></span></label>').join('');
- return '<div class="card adm"><h2>근두운 질주</h2>'+admOpenRow('kr',C.open)+
- '<h3 class="serif adh3">설정</h3><label class="f gmchk" style="color:inherit;margin:4px 0"><input type="checkbox" id="krWr"'+(C.wreset?' checked':'')+'>매주 일요일 오전 6시에 갈래 트리 초기화 (남은 엽전은 그대로, 트리에 쓴 엽전은 아래 한도까지 돌려줌)</label><div class="admrow">'+n('krCa','돌려줄 엽전 한도',C.carry)+n('krD','하루 입장',C.daily)+n('krP','스테이지당 코인',C.perStage)+n('krM','하루 코인 상한',C.dailyCap)+n('krR','고속질주 간격(초)',C.rushT)+n('krDr','체력 감소 %',C.drain)+n('krO','장애물 양 %',C.obst)+'</div>'+
- '<h3 class="serif adh3">주간 변이</h3><p class="muted">체크한 변이 중에서 매주 하나가 정해져요 (같은 주에는 모두 같은 변이). 아래에서 이번 주만 직접 고를 수도 있어요.</p><div class="krmgrid">'+mrow+'</div>'+
- '<div class="admrow"><label class="f">이번 주('+cw+') 변이<select id="krMF"><option value="">자동 (무작위)</option><option value="none"'+(fv==='none'?' selected':'')+'>변이 없음</option>'+KR_MUTS.map(k=>'<option value="'+k+'"'+(fv===k?' selected':'')+'>'+KR_MUT[k][0]+'</option>').join('')+'</select></label></div>'+
- '<p class="muted">미리 보기: '+fut.map((w,i)=>{const m=krMutOf(w,C);return (i?w:'이번 주')+' <b>'+(m?KR_MUT[m][0]:'없음')+'</b>';}).join(' · ')+'</p>'+
- (main?'<div class="admrow"><button class="btn soft sm" data-x="krDef">기본값</button><button class="btn teal sm" data-x="krSave">저장</button></div>':'<p class="muted">보조 운영자는 볼 수만 있어요.</p>')+
- '<h3 class="serif adh3">주간 랭킹</h3><div class="admrow"><button class="btn '+(wk===cw?'teal':'soft')+' sm" data-x="krWk" data-w="'+cw+'">이번 주</button><button class="btn '+(wk===last?'teal':'soft')+' sm" data-x="krWk" data-w="'+last+'">지난주</button><span class="muted">'+wk+' 주</span>'+(RK&&RK.settled?'<b style="color:#2b6a4e">정산 완료</b>':'')+'</div>'+
- (RK?'<table class="t"><tr><th>순위</th><th>닉네임</th><th>점수</th><th>스테이지</th><th>시간</th><th></th></tr>'+RK.list.slice(0,50).map((r,i)=>'<tr'+(krScoreOk(r.score,r.t)?'':' style="background:#fde8e6"')+'><td>'+(i+1)+'</td><td>'+esc(r.nick)+'</td><td>'+fmt(r.score)+'</td><td>'+r.stage+'</td><td>'+dgClock(r.t)+'</td><td>'+(main?'<button class="btn red sm" data-x="krDel" data-u="'+r.uid+'">삭제</button>':'')+'</td></tr>').join('')+'</table>'+(RK.list.length?'':'<p class="muted">기록이 없어요.</p>'):'<p class="muted">불러오는 중…</p>')+
- '<p class="muted">빨간 줄은 플레이 시간에 비해 점수가 너무 높은 의심 기록이에요.</p>'+
- '<h3 class="serif adh3">주간 랭킹 보상</h3><div style="overflow-x:auto"><table class="t"><tr><th>순위</th><th>환수코인</th><th>기운세트</th><th>음양알</th><th>엽전</th><th>무작위 부적 수</th><th>부적 단계</th></tr>'+krTiers().map((t,i)=>{const r=t[3],c=(id,v,mx)=>'<td><input type="number" id="'+id+i+'" value="'+v+'" min="0"'+(mx!=null?' max="'+mx+'"':'')+' style="width:64px"></td>';return '<tr><td>'+t[0]+'</td>'+c('krTc',r.c)+c('krTk',r.ki)+c('krTy',r.yy,3)+c('krTt',r.tok)+c('krTh',r.ch,5)+c('krTl',r.cl,5)+'</tr>';}).join('')+'</table></div><p class="muted">보상 칸도 위 [저장]을 눌러야 적용돼요. 엽전·부적은 우편·출석·월정액 보상에서도 아이템(엽전, 부적 ○○ n강)으로 줄 수 있어요.</p>'+
- (main?'<button class="btn teal sm" data-x="krSettle"'+(wk===cw||!RK||RK.settled?' disabled':'')+'>'+wk+' 주 보상 우편 보내기</button> <span class="muted">지난주만 보낼 수 있고, 한 번만 보내져요.</span>':'')+'</div>';}
+function aKrCfg(){return aKrn();}
 function admOpenRow(k,on){const nm=({kr:'근두운 질주',lt:'복권',dg:'도깨비 야행',sj:'삼재여의주',tm:'게스트대전',kb:'깐부대전',gm:'귀문방어전',oc:'원카드',rj:'환수장단',jp:'별구름 너머',yg:'요계원정대'})[k];return '<div class="admopen '+(on?'on':'')+'"><div><b>'+(on?'열려 있어요':'닫혀 있어요')+'</b><small>'+(on?'유저 메뉴에 '+nm+'이(가) 보여요.':'유저 메뉴에서 숨겨져 있어요. (테스트 모드에서는 항상 보여요)')+'</small></div>'+'<button class="btn soft sm" data-xtab="ctl">콘텐츠 관리에서 열기·닫기</button></div>';}
-MAIN_ONLY.add('krSave');MAIN_ONLY.add('krDel');MAIN_ONLY.add('krSettle');MAIN_ONLY.add('openTgl');
+MAIN_ONLY.add('openTgl');
 Object.assign(AD,{
- async openTgl(b){const k=b.dataset.k,C=k==='kr'?krCfg():k==='lt'?ltCfg():k==='sj'?sjCfg():k==='tm'?tmCfg():k==='kb'?kbCfg():k==='gm'?gmCfg():k==='oc'?ocCfg():k==='rj'?rjCfg():k==='jp'?jpCfg():k==='yg'?ygCfg():k==='pr'?prCfg():dgCfg(),on=!C.open;cfg[k]=Object.assign({},cfg[k]||{},{open:on?1:0});await saveGlobal(({kr:'근두운 질주',lt:'복권',dg:'도깨비 야행',sj:'삼재여의주',tm:'게스트대전',kb:'깐부대전',gm:'귀문방어전',oc:'원카드',rj:'환수장단',jp:'별구름 너머',yg:'요계원정대'})[k]+(on?' 열기':' 닫기'));render();},
- krDef(){const o=(cfg.kr&&cfg.kr.open)||0;cfg.kr={open:o};render();toast('기본값을 불러왔어요. [저장]을 눌러야 적용돼요.');},
- async krSave(){const g=id=>Math.max(0,+document.getElementById(id).value||0),T=[0,1,2,3,4],mf=document.getElementById('krMF').value;
-  const off=KR_MUTS.filter(k=>!Array.from(document.querySelectorAll('.krMOn')).some(x=>x.value===k&&x.checked));
-  cfg.kr=Object.assign({},cfg.kr||{},{wreset:document.getElementById('krWr').checked?1:0,carry:g('krCa'),tc:T.map(i=>g('krTc'+i)),tk:T.map(i=>g('krTk'+i)),ty:T.map(i=>Math.min(3,g('krTy'+i))),tt:T.map(i=>g('krTt'+i)),tch:T.map(i=>Math.min(5,g('krTh'+i))),tcl:T.map(i=>Math.min(5,g('krTl'+i))),
-   daily:g('krD'),perStage:g('krP'),dailyCap:g('krM'),rushT:Math.max(5,g('krR')),drain:Math.max(10,g('krDr')),obst:Math.max(10,g('krO')),mOff:off,mForce:mf,mForceWk:mf?weekKey(now()):''});await saveGlobal('근두운 질주 설정 변경');},
- krWk(b){AS.krwk=b.dataset.w;krRankLoad(AS.krwk,1);render();},
- async krDel(b){const u=b.dataset.u,wk=AS.krwk||weekKey(now());if(!confirm('이 기록을 지울까요?'))return;await db.doc('krweek/'+wk+'/s/'+u).delete();log('근두운 랭킹 기록 삭제 '+wk+' '+u);await krRankLoad(wk,1);render();},
- async krSettle(){const wk=AS.krwk;if(!wk||wk===weekKey(now()))return;const meta=await db.doc('krweek/'+wk).get();if(meta.exists&&meta.data().settled)return toast('이미 정산한 주예요.');
-  await krRankLoad(wk,1);const L=((KRV.rank[wk]||{}).list||[]).filter(r=>krScoreOk(r.score,r.t));const TT=krTiers(),ids=Object.keys(KR_CH);if(!confirm(wk+' 주 '+L.length+'명에게 보상 우편을 보낼까요?'))return;let ok=0;
-  for(let i=0;i<L.length;i++){const r=L[i];const t=TT.find(x=>i+1>=x[1]&&i+1<=x[2]),R=t[3],items={};if(R.ki)Object.values(KI).forEach(k=>items[k]=R.ki);if(R.tok)items.kr_tok=R.tok;
-   for(let j=0;j<R.ch;j++){const ck=krChKey(ids[Math.floor(Math.random()*ids.length)],R.cl);items[ck]=(items[ck]||0)+1;}
-   const m=stampMail({title:'근두운 질주 주간 랭킹 보상 ('+(i+1)+'위)',msg:wk+' 주 '+(i+1)+'위 · '+fmt(r.score)+'점',coins:R.c,items,gear:[],pets:[],eggs:0,yyEggs:R.yy||0,from:'운영자'});
-   try{await db.doc('accounts/'+r.uid).pushMail(m);ok++;}catch(x){}}
-  await db.doc('krweek/'+wk).set({settled:1,at:Date.now(),n:ok});(KRV.rank[wk]||{}).settled=1;log('근두운 주간 정산 '+wk+' '+ok+'명');toast(ok+'명에게 보냈어요.');render();}});
-if(/[?&](test|mock)/.test(location.search))window.__KR={KRV,accDaily,krStart,krFinish,krLeft,krCfg,krAcc,krRankLoad,krMods,krMergeDo,krBuy,krLearn,KR_TREE,KR_CH,KR_MUT,krMut,mgEv,go:v=>{view=v;render();},__step:krStep};
+ async openTgl(b){const k=b.dataset.k,C=k==='kr'?krCfg():k==='lt'?ltCfg():k==='sj'?sjCfg():k==='tm'?tmCfg():k==='kb'?kbCfg():k==='gm'?gmCfg():k==='oc'?ocCfg():k==='rj'?rjCfg():k==='jp'?jpCfg():k==='yg'?ygCfg():k==='pr'?prCfg():dgCfg(),on=!C.open;cfg[k]=Object.assign({},cfg[k]||{},{open:on?1:0});await saveGlobal(({kr:'근두운 질주',lt:'복권',dg:'도깨비 야행',sj:'삼재여의주',tm:'게스트대전',kb:'깐부대전',gm:'귀문방어전',oc:'원카드',rj:'환수장단',jp:'별구름 너머',yg:'요계원정대'})[k]+(on?' 열기':' 닫기'));render();}});
 if(/[?&](test|mock)/.test(location.search))window.__DK={petStats,hitCalc,seeded,evoCheck,evoPick,dkTargets,newPet,FORMS,NAMES,GRADE_N,ELOF,DK_RULE,gCap,GAUGES,acc:()=>acc,img,skillOf,cp,hatch,DEX_N,gMigrate,isGuest,gno,go:v=>{view=v;render();}};
-/* ===== 근두운 질주 개편판 =====
+/* ===== 근두운 질주 =====
    게임 자체는 run/ 폴더의 독립된 화면(iframe)이고, 여기서는 저장 · 환수코인 · 랭킹 · 하트 · 정산만 이어 줘요.
-   - 저장: acc.krn (JSON 글자 하나). 예전 근두운(acc.kr · 부적)은 건드리지 않고 이어받지도 않아요
-   - 열기: 운영자 > 콘텐츠 관리 > '근두운 질주 개편판' (cfg.kr.v2). 끄면 예전 화면으로 돌아가요
+   - 저장: acc.krn (JSON 글자 하나). 예전 근두운 기록(acc.kr · 부적)은 이어받지 않아요
+   - 열기: 운영자 > 콘텐츠 관리 > '근두운 질주' (cfg.kr.open)
    - 주간 기록: krweek/{주}_s · {주}_r / s / {uid}   · 들어온 유저 목록: krrun/{uid}   · 하트: krheart/{날짜_보낸이_받는이} */
 const KRN_V='1.3.004';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
 const KRN={w:null,t:0,c:{},wait:null,res:[]};
-function krnOn(){return !!(krCfg().v2||(typeof TEST!=='undefined'&&TEST));}
 /* 순위별 보상 [환수코인, 무작위 기운, 음양알, 엽전, 보물함 종류(0~3 · 없으면 -1), 보물함 수] */
 const KRN_TN=[['1등',1,1],['2등',2,2],['3등',3,3],['참가',4,99999]];
 const KRN_RW=[[150,50,0,0,-1,0],[100,30,0,0,-1,0],[75,20,0,0,-1,0],[50,10,0,0,-1,0]],KRN_DEF={s:KRN_RW,r:KRN_RW};
@@ -5725,8 +5249,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-krn]');if(
 /* --- 운영자: 개편판 랭킹 · 보상 · 정산 --- */
 function aKrn(){const main=isMain(),cw=weekKey(now()),last=wkPrev(cw),wk=AS.krnw||cw,m=AS.krnm||'s',key=wk+m,D=AS.krnd;
  if(!D||D.key!==key)Promise.all([krnBoard(wk,m,1).catch(()=>null),db.doc('krweek/'+wk+'_'+m).get().catch(()=>null)]).then(([L,x])=>{AS.krnd={key,L,st:!!(x&&x.exists&&x.data().settled)};if(MODE==='admin'&&AS.tab==='krcfg')render();});
- const ok=D&&D.key===key,L=ok&&D.L,on=krCfg().v2,tb=(a,v,cur,t)=>'<button class="btn '+(v===cur?'teal':'soft')+' sm" data-x="krnSet" data-a="'+a+'" data-v="'+v+'">'+t+'</button>';
- return '<div class="card adm"><h2>근두운 질주 개편판</h2><div class="admopen '+(on?'on':'')+'"><div><b>'+(on?'유저에게 열려 있어요':'아직 닫혀 있어요')+'</b><small>'+(on?'유저가 새 근두운 질주로 달려요. 아래 예전 근두운 설정은 쓰이지 않아요.':'유저는 예전 근두운 질주를 봐요. (테스트 모드에서는 항상 개편판이 보여요)')+'</small></div><button class="btn soft sm" data-xtab="ctl">콘텐츠 관리에서 바꾸기</button></div>'+
+ const ok=D&&D.key===key,L=ok&&D.L,tb=(a,v,cur,t)=>'<button class="btn '+(v===cur?'teal':'soft')+' sm" data-x="krnSet" data-a="'+a+'" data-v="'+v+'">'+t+'</button>';
+ return '<div class="card adm"><h2>근두운 질주</h2>'+admOpenRow('kr',krCfg().open)+
  '<h3 class="serif adh3">주간 랭킹</h3><div class="admrow">'+tb('krnm','s',m,'달리기')+tb('krnm','r',m,'이어달리기')+tb('krnw',cw,wk,'이번 주')+tb('krnw',last,wk,'지난주')+'<span class="muted">'+wk+' 주</span>'+(ok&&D.st?'<b style="color:#2b6a4e">정산 완료</b>':'')+'</div>'+
  (!ok?'<p class="muted">불러오는 중…</p>':!L?'<p class="muted">기록을 불러오지 못했어요. 파이어베이스 규칙을 게시했는지 확인해 주세요.</p>':!L.length?'<p class="muted">기록이 없어요.</p>':'<div style="overflow-x:auto"><table class="t"><tr><th>순위</th><th>닉네임</th><th>점수</th><th>스테이지</th><th>시간</th><th></th></tr>'+L.slice(0,50).map((r,i)=>'<tr'+(krnScoreOk(r.score,r.t)?'':' style="background:#fde8e6"')+'><td>'+(i+1)+'</td><td>'+esc(r.nick)+'</td><td>'+fmt(r.score)+'</td><td>'+(+r.stage||0)+'</td><td>'+dgClock(+r.t||0)+'</td><td>'+(main?'<button class="btn red sm" data-x="krnDel" data-u="'+esc(r.uid)+'">삭제</button>':'')+'</td></tr>').join('')+'</table></div>')+
  '<h3 class="serif adh3">보상 ('+(m==='s'?'달리기':'이어달리기')+')</h3><div style="overflow-x:auto"><table class="t"><tr><th>순위</th><th>환수코인</th><th>무작위 기운</th><th>음양알</th><th>엽전</th><th>보물함</th><th>개수</th></tr>'+krnRw(m).map((r,i)=>'<tr><td>'+KRN_TN[i][0]+'</td>'+[0,1,2,3].map(j=>'<td><input type="number" min="0" id="krnR'+i+'_'+j+'" value="'+r[j]+'" style="width:'+(j===3?92:64)+'px"></td>').join('')+'<td><select id="krnR'+i+'_4"><option value="-1">없음</option>'+KRN_BX.map((n,k)=>'<option value="'+k+'"'+(k===r[4]?' selected':'')+'>'+n+'</option>').join('')+'</select></td><td><input type="number" min="0" max="10" id="krnR'+i+'_5" value="'+r[5]+'" style="width:56px"></td></tr>').join('')+'</table></div>'+
@@ -5750,7 +5274,7 @@ function krnBackUi(){const B=AS.krnB,T={mail:'우편을 아직 안 받음',inv:'
 ['krnBFind','krnBDo','krnSave','krnDel','krnSettle','krnSend'].forEach(k=>MAIN_ONLY.add(k));
 Object.assign(AD,{
  krnSet(b){AS[b.dataset.a]=b.dataset.v;AS.krnd=null;render();},
- async krnSave(){const m=AS.krnm||'s',g=(i,j)=>+document.getElementById('krnR'+i+'_'+j).value||0;cfg.krn=Object.assign({},cfg.krn||{},{[m]:[0,1,2,3].map(i=>({v0:Math.max(0,g(i,0)),v1:Math.max(0,g(i,1)),v2:Math.min(3,Math.max(0,g(i,2))),v3:Math.max(0,g(i,3)),v4:g(i,4),v5:Math.min(10,Math.max(0,g(i,5)))}))});await saveGlobal('근두운 질주 개편판 보상 변경');},
+ async krnSave(){const m=AS.krnm||'s',g=(i,j)=>+document.getElementById('krnR'+i+'_'+j).value||0;cfg.krn=Object.assign({},cfg.krn||{},{[m]:[0,1,2,3].map(i=>({v0:Math.max(0,g(i,0)),v1:Math.max(0,g(i,1)),v2:Math.min(3,Math.max(0,g(i,2))),v3:Math.max(0,g(i,3)),v4:g(i,4),v5:Math.min(10,Math.max(0,g(i,5)))}))});await saveGlobal('근두운 질주 보상 변경');},
  async krnSend(){const v=id=>document.getElementById(id).value,to=v('krnTo'),h=Math.max(0,Math.floor(+v('krnH')||0)),c=Math.max(0,Math.floor(+v('krnC')||0)),msg=v('krnM').trim();if(!to)return toast('받는 사람을 골라 주세요.');if(!h&&!c)return toast('하트나 엽전 수를 적어 주세요.');
   const T=(AS.list||[]).filter(a=>!a.banned&&(to==='*'?a.role==='player':a.uid===to)),what=[h?'하트 '+fmt(h)+'개':'',c?'엽전 '+fmt(c):''].filter(Boolean).join(', ');if(!T.length)return toast('받는 사람이 없어요.');if(!confirm((to==='*'?'모든 유저 '+T.length+'명':(T[0].nick||T[0].id)+'님')+'에게 '+what+'을(를) 보낼까요?'))return;
   const items={};if(h)items.krn_ht=h;if(c)items.krn_tok=c;let ok=0;for(const a of T){try{await db.doc('accounts/'+a.uid).pushMail(stampMail({title:'근두운 질주 선물',msg:msg||'근두운 질주에서 쓸 수 있는 선물이에요. 우편을 받고 들어가면 바로 더해져요!',coins:0,items,gear:[],pets:[],eggs:0,yyEggs:0,from:'운영자'}));ok++;}catch(e){}}
@@ -5763,12 +5287,12 @@ Object.assign(AD,{
     if(db.tx)await db.tx(async T=>{const d=await T.get(p);c=null;const u=d.exists&&f(d.data());if(u)T.update(p,u);});else{const d=await db.doc(p).get(),u=d.exists&&f(d.data());if(u)await db.doc(p).update(u);}
     R.push(nm+' '+fmt(c?c.got:0)+(c&&c.got<B.n?'(부족)':''));}catch(e){bad++;}}
   await log('근두운 엽전 회수 '+fmt(B.n)+' → '+R.join(', '));AS.krnB=null;await AD.loadList();toast(R.length+'명 처리했어요.'+(R.some(x=>x.endsWith('(부족)'))?' 엽전이 모자란 사람은 남은 만큼만 뺐어요.':'')+(bad?' ('+bad+'명 실패)':''));render();},
- async krnDel(b){const wk=AS.krnw||weekKey(now()),m=AS.krnm||'s';if(!confirm('이 기록을 지울까요?'))return;await db.doc('krweek/'+wk+'_'+m+'/s/'+b.dataset.u).delete();log('근두운 개편판 기록 삭제 '+wk+'_'+m+' '+b.dataset.u);AS.krnd=null;render();},
+ async krnDel(b){const wk=AS.krnw||weekKey(now()),m=AS.krnm||'s';if(!confirm('이 기록을 지울까요?'))return;await db.doc('krweek/'+wk+'_'+m+'/s/'+b.dataset.u).delete();log('근두운 기록 삭제 '+wk+'_'+m+' '+b.dataset.u);AS.krnd=null;render();},
  async krnSettle(){const wk=AS.krnw,m=AS.krnm||'s',nm=m==='s'?'달리기':'이어달리기';if(!wk||wk===weekKey(now()))return;const ref=db.doc('krweek/'+wk+'_'+m),x=await ref.get();if(x.exists&&x.data().settled)return toast('이미 정산한 주예요.');
   const L=(await krnBoard(wk,m,1)).filter(r=>krnScoreOk(r.score,r.t)),RW=krnRw(m);if(!confirm(wk+' 주 '+nm+' '+L.length+'명에게 보상 우편을 보낼까요?'))return;let ok=0;
   for(let i=0;i<L.length;i++){const r=L[i],R=RW[KRN_TN.findIndex(t=>i+1>=t[1]&&i+1<=t[2])],items={};for(let z=0,ks=Object.values(KI);z<R[1];z++){const k=ks[Math.floor(Math.random()*ks.length)];items[k]=(items[k]||0)+1;}if(R[3])items.krn_tok=R[3];if(R[4]>=0&&R[5])items['kr_bx'+R[4]]=R[5];
    try{await db.doc('accounts/'+r.uid).pushMail(stampMail({title:'근두운 질주 '+nm+' 주간 보상 ('+(i+1)+'위)',msg:wk+' 주 '+(i+1)+'위 · '+fmt(r.score)+'점',coins:R[0],items,gear:[],pets:[],eggs:0,yyEggs:R[2]||0,from:'운영자'}));ok++;}catch(e){}}
-  await ref.set({settled:1,at:Date.now(),n:ok});log('근두운 개편판 정산 '+wk+' '+nm+' '+ok+'명');toast(ok+'명에게 보냈어요.');AS.krnd=null;render();}});
+  await ref.set({settled:1,at:Date.now(),n:ok});log('근두운 정산 '+wk+' '+nm+' '+ok+'명');toast(ok+'명에게 보냈어요.');AS.krnd=null;render();}});
 if(/[?&](test|mock)/.test(location.search))window.__KRN={krnBackCalc,krnBackWhere,KRN,krnEnter,krnClose,krnTake,krnRw,aKrn,AD,AS,get db(){return db;},get acc(){return acc;},go:v=>{view=v;render();}};
 /* ===== 이십팔수 성도 (도감 → 이십팔수 성도) · 그림: i/sky/ ===== */
 // [한자, 한글, 방위, 칠전사 번호, 설명, 별 좌표(u 방위각 0~1, v 안→밖 0~1), 선(번호 이어 그리기)]
