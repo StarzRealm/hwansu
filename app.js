@@ -5672,7 +5672,7 @@ if(/[?&](test|mock)/.test(location.search))window.__DK={petStats,hitCalc,seeded,
    - 저장: acc.krn (JSON 글자 하나). 예전 근두운(acc.kr · 부적)은 건드리지 않고 이어받지도 않아요
    - 열기: 운영자 > 콘텐츠 관리 > '근두운 질주 개편판' (cfg.kr.v2). 끄면 예전 화면으로 돌아가요
    - 주간 기록: krweek/{주}_s · {주}_r / s / {uid}   · 들어온 유저 목록: krrun/{uid}   · 하트: krheart/{날짜_보낸이_받는이} */
-const KRN_V='1.3.000';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
+const KRN_V='1.3.002';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
 const KRN={w:null,t:0,c:{},wait:null,res:[]};
 function krnOn(){return !!(krCfg().v2||(typeof TEST!=='undefined'&&TEST));}
 /* 순위별 보상 [환수코인, 무작위 기운, 음양알, 엽전, 보물함 종류(0~3 · 없으면 -1), 보물함 수] */
