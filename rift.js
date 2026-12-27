@@ -7,6 +7,8 @@ const [RM,RE,RG,RGR,RNR]=TB; // 지역 [이름,열,행,종류,희귀,배경,속�
 const TRN=['일반','드묾','희귀','초희귀','전설'],CDN={'-':'','d':'낮','n':'밤','w':'날씨','s':'차원 폭풍','b':'보스'};
 /* 만날 확률(포켓로그와 같은 뼈대): 보통 라운드 · 정예 · 10라운드 보스 · 지역 보스 · 마지막 보스 */
 const ENC={n:[69.5,24.2,5.1,1,.2],elite:[69.5,24.2,5.1,1,.2],cap:[69.5,24.2,5.1,1,.2],ev:[35,40,19,5,1],b10:[60,24,11,4,1],map:[32,31,22,11,4],end:[0,0,55,32,13]};
+/* 초반(1~3지역): 정예·정예 대장에는 초희귀·전설이 안 나오고, 나머지 만남은 초희귀·전설 비중을 30%로 줄여요 */
+const EARLY=3,EARLYK=.3,encW=(R,kd,end)=>{const W=ENC[end?'end':kd];return R.n>EARLY?W:W.map((w,t)=>t<3?w:kd==='elite'||kd==='cap'?0:w*EARLYK);};
 const TPW=[1,1.2,1.3,1.5,2],/* 1~3지역 보스만 낮춘 배율 */TPB={1:[1,1.2,1.3,1.2,1.3],2:[1,1.2,1.3,1.3,1.5],3:[1,1.2,1.3,1.4,1.7]},TKI=[1,1.5,2,4,8],TKB=[1,1.4,1.8,2.4,3];/* TKB: 보스 등급 배율 (줄이려면 [1,1.4,1.8,2.4,3]) */
 const WX={clear:['맑음',46],rain:['비',14],snow:['눈',11],fog:['안개',11],wind:['바람',11],storm:['차원 폭풍',7]};
 const WXK=['rain','snow','fog','wind'];
@@ -193,11 +195,11 @@ function Core(A,rnd0){A_=A;
  E.isEnd=mi=>!RE.some(e=>e[0]===mi);
  /* 라운드별 상대 세기 */
  E.foePow=(R,kd)=>{const a=K.fp,i=Math.min(a.length-2,R.n-1),f=(R.r-1)/20,k=C.hp/100;return a[i]*Math.pow(a[i+1]/a[i],f)*k*(SEA[E.rl]?SEA[E.rl].p*(K.rp&&K.rp[E.rl]||1):1)*(kd==='ev'?(R.evm||1):kd==='elite'?K.elite:kd==='cap'?K.cap:kd==='b10'?K.b10:kd==='map'?(E.isEnd(R.m)?K.bEnd:K.bMap):1);};
- E.roll=(R,kd,min)=>{const k=E.zone(R),bs=kd==='map'||kd==='b10',W=ENC[kd==='map'&&E.isEnd(R.m)?'end':kd],P=[[],[],[],[],[]];
+ E.roll=(R,kd,min)=>{const k=E.zone(R),bs=kd==='map'||kd==='b10',W=encW(R,kd,kd==='map'&&E.isEnd(R.m)),P=[[],[],[],[],[]];
   E.zoneList(k).forEach((no,i)=>{if(!pub(no))return;const r=E.zoneRole(k,i),c=r[1];if((c==='b')!==bs)return;if(c==='d'&&!R.day||c==='n'&&R.day||c==='s'&&R.wx!=='storm'||c==='w'&&WXK[(i+R.m)%4]!==R.wx&&WXK[(i+R.m+2)%4]!==R.wx)return;P[+r[0]].push(no,...(c==='w'||c==='s'?[no]:[]));});
   const w=P.map((l,t)=>l.length?W[t]*(R.wx==='storm'&&t>=2?2:1)*(R.bf.luck>0&&t>=2?3:1):0);if(min&&w.some((x,t)=>t>=min&&x))w.forEach((x,t)=>{if(t<min)w[t]=0;});let s=w.reduce((a,b)=>a+b,0);if(!s){const L=P.flat();return[L[Math.floor(R.rng()*L.length)],0];}s*=R.rng();for(let t=0;t<5;t++)if((s-=w[t])<0)return[P[t][Math.floor(R.rng()*P[t].length)],t];const t=P.findIndex(l=>l.length);return[P[t][0],t];};
  /* 출현 확률: 조건(낮밤·날씨)을 바꿔 가며 볼 수 있어요 · {자리: 확률} */
- E.rates=(R,kd,day,wx)=>{const k=E.zone(R),bs=kd==='map'||kd==='b10',W=ENC[kd==='map'&&E.isEnd(R.m)?'end':kd],o={},c=[0,0,0,0,0],n={};
+ E.rates=(R,kd,day,wx)=>{const k=E.zone(R),bs=kd==='map'||kd==='b10',W=encW(R,kd,kd==='map'&&E.isEnd(R.m)),o={},c=[0,0,0,0,0],n={};
   E.zoneList(k).forEach((no,i)=>{if(!pub(no))return;const r=E.zoneRole(k,i),q=r[1];if((q==='b')!==bs)return;if(q==='d'&&!day||q==='n'&&day||q==='s'&&wx!=='storm'||q==='w'&&WXK[(i+R.m)%4]!==wx&&WXK[(i+R.m+2)%4]!==wx)return;n[i]=[+r[0],q==='w'||q==='s'?2:1];c[+r[0]]+=n[i][1];});
   const w=c.map((x,t)=>x?W[t]*(wx==='storm'&&t>=2?2:1)*(R.bf.luck>0&&t>=2?3:1):0),s=w.reduce((a,b)=>a+b,0)||1;for(const i in n)o[i]=w[n[i][0]]/s*n[i][1]/c[n[i][0]];return o;};
  E.wxOf=(R,i)=>[WXK[(i+R.m)%4],WXK[(i+R.m+2)%4]];
@@ -457,7 +459,7 @@ function appear(){const R=V.R,E=V.E,ek=E.kind(R)==='elite'||E.kind(R)==='cap'?E.
  Object.values(W).forEach(w=>{h+=sec(w.w.map(q=>WX[q][0]).join('·'),w.q,w.on,w.l,E.rates(R,ek,R.day,w.q));});
  h+=sec('차원 폭풍','storm',R.wx==='storm',P.filter(p=>E.zoneRole(k,p[1])[1]==='s'),E.rates(R,ek,R.day,'storm'));
  const bn=R.r<=10?'b10':'map';h+=sec(bn==='b10'?'10라운드 보스':'지역 보스','bg_'+(bn==='b10'?'boss':'land'),E.isBoss(R),P.filter(p=>E.zoneRole(k,p[1])[1]==='b'),E.rates(R,bn,R.day,R.wx));
- const y=e.scrollTop;e.innerHTML=h+'<p>'+(ek==='n'?'정예 무리도 같은 확률로 나와요. 대신 능력치가 정예예요.':'보통 라운드와 같은 확률이에요 (한 마리마다 · 모두 3마리).')+'</p>';e.scrollTop=y;}
+ const y=e.scrollTop;e.innerHTML=h+'<p>'+(R.n<=3?(ek==='n'?'3지역까지는 초희귀·전설이 더 드물고, 정예 무리에는 초희귀·전설이 나오지 않아요.':'3지역까지는 정예 무리에 초희귀·전설이 나오지 않아요 (한 마리마다 · 모두 3마리).'):ek==='n'?'정예 무리도 같은 확률로 나와요. 대신 능력치가 정예예요.':'보통 라운드와 같은 확률이에요 (한 마리마다 · 모두 3마리).')+'</p>';e.scrollTop=y;}
 function team(){team0();arrows();mission();}
 /* 미션의 악마: 흑백 초상 6칸 → 만들면 불이 켜져요 */
 function msTiles(L){return L.map(z=>'<div class="'+(z.ok?'lit':'')+'"><span style="background-image:url('+hj(z.ok?'sl1':'sl0')+')">'+ptI(z.no)+'<i>'+A.FORMS[z.no].st+'</i></span><b>'+nm(z.no)+'</b></div>').join('');}
