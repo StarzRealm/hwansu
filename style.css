@@ -5101,7 +5101,11 @@ html.exon{overflow:hidden}
 .tbspark{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;background:conic-gradient(from 10deg,#fff 0 6%,transparent 0 14%,#ffe39a 0 20%,transparent 0 30%,#fff 0 36%,transparent 0 47%,#ffe39a 0 53%,transparent 0 64%,#fff 0 70%,transparent 0 82%,#ffe39a 0 88%,transparent 0);clip-path:circle(50%);animation:tbspark .4s forwards}@keyframes tbspark{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.25);opacity:0}}
 
 /* 전용 공간 좌우 뒤집기 (2026-12-23) */
-.grp.gflip img{scale:-1 1}
+.grp img{scale:var(--gz,1);transform-origin:50% 100%}
+.grp.gflip img{scale:calc(var(--gz,1)*-1) var(--gz,1)}
+.grpets.arr .grp.gsel{outline:3px solid #ffd36e}
+.gszb{position:sticky;bottom:10px;z-index:90;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:8px auto;padding:8px 14px;width:fit-content;max-width:100%;box-sizing:border-box;border-radius:12px;background:rgba(24,30,44,.94);border:2px solid #f0c75e;color:#fff8e6}
+.gszb .muted{color:#e6dcc4}.gszb b{color:#ffd36e;font-size:16px}.gszc{display:flex;align-items:center;gap:6px}.gszc em{font-style:normal;font-weight:800;min-width:48px;text-align:center}.gszc .btn[data-gsz="1"],.gszc .btn[data-gsz="-1"]{min-width:44px;font-size:20px;line-height:1}
 .gfb{position:absolute;right:2px;top:2px;z-index:5;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:16px;font-weight:900;line-height:1;background:#f0c75e;color:#3a2408;border:2px solid #fff3c8;box-shadow:0 2px 5px rgba(0,0,0,.45);cursor:pointer;touch-action:manipulation}
 .groom.gmany .gfb{width:24px;height:24px;font-size:14px;right:0;top:0}
 
