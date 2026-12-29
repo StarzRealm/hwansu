@@ -233,7 +233,7 @@ function Core(A,rnd0){A_=A;
  /* 만렙을 찍은 가장 높은 단계(mx)와 진화시켜 본 환수(ev) 기록 */
  E.mark=R=>{const X=R.mx=R.mx||{},V=R.msE=R.msE||{};R.team.forEach(q=>{V[q.no]=1;const t=E.rtOf(q.no);if(t&&q.st>=3&&q.lv>=A.maxLv(q.st)&&(X[t]||0)<q.st)X[t]=q.st;});};
  E.stat=(R,q)=>{const sk=q.sc?E.scK(R,q):1,fk=E.famK(R,q)*sk;const s=A.petStats(q.no,q.st,q.lv,0),h=(1+.04*(R.pm.hp||0))*Math.pow(.94,R.pm.hpx||0)*(1+(R.ds.hp||0)/100);s.hp=Math.round(s.hp*h*fk);s.atk=Math.round(s.atk*fk);s.def=Math.round(s.def*sk);{const L=E.msLv(R,q.no);if(L){const m=E.msFill(q.no,L);MSK.forEach((k,i)=>{s[k]=Math.round(s[k]*m[i]);});}}if(q.mt){const M=MUT[q.mt];s.hp=Math.round(s.hp*M.hp);s.atk=Math.round(s.atk*M.atk);s.def=Math.round(s.def*M.def);}s.el=A.ELOF[q.no];return s;};
- E.mulA=(R,el)=>{let m=(1+.03*(R.pm.atk||0)+.08*(R.pm.atk2||0))*(1+(R.ds.all||0)/100);const L=String(el||'').split('|');L.forEach((e,i)=>{m*=1+((R.ds[e]||0)/100+.03*(R.pm['el_'+e]||0))*(i?.5:1);});if(R.bf.atk>0)m*=1.12;return m;};
+ E.mulA=(R,el)=>{let m=(1+.03*(R.pm.atk||0)+.08*(R.pm.atk2||0))*(1+(R.ds.all||0)/100)*(1+((A.ttl&&A.ttl())||0)/100);const L=String(el||'').split('|');L.forEach((e,i)=>{m*=1+((R.ds[e]||0)/100+.03*(R.pm['el_'+e]||0))*(i?.5:1);});if(R.bf.atk>0)m*=1.12;return m;};
  E.mulD=R=>Math.pow(.97,R.pm.def||0)*(R.bf.def>0?.9:1)*(R.bf.curse>0?1.2:1);
  const wxm=(R,el)=>E.rl==='noel'?1:WXE[R.wx][el1(el)]||1;
  E.alive=R=>R.team.map((q,i)=>i).filter(i=>R.team[i].hp>0);
