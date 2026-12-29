@@ -5163,7 +5163,7 @@ const RF_EGP={egg_n:.70,egg_yy:.50,egg_dk:.10,egg_zd:.05,egg_tal:.03,egg_hwatu:.
 /* 화면이 꺼지거나 새로고침된 판: 마지막 10라운드 기록으로 정산 */
 function rfSettle(){const g=acc&&rfAcc();if(!g||!g.run||RFS.M&&RFS.M.busy())return;const r=g.run,o=rfFinish(r);setTimeout(()=>toast('끝내지 못한 차원의 틈을 '+(r.w>1?r.w+'라운드 기록으로 ':'')+'정산했어요.'+(r.coins||o.mc?' 환수코인 +'+((r.coins||0)+(o.mc||0)):'')),900);return o;}
 function rfLoad(){if(RFS.M||RFS.ld)return;RFS.ld=1;import('./rift.js?v='+(window.__APPV||'1')).then(m=>{RFS.M=m.init({ttl:()=>ttlV('rf'),petFace,FORMS,ELOF,NAMES,CHILD,GSP,ITEMS,ELC,SFX,petStats,powerOf,evoTargets,isAdv,hitCalc,gCap,isGFinal,maxLv,relOn,isPd,isKk,img0,fmt,esc,fxSprite,skillFx,skillOf,fxPreload,petFlip,elTag,elName,toast,confirmBox,closeLayer,render,cfgRf:rfCfg,
- sea:rfSea,seaRec:rfSe,seaShop:rfSeaShop,seaBuy:rfSeaBuy,rank:rfRank,weekLeft:rfWeekLeft,shopEnd:rfShopEnd,spNote:()=>spNote('rf'),uid:()=>acc.uid,test:()=>typeof TEST!=='undefined'&&!!TEST,rf:rfAcc,dex:()=>acc.dex||{},tickets:rfTickets,elig:rfElig,msInfo:rfMs,msLevels:rfMsLevels,start:rfStart,startDream:rfStartDream,setBadges:rfSetBadges,miles:()=>RF_MILE,mile:rfMile,eggOn:rfEggOn,snap:rfSnap,kicked:()=>!!S.kicked,finish:r=>{const o=rfFinish(r);save();return o;},back:()=>{view='rf';commit();}});RFS.ld=0;render();}).catch(e=>{console.error(e);RFS.ld=0;RFS.err=1;render();});}
+ now:()=>now(),sea:rfSea,seaRec:rfSe,seaShop:rfSeaShop,seaBuy:rfSeaBuy,rank:rfRank,weekLeft:rfWeekLeft,shopEnd:rfShopEnd,spNote:()=>spNote('rf'),uid:()=>acc.uid,test:()=>typeof TEST!=='undefined'&&!!TEST,rf:rfAcc,dex:()=>acc.dex||{},tickets:rfTickets,elig:rfElig,msInfo:rfMs,msLevels:rfMsLevels,start:rfStart,startDream:rfStartDream,setBadges:rfSetBadges,miles:()=>RF_MILE,mile:rfMile,eggOn:rfEggOn,snap:rfSnap,kicked:()=>!!S.kicked,finish:r=>{const o=rfFinish(r);save();return o;},back:()=>{view='rf';commit();}});RFS.ld=0;render();}).catch(e=>{console.error(e);RFS.ld=0;RFS.err=1;render();});}
 function vRf(){if(!rfOpen())return krClosed('차원의 틈');const b=acc.vil.b.find(x=>x.k==='rift');if(!b||b.lv<1)return '<section class="card krclosed"><h2 class="serif">차원의 틈</h2><p>'+(b?'건물을 짓고 있어요.':'마을에 <b>차원의 틈</b> 건물을 지으면 들어갈 수 있어요. (중심부 '+BLD.rift.un+'단계)')+'</p></section>';
  if(!RFS.M){if(RFS.err){RFS.err=0;return '<section class="card krclosed"><h2 class="serif">차원의 틈</h2><p>불러오지 못했어요.</p><button class="btn" data-view="rf">다시 시도</button></section>';}rfLoad();return '<section class="card krclosed"><p>차원의 틈을 여는 중…</p></section>';}return RFS.M.lobby();}
 Object.assign(BLD,{rift:{n:'차원의 틈',img:'rift',src:'i/rf/rf_building.webp',fix:3,un:2,bt:6*H,cost:{c:300,ki:{yy:50}},d:'찢어진 차원의 문이에요. 환수알 유체 1마리와 들어가 알에서 동료를 얻으며 여러 지역을 지나요.',modal:()=>{closeLayer();view='rf';render();scrollTo(0,0);}}});
@@ -5428,7 +5428,7 @@ if(/[?&](test|mock)/.test(location.search))window.__DK={petStats,hitCalc,seeded,
    - 저장: acc.krn (JSON 글자 하나). 예전 근두운 기록(acc.kr · 부적)은 이어받지 않아요
    - 열기: 운영자 > 콘텐츠 관리 > '근두운 질주' (cfg.kr.open)
    - 주간 기록: krweek/{주}_s · {주}_r / s / {uid}   · 들어온 유저 목록: krrun/{uid}   · 하트: krheart/{날짜_보낸이_받는이} */
-const KRN_V='1.3.004';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
+const KRN_V='1.3.040';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
 const KRN={w:null,t:0,c:{},wait:null,res:[]};
 /* 순위별 보상 [환수코인, 무작위 기운, 음양알, 엽전, 보물함 종류(0~3 · 없으면 -1), 보물함 수] */
 const KRN_TN=[['1등',1,1],['2등',2,2],['3등',3,3],['참가',4,99999]];

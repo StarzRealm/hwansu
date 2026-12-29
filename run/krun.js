@@ -30,7 +30,7 @@ const PT={
  db:{n:'아기달님',own:'db',cd:20,lt:6,sk:'6초 동안 달빛을 비춰 줘요. 그동안 부딪히면 체력이 닳는 대신 장애물이 부서져요',bo:'달빛을 받으며 부순 장애물 점수 +2,000'},
  to:{n:'떡절구',own:'to',tap:L=>Math.round(10*(1-.04*(L-1))),sk:'커다란 송편을 만들어요. 먹으면 8,000점과 체력 6을 얻어요',bo:'승천에서 내려오면 2.5초 동안 질주'},
  hw:{n:'조청방울',own:'hw',drn:L=>8+.8*(L-1),sk:'끈적하게 붙어서 체력이 천천히 닳게 해 줘요',bo:'부순 장애물에서 가끔 체력 물약이나 떡이 나와요'},
- kg:{n:'감나무가지',own:'kg',cd:18,mk:'gam',sk:'잘 익은 감을 떨어뜨려요. 먹으면 체력 5를 채우고 1.5초 동안 질주해요',bo:'쓰러지면 한 번 체력 20으로 부활하고, 부활하면 3초 동안 질주'},
+ kg:{n:'감나무가지',own:'kg',cd:18,mk:'gam',sk:'잘 익은 감을 떨어뜨려요. 먹으면 체력 5를 채우고 1.5초 동안 질주해요',bo:'쓰러지면 한 번 체력 20으로 부활하고(구멍 제외), 부활하면 3초 동안 질주'},
  dr:{n:'꿀떡삼인방',own:'dr',eat:L=>Math.round(80*(1-.05*(L-1))),pts:8000,sk:'꿀떡 셋이 저글링을 해서 8,000점을 얻어요',bo:'다람쥐와 삼인방이 먹어야 하는 떡 20% 감소'},
  gu:{n:'여의주사과',own:'gu',cd:14,jel:5,jk:'orb',sk:'떡 5개를 여의주 기운을 채워 주는 구슬로 바꿔요',bo:'승천 시간 +1.5초'},
  po:{n:'신 포도',own:'po',cd:15,jel:3,jk:'sour',sk:'떡 3개를 하나에 체력을 2씩 채워 주는 새콤한포도알로 바꿔요',bo:'포도로 장애물을 부수면 떡 4개와 새콤한포도알 1개가 나와요'},
@@ -129,16 +129,23 @@ function gain(S,q){if(S.pair&&S.pt==='mb'&&S.lit>0&&!q.lu&&/^(peach|gold|ho\d|bi
  else if(q.k==='ki'){S.ki+=22*kk;if(CH[S.ch].kiu&&!S.asc&&S.y<=0&&!S.slide&&S.hurt<=0&&S.dash<=0)S.staff=.5;S.ev.push('ki');fx(S,'txt',x,y-60,{s:'여의주 기운',l:.9,c:'#c9f0ff'});}else if(q.k==='hp'){heal(S,(q.row?2.5:q.small?8:22)*S.pot);S.ev.push('heal');S.healT=.6;S.FX.push({k:'txt',s:'체력 회복 ▲',x:x+(q.row?S.r()*70-35:0),y:y-60-(q.row?S.r()*40:0),t:0,l:.9,c:'#ff5a5a',w:1,big:q.main});for(let i=0;i<(q.main?9:q.row?1:4);i++)S.FX.push({k:'heart',i,x,y:y-20,t:-i*.03,l:.8});if(q.main)S.FX.push({k:'stars',x,y,t:0,l:.8,big:1});}
  else if(q.k==='coin'){S.coin+=Math.round((q.g?100:10)*S.cm);add(S,(q.g?780+(M.cgp||0):260+(M.cpt||0)));S.ev.push('coin');}else if(q.k==='giant'){lab(S,'거대화!','#9fd0ff');S.giant=5*m1(S,'gt');if(S.pair&&S.pt==='ps'){heal(S,3);if(!over(S))S.FX.push({k:'txt',s:'체력 +3',x,y:GY-270,t:0,l:.9,c:'#ffb3a0'});}S.ev.push('item');}else if(q.k==='magnet'){lab(S,'자석!','#ff9a8a');S.mag=6*m1(S,'mt');S.ev.push('item');}else if(q.k==='dash'){lab(S,'질주!','#ffb35c');S.dash=2.6*m1(S,'dt');S.ev.push('item');}
  fx(S,'spark',x+14,y,{l:.3});}
-/* 구멍: 빠지면 끝. 구출(짝꿍·보물)이 있으면 건져 올려 주고, 없으면 부활 보물이 써져요 */
+/* 부활 연출 (그동안 달리기는 멈춰요): 쓰러짐 RVA초 → 누운 채 반짝이 RVB초 (체력이 차올라요) → 쓰러지는 그림을 거꾸로 RVC초 → 다시 달리기 · 구멍에 빠졌을 때는 부활하지 않아요 */
+const RVA=.6,RVB=.95,RVC=.6;
+function revive(S){const g=S.gl>0;S.rv={t:0,h:S.rev.shift(),y0:Math.max(0,S.y)};S.hp=0;if(g){const p=px(S);S.K=S.K.filter(q=>!q.gk||q.x<p+260);}S.gl=0;S.glj=0;S.dig=0;S.yd=0;S.hurt=0;S.staff=0;S.slide=0;S.buf=0;S.drop=0;S.v=0;S.jumps=0;S.ev.push('ko');}
+function rvStep(S,dt,p){const R=S.rv,t0=R.t;R.t+=dt;const t=R.t;S.buf=0;S.ovr=S.PI.some(o=>p>o.x+12&&p<o.x+o.w-12)&&t>=RVA?1:0;
+ if(t<RVA)S.y=Math.max(0,R.y0-1600*t*t);else if(t<RVA+RVB){S.y=0;S.hp=Math.max(.01,R.h*Math.min(1,(t-RVA)/(RVB*.9)));}else{S.y=0;S.hp=R.h;}
+ if(t0<RVA&&t>=RVA)S.ev.push('rev');if(t0<RVA+RVB&&t>=RVA+RVB){fx(S,'ring',p,GY-60,{l:.7});fx(S,'txt',p,GY-170,{s:'부활!',l:1.3,c:'#ffe066',big:1});}
+ if(t>=RVA+RVB+RVC){S.rv=null;S.hp=R.h;S.y=0;S.v=0;S.jumps=0;S.inv=2.5;S.safe=Math.max(S.safe,1.9);if(S.pair&&S.pt==='kg')S.dash=3;}}
+/* 구멍: 빠지면 끝. 구출(짝꿍·보물)이 있을 때만 건져 올려 줘요. 부활은 써지지 않아요 */
 function pitFall(S){const p=px(S),up=(s,c)=>{S.y=1;S.v=JV*1.12;S.jumps=1;S.safe=1.9;S.inv=Math.max(S.inv,1.9);fx(S,'ring',p,GY-60,{l:.7});fx(S,'txt',p,GY-190,{s,l:1.3,c,big:1});};
  if(S.res>0){S.res--;S.ev.push('rev');return up('구출!','#9ff0ff');}
- if(S.rev.length){S.hp=S.rev.shift();S.ev.push('rev');if(S.pair&&S.pt==='kg')S.dash=3;return up('부활!','#ffe066');}
  S.fall=1;S.ko=1.25;S.v=-60;S.slide=0;S.yd=0;S.dash=0;S.cv=null;S.ev.push('ko');}
 function ascend(S,mn){S.moon=mn?1:0;S.bm=null;if(S.cv){while(S.cv.i<S.cv.L.length)cvOne(S,S.cv);S.cv=null;}S.ascN++;if(mn)S.tp=0;else{S.kN=(S.kN||0)+1;S.ki=0;S.need=480*(1+.12*S.kN);}S.yd=0;S.thr=null;S.bomb=null;S.shot=null;S.gl=0;S.mkT=0;S.dug=0;S.asc=1;S.ascT=8+(mn?1:ASCP)+S.M.asc;S.ascMax=S.ascT;S.py=300;S.pv=-260;S.kt=0;S.SK=S.K;S.SO=S.O;S.SP=S.PI;S.K=[];S.O=[];S.PI=[];S.ev.push('asc');}
 /* 승천이 끝나면 하늘에서 떨어져 내려와요. 바로 앞의 장애물은 치워서 숨 돌릴 틈을 줘요 */
 function descend(S){S.asc=0;const p=px(S);S.K=S.SK.filter(q=>q.x>p+60);S.O=S.SO.filter(o=>o.x>p+430);S.PI=S.SP.filter(o=>o.x>p+430);S.SK=S.SO=S.SP=null;S.safe=1.4;S.inv=1.8;S.y=330;S.v=0;S.jumps=2;S.drop=.75;if(S.pair&&S.pt==='to')S.dash=Math.max(S.dash,2.5);S.ev.push('land');}
 function step(S,dt,hold){if(S.dead)return;S.t+=dt;for(const f of S.FX)f.t+=dt;S.FX=S.FX.filter(f=>f.t<f.l);const p=px(S);
  if(S.ko>0){S.ko-=dt;if(S.fall){S.v-=2400*dt;S.y+=S.v*dt;}else if(S.y>0){S.v=Math.min(S.v,0)-2600*dt;S.y=Math.max(0,S.y+S.v*dt);}if(S.ko<=0){S.dead=1;S.ev.push('end');}return;}
+ if(S.rv)return rvStep(S,dt,p);
  if(S.safe>0)S.safe-=dt;if(S.giant>0||S.dash>0)S.safe=Math.max(S.safe,.45);if(S.yd>0){S.yd-=dt;if(S.yd<=0){S.yd=0;S.inv=Math.max(S.inv,.7);}}for(const k of['glj','lit','hdT','tapT','bmc','dug','inv','hurt','giant','mag','dash','feast','staff','petFx','drop','healT'])if(S[k]>0)S[k]=Math.max(0,S[k]-dt);
  if(S.asc){// 승천: 캐릭터와 짝꿍이 근두운을 타요
   S.ascT-=dt;const v=speed(S)*1.25;S.dist+=v*dt;S.pv+=(hold?-1700:1400)*dt;S.pv=Math.max(-430,Math.min(470,S.pv));S.py+=S.pv*dt;if(S.py<60){S.py=60;S.pv=0;}if(S.py>470){S.py=470;S.pv=0;}
@@ -172,9 +179,9 @@ function step(S,dt,hold){if(S.dead)return;S.t+=dt;for(const f of S.FX)f.t+=dt;S.
  const R0=34+(S.M.mag||0)+(CH[S.ch].mg?CH[S.ch].mg(S.M.ch):0)+(S.pt==='mb'&&S.lit>0?70:0),R=Math.max(S.mag>0?210:S.dig>0?180:0,R0)*(sc>1?1.6:1);for(const q of S.K){q.x-=v*dt;if(q.pop>0)q.pop-=dt;if(q.fly){q.ph+=dt;q.x+=v*.48*dt;q.y=q.y0-Math.sin(q.ph*3.1)*66;}const ty=yb-(sl?26:48)*sc,dx=p-q.x,dy=ty-q.y,d=Math.hypot(dx,dy);if(q.k!=='chest'&&!q.fly&&((d<R)||q.pull)){q.pull=1;const s=Math.max(700,v*1.8);q.x+=dx/(d||1)*s*dt;q.y+=dy/(d||1)*s*dt;}
   if(d<(q.fly?46:q.k==='ho3'||q.main?52:34)||(Math.abs(dx)<30*sc&&q.y>yt-16&&q.y<yb+6)){q.got=1;gain(S,q);}else if(q.x<p-70&&!q.miss)q.miss=1;}
  S.K=S.K.filter(q=>!q.got&&q.x>-60&&!(q.k==='hp'&&over(S)));
- if(S.hp<=0&&S.rev.length){S.hp=S.rev.shift();S.inv=2.5;if(S.pair&&S.pt==='kg')S.dash=3;S.ev.push('rev');fx(S,'ring',p,GY-60-S.y,{l:.8});fx(S,'txt',p,GY-150-S.y,{s:'부활!',l:1.3});}
+ if(S.hp<=0&&S.rev.length)return revive(S);
  if(S.hp<=0){S.hp=0;S.ko=1.5;S.ev.push('ko');return;}
  if(CH[S.ch].tap&&S.tp>=tapN(S,'ch')&&S.y<=0&&S.hurt<=0&&S.ct>1){ascend(S,1);return;}if(S.ki>=S.need&&S.y<=0&&S.hurt<=0&&!(S.dig>0))ascend(S);}
 const stI=S=>{const a=stEnd(S.stage-1),b=stEnd(S.stage);return Math.min(1,(S.ct-a)/(b-a-2.2));};
-return{eatN,tapN,EPS,STG,stg,over,stI,H,GY,G,JV,JV2,CH,PT,CHS,PAT,make,step,input,speed,px};})();
+return{RVA,RVB,RVC,eatN,tapN,EPS,STG,stg,over,stI,H,GY,G,JV,JV2,CH,PT,CHS,PAT,make,step,input,speed,px};})();
 if(typeof module!=='undefined')module.exports=KR2;
