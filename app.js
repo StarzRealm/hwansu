@@ -14354,8 +14354,8 @@ function smSysDef(){const M=(n,hp,atk,o)=>Object.assign({n,hp,atk,spd:120,r:11,a
    ben2:{tool:{2:1,4:2,6:3,8:4,9:5},spd:{2:.05,4:.05,6:.05,8:.05,9:.1},bag:{3:2,5:2,7:3,10:5},cold:{7:.1,8:.1,9:.1,10:.1},coin:{2:100,5:100,9:300,10:500},ssang:{5:1},disc:{3:.1},disc1:{6:.2},sellLo:{3:.1},sell:{5:.1},mid:{5:1},title:{10:1}},cb:{atk:.5,hp:.5},unlock:{bear:1,dragon:3,tiger:5,sin:8}},
   // 산군 — 없는 값은 기존 boss(산군호랑이) 값 · mnM 만년산삼 덤 엽전 배율 · egg 완주 탈알 % · fame 만년산삼 명성
   boss:{
-   bear:{n:'큰곰',hp:20500,claw:60,spd:140,cn:3000,mnM:1,egg:10,fame:10,
-    rush:{warn:1,w:3,len:10,spd:620,thr:[4,6],wall:15,dmg:1},slam:{warn:.8,r:3,dmg:1},hive:{n:3,hp:300,eat:3,heal:.08,below:.75,cd:20}},
+   bear:{n:'백두산 반달곰',hp:20500,claw:60,spd:140,cn:3000,mnM:1,egg:10,fame:10,
+    rush:{warn:1,w:3,len:10,spd:620,thr:[4,6],wall:15,dmg:1},slam:{warn:.8,r:3,dmg:1},hive:{n:3,hp:800,eat:3,heal:.08,below:.75,cd:20}},
    dragon:{n:'용',hp:23000,claw:55,spd:150,cn:3000,mnM:1.5,egg:15,fame:15,
     bolt:{n:[3,5],warn:1,r:1,dmg:.24,enr:.5,cd:5},tail:{r:3,push:2,warn:.6}},
    tiger:{hp:18500,mnM:2,egg:20,fame:30,blz:{t:8,k:.5,cd:28},clone:{n:2,atk:.5,cd:30},leap:{warn:.5,d:2,cd:12}},
@@ -14375,7 +14375,7 @@ function smSysDef(){const M=(n,hp,atk,o)=>Object.assign({n,hp,atk,spd:120,r:11,a
   avfx:{tail:1.5,mark:4,white:2,whiteB:3,graze:1},
   // 새 몬스터
   mob4:{scout:M('산적 척후',350,8,{spd:130,r:13,ag:9,cd:1.3,cn:45,ai:'scout',leash:16}),pthief:M('좀도둑',200,4,{spd:150,r:13,ag:9,cd:1.2,cn:25,ai:'pthief',fl:[170,6,100,12]}),
-   tclone:M('호랑이 분신',1,28,{spd:165,r:18,ag:16,cd:2.2,cn:0,leash:18,ai:'tclone'}),hive4:M('벌집',300,0,{spd:0,r:13,ag:0,cd:99,cn:0,ai:'hive'})}};}
+   tclone:M('호랑이 분신',1,28,{spd:165,r:18,ag:16,cd:2.2,cn:0,leash:18,ai:'tclone'}),hive4:M('벌집',800,0,{spd:0,r:13,ag:0,cd:99,cn:0,ai:'hive'})}};}
 // s3 새 몬스터를 C.mob에 합쳐요 (smBioApply 끝에서)
 function smSysApply(C){const S=C&&C.s3;if(!S||!S.mob4)return C;for(const k in S.mob4)C.mob[k]=Object.assign({},C.mob[k]||{},S.mob4[k]);return C;}
 
@@ -14389,7 +14389,7 @@ function smFameBen(C,lv){const F=((C.s3||{}).fame||{}),B=F.ben2||{},cb=F.cb||{},
 function smFameNext(C,lv){const B=(((C.s3||{}).fame||{}).ben2)||{},U=((C.s3||{}).fame||{}).unlock||{},n=lv+1,L=[];if(n>10)return '';
  const nm={tool:v=>'시작 도구 '+((C.tool[v]||{}).n||v),sellLo:v=>'초입·하단 약초 판매가 +'+Math.round(v*100)+'%',mid:()=>'중턱에서도 정가로 팔기',disc1:v=>'중턱 움막 '+Math.round(v*100)+'% 할인',coin:v=>'시작 엽전 +'+v,disc:v=>'초입 주막 '+Math.round(v*100)+'% 할인',bag:v=>'행낭 +'+v,ssang:v=>'시작 쌍화탕 '+v,chukji:v=>'시작 축지부적 '+v,cold:v=>'체온 감소 -'+Math.round(v*100)+'%',sell:v=>'모든 약초 판매가 +'+Math.round(v*100)+'%',spd:v=>'이동 속도 +'+Math.round(v*100)+'%',title:()=>'칭호 \'백두산 대심마니\''};
  for(const k in B)if(B[k][n]!=null)L.push(nm[k]?nm[k](B[k][n]):k);{const cb=((C.s3||{}).fame||{}).cb||{};if(n>=2&&(cb.atk||cb.hp))L.push('공격력 +'+Math.round((n-1)/9*(cb.atk||0)*100)+'% · 체력 +'+Math.round((n-1)/9*(cb.hp||0)*100)+'%');}for(const k in U)if(U[k]===n)L.push(SM_BOSSN[k]+' 해금');return L.join(' · ');}
-const SM_BOSSK=['bear','dragon','tiger','sin'],SM_BOSSN={bear:'큰곰',dragon:'용',tiger:'호랑이',sin:'천인 산신령'};
+const SM_BOSSK=['bear','dragon','tiger','sin'],SM_BOSSN={bear:'백두산 반달곰',dragon:'용',tiger:'호랑이',sin:'천인 산신령'};
 /* 정산 명성 (계산만): s 판 요약(smSnap) · D 이번 판 전 계정 도감 · base 패치 시점 단계(키: 단계 번호 0~4, 없으면 -1)
    → {L:[[이름, 명성]], sum} */
 function smFameGain(s,C,D,base){const F=((C.s3||{}).fame)||{},L=[];D=D||{};base=base||{};
@@ -14416,7 +14416,7 @@ function smNew4(G,o){o=o||{};const C=G.C,S=smS3(G),M=G.M,R=G.rnd,W=M.W,TS=SM_TS,
  const U=(S.fame||{}).unlock||{},ks=SM_BOSSK.filter(k=>lv>=(U[k]||1)&&(k==='tiger'||(S.boss||{})[k]));const bk=SM_BOSSK.includes(o.boss)?o.boss:ks[Math.floor(R()*ks.length)]||'tiger';G.boss={k:bk};
  const B=G.B,BC=smBK(G);B.k=bk;B.hp=B.mhp=BC.hp;if(bk==='sin')G.SIN=null;
  if(bk==='bear'){const H=BC.hive||{},ax=SM_ARENA.x,ay=SM_ARENA.y,r=SM_ARENA.r-2;for(let i=0;i<(H.n|0);i++){const a=-Math.PI/2+i*6.283/(H.n|0)+.5;let x=Math.round(ax+Math.cos(a)*r),y=Math.round(ay+Math.sin(a)*r);for(let t=0;t<6&&smSolid(G,M,x,y);t++){x+=Math.sign(ax-x);y+=Math.sign(ay-y);}
-   const e=smMob(G,'hive4',x,y,5);if(e){e.hp=e.mhp=H.hp||300;e.once=1;e.summon=1;e.hive=1;}}}
+   const e=smMob(G,'hive4',x,y,5);if(e){e.hp=e.mhp=H.hp||800;e.once=1;e.summon=1;e.hive=1;}}}
  // 설산 흰족제비 1 (미로)
  if(C.mob.ermine&&!G.B3){const L=M.t3?(M.mobC[4]||[]).filter(i=>M.RG&&(M.RG[i]===3||M.RG[i]===2)&&M.T[i]===0):(M.mobC[4]||[]);if(L.length){const i=L[Math.floor(R()*L.length)],e=smMob(G,'ermine',i%W,(i-i%W)/W,4);if(e)smMobSpot(G,e,4);}}
  // 산적 척후 (상단)
@@ -14547,7 +14547,7 @@ function smBoss4(G,dt){const B=G.B,p=G.p,BC=smBK(G),[ax,ay,R]=smBossCenter(),k=B
  if(B.stun>0&&B.st==='fight'){B.stun-=dt;return;}
  const inA=Math.hypot(p.x-ax,p.y-ay)<R+8;
  if(B.st==='idle'&&B.hp<B.mhp&&BC.regen)B.hp=Math.min(B.mhp,B.hp+B.mhp*BC.regen*dt);
- if(B.st==='idle'){if(inA){B.st='fight';B.cd=1.5;B.seq=0;smEv(G,'boss');smSay(G,{bear:'큰곰이 일어섰다…!',dragon:'용이 하늘에서 내려왔다…!',sin:'천인 산신령: 그대의 산을 보여 다오.'}[k]||'산군이다…!',2.5);}return;}
+ if(B.st==='idle'){if(inA){B.st='fight';B.cd=1.5;B.seq=0;smEv(G,'boss');smSay(G,{bear:'백두산 반달곰이 일어섰다…!',dragon:'용이 하늘에서 내려왔다…!',sin:'천인 산신령: 그대의 산을 보여 다오.'}[k]||'산군이다…!',2.5);}return;}
  if(!inA){B.st='idle';B.act=null;B.hid=0;B.x=ax;B.y=(SM_ARENA.y-2)*SM_TS;B.ft=0;B.enr=0;G.blzE=0;G.bwx=null;B.cr=null;B.wv=null;return;}
  B.ft=(B.ft||0)+dt;if(!B.enr&&BC.enrT&&B.ft>BC.enrT){B.enr=1;smSay(G,(BC.n||'산군')+'이(가) 크게 노했다! (광폭)',3);smEv(G,'roar');}const bm=B.enr?(BC.enrMul||1.5):1;
  const dx=p.x-B.x,dy=p.y-B.y,d=Math.hypot(dx,dy)||1,hard=B.hp<B.mhp*.5;
@@ -14561,9 +14561,9 @@ function smBoss4(G,dt){const B=G.B,p=G.p,BC=smBK(G),[ax,ay,R]=smBossCenter(),k=B
  B.fx=dx/d;B.fy=dy/d;if(B.cd>0)return;
  const r=G.rnd();
  if(k==='bear'){const H=BC.hive||{};const hv=G.E.filter(e=>e.hive&&e.alive);
-  if(hv.length&&B.hp<B.mhp*(H.below||.75)&&G.t-(B.hvT||-99)>(H.cd||20)&&r<.5){B.hvT=G.t;let h=hv[0];hv.forEach(q=>{if(Math.hypot(q.x-B.x,q.y-B.y)<Math.hypot(h.x-B.x,h.y-B.y))h=q;});B.act={k:'hgo',t:8,h:h.id};smSay(G,'큰곰이 벌집 쪽으로 간다! 먼저 부숴!',2.2);return;}
+  if(hv.length&&B.hp<B.mhp*(H.below||.75)&&G.t-(B.hvT||-99)>(H.cd||20)&&r<.5){B.hvT=G.t;let h=hv[0];hv.forEach(q=>{if(Math.hypot(q.x-B.x,q.y-B.y)<Math.hypot(h.x-B.x,h.y-B.y))h=q;});B.act={k:'hgo',t:8,h:h.id};smSay(G,'백두산 반달곰이 벌집 쪽으로 간다! 먼저 부숴!',2.2);return;}
   if(d<110&&r<.4){B.act={k:'claw',t:.5};smFx(G,'warnf',B.x,B.y,{a:Math.atan2(dy,dx),life:.5});return;}
-  if(r<.75){const Ru=BC.rush||{},a=Math.atan2(dy,dx);B.act={k:'rushw',t:Ru.warn||1,ux:dx/d,uy:dy/d,go:0,hit:0};smFx(G,'warnl',B.x,B.y,{a,len:(Ru.len||10)*SM_TS,w:(Ru.w||3)*SM_TS,life:Ru.warn||1});smSay(G,'큰곰이 땅을 박찬다! 옆으로 피해!',1.4);return;}
+  if(r<.75){const Ru=BC.rush||{},a=Math.atan2(dy,dx);B.act={k:'rushw',t:Ru.warn||1,ux:dx/d,uy:dy/d,go:0,hit:0};smFx(G,'warnl',B.x,B.y,{a,len:(Ru.len||10)*SM_TS,w:(Ru.w||3)*SM_TS,life:Ru.warn||1});smSay(G,'백두산 반달곰이 땅을 박찬다! 옆으로 피해!',1.4);return;}
   {const Sl=BC.slam||{};B.act={k:'slam',t:Sl.warn||.8};smFx(G,'warnc',B.x,B.y,{r:(Sl.r||3)*SM_TS,life:Sl.warn||.8});return;}}
  if(k==='dragon'){const Bo=BC.bolt||{};if(r<.5&&G.t-(B.btT||-99)>(Bo.cd||5)){B.btT=G.t;smBolt4(G,B,BC,hard?2:1);B.cd=1.4;return;}
   if(d<(BC.tail||{}).r*SM_TS+30&&r<.85){const Tl=BC.tail||{},a=Math.atan2(dy,dx);B.act={k:'tail',t:Tl.warn||.6,a};smFx(G,'warnf',B.x,B.y,{a,life:Tl.warn||.6,r:(Tl.r||3)*SM_TS});return;}
@@ -14584,9 +14584,9 @@ function smBossAct(G,B,BC,A,dt,bm,dx,dy,d){const p=G.p,TS=SM_TS;
   if(!A.hit&&Math.hypot(p.x-B.x,p.y-B.y)<B.r+16&&!(p.aval>G.t)){A.hit=1;if(smHurt(G,BC.claw*(Ru.dmg||1)*bm))smThrow4(G,Ru);}
   if(A.go>=(Ru.len||10)*TS||!ok||A.t<=0)B.act=null;return;}
  if(A.k==='slam'){if(A.t<=0){const Sl=BC.slam||{};smFx(G,'shock4',B.x,B.y,{r:(Sl.r||3)*TS,life:.6});if(Math.hypot(p.x-B.x,p.y-B.y)<(Sl.r||3)*TS)smHurt(G,BC.claw*(Sl.dmg||1)*bm);smEv(G,'roar');B.act=null;}return;}
- if(A.k==='hgo'){const h=G.E.find(e=>e.id===A.h&&e.alive);if(!h||A.t<=0){B.act=null;if(!h)smSay(G,'벌집이 부서져 큰곰이 헛걸음했다!',1.8);return;}const q=Math.hypot(h.x-B.x,h.y-B.y);
-  if(q<B.r+20){B.act={k:'eat',t:(BC.hive||{}).eat||3,h:h.id};smSay(G,'큰곰이 벌집을 먹는다! (회복 중)',2);return;}const s=(BC.spd||140)*1.3*dt;smMove(G,B,(h.x-B.x)/q*s,(h.y-B.y)/q*s,20,G.M);B.fx=(h.x-B.x)/q;return;}
- if(A.k==='eat'){const h=G.E.find(e=>e.id===A.h&&e.alive);if(!h){B.act=null;smSay(G,'벌집을 부숴서 큰곰이 못 먹었다!',1.8);return;}if(A.t<=0){B.hp=Math.min(B.mhp,B.hp+B.mhp*((BC.hive||{}).heal||.08));h.alive=0;h.rsp=1e9;smFx(G,'heal',B.x,B.y,{life:.8});smSay(G,'큰곰이 꿀을 먹고 기운을 차렸다…',2);B.act=null;}return;}
+ if(A.k==='hgo'){const h=G.E.find(e=>e.id===A.h&&e.alive);if(!h||A.t<=0){B.act=null;if(!h)smSay(G,'벌집이 부서져 백두산 반달곰이 헛걸음했다!',1.8);return;}const q=Math.hypot(h.x-B.x,h.y-B.y);
+  if(q<B.r+20){B.act={k:'eat',t:(BC.hive||{}).eat||3,h:h.id};smSay(G,'백두산 반달곰이 벌집을 먹는다! (회복 중)',2);return;}const s=(BC.spd||140)*1.3*dt;smMove(G,B,(h.x-B.x)/q*s,(h.y-B.y)/q*s,20,G.M);B.fx=(h.x-B.x)/q;return;}
+ if(A.k==='eat'){const h=G.E.find(e=>e.id===A.h&&e.alive);if(!h){B.act=null;smSay(G,'벌집을 부숴서 백두산 반달곰이 못 먹었다!',1.8);return;}if(A.t<=0){B.hp=Math.min(B.mhp,B.hp+B.mhp*((BC.hive||{}).heal||.08));h.alive=0;h.rsp=1e9;smFx(G,'heal',B.x,B.y,{life:.8});smSay(G,'백두산 반달곰이 꿀을 먹고 기운을 차렸다…',2);B.act=null;}return;}
  if(A.k==='tail'){if(A.t<=0){const Tl=BC.tail||{},pa=Math.atan2(dy,dx);let da=Math.abs(pa-A.a);if(da>Math.PI)da=6.283-da;smFx(G,'claw',B.x,B.y,{a:A.a,life:.35});
    if(d<(Tl.r||3)*TS+14&&da<1.6&&smHurt(G,BC.claw*bm))smPush(G,p,dx/d,dy/d,(Tl.push||2)*TS,1);B.act=null;}return;}
  if(A.k==='staffw'){if(A.t<=0){B.wv={x:B.x,y:B.y,n:0,t:0,L:[]};smEv(G,'roar');B.act=null;}return;}
@@ -14594,7 +14594,7 @@ function smBossAct(G,B,BC,A,dt,bm,dx,dy,d){const p=G.p,TS=SM_TS;
 // 곰 던지기: 잡히면 싸움터 안쪽으로 4~6칸 · 벽에 닿으면 멈추고 추가 피해
 function smThrow4(G,Ru){const p=G.p,[ax,ay]=smBossCenter(),TS=SM_TS,R=G.rnd;let ux=ax-p.x,uy=ay-p.y;const L=Math.hypot(ux,uy);if(L<TS){const a=R()*6.283;ux=Math.cos(a);uy=Math.sin(a);}else{ux/=L;uy/=L;}
  const t=Ru.thr||[4,6],dist=(t[0]+R()*(t[1]-t[0]))*TS;let go=0,wall=0;while(go<dist){const s=Math.min(8,dist-go),nx=p.x+ux*s,ny=p.y+uy*s;if(!smFree(G,G.M,nx,ny,10)){wall=1;break;}p.x=nx;p.y=ny;go+=s;}
- G.path=null;p.mine=null;p.root=Math.max(p.root,.4);smFx(G,'pop',p.x,p.y);if(wall){smHurt(G,Ru.wall||15,1);smSay(G,'바위에 부딪혔다!',1.4);}else smSay(G,'큰곰에게 내던져졌다!',1.4);G.stat.thrown=(G.stat.thrown||0)+1;}
+ G.path=null;p.mine=null;p.root=Math.max(p.root,.4);smFx(G,'pop',p.x,p.y);if(wall){smHurt(G,Ru.wall||15,1);smSay(G,'바위에 부딪혔다!',1.4);}else smSay(G,'백두산 반달곰에게 내던져졌다!',1.4);G.stat.thrown=(G.stat.thrown||0)+1;}
 // 낙뢰 (용 · 산신령): 3~5곳 예고 원 → 떨어짐
 function smBolt4(G,B,BC,mul){const Bo=BC.bolt||{},p=G.p,TS=SM_TS,[ax,ay,R]=smBossCenter();const n=((Bo.n||[3,5])[0]+Math.floor(G.rnd()*(((Bo.n||[3,5])[1]-(Bo.n||[3,5])[0])+1)))*(mul||1);B.bz=B.bz||[];
  for(let i=0;i<n;i++){let x=p.x,y=p.y;if(i){const a=G.rnd()*6.283,dd=TS*(1+G.rnd()*5);x=p.x+Math.cos(a)*dd;y=p.y+Math.sin(a)*dd;const r=Math.hypot(x-ax,y-ay);if(r>R-10){x=ax+(x-ax)/r*(R-10);y=ay+(y-ay)/r*(R-10);}}
@@ -15922,9 +15922,9 @@ function smDrawBoss4(c,G,T){const B=G.B,p=G.p;if(!B||B.hp<=0||B.hid||Math.abs(B.
 
 /* ----- 몬스터 앞그림: 벌집 · 호랑이 분신 (true = 다 그렸어요) ----- */
 function smSysMobPre(c,G,e,T){if(!e.alive||e.off)return false;
- if(e.hive){const X=e.x,Y=e.y;c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(X,Y+12,14,5,0,0,6.283);c.fill();const im=smI('sm_items_8.webp');
-  c.fillStyle='#c89a3a';c.beginPath();c.ellipse(X,Y-6,13,17,0,0,6.283);c.fill();c.strokeStyle='#6a4a1a';c.lineWidth=2;for(let i=-1;i<=1;i++){c.beginPath();c.moveTo(X-12,Y-6+i*8);c.lineTo(X+12,Y-6+i*8);c.stroke();}c.fillStyle='#3a2a10';c.beginPath();c.arc(X,Y,3,0,6.283);c.fill();void im;
-  if(e.hp<e.mhp){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(X-15,Y-30,30,5);c.fillStyle='#ffcf4a';c.fillRect(X-14,Y-29,28*Math.max(0,e.hp/e.mhp),3);}return true;}
+ if(e.hive){const X=e.x,Y=e.y;c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(X,Y+12,14,5,0,0,6.283);c.fill();const im=smI('sm_items_11.webp');
+  if(im)smCell(c,im,4,4,1,0,X,Y+16,52,52);else{c.fillStyle='#c89a3a';c.beginPath();c.ellipse(X,Y-6,13,17,0,0,6.283);c.fill();c.strokeStyle='#6a4a1a';c.lineWidth=2;for(let i=-1;i<=1;i++){c.beginPath();c.moveTo(X-12,Y-6+i*8);c.lineTo(X+12,Y-6+i*8);c.stroke();}c.fillStyle='#3a2a10';c.beginPath();c.arc(X,Y,3,0,6.283);c.fill();}
+  if(e.hp<e.mhp){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(X-15,Y-42,30,5);c.fillStyle='#ffcf4a';c.fillRect(X-14,Y-41,28*Math.max(0,e.hp/e.mhp),3);}return true;}
  if(e.k==='tclone'){const im=smI('sm_mob_sangun_a.webp');c.globalAlpha=.62;c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.ellipse(e.x,e.y+20,28,9,0,0,6.283);c.fill();
   if(im)smCell(c,im,1,1,0,0,e.x,e.y+24,110,110,(e.fx||1)<0);else{c.fillStyle='#e8e0d0';c.fillRect(e.x-26,e.y-26,52,52);}c.globalAlpha=1;return true;}
  return false;}
