@@ -14369,17 +14369,17 @@ function smSysDef(){const M=(n,hp,atk,o)=>Object.assign({n,hp,atk,spd:120,r:11,a
     // 포효 산사태 — n 줄 수(체력 절반 전, 뒤) · gap 줄 사이 초 · w 줄 폭(칸) · warn 붉은 띠 초 · run 쏟아지는 초 · dmg 할퀴기의 몇 배 · slow 느려짐 초
     slide:{n:[5,8],gap:.45,w:2.5,warn:1,run:.6,dmg:.7,slow:1.2,cd:18,roar:.9}},
    dragon:{n:'용',hp:23000,claw:55,spd:150,cn:3000,mnM:1.5,egg:15,fame:15,
-    bolt:{n:[3,5],warn:1,r:1,dmg:.24,enr:.5,cd:5,slow:2.5,blind:.2,blindT:3.5/* 맞으면 slow초 느려짐 · blind 확률로 화면이 하얘졌다 blindT초에 걸쳐 돌아옴 */},tail:{r:3,push:2,warn:.6},
+    bolt:{n:[3,5],warn:1,r:1,dmg:.24,enr:.5,cd:5,slow:2.5,blind:.08,blindT:3.5/* 맞으면 slow초 느려짐 · blind 확률로 화면이 하얘졌다 blindT초에 걸쳐 돌아옴 */},tail:{r:3,push:2,warn:.6},
     // 텔레포트 — cd 그냥 옮기는 간격 초 · out 사라져 있는 초 · d 나한테서 떨어지는 칸
-    tp:{cd:9,out:.45,d:[4,7]},
+    tp:{cd:7,out:.45,d:[4,7]},
     // 하늘 번개 — 용이 사라지고 싸움터 전체에 n번 · 매번 안전한 곳은 한 군데 · first 첫 예고 초 · gap 다음 예고 초 · r 안전한 원 반지름 px · d 다음 안전한 곳까지 px · dmg 최대 체력 비율 · below 체력 비율 아래부터
     storm:{n:10,first:2,gap:1.3,r:54,d:[95,150],dmg:.4,below:.7,cd:48},
     // 독사 부르기 — cub 과 같은 뜻
     vip:{n:[3,4],max:6,cd:28,warn:.9},
     // 도넛 장판 — 내 자리에서 안쪽부터 띠가 차례로 터져요 · n 띠 수 · w 띠 폭(칸) · gap 띠 사이 초 · warn 예고 초 · dmg 할퀴기 배율 · back 체력 절반 아래면 바깥 → 안으로 한 번 더
-    donut:{n:4,w:2.6,gap:.55,warn:.95,dmg:.75,back:1,cd:15},
+    donut:{n:4,w:2.6,gap:.55,warn:.95,dmg:.75,back:1,cd:12},
     // 번개 줄기 — 차례로: out 나를 둘러 솟아 바깥으로 · sweep 줄지어 옆으로 · ring 용이 가운데로 가고 빈틈 hole곳인 고리가 돌면서 조여 와요
-    beam:{warn:.9,r:18,dmg:.7,cd:12,out:{n:12,r0:2.4,spd:190,n2:2},sweep:{gap:3.1,spd:185},ring:{n:40,r0:11.5,spd:72,rot:.42,hole:2,hw:.42}}},
+    beam:{warn:.9,r:18,dmg:.7,cd:5.5,out:{n:12,r0:2.4,spd:200,n1:2,n2:3},sweep:{gap:3.1,spd:200,wave:[2,3],wg:1.5,bn:1/* 끝에서 되돌아오는 횟수 */},ring:{n:40,r0:11.5,spd:80,rot:.42,hole:2,hw:.42}}},
    tiger:{hp:18500,mnM:2,egg:20,fame:30,blz:{t:8,k:.5,cd:28},clone:{n:2,atk:.5,cd:30},leap:{warn:.5,d:2,cd:12},
     // 할퀴며 돌진 속도 · 분신 돌진(n 수 절반 전,뒤 · warn 예고 · gap 사이 초 · d 나타나는 거리 px · dmg 돌진 배율)
     lunge:{spd:560},dash:{n:[4,6],warn:.75,gap:.6,d:200,spd:640,dmg:.55,cd:9},
@@ -14574,12 +14574,12 @@ function smDonutTick(G,B,BC,dt,bm){const D=BC.donut||{},Q=B.dn,p=G.p,w=(D.w||2.6
  if(Q.S.every(q=>q.bt!=null&&Q.t-q.bt>.5))B.dn=null;}
 // 줄기 한 개: x,y 발치 · vx,vy 움직임(px/초). 고리(ring)는 각도 a와 반지름 r로 돌아요
 function smBeamStart(G,B,BC,f){const S=BC.beam||{},p=G.p,TS=SM_TS,[ax,ay,R]=smBossCenter(),Q=B.bm={f,t:0,w:S.warn||.9,L:[],tr:[],x:ax,y:ay},hard=B.hp<B.mhp*.5;
- if(f==='out'){const O=S.out||{},n=O.n||12,a0=G.rnd()*6.283;Q.x=p.x;Q.y=p.y;for(let g=0;g<(hard?O.n2||2:1);g++)for(let i=0;i<n;i++){const a=a0+(i+(g?.5:0))*6.283/n;Q.L.push({x:p.x+Math.cos(a)*(O.r0||2.4)*TS,y:p.y+Math.sin(a)*(O.r0||2.4)*TS,vx:Math.cos(a)*(O.spd||190),vy:Math.sin(a)*(O.spd||190),dl:g*1.1});}smSay(G,'번개 줄기가 둘러쌌다! 퍼질 때까지 가운데 있어!',2);}
- else if(f==='sweep'){const W=S.sweep||{},gp=(W.gap||2.7)*TS,sp=W.spd||185,s0=G.rnd()<.5?1:-1;for(let g=0;g<(hard?2:1);g++){const s=g?-s0:s0;let j=0;for(let y=ay-R+gp*(.3+(g?.5:0));y<ay+R;y+=gp)Q.L.push({x:ax-s*(R-10-(j++%2)*80),y,vx:s*sp,vy:0,dl:g*1.6});}smSay(G,'번개 줄기가 쓸고 온다! 사이로 피해!',2);}
+ if(f==='out'){const O=S.out||{},n=O.n||12,a0=G.rnd()*6.283;Q.x=p.x;Q.y=p.y;for(let g=0;g<(hard?O.n2||3:O.n1||2);g++)for(let i=0;i<n;i++){const a=a0+(i+(g?.5:0))*6.283/n;Q.L.push({x:p.x+Math.cos(a)*(O.r0||2.4)*TS,y:p.y+Math.sin(a)*(O.r0||2.4)*TS,vx:Math.cos(a)*(O.spd||190),vy:Math.sin(a)*(O.spd||190),dl:g*1.1});}smSay(G,'번개 줄기가 둘러쌌다! 퍼질 때까지 가운데 있어!',2);}
+ else if(f==='sweep'){const W=S.sweep||{},gp=(W.gap||2.7)*TS,sp=W.spd||185,s0=G.rnd()<.5?1:-1;for(let g=0;g<((W.wave||[2,3])[hard?1:0]|0);g++){const s=g%2?-s0:s0;let j=0;/* 줄마다 싸움터 원의 가장자리에서 출발 · 반대편에 닿으면 반 칸 옮겨 되돌아와요 */for(let y=ay-R+gp*(.35+(g%2?.5:0));y<ay+R-14;y+=gp){const hf=Math.sqrt(Math.max(0,R*R-(y-ay)*(y-ay)));if(hf<60)continue;Q.L.push({x:ax-s*(hf+(j++%2)*70),y,vx:s*sp,vy:0,dl:g*(W.wg||1.5),bn:W.bn|0,sh:gp/2});}}smSay(G,'번개 줄기가 왔다 갔다 한다! 사이로 피해!',2);}
  else{const g=S.ring||{},n=g.n||40,h=g.hole||2,a0=G.rnd()*6.283;Q.r=(g.r0||11.5)*TS;Q.a=0;Q.s=G.rnd()<.5?1:-1;for(let i=0;i<n;i++){const a=i*6.283/n;let ok=1;for(let j=0;j<h;j++){let d=Math.abs(a-(j*6.283/h));if(d>Math.PI)d=6.283-d;if(d<(g.hw||.42))ok=0;}if(ok)Q.L.push({a:a+a0,x:ax,y:ay});}for(const l of Q.L){l.x=ax+Math.cos(l.a)*Q.r;l.y=ay+Math.sin(l.a)*Q.r;}smNote(G,'번개 고리가 조여 온다! 빈틈으로 빠져나가!',2.4);}}
 function smBeamTick(G,B,BC,dt,bm){const S=BC.beam||{},Q=B.bm,p=G.p,[ax,ay,R]=smBossCenter();Q.t+=dt;if(Q.t<Q.w)return;if(!Q.go){Q.go=1;smEv(G,'zap');}const tt=Q.t-Q.w,mark=tt-(Q.mk||0)>.12;if(mark)Q.mk=tt;
  if(Q.f==='ring'){const g=S.ring||{};Q.r-=(g.spd||72)*dt;Q.a+=Q.s*(g.rot||.42)*dt;for(const l of Q.L){l.x=ax+Math.cos(l.a+Q.a)*Q.r;l.y=ay+Math.sin(l.a+Q.a)*Q.r;}if(Q.r<34)Q.L=[];}
- else for(const l of Q.L){if(tt<(l.dl||0))continue;l.on=1;l.x+=l.vx*dt;l.y+=l.vy*dt;if(Math.hypot(l.x-ax,l.y-ay)>R+50)l.end=1;}
+ else for(const l of Q.L){if(tt<(l.dl||0))continue;l.on=1;l.x+=l.vx*dt;l.y+=l.vy*dt;if(Q.f==='sweep'){const hf=Math.sqrt(Math.max(0,R*R-(l.y-ay)*(l.y-ay)));if((l.x-ax)*Math.sign(l.vx)>hf+10){if(l.bn>0){l.bn--;l.vx=-l.vx;const y=l.y+(l.y>ay?-1:1)*l.sh;l.y=y;l.x=ax-Math.sign(l.vx)*Math.sqrt(Math.max(0,R*R-(y-ay)*(y-ay)));}else l.end=1;}}else if(Math.hypot(l.x-ax,l.y-ay)>R+50)l.end=1;}
  Q.L=Q.L.filter(l=>!l.end);for(const l of Q.L){if(Q.f!=='ring'&&!l.on)continue;if(mark&&Q.tr.length<420)Q.tr.push({x:l.x,y:l.y,t:Q.t});if(Math.hypot(p.x-l.x,p.y-l.y)<(S.r||18)+6&&smHurt(G,Math.round(BC.claw*(S.dmg||.7)*bm)))smSay(G,'번개 줄기에 맞았다!',1.2);}
  Q.tr=Q.tr.filter(q=>Q.t-q.t<1.6);if(!Q.L.length&&!Q.tr.length)B.bm=null;}
 /* 포효 산사태: 세로 줄이 gap초마다 하나씩 — 붉은 띠(warn초) 뒤에 위에서 바위가 쏟아져요. 홀수 번째 줄은 내가 선 자리, 짝수 번째는 다른 자리 */
@@ -14663,13 +14663,12 @@ function smBoss4(G,dt){const B=G.B,p=G.p,BC=smBK(G),[ax,ay,R]=smBossCenter(),k=B
  if(pk==='dragon'){const Bo=BC.bolt||{},Dn=BC.donut||{},Bm=BC.beam||{},Tp=BC.tp||{},busy=B.dn||B.bm,rdy=(k2,cd,f)=>{if(B[k2]==null)B[k2]=G.t-cd*f;return G.t-B[k2]>cd/smRgM(G);};
   // 큰 패턴은 텔레포트한 다음에 · 한 번에 하나만
   const bmOk=!busy&&Bm.warn&&rdy('bmT',Bm.cd||12,.7),dnOk=!busy&&(Dn.n|0)&&rdy('dnT',Dn.cd||15,.5);
-  if(bmOk&&(!dnOk||r<.6)){B.bmT=G.t;B.bmI=(B.bmI||0)+1;smDragTp(G,B,Tp,['ring','out','sweep'][B.bmI%3]);return;}
+  if(bmOk&&(!dnOk||r<.6)){B.bmT=G.t;B.bmI=(B.bmI||0)+1;smDragTp(G,B,Tp,['ring','sweep','out','sweep'][B.bmI%4]);return;}
   if(dnOk){B.dnT=G.t;smDragTp(G,B,Tp,'donut');return;}
   const St=BC.storm||{},Vi=BC.vip||{};
   if(!busy&&(St.n|0)&&B.hp<B.mhp*(St.below||.7)&&rdy('smT',St.cd||48,.8)){B.smT=G.t;smDragTp(G,B,Tp,'storm');return;}
   if(!busy&&(Vi.max|0)&&rdy('vpT',Vi.cd||28,.5)&&r<.7&&G.E.filter(e=>e.k==='vip4'&&e.alive).length<Vi.max){B.vpT=G.t;B.act={k:'ccall',t:Vi.warn||.9,m:'vip4'};smSay(G,'용이 독사를 부른다!',1.6);smFx(G,'roar',B.x,B.y,{life:.8});smEv(G,'roar');return;}
   if(!busy&&rdy('tpT',Tp.cd||9,.3)&&r<.4){smDragTp(G,B,Tp,'');return;}
-  if(busy&&!hard){B.cd=.5;return;}
   if(r<.5&&G.t-(B.btT||-99)>(Bo.cd||5)){B.btT=G.t;smBolt4(G,B,BC,hard?2:1);B.cd=1.4;return;}
   if(d<(BC.tail||{}).r*SM_TS+30&&r<.85){const Tl=BC.tail||{},a=Math.atan2(dy,dx);B.act={k:'tail',t:Tl.warn||.6,a};smFx(G,'warnf',B.x,B.y,{a,life:Tl.warn||.6,r:(Tl.r||3)*SM_TS});return;}
   B.cd=.6;return;}
@@ -16087,7 +16086,7 @@ function smDexBossHtml(C){const F=(typeof acc!=='undefined'&&acc&&acc.sm&&acc.sm
 
 /* ----- 산군 그림 ----- */
 // 보스전에 쓰는 큰 그림 미리 받기 (싸움이 시작될 때)
-function smBossPre(k){const L={dragon:['zap1','zap2','beam4'],bear:['slide','stone4'],tiger:['avalbig'],sin:['zap1','zap2','beam4','slide','stone4','avalbig','quake','crane4']}[k]||[];for(const q of L)smI('sm_'+q+'.webp');}
+function smBossPre(k){const L={dragon:['beam4'],bear:['slide','stone4'],tiger:['avalbig'],sin:['beam4','slide','stone4','avalbig','quake','crane4']}[k]||[];for(const q of L)smI('sm_'+q+'.webp');}
 const SM_BOSSHUE={bear:'sepia(.6) hue-rotate(-20deg) brightness(.55)',dragon:'hue-rotate(160deg) saturate(1.4)',sin:'grayscale(.6) brightness(1.35)'};
 function smDrawBoss4(c,G,T){const B=G.B,p=G.p;if(!B||B.hp<=0||B.hid&&!B.jz||Math.abs(B.x-p.x)>760)return;const k=B.k,att=!!(B.act||B.x4),fly=k==='dragon',up=(fly?26+Math.sin(T*2.4)*5:0)+(B.jz||0);
  c.fillStyle='rgba(0,0,0,'+(fly?.2:.3)+')';c.beginPath();c.ellipse(B.x,B.y+20,fly?36:30,fly?12:10,0,0,6.283);c.fill();
@@ -16104,31 +16103,21 @@ function smDrawBoss4(c,G,T){const B=G.B,p=G.p;if(!B||B.hp<=0||B.hid&&!B.jz||Math
 function smDragUnder(c,G,T){const B=G.B,p=G.p;if(!B||G.sc||B.st!=='fight'||!(B.dn||B.bm||B.sm||B.av||B.eq))return;const BC=smBK(G);
  if(B.eq){const [ax,ay,R]=smBossCenter(),f=Math.min(1,B.eq.t/1.2);c.fillStyle='rgba(120,74,34,'+(.2+.06*Math.sin(T*7))*f+')';c.beginPath();c.arc(ax,ay,R+8,0,6.2832);c.fill();const qk=smI('sm_quake.webp'),im=smI('sm_fx_boss2.webp');if(qk){for(let i=0;i<9;i++){const a=i*2.399+.6,q=i?Math.sqrt(i/9)*(R-70):0,x=ax+Math.cos(a)*q,y=ay+Math.sin(a)*q,z=(i%3===0?250:190),j=Math.sin(T*21+i)*1.5;if(Math.abs(x-p.x)>660||Math.abs(y-p.y)>520)continue;c.globalAlpha=(.72+.18*Math.sin(T*3+i*1.7))*f;c.drawImage(qk,x-z/2+j,y-z/2,z,z);}c.globalAlpha=1;}else if(im){const w=im.width/4,h=im.height/4;for(let i=0;i<26;i++){const a=i*2.399,q=Math.sqrt((i+.5)/26)*(R-20),x=ax+Math.cos(a)*q,y=ay+Math.sin(a)*q;if(Math.abs(x-p.x)>560||Math.abs(y-p.y)>420)continue;const j=Math.sin(T*23+i)*2;c.globalAlpha=(.34+.2*Math.sin(T*4+i*1.7))*f;c.drawImage(im,(1+i%2)*w,0,w,h,x-50+j,y-50,100,100);}c.globalAlpha=1;}}
  if(B.av&&B.av.t<B.av.w){const A=B.av,[ax,ay,R]=smBossCenter(),k=A.t/A.w;c.beginPath();c.arc(ax,ay,R+10,0,6.2832);if(A.sf)c.arc(A.sf.x,A.sf.y,A.sf.r,0,6.2832,true);c.fillStyle='rgba(200,40,40,'+(.1+.22*k+.05*Math.sin(T*10))+')';c.fill();if(A.sf){c.strokeStyle='#ffe27a';c.lineWidth=3;c.beginPath();c.arc(A.sf.x,A.sf.y,A.sf.r,0,6.2832);c.stroke();c.fillStyle='rgba(255,236,150,.22)';c.fill();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=2;c.beginPath();c.arc(A.sf.x,A.sf.y,A.sf.r+(1-k)*60,0,6.2832);c.stroke();}}
- if(B.sm){const S=BC.storm||{},Q=B.sm,[ax,ay,R]=smBossCenter(),k=1-Math.max(0,Q.t)/Q.T,rr=S.r||54;c.beginPath();c.arc(ax,ay,R+10,0,6.2832);c.arc(Q.x,Q.y,rr,0,6.2832,true);c.fillStyle='rgba(30,50,130,'+(.16+.34*k)+')';c.fill();c.fillStyle='rgba(255,236,150,'+(.2+.12*Math.sin(T*9))+')';c.beginPath();c.arc(Q.x,Q.y,rr,0,6.2832);c.fill();c.strokeStyle='#ffe27a';c.lineWidth=3;c.stroke();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=2;c.beginPath();c.arc(Q.x,Q.y,rr+(1-k)*46,0,6.2832);c.stroke();if(Q.bt!=null&&G.t-Q.bt<.3){const f=1-(G.t-Q.bt)/.3;c.beginPath();c.arc(ax,ay,R+10,0,6.2832);c.arc(Q.bx,Q.by,rr,0,6.2832,true);c.fillStyle='rgba(225,245,255,'+(.7*f)+')';c.fill();}}
+ if(B.sm){const S=BC.storm||{},Q=B.sm,[ax,ay,R]=smBossCenter(),k=1-Math.max(0,Q.t)/Q.T,rr=S.r||54;c.beginPath();c.arc(ax,ay,R+10,0,6.2832);c.arc(Q.x,Q.y,rr,0,6.2832,true);c.fillStyle='rgba(30,50,130,'+(.16+.34*k)+')';c.fill();c.fillStyle='rgba(255,236,150,'+(.2+.12*Math.sin(T*9))+')';c.beginPath();c.arc(Q.x,Q.y,rr,0,6.2832);c.fill();c.strokeStyle='#ffe27a';c.lineWidth=3;c.stroke();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=2;c.beginPath();c.arc(Q.x,Q.y,rr+(1-k)*46,0,6.2832);c.stroke();if(Q.bt!=null&&G.t-Q.bt<.3){const f=1-(G.t-Q.bt)/.3;c.beginPath();c.arc(ax,ay,R+10,0,6.2832);c.arc(Q.bx,Q.by,rr,0,6.2832,true);c.fillStyle='rgba(150,195,255,'+(.3*f)+')';c.fill();}}
  if(B.dn){const D=BC.donut||{},Q=B.dn,w=(D.w||2.6)*SM_TS,wn=D.warn||.95;for(const q of Q.S){const k=(Q.t-q.at)/wn;if(k<0||q.bt!=null&&Q.t-q.bt>.5)continue;const r0=q.k*w,r1=r0+w;c.beginPath();c.arc(Q.x,Q.y,r1,0,6.2832);if(r0)c.arc(Q.x,Q.y,r0,0,6.2832,true);
    if(q.bt==null){c.fillStyle='rgba(70,150,255,'+(.12+.26*k)+')';c.fill();c.strokeStyle='rgba(190,235,255,.85)';c.lineWidth=2;c.stroke();if(k<1){const rr=r0+w*k;c.beginPath();c.arc(Q.x,Q.y,rr,0,6.2832);c.strokeStyle='rgba(255,255,255,.55)';c.stroke();}}
-   else{const f=1-(Q.t-q.bt)/.5;c.fillStyle='rgba(215,245,255,'+(.75*f)+')';c.fill();}}}
+   else{const f=1-(Q.t-q.bt)/.5;c.fillStyle='rgba(150,200,255,'+(.42*f)+')';c.fill();}}}
  if(B.bm){const Q=B.bm;for(const q of Q.tr){const f=1-(Q.t-q.t)/1.6;c.fillStyle='rgba(18,14,34,'+(.42*f)+')';c.beginPath();c.ellipse(q.x,q.y+3,17,9,0,0,6.2832);c.fill();}
   if(Q.t<Q.w||Q.L.some(l=>l.dl&&!l.on)){const k=Math.min(1,Q.t/Q.w);for(const l of Q.L){if(l.on)continue;c.fillStyle='rgba(80,170,255,'+(.2+.35*k)+')';c.beginPath();c.ellipse(l.x,l.y,18,10,0,0,6.2832);c.fill();c.strokeStyle='rgba(200,240,255,.9)';c.lineWidth=2;c.beginPath();c.ellipse(l.x,l.y,18*k,10*k,0,0,6.2832);c.stroke();}}}}
 /* ----- 큰 패턴 화면 효과: 비네팅 + 산군마다 어울리는 효과 ----- */
 let SM_BIG={a:0,k:'',t:0};
 // 지금 큰 패턴이면 효과 종류 (dragon · bear · tiger · sin), 아니면 ''
 function smBigK(G){const B=G.B;if(!B||G.sc||B.hp<=0||B.st!=='fight')return '';if(B.sm||B.dn||B.bm)return 'dragon';if(B.ul||B.av||B.dh)return 'tiger';if(B.cr&&B.crH)return 'sin';if(B.eq)return 'bear';if(B.sl)return smPk(G)==='tiger'?'tiger':'bear';const a=B.act&&B.act.k;if(a==='jump'||a==='jrest'||a==='hurlw'||a==='sroar')return 'bear';return '';}
-/* 화면 번개: 가운데를 거듭 꺾어 자연스러운 줄기 + 끝으로 갈수록 가늘어지는 잔가지 + 푸른 빛 번짐. 미리 8장 그려 두고 돌려 써요 */
-let SM_ZAP=null;
-function smZapCv(){if(SM_ZAP)return SM_ZAP;const mk=n=>{let q=0;const rd=()=>smH(n*977+(q++),n*31+q)%10000/10000,cv=document.createElement('canvas');cv.width=1100;cv.height=420;const c=cv.getContext('2d');c.lineCap='round';c.lineJoin='round';const S=[];
-  const path=(x0,y0,x1,y1,rough)=>{let P=[[x0,y0],[x1,y1]],o=rough;while(o>1.6){const N=[];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,t=.36+rd()*.28,k=(rd()-.5)*2*o;N.push(a,[a[0]+dx*t-dy/L*k,a[1]+dy*t+dx/L*k]);}N.push(P[P.length-1]);P=N;o*=.54;}return P;};
-  const grow=(x0,y0,ang,len,w,dep)=>{const P=path(x0,y0,x0+Math.cos(ang)*len,y0+Math.sin(ang)*len,len*.13);S.push([P,w,dep]);if(dep>2)return;const nb=dep?1+Math.floor(rd()*2):4+Math.floor(rd()*3);for(let i=0;i<nb;i++){const k=Math.floor(P.length*(.1+rd()*.75));grow(P[k][0],P[k][1],ang+(rd()<.5?-1:1)*(.35+rd()*.6),len*(.16+rd()*.24)*(1-k/P.length*.35),w*.5,dep+1);}};
-  grow(20,210,(rd()-.5)*.12,1060,3.4,0);
-  const draw=(col,mul,add,blur,gl)=>{c.strokeStyle=col;c.shadowColor=gl||'transparent';c.shadowBlur=blur;for(const [P,w,dep] of S){const m=P.length-1,g=12;for(let a=0;a<m;a+=g){const f=1-(a/m)*(dep?.85:.45);c.lineWidth=Math.max(.5,w*f*mul+add);c.beginPath();c.moveTo(P[a][0],P[a][1]);for(let k=a+1;k<=Math.min(m,a+g);k++)c.lineTo(P[k][0],P[k][1]);c.stroke();}}};
-  draw('rgba(40,110,255,.16)',3.6,5,22,'rgba(60,140,255,.9)');draw('rgba(90,180,255,.55)',1.7,1.6,10,'rgba(90,180,255,1)');draw('#f4fbff',.72,.2,4,'rgba(190,230,255,1)');return cv;};
- SM_ZAP=[];for(let i=0;i<8;i++)SM_ZAP.push(mk(i+1));return SM_ZAP;}
 function smBigFx(c,G,T,W,H,s,px,py){const k=smBigK(G),S=SM_BIG,dt=Math.min(.1,Math.max(0,T-S.t));S.t=T;if(k){S.k=k;S.a=Math.min(1,S.a+dt*2.5);}else S.a=Math.max(0,S.a-dt*1.8);if(S.a<=.01)return;const a=S.a,m=Math.min(W,H),V={dragon:['8,16,60',.72],bear:['52,28,8',.7],tiger:['58,98,160',.7],sin:['112,70,8',.72]}[S.k];
  const g=c.createRadialGradient(W/2,H/2,m*.36,W/2,H/2,Math.hypot(W,H)*.56);g.addColorStop(0,'rgba('+V[0]+',0)');g.addColorStop(.55,'rgba('+V[0]+','+V[1]*.35*a+')');g.addColorStop(1,'rgba('+V[0]+','+V[1]*a+')');c.save();c.fillStyle=g;c.fillRect(0,0,W,H);c.lineCap=c.lineJoin='round';
- if(S.k==='dragon'){/* 화면 전체에 지글거리는 번개 · 75% · 줄기마다 따로 번쩍여요 */const z=[smI('sm_zap1.webp'),smI('sm_zap2.webp')];if(z[0]&&z[1]){/* 받은 번개 그림 두 장을 번갈아 · 비율 그대로 화면을 덮게 · 굵은 줄기는 가운데(내 자리)를 비켜 가요 */for(let i=0;i<2;i++){const u=T/.5+i*.5,st=Math.floor(u),f=u-st,h=n=>smH(st*19+i*7,n)%1000/1000,im=z[(st+i)%2],k=Math.max(W/im.width,H/im.height)*1.45,iw=im.width*k,ih=im.height*k,o=(h(1)<.5?-1:1)*(.2+h(2)*.06)*H,fx=h(3)<.5?-1:1,fy=h(4)<.5?-1:1;c.globalAlpha=(G.B&&G.B.bm?.42:.75)/* 피해야 할 줄기가 돌아다닐 때는 옅게 */*a*(f<.1?f/.1:f<.34?1:Math.max(0,1-(f-.34)/.66))*(f>.4&&f<.47?.5:1);c.save();c.translate(W/2,H/2+o);c.scale(fx,fy);c.drawImage(im,-iw/2,-ih/2,iw,ih);c.restore();}}else{const L=smZapCv(),lw=Math.hypot(W,H);c.globalCompositeOperation='lighter';/* 줄기마다 따로 켜졌다 사그라들어요 (0.34초) */for(let i=0;i<6;i++){const u=T/.34+i*.37,st=Math.floor(u),f=u-st,sd=st*17+i*131,h=n=>smH(sd,n)%1000/1000;if(h(1)<.18)continue;const cv=L[Math.floor(h(2)*8)%8],k=lw*(.62+h(3)*.5)/cv.width,ed=i%4,x=ed===0?0:ed===1?W:h(5)*W,y=ed===2?0:ed===3?H:h(6)*H,to=Math.atan2(H*(.25+h(7)*.5)-y,W*(.25+h(8)*.5)-x);c.globalAlpha=.75*a*(f<.12?f/.12:f<.3?1:.35+.65*(1-(f-.3)/.7))*(f>.42&&f<.5?.45:1);c.save();c.translate(x,y);c.rotate(to);c.scale(k,h(9)<.5?k:-k);c.drawImage(cv,-20,-210);c.restore();}c.globalCompositeOperation='source-over';}}
- else if(S.k==='bear'){for(let i=0;i<34;i++){const h=smH(i,3)%1000/1000,x=(smH(i,7)%1000)/1000*W,y=((T*(.35+h*.5)+h*7)%1.1)*H,z=(2+h*5)*s;c.globalAlpha=(.35+.4*h)*a;c.fillStyle=h>.5?'#6b533c':'#8d775c';c.fillRect(x+Math.sin(T*3+i)*4*s,y,z,z);}c.globalAlpha=.28*a;const im=smI('sm_fx_rock.webp');if(im){const q=im.width/4;for(let i=0;i<6;i++){const x=W*(i+.5)/6+Math.sin(T+i)*20*s;c.drawImage(im,3*q,q,q,q,x-90*s,H-120*s,180*s,180*s);}}}
+ if(S.k==='bear'){for(let i=0;i<34;i++){const h=smH(i,3)%1000/1000,x=(smH(i,7)%1000)/1000*W,y=((T*(.35+h*.5)+h*7)%1.1)*H,z=(2+h*5)*s;c.globalAlpha=(.35+.4*h)*a;c.fillStyle=h>.5?'#6b533c':'#8d775c';c.fillRect(x+Math.sin(T*3+i)*4*s,y,z,z);}c.globalAlpha=.28*a;const im=smI('sm_fx_rock.webp');if(im){const q=im.width/4;for(let i=0;i<6;i++){const x=W*(i+.5)/6+Math.sin(T+i)*20*s;c.drawImage(im,3*q,q,q,q,x-90*s,H-120*s,180*s,180*s);}}}
  else if(S.k==='tiger'){const im=smI('sm_fx_aval2.webp');for(let i=0;i<46;i++){const h=smH(i,3)%1000/1000,x=W-((T*(260+h*420)*s+h*W*2)%(W*1.3)),y=((smH(i,7)%1000)/1000*H+T*60*s*h)%H;c.globalAlpha=(.35+.5*h)*a;c.strokeStyle='#fff';c.lineWidth=(1+h*2)*s;c.beginPath();c.moveTo(x,y);c.lineTo(x+(16+h*34)*s,y-6*s);c.stroke();}if(im)for(let i=0;i<8;i++){const t=i/8*6.283+T*.3,x=W/2+Math.cos(t)*W*.52,y=H/2+Math.sin(t)*H*.52;c.globalAlpha=.5*a;smSheetFx(c,'sm_fx_aval2.webp',3,(T*2+i*.13)%1,x,y,210*s,210*s);}}
- else{for(let i=0;i<22;i++){const h=smH(i,3)%1000/1000,x=((smH(i,7)%1000)/1000*W+Math.sin(T*1.3+i)*40*s),y=((T*(.08+h*.12)+h*3)%1.1)*H;c.globalAlpha=(.5+.4*h)*a;c.save();c.translate(x,y);c.rotate(Math.sin(T*1.6+i)*.9);c.fillStyle='#fffaf0';c.beginPath();c.ellipse(0,0,14*s,4.2*s,0,0,6.283);c.fill();c.strokeStyle='rgba(120,90,50,.6)';c.lineWidth=s;c.beginPath();c.moveTo(-16*s,0);c.lineTo(13*s,0);c.stroke();c.restore();}}
+ else if(S.k==='sin'){for(let i=0;i<22;i++){const h=smH(i,3)%1000/1000,x=((smH(i,7)%1000)/1000*W+Math.sin(T*1.3+i)*40*s),y=((T*(.08+h*.12)+h*3)%1.1)*H;c.globalAlpha=(.5+.4*h)*a;c.save();c.translate(x,y);c.rotate(Math.sin(T*1.6+i)*.9);c.fillStyle='#fffaf0';c.beginPath();c.ellipse(0,0,14*s,4.2*s,0,0,6.283);c.fill();c.strokeStyle='rgba(120,90,50,.6)';c.lineWidth=s;c.beginPath();c.moveTo(-16*s,0);c.lineTo(13*s,0);c.stroke();c.restore();}}
  c.restore();}
 /* 산사태 한 줄: 앞머리 그림을 줄 폭만큼 잘라 양옆을 부드럽게 (한 번 만들어 두고 써요) */
 const SM_LANE={};
