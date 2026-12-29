@@ -14355,7 +14355,7 @@ function smSysDef(){const M=(n,hp,atk,o)=>Object.assign({n,hp,atk,spd:120,r:11,a
   // 산군 — 없는 값은 기존 boss(산군호랑이) 값 · mnM 만년산삼 덤 엽전 배율 · egg 완주 탈알 % · fame 만년산삼 명성
   boss:{
    bear:{n:'백두산 반달곰',hp:20500,claw:60,spd:140,cn:3000,mnM:1,egg:10,fame:10,
-    rush:{warn:1,w:3,len:10,spd:620,thr:[4,6],wall:15,dmg:1},slam:{warn:.8,r:3,dmg:1},hive:{n:3,hp:800,eat:3,heal:.08,below:.75,cd:20,call:1.1,rg:0/* 저절로 다시 생기는 초 · 0이면 곰이 불러낼 때만 */},
+    rush:{warn:1,w:3,len:10,spd:620,thr:[4,6],wall:15,dmg:1},slam:{warn:.8,r:3,dmg:1},hive:{n:3,hp:800,eat:3,heal:.08,below:.75,cd:45/* 광폭화해도 안 빨라져요 */,call:1.1,rg:0/* 저절로 다시 생기는 초 · 0이면 곰이 불러낼 때만 */},
     // 연속 점프 — n 번 수(체력 절반 전, 뒤) · air 떠 있는 초 · land 착지 반지름(칸)·dmg 배율 · rock 착지마다 떨어지는 바위 수(첫 개는 내 자리) · rr 바위 반지름 px · rw 예고 초 · rd 바위 배율
     jump:{n:[3,5],air:.7,rest:.35,land:2.2,dmg:.8,rock:4,rr:44,rw:.9,rd:.6,cd:24},
     // 할퀴기 출혈 — t 초 · d 초당 피해
@@ -14652,7 +14652,7 @@ function smBoss4(G,dt){const B=G.B,p=G.p,BC=smBK(G),[ax,ay,R]=smBossCenter(),k=B
  const r=G.rnd();
  if(pk==='bear'){const H=BC.hive||{};const hv=G.E.filter(e=>e.hive),Cu=BC.cub||{},Sd=BC.slide||{},rdy=(k2,cd,f)=>{if(B[k2]==null)B[k2]=G.t-cd*f;return G.t-B[k2]>cd/smRgM(G);};
   // 벌집 부르기: 없어진 벌집을 다시 불러내고 곧장 먹으러 가요
-  if(hv.length&&B.hp<B.mhp*(H.below||.75)&&rdy('hvT',H.cd||20,1.01)&&r<.6){B.hvT=G.t;B.act={k:'hcall',t:H.call||1.1};smSay(G,'백두산 반달곰이 벌집을 불러낸다!',1.6);smFx(G,'roar',B.x,B.y,{life:.8});smEv(G,'roar');return;}
+  if(hv.length&&B.hp<B.mhp*(H.below||.75)&&rdy('hvT',(H.cd||45)*smRgM(G),1.01)&&r<.6){B.hvT=G.t;B.act={k:'hcall',t:H.call||1.1};smSay(G,'백두산 반달곰이 벌집을 불러낸다!',1.6);smFx(G,'roar',B.x,B.y,{life:.8});smEv(G,'roar');return;}
   const Jp=BC.jump||{};if(Jp.n&&!B.sl&&rdy('jpT',Jp.cd||20,.35)&&r<.75){B.jpT=G.t;smSay(G,'백두산 반달곰이 날뛴다! 떨어지는 바위를 조심해!',2);smJumpUp(G,B,BC,Jp.n[hard?1:0]|0);return;}
   const Hu=BC.hurl||{};if(Hu.n&&!B.sl&&rdy('huT',Hu.cd||26,.15)&&r<.75){B.huT=G.t;B.act={k:'hurlw',t:.7,n:Hu.n[hard?1:0]|0};smSay(G,'백두산 반달곰이 땅을 뜯어 던진다!',1.8);smFx(G,'shock4',B.x,B.y,{r:70,life:.7});return;}
   if((Cu.max|0)&&rdy('cbT',Cu.cd||26,.6)&&r<.7&&G.E.filter(e=>e.k==='cub4'&&e.alive).length<Cu.max){B.cbT=G.t;B.act={k:'ccall',t:Cu.warn||.9};smSay(G,'백두산 반달곰이 반달곰들을 부른다!',1.6);smFx(G,'roar',B.x,B.y,{life:.8});smEv(G,'roar');return;}
