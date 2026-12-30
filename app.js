@@ -5444,7 +5444,7 @@ if(/[?&](test|mock)/.test(location.search))window.__DK={petStats,hitCalc,seeded,
    - 저장: acc.krn (JSON 글자 하나). 예전 근두운 기록(acc.kr · 부적)은 이어받지 않아요
    - 열기: 운영자 > 콘텐츠 관리 > '근두운 질주' (cfg.kr.open)
    - 주간 기록: krweek/{주}_s · {주}_r / s / {uid}   · 들어온 유저 목록: krrun/{uid}   · 하트: krheart/{날짜_보낸이_받는이} */
-const KRN_V='1.3.057';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
+const KRN_V='1.3.059';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
 const KRN={w:null,t:0,c:{},wait:null,res:[]};
 /* 순위별 보상 [환수코인, 무작위 기운, 음양알, 엽전, 보물함 종류(0~3 · 없으면 -1), 보물함 수] */
 const KRN_TN=[['1등',1,1],['2등',2,2],['3등',3,3],['참가',4,99999]];
@@ -12643,18 +12643,20 @@ function smPathTo(G,wx,wy){const M=smCurM(G),W=M.W,T=SM_TS,sx=Math.floor(G.p.x/T
 
 /* ===== 한 걸음 ===== */
 // I: {mx,my 이동 방향(-1~1) · act 스페이스 눌림(처음 한 번) · hold 스페이스 누르고 있음}
-function smStep(G,dt,I){if(G.end||G.dig)return;I=I||{};dt=Math.min(dt,.05);if(G.god)G.p.hp=G.p.mhp;G.t+=dt;const p=G.p,C=G.C;if(G.M.L&&!G.sc)smLvUpd(G.M,p);
+function smStep(G,dt,I){if(G.end||G.dig)return;I=I||{};dt=Math.min(dt,.05);if(G.god)G.p.hp=G.p.mhp;G.t+=dt;const p=G.p,C=G.C;if(G.M.L&&!G.sc)smLvUpd(G.M,p);if(p.stn>0)I=smStunTick(G,dt,I);
  if(G.t>=smDur(G)){G.t=smDur(G);G.tout=1;return smEnd(G);}
  for(const k in G.cd)if(G.cd[k]>0)G.cd[k]-=dt;if(G.gcd>0)G.gcd-=dt;['inv','slow','root','hurtT'].forEach(k=>{if(p[k]>0)p[k]-=dt;});if(p.thorn>0)p.thorn-=dt;
  if(G.say&&(G.say.t-=dt)<=0)G.say=null;
  // 이동
  let mx=I.mx||0,my=I.my||0;if(mx||my){G.path=null;}else if(G.path&&G.path.length){const w=G.path[0],dx=w.x-p.x,dy=w.y-p.y,d=Math.hypot(dx,dy);if(d<6){G.path.shift();}else{mx=dx/d;my=dy/d;}}
+ /* 어지럼: 키·조이스틱·눌러 가기 모두 반대로 */if(p.cnf>0){mx=-mx;my=-my;p.cnf-=dt;if(p.cnf<=0){p.cnf=0;G.path=null;smSay(G,'어지럼이 가셨다!',1.2);}}
  const L=Math.hypot(mx,my);p.moving=0;
  const SL=!!(G.B3&&smSlide(G));if((smRain(G)||SL)&&p.root<=0&&!p.mine){const H=SL?(smS3(G).slide||{acc:3,fr:2.5}):C.haz.rain,sp=smSpd(G),tx=L>0?mx/L*sp:0,ty=L>0?my/L*sp:0,k=Math.min(1,(L>0?H.acc:H.fr)*dt);p.vx=(p.vx||0)+(tx-(p.vx||0))*k;p.vy=(p.vy||0)+(ty-(p.vy||0))*k;const was=[p.x,p.y];if(!smMove(G,p,p.vx*dt,0,10))p.vx=0;if(!smMove(G,p,0,p.vy*dt,10))p.vy=0;p.moving=(p.x!==was[0]||p.y!==was[1])?1:0;}else{p.vx=p.vy=0;}
  if(L>0&&p.root<=0&&(smRain(G)||SL)&&!p.mine){mx/=L;my/=L;p.fx=mx;p.fy=my;p.dir=Math.abs(mx)>Math.abs(my)?(mx<0?1:2):(my<0?3:0);if(G.path&&!p.moving)G.path=null;}
  else if(L>0&&p.root<=0){mx/=L;my/=L;const s=smSpd(G)*dt;const was=[p.x,p.y];smMove(G,p,mx*s,my*s,10);p.moving=(p.x!==was[0]||p.y!==was[1])?1:0;if(!p.moving&&G.path)G.path=null;
   p.fx=mx;p.fy=my;p.dir=Math.abs(mx)>Math.abs(my)?(mx<0?1:2):(my<0?3:0);if(p.mine){p.mine=null;}
   if(p.moving){p.stepT-=dt;if(p.stepT<=0){p.stepT=.42;smEv(G,'step');}}}
+ /* 어지러운 동안은 실수로 싸움터 밖(산군 회복)으로 못 나가요 */if(p.cnf>0&&G.B&&G.B.st==='fight'&&!G.sc){const [bx,by,bR]=smBossCenter(),q=Math.hypot(p.x-bx,p.y-by);if(q>bR){const x=bx+(p.x-bx)/q*bR,y=by+(p.y-by)/q*bR;if(smFree(G,G.M,x,y,10,p)){p.x=x;p.y=y;}else if(p.inX!=null){p.x=p.inX;p.y=p.inY;}}else{p.inX=p.x;p.inY=p.y;}}else p.inX=null;
  // 덫
  if(!G.sc){const tx=Math.floor(p.x/SM_TS),ty=Math.floor(p.y/SM_TS);for(const r of G.TR){if(r.cd>0){r.cd-=dt;}if(r.x!==tx||r.y!==ty)continue;const T=C.trap[r.k];if(!T)continue;
    if(r.k==='thorn'){p.thorn=.3;if(r.cd<=0){r.cd=.5;smHurt(G,T.dmg,1);}if(!r.seen){r.seen=1;smSay(G,'가시덤불이다! 따끔따끔…');}}
@@ -12667,7 +12669,7 @@ function smStep(G,dt,I){if(G.end||G.dig)return;I=I||{};dt=Math.min(dt,.05);if(G.
  // 약수터 다시 차기
  for(const s of G.SP)if(s.rt>0)s.rt-=dt;
  // 몬스터 · 보스
- smMobs(G,dt);smShots(G,dt);if(!G.sc){const bd=dt*smRage(G);smStoneBlk(G,0);smBoss(G,bd);smBossTick4(G,bd);smStoneBlk(G,1);}if(G.p.bld>0&&!G.end)smBleedTick(G,dt);if(!G.sc&&!G.end)smHaz(G,dt);else if(G.sc==='ice'&&!G.end)smHazIce(G,dt);if(!G.sc&&!G.end)smStep2(G,dt,I);if(!G.end&&G.B3)smStep3(G,dt,I);if(!G.end)smStep4(G,dt,I);
+ smMobs(G,dt);smShots(G,dt);if(!G.sc){const bd=dt*smRage(G);smStoneBlk(G,0);smBoss(G,bd);smBossTick4(G,bd);smStoneBlk(G,1);}if(G.p.bld>0&&!G.end)smBleedTick(G,dt);if(G.p.shk>0&&!G.end)smShockTick(G,dt);if(!G.sc&&!G.end)smHaz(G,dt);else if(G.sc==='ice'&&!G.end)smHazIce(G,dt);if(!G.sc&&!G.end)smStep2(G,dt,I);if(!G.end&&G.B3)smStep3(G,dt,I);if(!G.end)smStep4(G,dt,I);
  if(G.end)return;
  // 스페이스: 캐기 / 공격 / 길막 깨기
  if(I.act&&!G.sc&&smSpace2(G))I.act=0;
@@ -12857,7 +12859,7 @@ function smUse(G,k){const C=G.C,I=C.item[k],p=G.p;if(!I)return 0;const s=G.bag.f
  if(I.fire){if(!G.B3)return 0;s.n--;if(s.n<=0)G.bag.splice(G.bag.indexOf(s),1);G.cd[k]=I.cd||1;G.gcd=C.gcd;return smFire(G);}
  if(!I.cure&&p.hp>=p.mhp)return 0;s.n--;if(s.n<=0)G.bag.splice(G.bag.indexOf(s),1);G.cd[k]=I.cd;G.gcd=C.gcd;G.stat.pot++;
  const bf=G.B&&G.B.st==='fight'&&G.B.hp>0&&!G.sc;if(bf&&!G.potSay){G.potSay=1;smSay(G,'산군의 기세에 눌려 약효가 절반밖에 안 든다!',2.5);}
- if(I.h)p.hp=Math.min(p.mhp,p.hp+I.h*(bf?(C.boss.potMul||1):1));if(I.cure){p.slow=0;p.psn=0;}smFx(G,'heal',p.x,p.y,{life:.7});smEv(G,'heal');return 1;}
+ if(I.h)p.hp=Math.min(p.mhp,p.hp+I.h*(bf?(C.boss.potMul||1):1));if(I.cure){p.slow=0;p.psn=0;p.shk=0;p.stn=0;p.cnf=0;}smFx(G,'heal',p.x,p.y,{life:.7});smEv(G,'heal');return 1;}
 function smSpringNear(G){if(G.sc)return null;return smNear(G,G.SP.map(s=>Object.assign(s,{px:(s.x+.5)*SM_TS,py:(s.y+.5)*SM_TS})),1.8*SM_TS);}
 function smDrink(G,s){if(!s||s.rt>0)return 0;const P=G.C.spring[s.i]||G.C.spring[0],p=G.p;p.hp=Math.min(p.mhp,p.hp+p.mhp*P.pct/100);s.rt=P.cd;smPalHeal(G);smFx(G,'heal',p.x,p.y,{life:.7});smEv(G,'water');return 1;}
 function smShopNear(G){if(G.sc)return -1;const F=G.M.F,p=G.p;for(const [i,s] of [[0,F.shop0],[1,F.shop1]]){const cx=(s.bx+s.bw/2)*SM_TS,cy=(s.by+s.bh)*SM_TS;if((cx-p.x)**2+(cy-p.y)**2<(3*SM_TS)**2)return i;}return -1;}
@@ -13356,7 +13358,7 @@ function smAct2(G){const p=G.p,TS=SM_TS,P=G.pals||{};
 // 축지부적 (Ctrl) — ang: 마우스 방향(라디안) · 없으면 바라보는 방향
 // 방상시탈을 쓰면 ckT초마다 부적 없이 한 번 (탈 축지가 준비 안 됐으면 가진 부적을 써요)
 function smTalCk(G){const t=(G.C.tal[G.tal]||{}).ckT||0;return t&&!(G.tckT>0)?t:0;}
-function smChukji(G,ang){const C=G.C,p=G.p,tf=smTalCk(G),s=G.bag.find(q=>q.k==='chukji');if(!tf&&(!s||!smOn(G,'chukji')))return (C.tal[G.tal]||{}).ckT?'tcd':'none';if(G.ckCd>0)return 'cd';if(G.sc)return 'none';
+function smChukji(G,ang){const C=G.C,p=G.p,tf=smTalCk(G),s=G.bag.find(q=>q.k==='chukji');if(!tf&&(!s||!smOn(G,'chukji')))return (C.tal[G.tal]||{}).ckT?'tcd':'none';if(G.ckCd>0||p.stn>0)return 'cd';if(G.sc)return 'none';
  const ux=ang==null?p.fx:Math.cos(ang),uy=ang==null?p.fy:Math.sin(ang),L=Math.hypot(ux,uy)||1,max=(C.chukji.dist||5)*SM_TS,M=G.M;let bx=p.x,by=p.y;
  if(M.L){[bx,by]=smCkDest(G,ux/L,uy/L,max);}else for(let d=6;d<=max;d+=6){const x=p.x+ux/L*d,y=p.y+uy/L*d;if(!smFree(G,M,x,y,10))break;bx=x;by=y;}
  if(Math.hypot(bx-p.x,by-p.y)<SM_TS*.8)return 'wall';smFx(G,'ck',p.x,p.y,{life:.45});p.x=bx;p.y=by;if(M.L){p.lv=null;smLvUpd(M,p);}p.mine=null;p.atk=0;G.path=null;p.vx=p.vy=0;G.sink=0;smFx(G,'ck',p.x,p.y,{life:.45});
@@ -13914,7 +13916,7 @@ function smBioDef(){const H=(n,p,rg,hp,z,o)=>Object.assign({n,p,rg,hp,z},o),M=(n
    mob:{icegob:M('고드름 도깨비',900,18,{spd:110,r:14,ag:5,cd:1.6,cn:110,frz:1,leash:9}),ermine:M('흰족제비',200,2,{spd:200,r:9,ag:6,cd:40,cn:30,ai:'ermine',fl:[190,6,100,14]})},mobN:{icegob:3},
    tal:{halmi:{n:'할미탈',d:60,iv:1.1,noslip:1,coldR:.5,deom:.1,deomV:.3}}},
   // 봉우리 경치 — 효과(겹침) · 보상 · t 그림 초
-  view:{t:3,add:300,/* 경치 1곳마다 늘어나는 시간(초) */jebi:{mv:.12,coin:[500,1000]},chail:{hp:60,herb:'seolsam'},ssang:{bag:2,coin:[500,1000]},cheong:{mine:.15,herb:'seolsam'},baekun:{cold:.3},haebal:{atk:.15,coin:[500,1000]}},
+  view:{t:3,add:150,/* 경치 1곳마다 늘어나는 시간(초) */jebi:{mv:.12,coin:[500,1000]},chail:{hp:60,herb:'seolsam'},ssang:{bag:2,coin:[500,1000]},cheong:{mine:.15,herb:'seolsam'},baekun:{cold:.3},haebal:{atk:.15,coin:[500,1000]}},
   // 탈 숨김 방식 — stair 바위턱까지 걸어서 도는 길(칸) 최소
   hide:{on:1,stair:25}};}
 const SM_BIOK=['swamp3','cliff3','cave3','cold3','hot','lake','meadow','icecave'];
@@ -14261,8 +14263,10 @@ function smMarkNear(G){if(G.sc||!G.M.t3||!G.B3)return -1;const p=G.p,M=G.M;for(l
 function smMarkUse(G,i){const B=G.B3,P=SM_PEAK[i];if(!B.pkDead[i]){smSay(G,P.n+' 표석이다… 이 봉우리 호랑이가 아직 지키고 있다',2.4);smEv(G,'nope');return 0;}if(B.vw[P.k]){smSay(G,P.n+' 경치는 이미 마음에 담았다',2);return 0;}
  B.vw[P.k]=1;const p=G.p;smMhpSet(G);p.hp=p.mhp;p.tmp=100;B.vf={k:P.k,n:P.n,t:smB3(G,'view').t||3,T:smB3(G,'view').t||3};const E=smB3(G,'view')[P.k]||{};
  const tx={mv:'이동 +'+Math.round((E.mv||0)*100)+'%',hp:'최대 체력 +'+(E.hp||0),bag:'행낭 +'+(E.bag||0),mine:'캐는 힘 +'+Math.round((E.mine||0)*100)+'%',cold:'체온 감소 -'+Math.round((E.cold||0)*100)+'%',atk:'공격 +'+Math.round((E.atk||0)*100)+'%'};
- smSay(G,P.n+'의 경치… 기운이 가득 찬다! ('+Object.keys(E).filter(q=>tx[q]).map(q=>tx[q]).join(' · ')+')',3.5);smEv(G,'view',{k:P.k});const ad=Math.max(0,smB3(G,'view').add|0);if(ad){G.addT=(G.addT|0)+ad;smNote(G,P.n+' 정복! 남은 시간 +'+(ad%60?ad+'초':ad/60+'분'),4);}return 1;}
+ smSay(G,P.n+'의 경치… 기운이 가득 찬다! ('+Object.keys(E).filter(q=>tx[q]).map(q=>tx[q]).join(' · ')+')',3.5);smEv(G,'view',{k:P.k});const ad=Math.max(0,smB3(G,'view').add|0);if(ad){G.addT=(G.addT|0)+ad;smNote(G,P.n+' 정복! 남은 시간 +'+smMS(ad),4);}return 1;}
 // 봉우리 호랑이를 잡으면: 표석이 빛나고 표석 옆에 보상 (엽전 상자 · 설삼)
+/* 초를 '2분 30초'처럼 */
+function smMS(v){v=Math.round(v);const m=Math.floor(v/60),s=v%60;return (m?m+'분':'')+(s||!m?(m?' ':'')+s+'초':'');}
 function smPeakDown(G,pk){const B=G.B3;if(!B||B.pkDead[pk]||!G.M.t3)return;B.pkDead[pk]=1;const P=SM_PEAK[pk],E=smB3(G,'view')[P.k]||{},M=G.M,Q=M.PK[pk];
  /* 비석과 이용 범위가 겹치지 않게 3칸 넘게 떨어진 곳(봉우리 터에서 걸어서 닿는 같은 바닥) · 둘째 보상은 첫째와도 2칸 넘게 */
  const W=M.W,st=Q.y*W+Q.x,seen=new Set([st]),L=[st],used=[];for(let h=0;h<L.length&&L.length<260;h++){const a=L[h],x=a%W,y=(a-x)/W;for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){const b=a+dx+dy*W;if(seen.has(b)||Math.abs(x+dx-Q.x)>7||Math.abs(y+dy-Q.y)>7||smSolid(G,M,x+dx,y+dy)||M.L&&!smLvMeet(M,a,b))continue;seen.add(b);L.push(b);}}
@@ -14406,6 +14410,14 @@ function smSysDef(){const M=(n,hp,atk,o)=>Object.assign({n,hp,atk,spd:120,r:11,a
     slide:{n:[5,8],gap:.45,w:2.5,warn:1,run:.6,dmg:.7,slow:1.2,cd:18,roar:.9}},
    dragon:{n:'용',hp:23000,claw:55,spd:150,cn:3000,mnM:1.5,egg:15,fame:15,
     bolt:{n:[3,5],warn:1,r:1,dmg:.24,enr:.5,cd:5,slow:2.5,blind:.08,blindT:3.5/* 맞으면 slow초 느려짐 · blind 확률로 화면이 하얘졌다 blindT초에 걸쳐 돌아옴 */},tail:{r:3,push:2,warn:.6},
+    // 번개에 맞으면: shock 감전(t 초 · 초당 d 피해, 하늘 번개는 빼요) · leech 용 회복(p 한 번 비율 · cd 다음 회복까지 초 · max 한 싸움 최대 비율)
+    shock:{t:4,d:5},leech:{p:.015,cd:1.5,max:.2},
+    // 어지럼 포효 — warn 예고 초 · r 닿는 반지름(칸) · t 조작이 반대로 되는 초 · below 체력 비율 아래부터
+    dizzy:{warn:1.8,r:4.2,t:5,cd:28,below:.9},
+    // 큰 번개 장판 — n 개수(체력 절반 전, 뒤) · r 반지름(칸) · warn 예고 초 · gap 사이 초 · dmg 최대 체력 비율 · stun 기절 초 · mash 연타 한 번에 줄어드는 초 · below 체력 비율 아래부터
+    big:{n:[4,6],r:3.4,warn:2.1,gap:1.1,dmg:.25,stun:5,mash:.15,cd:32,below:.85},
+    // 텔레포트 뒤 t초 동안은 far(가로·세로 px)만큼 떨어져 맴돌아요
+    orb:{t:3,far:[140,115]},
     // 텔레포트 — cd 그냥 옮기는 간격 초 · out 사라져 있는 초 · d 나한테서 떨어지는 칸
     tp:{cd:7,out:.45,d:[4,7]},
     // 하늘 번개 — 용이 사라지고 싸움터 전체에 n번 · 매번 안전한 곳은 한 군데 · first 첫 예고 초 · gap 다음 예고 초 · r 안전한 원 반지름 px · d 다음 안전한 곳까지 px · dmg 최대 체력 비율 · below 체력 비율 아래부터
@@ -14415,7 +14427,7 @@ function smSysDef(){const M=(n,hp,atk,o)=>Object.assign({n,hp,atk,spd:120,r:11,a
     // 도넛 장판 — 내 자리에서 안쪽부터 띠가 차례로 터져요 · n 띠 수 · w 띠 폭(칸) · gap 띠 사이 초 · warn 예고 초 · dmg 할퀴기 배율 · back 체력 절반 아래면 바깥 → 안으로 한 번 더
     donut:{n:4,w:2.6,gap:.55,warn:.95,dmg:.75,back:1,cd:12},
     // 번개 줄기 — 차례로: out 나를 둘러 솟아 바깥으로 · sweep 줄지어 옆으로 · ring 용이 가운데로 가고 빈틈 hole곳인 고리가 돌면서 조여 와요
-    beam:{warn:.9,r:18,dmg:.7,cd:5.5,out:{n:12,r0:2.4,spd:200,n1:2,n2:3},sweep:{gap:3.1,spd:200,wave:[2,3],wg:1.5,bn:1/* 끝에서 되돌아오는 횟수 */},ring:{n:40,r0:11.5,spd:80,rot:.42,hole:2,hw:.42}}},
+    beam:{warn:.9,r:18,dmg:.7,cd:5.5,cross:{gap:3.2,spd:170,bn:[1,1]/* 되돌아오는 횟수(체력 절반 전, 뒤) */},out:{n:12,r0:2.4,spd:200,n1:2,n2:3},sweep:{gap:3.1,spd:200,wave:[2,3],wg:1.5,bn:1/* 끝에서 되돌아오는 횟수 */},ring:{n:40,r0:11.5,spd:80,rot:.42,hole:2,hw:.42}}},
    tiger:{hp:18500,mnM:2,egg:20,fame:30,blz:{t:8,k:.5,cd:28},clone:{n:2,atk:.5,cd:30},leap:{warn:.5,d:2,cd:12},
     // 할퀴며 돌진 속도 · 분신 돌진(n 수 절반 전,뒤 · warn 예고 · gap 사이 초 · d 나타나는 거리 px · dmg 돌진 배율)
     lunge:{spd:560},dash:{n:[4,6],warn:.75,gap:.6,d:200,spd:640,dmg:.55,cd:9},
@@ -14603,20 +14615,36 @@ function smBleedTick(G,dt){const p=G.p;p.bld-=dt;G.bldN=(G.bldN||0)+(p.bldD||6)*
 /* ----- 용: 하늘 번개 (안전한 곳 한 군데씩) ----- */
 function smStormNext(G,B,S){const Q=B.sm,p=G.p,[ax,ay,R]=smBossCenter(),D=S.d||[95,150],m=smRgM(G);let x=ax,y=ay;for(let i=0;i<40;i++){const a=G.rnd()*6.283,q=(D[0]+G.rnd()*(D[1]-D[0]))/m;x=p.x+Math.cos(a)*q;y=p.y+Math.sin(a)*q;if(Math.hypot(x-ax,y-ay)<R-(S.r||54)-8&&smFree(G,G.M,x,y,12))break;x=ax;y=ay;}Q.x=x;Q.y=y;}
 function smStormTick(G,B,BC,dt){const S=BC.storm||{},Q=B.sm,p=G.p;B.hid=1;Q.t-=dt;if(Q.t>0)return;const [ax,ay,R]=smBossCenter();Q.bt=G.t;Q.bx=Q.x;Q.by=Q.y;Q.L=[];for(let i=0;i<34;i++){const a=G.rnd()*6.283,q=Math.sqrt(G.rnd())*R,x=ax+Math.cos(a)*q,y=ay+Math.sin(a)*q;if(Math.hypot(x-Q.x,y-Q.y)>(S.r||54)+14)Q.L.push([x,y]);}smEv(G,'zap');
- if(Math.hypot(p.x-Q.x,p.y-Q.y)>(S.r||54)+4&&smHurt(G,Math.round(p.mhp*(S.dmg||.45)),1))smSay(G,'하늘 번개에 맞았다!',1.2);Q.i++;if(Q.i>=Q.n||G.dead){B.sm=null;B.hid=0;B.bmT=B.dnT=G.t-4;smFx(G,'smoke4',B.x,B.y,{life:.5});B.cd=1.6;return;}Q.t=Q.T=S.gap||1.3;smStormNext(G,B,S);}
+ if(Math.hypot(p.x-Q.x,p.y-Q.y)>(S.r||54)+4&&smHurt(G,Math.round(p.mhp*(S.dmg||.45)),1)){smDragZap(G,1);smSay(G,'하늘 번개에 맞았다!',1.2);}Q.i++;if(Q.i>=Q.n||G.dead){B.sm=null;B.hid=0;B.bmT=B.dnT=G.t-4;smFx(G,'smoke4',B.x,B.y,{life:.5});B.cd=1.6;return;}Q.t=Q.T=S.gap||1.3;smStormNext(G,B,S);}
 /* ----- 용: 텔레포트 · 도넛 장판 · 번개 줄기 ----- */
+/* 용의 번개에 맞음: 감전(하늘 번개 ns는 제외) + 용이 기운을 빨아들여요 · 산신령의 번개에는 없어요 */
+function smDragZap(G,ns){const B=G.B,p=G.p;if(!B||B.k!=='dragon'||B.hp<=0||G.dead)return;const BC=smBK(G),K=BC.shock||{},L=BC.leech||{};if(!ns&&K.t>0){p.shk=K.t;p.shkD=K.d||0;}
+ if(L.p>0&&G.t>=(B.lcT||0)&&(B.lcS||0)<(L.max||0)&&B.hp<B.mhp){const v=Math.min(B.mhp*L.p,B.mhp*L.max-B.mhp*(B.lcS||0),B.mhp-B.hp);B.hp+=v;B.lcS=(B.lcS||0)+v/B.mhp;B.lcT=G.t+(L.cd||0);smFx(G,'heal',B.x,B.y,{life:.8});if(!B.lcN){B.lcN=1;smNote(G,'용이 번개로 기운을 빨아들였다! 번개를 피해!',2.4);}}}
+function smShockTick(G,dt){const p=G.p;p.shk-=dt;G.shkN=(G.shkN||0)+(p.shkD||0)*dt;if(G.shkN>=1){const v=Math.floor(G.shkN);G.shkN-=v;p.hp-=v;G.stat.hurt+=v;G.shkF=(G.shkF||0)+v;if(G.shkF>=5){smFx(G,'hurt',p.x,p.y-26,{v:G.shkF,life:.6});G.shkF=0;}if(p.hp<=0){p.hp=0;G.dead=1;smEnd(G);}}}
 function smDragTp(G,B,Tp,nx){smFx(G,'smoke4',B.x,B.y,{life:.5});smEv(G,'roar');B.hid=1;B.act={k:'dtp',t:Tp.out||.45,nx};}
-function smDonutTick(G,B,BC,dt,bm){const D=BC.donut||{},Q=B.dn,p=G.p,w=(D.w||2.6)*SM_TS,wn=D.warn||.95;Q.t+=dt;for(const q of Q.S){if(q.bt!=null||Q.t<q.at+wn)continue;q.bt=Q.t;smEv(G,'zap');const d=Math.hypot(p.x-Q.x,p.y-Q.y);if(d>=q.k*w-4&&d<(q.k+1)*w+4)smHurt(G,Math.round(BC.claw*(D.dmg||.75)*bm));}
+/* 큰 번개 장판: 홀수 번째는 내 자리, 짝수 번째는 둘레 · 맞으면 기절(이미 기절 중이면 안 맞아요) */
+function smBigStart(G,B,BC){const S=BC.big||{};B.bg={t:0,i:0,n:(S.n||[3,5])[B.hp<B.mhp*.5?1:0]|0,L:[]};smNote(G,'하늘이 크게 울린다! 큰 번개 장판에서 벗어나! (맞으면 기절)',2.6);smEv(G,'thunder');}
+function smBigTick(G,B,BC,dt){const S=BC.big||{},Q=B.bg,p=G.p,r=(S.r||3.4)*SM_TS,w=S.warn||1.7,[ax,ay,R]=smBossCenter();Q.t+=dt;
+ while(Q.i<Q.n&&Q.t>=Q.i*(S.gap||.9)){let x=p.x,y=p.y;if(Q.i%2){for(let k=0;k<12;k++){const a=G.rnd()*6.283,q=r*(1.7+G.rnd()*.8);x=p.x+Math.cos(a)*q;y=p.y+Math.sin(a)*q;if(Math.hypot(x-ax,y-ay)<R-20)break;}}Q.L.push({x,y,r,at:Q.t});Q.i++;if(p.slow>.2)p.slow=.2;/* 느려진 채로는 못 피하니 풀어 줘요 */}
+ for(const l of Q.L){if(l.bt!=null||Q.t<l.at+w)continue;l.bt=Q.t;smEv(G,'zap');smEv(G,'quake');if(p.stn>0||G.t<(p.stG||0)||Math.hypot(p.x-l.x,p.y-l.y)>r)continue;if(smHurt(G,Math.round(p.mhp*(S.dmg||.25)),1)&&!G.dead){p.stn=p.stnT=S.stun||0;p.stM=0;B.stH=0;p.mine=null;p.atk=0;G.path=null;smDragZap(G,1);smSay(G,'큰 번개에 맞아 기절했다! 스페이스를 연타해!',2.4);}}
+ if(Q.i>=Q.n&&Q.L.every(l=>l.bt!=null&&Q.t-l.bt>.6))B.bg=null;}
+/* 기절: 움직임·공격·축지 못 함(약은 먹을 수 있어요) · 스페이스 연타로 빨리 깨고 해독환이면 바로 풀려요 */
+function smStunTick(G,dt,I){const p=G.p;p.stn-=dt;if(I.act&&G.t-(p.stM||0)>=.08){p.stM=G.t;p.stn-=((((smS3(G).boss||{}).dragon||{}).big||{}).mash||0);}G.path=null;p.mine=null;p.atk=0;p.vx=p.vy=0;if(p.stn<=0){p.stn=0;p.stG=G.t+1.5;/* 깨자마자 또 기절하지 않게 */smSay(G,'정신이 들었다!',1.2);}return{mx:0,my:0,act:0,hold:0};}
+function smDonutTick(G,B,BC,dt,bm){const D=BC.donut||{},Q=B.dn,p=G.p,w=(D.w||2.6)*SM_TS,wn=D.warn||.95;Q.t+=dt;for(const q of Q.S){if(q.bt!=null||Q.t<q.at+wn)continue;q.bt=Q.t;smEv(G,'zap');const d=Math.hypot(p.x-Q.x,p.y-Q.y);if(d>=q.k*w-4&&d<(q.k+1)*w+4&&smHurt(G,Math.round(BC.claw*(D.dmg||.75)*bm)))smDragZap(G);}
  if(Q.S.every(q=>q.bt!=null&&Q.t-q.bt>.5))B.dn=null;}
 // 줄기 한 개: x,y 발치 · vx,vy 움직임(px/초). 고리(ring)는 각도 a와 반지름 r로 돌아요
 function smBeamStart(G,B,BC,f){const S=BC.beam||{},p=G.p,TS=SM_TS,[ax,ay,R]=smBossCenter(),Q=B.bm={f,t:0,w:S.warn||.9,L:[],tr:[],x:ax,y:ay},hard=B.hp<B.mhp*.5;
  if(f==='out'){const O=S.out||{},n=O.n||12,a0=G.rnd()*6.283;Q.x=p.x;Q.y=p.y;for(let g=0;g<(hard?O.n2||3:O.n1||2);g++)for(let i=0;i<n;i++){const a=a0+(i+(g?.5:0))*6.283/n;Q.L.push({x:p.x+Math.cos(a)*(O.r0||2.4)*TS,y:p.y+Math.sin(a)*(O.r0||2.4)*TS,vx:Math.cos(a)*(O.spd||190),vy:Math.sin(a)*(O.spd||190),dl:g*1.1});}smSay(G,'번개 줄기가 둘러쌌다! 퍼질 때까지 가운데 있어!',2);}
- else if(f==='sweep'){const W=S.sweep||{},gp=(W.gap||2.7)*TS,sp=W.spd||185,s0=G.rnd()<.5?1:-1;for(let g=0;g<((W.wave||[2,3])[hard?1:0]|0);g++){const s=g%2?-s0:s0;let j=0;/* 줄마다 싸움터 원의 가장자리에서 출발 · 반대편에 닿으면 반 칸 옮겨 되돌아와요 */for(let y=ay-R+gp*(.35+(g%2?.5:0));y<ay+R-14;y+=gp){const hf=Math.sqrt(Math.max(0,R*R-(y-ay)*(y-ay)));if(hf<60)continue;Q.L.push({x:ax-s*(hf+(j++%2)*70),y,vx:s*sp,vy:0,dl:g*(W.wg||1.5),bn:W.bn|0,sh:gp/2});}}smSay(G,'번개 줄기가 왔다 갔다 한다! 사이로 피해!',2);}
+ else if(f==='sweep'||f==='cross'){const X=f==='cross',W=(X?S.cross:S.sweep)||{},gp=(W.gap||2.7)*TS,sp=W.spd||185,s0=G.rnd()<.5?1:-1,v0=B.k==='dragon'&&G.rnd()<.5?1:0;
+  /* v 1이면 세로로 오가요 · 줄마다 싸움터 원의 가장자리에서 출발 · 반대편에 닿으면 반 칸 옮겨 되돌아와요 */
+  const line=(v,s2,off,dl,bn)=>{const al=v?ay:ax,ac=v?ax:ay;let j=0;for(let c=ac-R+gp*off;c<ac+R-14;c+=gp){const hf=Math.sqrt(Math.max(0,R*R-(c-ac)*(c-ac)));if(hf<60)continue;const a=al-s2*(hf+(j++%2)*70);Q.L.push({x:v?c:a,y:v?a:c,vx:v?0:s2*sp,vy:v?s2*sp:0,dl,bn,sh:gp/2});}};
+  if(X){const bn=(W.bn||[1,1])[hard?1:0]|0;line(0,s0,.35+G.rnd()*.5,0,bn);line(1,G.rnd()<.5?1:-1,.35+G.rnd()*.5,0,bn);smNote(G,'번개 줄기가 가로세로로 엇갈려 온다! 빈칸으로 피해!',2.2);}
+  else{for(let g=0;g<((W.wave||[2,3])[hard?1:0]|0);g++)line(v0,g%2?-s0:s0,.35+(g%2?.5:0),g*(W.wg||1.5),W.bn|0);smSay(G,v0?'번개 줄기가 위아래로 오간다! 사이로 피해!':'번개 줄기가 왔다 갔다 한다! 사이로 피해!',2);}}
  else{const g=S.ring||{},n=g.n||40,h=g.hole||2,a0=G.rnd()*6.283;Q.r=(g.r0||11.5)*TS;Q.a=0;Q.s=G.rnd()<.5?1:-1;for(let i=0;i<n;i++){const a=i*6.283/n;let ok=1;for(let j=0;j<h;j++){let d=Math.abs(a-(j*6.283/h));if(d>Math.PI)d=6.283-d;if(d<(g.hw||.42))ok=0;}if(ok)Q.L.push({a:a+a0,x:ax,y:ay});}for(const l of Q.L){l.x=ax+Math.cos(l.a)*Q.r;l.y=ay+Math.sin(l.a)*Q.r;}smNote(G,'번개 고리가 조여 온다! 빈틈으로 빠져나가!',2.4);}}
 function smBeamTick(G,B,BC,dt,bm){const S=BC.beam||{},Q=B.bm,p=G.p,[ax,ay,R]=smBossCenter();Q.t+=dt;if(Q.t<Q.w)return;if(!Q.go){Q.go=1;smEv(G,'zap');}const tt=Q.t-Q.w,mark=tt-(Q.mk||0)>.12;if(mark)Q.mk=tt;
  if(Q.f==='ring'){const g=S.ring||{};Q.r-=(g.spd||72)*dt;Q.a+=Q.s*(g.rot||.42)*dt;for(const l of Q.L){l.x=ax+Math.cos(l.a+Q.a)*Q.r;l.y=ay+Math.sin(l.a+Q.a)*Q.r;}if(Q.r<34)Q.L=[];}
- else for(const l of Q.L){if(tt<(l.dl||0))continue;l.on=1;l.x+=l.vx*dt;l.y+=l.vy*dt;if(Q.f==='sweep'){const hf=Math.sqrt(Math.max(0,R*R-(l.y-ay)*(l.y-ay)));if((l.x-ax)*Math.sign(l.vx)>hf+10){if(l.bn>0){l.bn--;l.vx=-l.vx;const y=l.y+(l.y>ay?-1:1)*l.sh;l.y=y;l.x=ax-Math.sign(l.vx)*Math.sqrt(Math.max(0,R*R-(y-ay)*(y-ay)));}else l.end=1;}}else if(Math.hypot(l.x-ax,l.y-ay)>R+50)l.end=1;}
- Q.L=Q.L.filter(l=>!l.end);for(const l of Q.L){if(Q.f!=='ring'&&!l.on)continue;if(mark&&Q.tr.length<420)Q.tr.push({x:l.x,y:l.y,t:Q.t});if(Math.hypot(p.x-l.x,p.y-l.y)<(S.r||18)+6&&smHurt(G,Math.round(BC.claw*(S.dmg||.7)*bm)))smSay(G,'번개 줄기에 맞았다!',1.2);}
+ else for(const l of Q.L){if(tt<(l.dl||0))continue;l.on=1;l.x+=l.vx*dt;l.y+=l.vy*dt;if(Q.f==='sweep'||Q.f==='cross'){const v=l.vy?1:0,al=v?ay:ax,ac=v?ax:ay,sg=Math.sign(v?l.vy:l.vx),a=v?l.y:l.x,c=v?l.x:l.y,hf=Math.sqrt(Math.max(0,R*R-(c-ac)*(c-ac)));if((a-al)*sg>hf+10){if(l.bn>0){l.bn--;const c2=c+(c>ac?-1:1)*l.sh,a2=al+sg*Math.sqrt(Math.max(0,R*R-(c2-ac)*(c2-ac)));if(v){l.vy=-l.vy;l.x=c2;l.y=a2;}else{l.vx=-l.vx;l.y=c2;l.x=a2;}}else l.end=1;}}else if(Math.hypot(l.x-ax,l.y-ay)>R+50)l.end=1;}
+ Q.L=Q.L.filter(l=>!l.end);for(const l of Q.L){if(Q.f!=='ring'&&!l.on)continue;if(mark&&Q.tr.length<420)Q.tr.push({x:l.x,y:l.y,t:Q.t});if(Math.hypot(p.x-l.x,p.y-l.y)<(S.r||18)+6&&smHurt(G,Math.round(BC.claw*(S.dmg||.7)*bm))){smDragZap(G);smSay(G,'번개 줄기에 맞았다!'+(B.k==='dragon'?' (감전)':''),1.2);}}
  Q.tr=Q.tr.filter(q=>Q.t-q.t<1.6);if(!Q.L.length&&!Q.tr.length)B.bm=null;}
 /* 포효 산사태: 세로 줄이 gap초마다 하나씩 — 붉은 띠(warn초) 뒤에 위에서 바위가 쏟아져요. 홀수 번째 줄은 내가 선 자리, 짝수 번째는 다른 자리 */
 function smSlideTick(G,B,BC,dt,bm){const S=BC.slide||{},Q=B.sl,p=G.p,TS=SM_TS,[ax,ay,R]=smBossCenter(),w=(S.w||2.5)*TS,wn=S.warn||1,run=S.run||.6;Q.t+=dt;
@@ -14671,18 +14699,18 @@ function smBoss4(G,dt){const B=G.B,p=G.p,BC=smBK(G),[ax,ay,R]=smBossCenter(),k=B
  const inA=Math.hypot(p.x-ax,p.y-ay)<R+8;
  if(B.st==='idle'&&B.hp<B.mhp&&BC.regen)B.hp=Math.min(B.mhp,B.hp+B.mhp*BC.regen*dt);
  if(B.st==='idle'){if(inA){B.st='fight';B.cd=1.5;B.seq=0;smEv(G,'boss');smSay(G,{bear:'백두산 반달곰이 일어섰다…!',dragon:'용이 하늘에서 내려왔다…!',sin:'천인 산신령: 그대의 산을 보여 다오.'}[k]||'산군이다…!',2.5);}return;}
- if(!inA){B.st='idle';B.act=null;B.hid=0;B.x=ax;B.y=(SM_ARENA.y-2)*SM_TS;B.ft=0;B.enr=0;G.blzE=0;G.bwx=null;B.cr=null;B.wv=null;B.sl=null;B.dn=null;B.bm=null;B.rk=null;B.jz=0;B.rg=0;B.sm=null;smStoneClr(G);smSinClr(G,B);return;}
+ if(!inA){B.st='idle';B.act=null;B.hid=0;B.x=ax;B.y=(SM_ARENA.y-2)*SM_TS;B.ft=0;B.enr=0;G.blzE=0;G.bwx=null;B.cr=null;B.wv=null;B.sl=null;B.dn=null;B.bm=null;B.rk=null;B.jz=0;B.rg=0;B.sm=null;B.bg=null;B.lcS=0;B.lcN=0;smStoneClr(G);smSinClr(G,B);return;}
  B.ft=(B.ft||0)+dt;if(!B.enr&&BC.enrT&&B.ft>BC.enrT){B.enr=1;smSay(G,(BC.n||'산군')+'이(가) 크게 노했다! (광폭)',3);smEv(G,'roar');}const bm=B.enr?(BC.enrMul||1.5):1;
  const dx=p.x-B.x,dy=p.y-B.y,d=Math.hypot(dx,dy)||1,hard=B.hp<B.mhp*.5;
  // 계속되는 것: 산신령 땅울림 물결 · 학 떼
  if(B.wv)smSinWave(G,B,BC,dt,bm);if(B.cr)smSinCrane(G,B,BC,dt);
- if(B.sm){smStormTick(G,B,BC,dt);return;}if(B.rk)smRkTick(G,B,BC,dt,bm);if(B.hu)smHurlTick(G,B,BC,dt,bm);if(B.sl)smSlideTick(G,B,BC,dt,bm);if(B.dn)smDonutTick(G,B,BC,dt,bm);if(B.bm)smBeamTick(G,B,BC,dt,bm);
+ if(B.sm){smStormTick(G,B,BC,dt);return;}if(B.rk)smRkTick(G,B,BC,dt,bm);if(B.hu)smHurlTick(G,B,BC,dt,bm);if(B.sl)smSlideTick(G,B,BC,dt,bm);if(B.dn)smDonutTick(G,B,BC,dt,bm);if(B.bm)smBeamTick(G,B,BC,dt,bm);if(B.bg)smBigTick(G,B,BC,dt);
  if(k==='sin'&&smSinTick(G,B,BC,dt,bm,0))return;
  if(B.act){const A=B.act;A.t-=dt;smBossAct(G,B,BC,A,dt,bm,dx,dy,d);if(!B.act)B.cd=(hard?1.6:2.3)*(B.enr?.65:1);return;}
  // 이동
  B.cd-=dt;const sp=(BC.spd||140)*(hard?1.2:1)*(B.enr?1.15:1);
  if(pk==='dragon'&&B.bm&&B.bm.f==='ring'){B.x=ax;B.y=ay-20;}
- else if(pk==='dragon'){const a=G.t*.6,ox=p.x+Math.cos(a)*64,oy=p.y+Math.sin(a)*48,/* 내 둘레를 가까이 맴돌아요 (칼이 닿는 거리) */q=Math.hypot(ox-B.x,oy-B.y)||1,s=Math.min(q,sp*dt);let nx=B.x+(ox-B.x)/q*s,ny=B.y+(oy-B.y)/q*s;const r=Math.hypot(nx-ax,ny-ay);if(r>R-30){nx=ax+(nx-ax)/r*(R-30);ny=ay+(ny-ay)/r*(R-30);}B.x=nx;B.y=ny;}
+ else if(pk==='dragon'){const a=G.t*.6,Ob=BC.orb||{},fr=k==='dragon'&&G.t-(B.tpT==null?-99:B.tpT)<(Ob.t||0)?Ob.far||[140,115]:[64,48],ox=p.x+Math.cos(a)*fr[0],oy=p.y+Math.sin(a)*fr[1],/* 내 둘레를 가까이 맴돌아요 (칼이 닿는 거리) · 텔레포트 직후엔 떨어져서 */q=Math.hypot(ox-B.x,oy-B.y)||1,s=Math.min(q,sp*dt);let nx=B.x+(ox-B.x)/q*s,ny=B.y+(oy-B.y)/q*s;const r=Math.hypot(nx-ax,ny-ay);if(r>R-30){nx=ax+(nx-ax)/r*(R-30);ny=ay+(ny-ay)/r*(R-30);}B.x=nx;B.y=ny;}
  else if(d>80){const s=sp*dt;smMove(G,B,dx/d*s,dy/d*s,20,G.M);}
  B.fx=dx/d;B.fy=dy/d;if(B.cd>0)return;
  const r=G.rnd();
@@ -14696,16 +14724,20 @@ function smBoss4(G,dt){const B=G.B,p=G.p,BC=smBK(G),[ax,ay,R]=smBossCenter(),k=B
   if(d<110&&r<.4){B.act={k:'claw',t:.5};smFx(G,'warnf',B.x,B.y,{a:Math.atan2(dy,dx),life:.5});return;}
   if(r<.75){const Ru=BC.rush||{},a=Math.atan2(dy,dx);B.act={k:'rushw',t:Ru.warn||1,ux:dx/d,uy:dy/d,go:0,hit:0};smFx(G,'warnl',B.x,B.y,{a,len:(Ru.len||10)*SM_TS,w:(Ru.w||3)*SM_TS,life:Ru.warn||1});smSay(G,'백두산 반달곰이 땅을 박찬다! 옆으로 피해!',1.4);return;}
   {const Sl=BC.slam||{};B.act={k:'slam',t:Sl.warn||.8};smFx(G,'warnc',B.x,B.y,{r:(Sl.r||3)*SM_TS,life:Sl.warn||.8});return;}}
- if(pk==='dragon'){const Bo=BC.bolt||{},Dn=BC.donut||{},Bm=BC.beam||{},Tp=BC.tp||{},busy=B.dn||B.bm,rdy=(k2,cd,f)=>{if(B[k2]==null)B[k2]=G.t-cd*f;return G.t-B[k2]>cd/smRgM(G);};
+ if(pk==='dragon'){const Bo=BC.bolt||{},Dn=BC.donut||{},Bm=BC.beam||{},Tp=BC.tp||{},busy=B.dn||B.bm||B.bg,rdy=(k2,cd,f)=>{if(B[k2]==null)B[k2]=G.t-cd*f;return G.t-B[k2]>cd/smRgM(G);};
+  /* 내가 기절해 있는 동안은 꼬리 한 번만 · 새 패턴은 안 써요 */
+  if(G.p.stn>0&&B.k==='dragon'){if(!B.stH&&d<((BC.tail||{}).r||3)*SM_TS+30&&G.p.stn<(G.p.stnT||5)-1){B.stH=1;const Tl=BC.tail||{},a=Math.atan2(dy,dx);B.act={k:'tail',t:Tl.warn||.6,a};smFx(G,'warnf',B.x,B.y,{a,life:Tl.warn||.6,r:(Tl.r||3)*SM_TS});}else B.cd=.4;return;}
   // 큰 패턴은 텔레포트한 다음에 · 한 번에 하나만
+  const Dz=BC.dizzy||{};if(B.k==='dragon'&&!busy&&Dz.t&&B.hp<B.mhp*(Dz.below||1)&&d<260&&rdy('dzT',Dz.cd||28,.5)){B.dzT=G.t;B.act={k:'dizzy',t:Dz.warn||1.6,T:Dz.warn||1.6};G.p.slow=Math.min(G.p.slow||0,.2);smNote(G,'용이 숨을 크게 들이마신다! 원 밖으로 멀리 떨어져!',1.8);return;}
+  const Bg=BC.big||{};if(B.k==='dragon'&&!busy&&!(G.p.cnf>0)&&Bg.n&&B.hp<B.mhp*(Bg.below||1)&&rdy('bgT',Bg.cd||32,.7)){B.bgT=G.t;smDragTp(G,B,Tp,'big');return;}
   const bmOk=!busy&&Bm.warn&&rdy('bmT',Bm.cd||12,.7),dnOk=!busy&&(Dn.n|0)&&rdy('dnT',Dn.cd||15,.5);
-  if(bmOk&&(!dnOk||r<.6)){B.bmT=G.t;B.bmI=(B.bmI||0)+1;smDragTp(G,B,Tp,['ring','sweep','out','sweep'][B.bmI%4]);return;}
+  if(bmOk&&(!dnOk||r<.6)){B.bmT=G.t;B.bmI=(B.bmI||0)+1;smDragTp(G,B,Tp,['ring','sweep','out',B.k==='dragon'?'cross':'sweep'][B.bmI%4]);return;}
   if(dnOk){B.dnT=G.t;smDragTp(G,B,Tp,'donut');return;}
   const St=BC.storm||{},Vi=BC.vip||{};
-  if(!busy&&(St.n|0)&&B.hp<B.mhp*(St.below||.7)&&rdy('smT',St.cd||48,.8)){B.smT=G.t;smDragTp(G,B,Tp,'storm');return;}
+  if(!busy&&!(B.k==='dragon'&&G.p.cnf>0)/* 조작이 반대일 땐 하늘 번개를 안 써요 */&&(St.n|0)&&B.hp<B.mhp*(St.below||.7)&&rdy('smT',St.cd||48,.8)){B.smT=G.t;smDragTp(G,B,Tp,'storm');return;}
   if(!busy&&(Vi.max|0)&&rdy('vpT',Vi.cd||28,.5)&&r<.7&&G.E.filter(e=>e.k==='vip4'&&e.alive).length<Vi.max){B.vpT=G.t;B.act={k:'ccall',t:Vi.warn||.9,m:'vip4'};smSay(G,'용이 독사를 부른다!',1.6);smFx(G,'roar',B.x,B.y,{life:.8});smEv(G,'roar');return;}
   if(!busy&&rdy('tpT',Tp.cd||9,.3)&&r<.4){smDragTp(G,B,Tp,'');return;}
-  if(r<.5&&G.t-(B.btT||-99)>(Bo.cd||5)){B.btT=G.t;smBolt4(G,B,BC,hard?2:1);B.cd=1.4;return;}
+  if(!B.bg&&r<.5&&G.t-(B.btT||-99)>(Bo.cd||5)){B.btT=G.t;smBolt4(G,B,BC,hard?2:1);B.cd=1.4;return;}
   if(d<(BC.tail||{}).r*SM_TS+30&&r<.85){const Tl=BC.tail||{},a=Math.atan2(dy,dx);B.act={k:'tail',t:Tl.warn||.6,a};smFx(G,'warnf',B.x,B.y,{a,life:Tl.warn||.6,r:(Tl.r||3)*SM_TS});return;}
   B.cd=.6;return;}
 }
@@ -14723,6 +14755,7 @@ function smBossAct(G,B,BC,A,dt,bm,dx,dy,d){const p=G.p,TS=SM_TS;
  if(A.k==='dtp'){if(A.t<=0){const [ax,ay,R]=smBossCenter();let x=ax,y=ay-20;if(A.nx!=='ring'){const D=(BC.tp||{}).d||[4,7];for(let i=0;i<20;i++){const a=G.rnd()*6.283,q=(D[0]+G.rnd()*(D[1]-D[0]))*TS;x=p.x+Math.cos(a)*q;y=p.y+Math.sin(a)*q;if(Math.hypot(x-ax,y-ay)<R-40)break;x=ax;y=ay-20;}}
    if(A.nx==='storm'){B.act=null;B.x=ax;B.y=ay-20;const S=BC.storm||{};B.sm={n:S.n|0,i:0,t:S.first||2,T:S.first||2,x:p.x,y:p.y,L:[]};smStormNext(G,B,S);smNote(G,'용이 하늘로 사라졌다! 빛나는 원 안으로!',2.4);return;}
    B.hid=0;B.x=x;B.y=y;B.tpT=G.t;smFx(G,'bolt4',x,y,{life:.45,r:40});smFx(G,'smoke4',x,y,{life:.5});B.act=null;if(A.nx==='donut'){B.dn={x:p.x,y:p.y,t:0,S:[]};const Dn=BC.donut||{},n=Dn.n|0,L=[];for(let i=0;i<n;i++)L.push(i);if(Dn.back&&B.hp<B.mhp*.5)for(let i=n-2;i>=0;i--)L.push(i);L.forEach((k,i)=>B.dn.S.push({k,at:i*(Dn.gap||.55)}));smNote(G,'용이 발밑에 번개 고리를 그린다! 터진 자리로 들어가!',2.2);}
+   else if(A.nx==='big')smBigStart(G,B,BC);
    else if(A.nx)smBeamStart(G,B,BC,A.nx);}return;}
  if(A.k==='wxc'){if(A.t<=0){const F=BC.form||{};B.md=A.md;B.mdE=G.t+(F.t||26);B.act=null;B.cd=1.2;B.hp=Math.min(B.mhp,B.hp+B.mhp*(F.heal||0));smFx(G,'heal',B.x,B.y,{life:.8});smFx(G,'smoke4',B.x,B.y,{life:.8,big:1});for(const e of G.E)if(e.hive&&e.alive&&A.md!=='j'){e.alive=0;e.rsp=1e9;}if(A.md!=='j')smStoneClr(G);B.baT=G.t;smNote(G,{c:'천(天) — 하늘이 갈라지고 번개가 내린다!',j:'지(地) — 땅이 울고 산이 무너진다!',i:'인(人) — 산신령이 지팡이를 고쳐 쥔다!'}[A.md],2.6);}return;}
  if(A.k==='jump'){const J=BC.jump||{},q=1-Math.max(0,A.t)/A.T;B.x=A.x0+(A.x1-A.x0)*q;B.y=A.y0+(A.y1-A.y0)*q;B.jz=Math.sin(q*Math.PI)*110;if(A.t<=0){B.hid=0;B.jz=0;const lr=(J.land||2.2)*TS;smFx(G,'shock4',B.x,B.y,{r:lr,life:.5});smStoneHit(G,B.x,B.y,lr);smEv(G,'quake');if(Math.hypot(p.x-B.x,p.y-B.y)<lr)smHurt(G,Math.round(BC.claw*(J.dmg||.8)*bm));
@@ -14739,6 +14772,7 @@ function smBossAct(G,B,BC,A,dt,bm,dx,dy,d){const p=G.p,TS=SM_TS;
  if(A.k==='hgo'){const h=G.E.find(e=>e.id===A.h&&e.alive);if(!h||A.t<=0){B.act=null;if(!h)smSay(G,'벌집이 부서져 백두산 반달곰이 헛걸음했다!',1.8);return;}const q=Math.hypot(h.x-B.x,h.y-B.y);
   if(q<B.r+20){B.act={k:'eat',t:(BC.hive||{}).eat||3,h:h.id};smSay(G,'백두산 반달곰이 벌집을 먹는다! (회복 중)',2);return;}const s=(BC.spd||140)*1.3*dt;smMove(G,B,(h.x-B.x)/q*s,(h.y-B.y)/q*s,20,G.M);B.fx=(h.x-B.x)/q;return;}
  if(A.k==='eat'){const h=G.E.find(e=>e.id===A.h&&e.alive);if(!h){B.act=null;smSay(G,'벌집을 부숴서 백두산 반달곰이 못 먹었다!',1.8);return;}if(A.t<=0){B.hp=Math.min(B.mhp,B.hp+B.mhp*((BC.hive||{}).heal||.08));h.alive=0;h.rsp=smHiveRsp(G);smFx(G,'heal',B.x,B.y,{life:.8});smSay(G,'백두산 반달곰이 꿀을 먹고 기운을 차렸다…',2);B.act=null;}return;}
+ if(A.k==='dizzy'){if(A.t<=0){const Dz=BC.dizzy||{},r=(Dz.r||4.6)*TS;smFx(G,'roar',B.x,B.y,{life:.9});smEv(G,'roar');if(d<r){p.cnf=p.cnfT=Dz.t||5;G.path=null;p.mine=null;smSay(G,'머리가 핑핑 돈다! 조작이 반대로!',2.4);}else smSay(G,'휴, 용의 포효를 피했다!',1.4);B.act=null;}return;}
  if(A.k==='tail'){if(A.t<=0){const Tl=BC.tail||{},pa=Math.atan2(dy,dx);let da=Math.abs(pa-A.a);if(da>Math.PI)da=6.283-da;smFx(G,'claw',B.x,B.y,{a:A.a,life:.35});
    if(d<(Tl.r||3)*TS+14&&da<1.6&&smHurt(G,BC.claw*bm))smPush(G,p,dx/d,dy/d,(Tl.push||2)*TS,1);B.act=null;}return;}
  if(A.k==='staffw'){if(A.t<=0){B.wv={x:B.x,y:B.y,n:0,t:0,L:[]};smEv(G,'roar');B.act=null;}return;}
@@ -14751,7 +14785,7 @@ function smThrow4(G,Ru){const p=G.p,[ax,ay]=smBossCenter(),TS=SM_TS,R=G.rnd;let 
 function smBolt4(G,B,BC,mul){const Bo=BC.bolt||{},p=G.p,TS=SM_TS,[ax,ay,R]=smBossCenter();const n=((Bo.n||[3,5])[0]+Math.floor(G.rnd()*(((Bo.n||[3,5])[1]-(Bo.n||[3,5])[0])+1)))*(mul||1);B.bz=B.bz||[];
  for(let i=0;i<n;i++){let x=p.x,y=p.y;if(i){const a=G.rnd()*6.283,dd=TS*(1+G.rnd()*5);x=p.x+Math.cos(a)*dd;y=p.y+Math.sin(a)*dd;const r=Math.hypot(x-ax,y-ay);if(r>R-10){x=ax+(x-ax)/r*(R-10);y=ay+(y-ay)/r*(R-10);}}
   B.bz.push({x,y,t:(Bo.warn||1)+i*.08,r:(Bo.r||1)*TS+10,dmg:Bo.dmg||.2});smFx(G,'warnc',x,y,{r:(Bo.r||1)*TS+10,life:(Bo.warn||1)+i*.08});}smEv(G,'thunder');}
-function smBoltTick(G,dt){const B=G.B;if(!B||!B.bz||!B.bz.length)return;const p=G.p;for(let i=B.bz.length-1;i>=0;i--){const q=B.bz[i];q.t-=dt;if(q.t>0)continue;B.bz.splice(i,1);smFx(G,'bolt4',q.x,q.y,{life:.45,r:q.r});if(B.st==='fight'&&Math.hypot(p.x-q.x,p.y-q.y)<q.r&&smHurt(G,p.mhp*q.dmg,1)&&!q.ba&&smPk(G)==='dragon'){const Bo=smBK(G).bolt||{};if(Bo.slow)p.slow=Math.max(p.slow||0,Bo.slow);if(G.rnd()<(Bo.blind||0)){G.avW={t:G.t,d:Bo.blindT||3.5,edge:0,big:0};smSay(G,'번쩍! 눈앞이 하얘졌다…',1.8);}else smSay(G,'번개에 몸이 저린다! (느려짐)',1.4);}}}
+function smBoltTick(G,dt){const B=G.B;if(!B||!B.bz||!B.bz.length)return;const p=G.p;for(let i=B.bz.length-1;i>=0;i--){const q=B.bz[i];q.t-=dt;if(q.t>0)continue;B.bz.splice(i,1);smFx(G,'bolt4',q.x,q.y,{life:.45,r:q.r});if(B.st==='fight'&&Math.hypot(p.x-q.x,p.y-q.y)<q.r&&smHurt(G,p.mhp*q.dmg,1)&&!q.ba&&smPk(G)==='dragon'){smDragZap(G);const Bo=smBK(G).bolt||{};if(Bo.slow)p.slow=Math.max(p.slow||0,Bo.slow);if(G.rnd()<(Bo.blind||0)){G.avW={t:G.t,d:Bo.blindT||3.5,edge:0,big:0};smSay(G,'번쩍! 눈앞이 하얘졌다…',1.8);}else smSay(G,'번개에 몸이 저린다! (느려짐'+(B.k==='dragon'?' · 감전':'')+')',1.4);}}}
 // 분신 (호랑이 · 산신령): 체력 1 · 공격 절반 · 맞으면 연기
 function smClone4(G,B){const T=(smS3(G).boss||{}).tiger||{},n=(T.clone||{}).n||2;G.E.forEach(e=>{if(e.k==='tclone'&&e.alive){e.alive=0;e.rsp=1e9;}});
  for(let i=0;i<n;i++){const a=G.rnd()*6.283,e=smMob(G,'tclone',(B.x+Math.cos(a)*60)/SM_TS-.5,(B.y+Math.sin(a)*60)/SM_TS-.5,5);if(e){e.summon=1;e.once=1;e.st='chase';e.hid=0;e.agT=G.t+30;e.boss4=B.k;smFx(G,'smoke4',e.x,e.y,{life:.6});}}smFx(G,'smoke4',B.x,B.y,{life:.6});}
@@ -14814,7 +14848,7 @@ function smCraneGap(B,a){const gw=.55;for(const g of B.cr.gaps)if(smAngD(a,g+B.c
 function smSinCrane(G,B,BC,dt){const Cr=BC.crane||{},K=B.cr,p=G.p,[ax,ay]=smBossCenter();K.a0+=(Cr.spd||.8)*dt;if(K.w>0){K.w-=dt;return;}K.t-=dt;K.cd-=dt;if(K.t<=0){B.cr=null;return;}
  const dx=p.x-ax,dy=p.y-ay,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx),R=smCraneR();if(K.cd<=0&&Math.abs(d-R)<26&&!smCraneGap(B,a)){K.cd=.8;smHurt(G,p.mhp*(Cr.dmg||.1),1);smPush(G,p,-dx/(d||1),-dy/(d||1),(Cr.push||2)*SM_TS,1);smFx(G,'crane4',p.x,p.y,{life:.5});}}
 // 산군 쓰러짐 (smBossDie 앞에서): 처치 수 · 산신령 '시험 통과'
-function smBossDie4(G){const B=G.B;G.E.forEach(e=>{if(e.k==='tclone'||e.k==='cub4'||e.k==='vip4'||e.hive){e.alive=0;e.rsp=1e9;}});smStoneClr(G);smTigClr(G,B);smSinClr(G,B);B.sm=null;B.cr=null;B.sl=null;B.dn=null;B.bm=null;B.rk=null;B.jz=0;B.wv=null;B.bz=null;G.blzE=0;G.bwx=null;G.stat.boss4=B.k;
+function smBossDie4(G){const B=G.B;G.E.forEach(e=>{if(e.k==='tclone'||e.k==='cub4'||e.k==='vip4'||e.hive){e.alive=0;e.rsp=1e9;}});smStoneClr(G);smTigClr(G,B);smSinClr(G,B);B.sm=null;B.bg=null;G.p.stn=0;G.p.cnf=0;B.cr=null;B.sl=null;B.dn=null;B.bm=null;B.rk=null;B.jz=0;B.wv=null;B.bz=null;G.blzE=0;G.bwx=null;G.stat.boss4=B.k;
  if(B.k==='sin'){smSay(G,'천인 산신령: 시험을 통과했구나.',4);smFx(G,'smoke4',B.x,B.y,{life:1.2,big:1});}}
 // 산군 싸움 중 매 틱 (낙뢰 떨어짐 · 발자국)
 function smBossTick4(G,dt){smBoltTick(G,dt);smPawTick(G,dt);}
@@ -14851,8 +14885,9 @@ function smBotHz(G,x,y,u){const B=G.B,BC=smBK(G),m=smRgM(G),TS=SM_TS;u*=m;if(B.s
  if(B.dn){const D=BC.donut||{},w=(D.w||2.6)*TS,d=Math.hypot(x-B.dn.x,y-B.dn.y);for(const q of B.dn.S)if(q.bt==null&&Math.abs(q.at+(D.warn||.95)-B.dn.t-u)<.08&&d>q.k*w-10&&d<(q.k+1)*w+10)return 1;}
  if(B.bm){const Q=B.bm,S=BC.beam||{},rr=(S.r||18)+12,wt=Math.max(0,Q.w-Q.t),v=u-wt;if(v>=0){if(Q.f==='ring'){const g=S.ring||{},R2=Q.r-(g.spd||72)*v,aa=Q.a+Q.s*(g.rot||.42)*v;if(R2>30)for(const l of Q.L)if(Math.hypot(x-Q.x-Math.cos(l.a+aa)*R2,y-Q.y-Math.sin(l.a+aa)*R2)<rr)return 1;}
   else{const tt=Math.max(0,Q.t-Q.w);for(const l of Q.L){const go=Math.max(0,v-Math.max(0,(l.dl||0)-tt));if((l.on||go>0)&&Math.hypot(x-l.x-l.vx*go,y-l.y-l.vy*go)<rr)return 1;}}}}
+ if(B.bg){const w=(BC.big||{}).warn||1.7;for(const l of B.bg.L)if(l.bt==null&&Math.hypot(x-l.x,y-l.y)<l.r+8&&u>=0)return Math.min(1,1.4-Math.min(1.2,l.at+w-B.bg.t)*.3);}
  return 0;}
-function smBotDodge2(G,I){const B=G.B,p=G.p;if(B&&B.av&&B.av.sf&&B.st==='fight'){const dx=B.av.sf.x-p.x,dy=B.av.sf.y-p.y;I.mx=dx||.001;I.my=dy;p.mine=null;return true;}if(B&&B.sm&&B.st==='fight'){const dx=B.sm.x-p.x,dy=B.sm.y-p.y;if(Math.hypot(dx,dy)>20){I.mx=dx;I.my=dy;}else{I.mx=.001;I.my=0;}p.mine=null;return true;}if(!B||B.st!=='fight'||!(B.sl||B.rk||B.dn||B.bm||B.dh))return false;const sp=smSpd(G),[ax,ay,R]=smBossCenter(),T=[.1,.2,.3,.45,.6,.8,1,1.3];let best=null,bs=1e9,s0=0;for(let i=-1;i<8;i++){const a=i*Math.PI/4,vx=i<0?0:Math.cos(a)*sp,vy=i<0?0:Math.sin(a)*sp;let sc=0;for(const u of T){const x=p.x+vx*Math.min(u,.6),y=p.y+vy*Math.min(u,.6);if(smBotHz(G,x,y,u))sc+=3-u*1.5;if(Math.hypot(x-ax,y-ay)>R-12)sc+=.8;}if(i<0)s0=sc;if(sc<bs-1e-6){bs=sc;best=i<0?[0,0]:[vx,vy];}}
+function smBotDodge2(G,I){const B=G.B,p=G.p;if(B&&B.av&&B.av.sf&&B.st==='fight'){const dx=B.av.sf.x-p.x,dy=B.av.sf.y-p.y;I.mx=dx||.001;I.my=dy;p.mine=null;return true;}if(B&&B.sm&&B.st==='fight'){const dx=B.sm.x-p.x,dy=B.sm.y-p.y;if(Math.hypot(dx,dy)>20){I.mx=dx;I.my=dy;}else{I.mx=.001;I.my=0;}p.mine=null;return true;}if(!B||B.st!=='fight'||!(B.sl||B.rk||B.dn||B.bm||B.dh||B.bg))return false;const sp=smSpd(G),[ax,ay,R]=smBossCenter(),T=[.1,.2,.3,.45,.6,.8,1,1.3];let best=null,bs=1e9,s0=0;for(let i=-1;i<8;i++){const a=i*Math.PI/4,vx=i<0?0:Math.cos(a)*sp,vy=i<0?0:Math.sin(a)*sp;let sc=0;for(const u of T){const x=p.x+vx*Math.min(u,.6),y=p.y+vy*Math.min(u,.6);if(smBotHz(G,x,y,u))sc+=3-u*1.5;if(Math.hypot(x-ax,y-ay)>R-12)sc+=.8;}if(i<0)s0=sc;if(sc<bs-1e-6){bs=sc;best=i<0?[0,0]:[vx,vy];}}
  if(!s0)return false;I.mx=best[0];I.my=best[1];p.mine=null;return true;}
 // 봇: 산군 싸움에서 예고 피하기 (예고 원 밖으로 · 돌진 줄 옆으로 · 할퀴기·내려찍기 범위 밖으로) — true = 피하는 중
 function smBotDodge(G,I){const B=G.B,p=G.p,TS=SM_TS;if(!B||B.hp<=0||B.st!=='fight'||B.hid&&!B.act)return false;let mx=0,my=0,on=0;
@@ -15534,7 +15569,7 @@ function smDrawOv2(c,G,T,s,cx,cy,cv){const W=cv.width,H=cv.height,p=G.p,W2=G.wx|
  if(G.rgnOn){const px=(p.x-cx)*s,py=(p.y-cy)*s;if(!smSheetFx(c,'sm_fx_tal3.webp',1,(T%1),px,py-10*s,70*s,70*s)){c.strokeStyle='rgba(255,236,170,'+(.35+.15*Math.sin(T*2))+')';c.lineWidth=2*s;c.beginPath();c.arc(px,py-4*s,22*s,0,6.283);c.stroke();}}}
 // HUD 한 줄씩 (의뢰 · 무지개 · 안개 · 동료 · 거머리 · 먹중 · 축지부적 · 지게)
 function smHud2(G){const C=G.C,L=[],ch=(t,cl)=>'<span class="smx2c'+(cl?' '+cl:'')+'">'+t+'</span>';
- if(G.addT)L.push(ch('⏳ 봉우리 '+Object.keys((G.B3||{}).vw||{}).length+' / '+SM_PEAK.length+' · 시간 +'+Math.round(G.addT/60)+'분','ok'));
+ if(G.addT)L.push(ch('⏳ 봉우리 '+Object.keys((G.B3||{}).vw||{}).length+' / '+SM_PEAK.length+' · 시간 +'+smMS(G.addT),'ok'));
  if(G.Q){const Q=G.Q,h=smQuestHave(G),sp=Q.step?'['+Q.step+'/3] ':'';L.push(ch(Q.done?'📜 의뢰 완료':'📜 '+sp+esc(smQuestTxt(G))+' <b>'+Math.min(h,Q.need)+'/'+Q.need+'</b>'+(h>=Q.need?' · 주막에서 납품':''),Q.done?'done':h>=Q.need?'ok':''));}
  if(G.hint1&&!(G.AL.find(q=>q.tal==='yangban')||{}).got)L.push(ch('💡 '+esc(G.hint1),''));
  const W2=G.wx||{};if(W2.rb)L.push(ch('🌈 무지개산삼 '+smClock(W2.rb.e-G.t),'rb'));if(W2.fgE>G.t)L.push(ch('🌫 안개 '+smClock(W2.fgE-G.t)));
@@ -15593,7 +15628,7 @@ function smAdm2Html(C){return '<h3 class="serif adh3">2차 요소 (켜기·끄�
 function smAdm2Read(o){for(const [f,,F] of SM_ADM2){const cb=document.getElementById('sm2_'+f+'_on');if(!cb)continue;const r=Object.assign({},o[f]||{},{on:cb.checked?1:0});for(const [k] of F){const el=document.getElementById('sm2_'+f+'_'+k);if(el&&el.value!==''&&isFinite(+el.value))r[k]=+el.value;}o[f]=r;}return o;}
 function smAdm2Strip(ex){for(const [f,,F] of SM_ADM2){if(!ex[f]||typeof ex[f]!=='object')continue;const r=Object.assign({},ex[f]);delete r.on;F.forEach(([k])=>delete r[k]);if(Object.keys(r).length)ex[f]=r;else delete ex[f];}return ex;}
 // 운영자 3차 설정 (5단계): 산군 체력·공격 · 명성 혜택 · 초입 인카운트 확률 · 눈사태 간격 · 화이트아웃 확률 — 경로는 cfg.sm 안의 위치 (n 숫자 · a 숫자 둘 "최소,최대" · m "Lv:값, …")
-const SM_ADM3=[['산군',[['s3.boss.bear.hp','곰 체력','n'],['s3.boss.bear.claw','곰 할퀴기','n'],['s3.boss.dragon.hp','용 체력','n'],['s3.boss.dragon.claw','용 할퀴기','n'],['s3.boss.dragon.bolt.dmg','용 낙뢰(최대체력 비율)','n'],['s3.boss.tiger.hp','호랑이 체력','n'],['s3.boss.sin.hp','산신령 체력','n'],['s3.boss.sin.claw','산신령 할퀴기','n']]],
+const SM_ADM3=[['산군',[['s3.boss.bear.hp','곰 체력','n'],['s3.boss.bear.claw','곰 할퀴기','n'],['s3.boss.dragon.hp','용 체력','n'],['s3.boss.dragon.claw','용 할퀴기','n'],['s3.boss.dragon.bolt.dmg','용 낙뢰(최대체력 비율)','n'],['s3.boss.dragon.shock.d','용 감전 초당 피해','n'],['s3.boss.dragon.dizzy.t','어지럼 포효 조작 반대(초)','n'],['s3.boss.dragon.big.stun','큰 번개 장판 기절(초)','n'],['s3.boss.dragon.big.dmg','큰 번개 장판 피해(최대체력 비율)','n'],['s3.boss.dragon.leech.p','번개에 맞을 때 용 회복(비율)','n'],['s3.boss.dragon.leech.max','용 회복 한 싸움 최대(비율)','n'],['s3.boss.tiger.hp','호랑이 체력','n'],['s3.boss.sin.hp','산신령 체력','n'],['s3.boss.sin.claw','산신령 할퀴기','n']]],
  ['명성 점수',[['s3.view.add','봉우리 경치 1곳마다 늘어나는 시간(초)','n'],['s3.fame.view','봉우리 경치 1곳','n'],['s3.fame.bolt','벼락 맞은 나무 1그루','n'],['bolt.tree','벼락 맞은 나무 생길 확률(비 1번당)','n']]],
  ['의뢰',[['quest.chain','의뢰 3개 차례로 (1 켜기 · 0 끄기)','n'],['quest.cN1','첫 번째 심부름 약초 개수','n'],['quest.cN','두 번째 심부름 약초 개수','n'],['quest.cM','심부름 보상 배율','n'],['quest.hintR','지도 힌트 동그라미 크기(칸)','n']]],
  ['명성 혜택 (Lv:값)',[['s3.fame.ben2.tool','시작 도구(1 낫 ~ 5 녹각 꼬챙이)','m'],['s3.fame.ben2.spd','이동 속도(더하기)','m'],['s3.fame.ben2.bag','행낭 칸(더하기)','m'],['s3.fame.ben2.cold','체온 감소 줄임(더하기)','m'],['s3.fame.ben2.coin','시작 엽전(더하기)','m'],['s3.fame.ben2.ssang','시작 쌍화탕','m'],['s3.fame.ben2.sellLo','초입·하단 약초 판매가','m'],['s3.fame.ben2.sell','모든 약초 판매가','m'],['s3.fame.ben2.disc','초입 주막 할인','m'],['s3.fame.ben2.disc1','중턱 움막 할인','m'],['s3.fame.cb.atk','Lv10 탈 공격력 보너스','n'],['s3.fame.cb.hp','Lv10 최대 체력 보너스','n']]],
@@ -16084,11 +16119,13 @@ function smBioScreen(c,G,T,s,cx,cy,cv){const B=G.B3,W=cv.width,H=cv.height,p=G.p
 const SM_VWN={mv:['👣','이동'],hp:['❤','체력'],bag:['🎒','행낭'],mine:['⛏','캐는 힘'],cold:['🔥','체온'],atk:['⚔','공격']};
 function smBioEqHtml(G){const B=G.B3,p=G.p,L=[];const vs=[],vt=[];for(const k in B.vw){const P=SM_PEAK.find(q=>q.k===k),E=smB3(G,'view')[k]||{};for(const q in E){if(!SM_VWN[q])continue;const v=q==='hp'||q==='bag'?'+'+E[q]:q==='cold'?'-'+Math.round(E[q]*100)+'%':'+'+Math.round(E[q]*100)+'%';vs.push(SM_VWN[q][0]+v);vt.push((P?P.n+' ':'')+SM_VWN[q][1]+' '+v);}}
  if(vs.length)L.push('<span class="smeqi bfx vw" title="'+esc('봉우리 경치 · '+vt.join(' · '))+'"><small>봉우리 '+vs.join(' ')+'</small></span>');
- if(smFrost(G))L.push('<span class="smeqi bfx bad"><small>❄ 동상 · 이동·캐기 -30%</small></span>');if(p.bld>0)L.push('<span class="smeqi bfx bad"><small>🩸 출혈 '+Math.ceil(p.bld)+'초</small></span>');if(p.psn>0)L.push('<span class="smeqi bfx bad"><small>☠ 중독 '+Math.ceil(p.psn)+'초</small></span>');if(p.burn>0)L.push('<span class="smeqi bfx bad"><small>🔥 화상</small></span>');
+ if(smFrost(G))L.push('<span class="smeqi bfx bad"><small>❄ 동상 · 이동·캐기 -30%</small></span>');if(p.bld>0)L.push('<span class="smeqi bfx bad"><small>🩸 출혈 '+Math.ceil(p.bld)+'초</small></span>');if(p.cnf>0)L.push('<span class="smeqi bfx bad"><small>🌀 조작 반대 '+Math.ceil(p.cnf)+'초</small></span>');if(p.stn>0)L.push('<span class="smeqi bfx bad"><small>💫 기절 '+Math.ceil(p.stn)+'초</small></span>');if(p.shk>0)L.push('<span class="smeqi bfx bad"><small>⚡ 감전 '+Math.ceil(p.shk)+'초</small></span>');if(p.psn>0)L.push('<span class="smeqi bfx bad"><small>☠ 중독 '+Math.ceil(p.psn)+'초</small></span>');if(p.burn>0)L.push('<span class="smeqi bfx bad"><small>🔥 화상</small></span>');
  if(smBf(G,'nosink'))L.push('<span class="smeqi bfx"><small>늪 영지 '+Math.ceil(G.bf.nosink.e-G.t)+'초</small></span>');if(G.B3&&smSlide(G))L.push('<span class="smeqi bfx"><small>빙판 · 미끄러움</small></span>');
  return L.join('');}
 function smBioHud(G){const tw=document.getElementById('smTmp');if(tw&&G.coldR>0&&G.p.tmp<100)tw.textContent='🔥 '+tw.textContent.replace(/^🔥 /,'');}
 function smBioHint(G){const B=G.B3,p=G.p,TS=SM_TS;
+ if(p.stn>0)return{t:'기절! 스페이스 연타로 빨리 깨어나요 · '+p.stn.toFixed(1)+'초',pri:1};
+ if(p.cnf>0)return{t:'🌀 조작이 반대예요! · '+p.cnf.toFixed(1)+'초'+(G.bag.some(x=>x.k==='hae')?' · 해독환으로 풀려요':''),pri:1};
  if(B.inWeb&&p.root>0)return{t:'거미줄! 스페이스로 끊기 (1초)',pri:1};
  const bat=G.pals.bat;if(bat&&bat.st==='stuck'&&Math.hypot(bat.x-p.x,bat.y-p.y)<TS*1.8)return{t:'스페이스: 박쥐 구출 (2초 동안 가만히)',pri:1};
  if(B.nest&&B.nest.egg&&Math.hypot((B.nest.x+.5)*TS-p.x,(B.nest.y+.5)*TS-p.y)<TS*1.5&&!G.sc)return{t:'스페이스: 수리 알 줍기 (어미가 쫓아와요!)',pri:1};
@@ -16136,10 +16173,12 @@ function smDrawBoss4(c,G,T){const B=G.B,p=G.p;if(!B||B.hp<=0||B.hid&&!B.jz||Math
  if(B.enr){c.strokeStyle='rgba(255,60,40,'+(.35+.2*Math.sin(T*8))+')';c.lineWidth=3;c.beginPath();c.arc(B.x,B.y-up,44,0,6.283);c.stroke();}}
 
 /* ----- 용 패턴: 바닥(도넛 띠 · 그을음 · 솟을 자리) / 위(번개 줄기) ----- */
-function smDragUnder(c,G,T){const B=G.B,p=G.p;if(!B||G.sc||B.st!=='fight'||!(B.dn||B.bm||B.sm||B.av||B.eq))return;const BC=smBK(G);
+function smDragUnder(c,G,T){const B=G.B,p=G.p;if(!B||G.sc||B.st!=='fight'||!(B.dn||B.bm||B.sm||B.av||B.eq||B.bg||B.act&&B.act.k==='dizzy'))return;const BC=smBK(G);
  if(B.eq){const [ax,ay,R]=smBossCenter(),f=Math.min(1,B.eq.t/1.2);c.fillStyle='rgba(120,74,34,'+(.2+.06*Math.sin(T*7))*f+')';c.beginPath();c.arc(ax,ay,R+8,0,6.2832);c.fill();const qk=smI('sm_quake.webp'),im=smI('sm_fx_boss2.webp');if(qk){for(let i=0;i<9;i++){const a=i*2.399+.6,q=i?Math.sqrt(i/9)*(R-70):0,x=ax+Math.cos(a)*q,y=ay+Math.sin(a)*q,z=(i%3===0?250:190),j=Math.sin(T*21+i)*1.5;if(Math.abs(x-p.x)>660||Math.abs(y-p.y)>520)continue;c.globalAlpha=(.72+.18*Math.sin(T*3+i*1.7))*f;c.drawImage(qk,x-z/2+j,y-z/2,z,z);}c.globalAlpha=1;}else if(im){const w=im.width/4,h=im.height/4;for(let i=0;i<26;i++){const a=i*2.399,q=Math.sqrt((i+.5)/26)*(R-20),x=ax+Math.cos(a)*q,y=ay+Math.sin(a)*q;if(Math.abs(x-p.x)>560||Math.abs(y-p.y)>420)continue;const j=Math.sin(T*23+i)*2;c.globalAlpha=(.34+.2*Math.sin(T*4+i*1.7))*f;c.drawImage(im,(1+i%2)*w,0,w,h,x-50+j,y-50,100,100);}c.globalAlpha=1;}}
  if(B.av&&B.av.t<B.av.w){const A=B.av,[ax,ay,R]=smBossCenter(),k=A.t/A.w;c.beginPath();c.arc(ax,ay,R+10,0,6.2832);if(A.sf)c.arc(A.sf.x,A.sf.y,A.sf.r,0,6.2832,true);c.fillStyle='rgba(200,40,40,'+(.1+.22*k+.05*Math.sin(T*10))+')';c.fill();if(A.sf){c.strokeStyle='#ffe27a';c.lineWidth=3;c.beginPath();c.arc(A.sf.x,A.sf.y,A.sf.r,0,6.2832);c.stroke();c.fillStyle='rgba(255,236,150,.22)';c.fill();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=2;c.beginPath();c.arc(A.sf.x,A.sf.y,A.sf.r+(1-k)*60,0,6.2832);c.stroke();}}
  if(B.sm){const S=BC.storm||{},Q=B.sm,[ax,ay,R]=smBossCenter(),k=1-Math.max(0,Q.t)/Q.T,rr=S.r||54;c.beginPath();c.arc(ax,ay,R+10,0,6.2832);c.arc(Q.x,Q.y,rr,0,6.2832,true);c.fillStyle='rgba(30,50,130,'+(.16+.34*k)+')';c.fill();c.fillStyle='rgba(255,236,150,'+(.2+.12*Math.sin(T*9))+')';c.beginPath();c.arc(Q.x,Q.y,rr,0,6.2832);c.fill();c.strokeStyle='#ffe27a';c.lineWidth=3;c.stroke();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=2;c.beginPath();c.arc(Q.x,Q.y,rr+(1-k)*46,0,6.2832);c.stroke();if(Q.bt!=null&&G.t-Q.bt<.3){const f=1-(G.t-Q.bt)/.3;c.beginPath();c.arc(ax,ay,R+10,0,6.2832);c.arc(Q.bx,Q.by,rr,0,6.2832,true);c.fillStyle='rgba(150,195,255,'+(.3*f)+')';c.fill();}}
+ if(B.act&&B.act.k==='dizzy'){const A=B.act,k=1-Math.max(0,A.t)/(A.T||1.6),r=((BC.dizzy||{}).r||4.6)*SM_TS;c.beginPath();c.arc(B.x,B.y,r,0,6.2832);c.fillStyle='rgba(40,190,120,'+(.14+.2*k)+')';c.fill();c.strokeStyle='#a8ffd0';c.lineWidth=3;c.stroke();for(let i=0;i<3;i++){const a=T*3+i*2.094;c.beginPath();for(let j=0;j<=18;j++){const q=j/18,x=B.x+Math.cos(a+q*4)*r*q,y=B.y+Math.sin(a+q*4)*r*q;j?c.lineTo(x,y):c.moveTo(x,y);}c.strokeStyle='rgba(220,255,235,'+(.25+.45*k)+')';c.lineWidth=4;c.stroke();}c.beginPath();c.arc(B.x,B.y,r*k,0,6.2832);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2;c.stroke();}
+ if(B.bg){const Q=B.bg,w=(BC.big||{}).warn||1.7;for(const l of Q.L){if(l.bt==null){const k=Math.min(1,(Q.t-l.at)/w);c.beginPath();c.arc(l.x,l.y,l.r,0,6.2832);c.fillStyle='rgba(150,70,255,'+(.16+.2*k+(k>.7?.08*Math.sin(T*26):0))+')';c.fill();c.strokeStyle='#ffe27a';c.lineWidth=3;c.stroke();c.beginPath();c.arc(l.x,l.y,l.r*k,0,6.2832);c.fillStyle='rgba(255,226,122,.2)';c.fill();c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2;c.stroke();}else{const f=1-(Q.t-l.bt)/.6;if(f>0){c.beginPath();c.arc(l.x,l.y,l.r,0,6.2832);c.fillStyle='rgba(225,205,255,'+(.62*f)+')';c.fill();}}}}
  if(B.dn){const D=BC.donut||{},Q=B.dn,w=(D.w||2.6)*SM_TS,wn=D.warn||.95;for(const q of Q.S){const k=(Q.t-q.at)/wn;if(k<0||q.bt!=null&&Q.t-q.bt>.5)continue;const r0=q.k*w,r1=r0+w;c.beginPath();c.arc(Q.x,Q.y,r1,0,6.2832);if(r0)c.arc(Q.x,Q.y,r0,0,6.2832,true);
    if(q.bt==null){c.fillStyle='rgba(70,150,255,'+(.12+.26*k)+')';c.fill();c.strokeStyle='rgba(190,235,255,.85)';c.lineWidth=2;c.stroke();if(k<1){const rr=r0+w*k;c.beginPath();c.arc(Q.x,Q.y,rr,0,6.2832);c.strokeStyle='rgba(255,255,255,.55)';c.stroke();}}
    else{const f=1-(Q.t-q.bt)/.5;c.fillStyle='rgba(150,200,255,'+(.42*f)+')';c.fill();}}}
@@ -16148,7 +16187,7 @@ function smDragUnder(c,G,T){const B=G.B,p=G.p;if(!B||G.sc||B.st!=='fight'||!(B.d
 /* ----- 큰 패턴 화면 효과: 비네팅 + 산군마다 어울리는 효과 ----- */
 let SM_BIG={a:0,k:'',t:0};
 // 지금 큰 패턴이면 효과 종류 (dragon · bear · tiger · sin), 아니면 ''
-function smBigK(G){const B=G.B;if(!B||G.sc||B.hp<=0||B.st!=='fight')return '';if(B.sm||B.dn||B.bm)return 'dragon';if(B.ul||B.av||B.dh)return 'tiger';if(B.cr&&B.crH)return 'sin';if(B.eq)return 'bear';if(B.sl)return smPk(G)==='tiger'?'tiger':'bear';const a=B.act&&B.act.k;if(a==='jump'||a==='jrest'||a==='hurlw'||a==='sroar')return 'bear';return '';}
+function smBigK(G){const B=G.B;if(!B||G.sc||B.hp<=0||B.st!=='fight')return '';if(B.sm||B.dn||B.bm||B.bg)return 'dragon';if(B.ul||B.av||B.dh)return 'tiger';if(B.cr&&B.crH)return 'sin';if(B.eq)return 'bear';if(B.sl)return smPk(G)==='tiger'?'tiger':'bear';const a=B.act&&B.act.k;if(a==='jump'||a==='jrest'||a==='hurlw'||a==='sroar')return 'bear';return '';}
 function smBigFx(c,G,T,W,H,s,px,py){const k=smBigK(G),S=SM_BIG,dt=Math.min(.1,Math.max(0,T-S.t));S.t=T;if(k){S.k=k;S.a=Math.min(1,S.a+dt*2.5);}else S.a=Math.max(0,S.a-dt*1.8);if(S.a<=.01)return;const a=S.a,m=Math.min(W,H),V={dragon:['8,16,60',.72],bear:['52,28,8',.7],tiger:['58,98,160',.7],sin:['112,70,8',.72]}[S.k];
  const g=c.createRadialGradient(W/2,H/2,m*.36,W/2,H/2,Math.hypot(W,H)*.56);g.addColorStop(0,'rgba('+V[0]+',0)');g.addColorStop(.55,'rgba('+V[0]+','+V[1]*.35*a+')');g.addColorStop(1,'rgba('+V[0]+','+V[1]*a+')');c.save();c.fillStyle=g;c.fillRect(0,0,W,H);c.lineCap=c.lineJoin='round';
  if(S.k==='bear'){for(let i=0;i<34;i++){const h=smH(i,3)%1000/1000,x=(smH(i,7)%1000)/1000*W,y=((T*(.35+h*.5)+h*7)%1.1)*H,z=(2+h*5)*s;c.globalAlpha=(.35+.4*h)*a;c.fillStyle=h>.5?'#6b533c':'#8d775c';c.fillRect(x+Math.sin(T*3+i)*4*s,y,z,z);}c.globalAlpha=.28*a;const im=smI('sm_fx_rock.webp');if(im){const q=im.width/4;for(let i=0;i<6;i++){const x=W*(i+.5)/6+Math.sin(T+i)*20*s;c.drawImage(im,3*q,q,q,q,x-90*s,H-120*s,180*s,180*s);}}}
@@ -16165,8 +16204,11 @@ function smBeamCv(){if(SM_BEAM)return SM_BEAM;const im=smI('sm_fx_boss2.webp');i
   const s=64/w*1.25,sw=w*s,sh=q*.74*s;for(let y=188-sh,k=0;y>-sh;y-=sh*.82,k++)c.drawImage(im,((f+k)%2?2:1)*w,q,w,q*.74,32-sw/2,y,sw,sh);
   c.drawImage(im,2*w,q+q*.55,w,q*.45,0,200-64*.45-2,64,64*.45);c.globalCompositeOperation='destination-in';const m=c.createLinearGradient(0,0,0,200);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(.42,'rgba(0,0,0,1)');m.addColorStop(1,'rgba(0,0,0,1)');c.fillStyle=m;c.fillRect(0,0,64,200);return cv;};return SM_BEAM=[mk(0),mk(1)];}
 function smBeamDraw(c,x,y,T,i,h){const b4=smI('sm_beam4.webp');if(b4){const w=b4.width/4,q=b4.height,k=h/q,t=Math.floor(T*9)+i,fl=t%2?-1:1;/* 피해야 할 줄기라 또렷하게: 푸른 빛기둥 + 굵은 줄기 */c.fillStyle='rgba(20,90,255,.38)';c.beginPath();c.ellipse(x,y,25,12,0,0,6.2832);c.fill();const g=c.createLinearGradient(x-13,0,x+13,0);g.addColorStop(0,'rgba(20,90,255,0)');g.addColorStop(.5,'rgba(40,130,255,.62)');g.addColorStop(1,'rgba(20,90,255,0)');c.fillStyle=g;c.fillRect(x-13,y-h*.72,26,h*.72);c.save();c.translate(x,y);c.scale(fl,1);c.drawImage(b4,(t%4===3?0:2)*w,0,w,q,-w*k/2,q*k*.045-h,w*k,h);c.restore();return;}const L=smBeamCv();if(L){const cv=L[(Math.floor(T*14)+i)%2],s=h/200;/* 비율 그대로 */c.drawImage(cv,x-32*s*1,y+8-h,64*s,h);}else{c.fillStyle='rgba(200,240,255,.85)';c.fillRect(x-6,y-h,12,h);c.beginPath();c.ellipse(x,y,18,9,0,0,6.2832);c.fill();}}
-function smDragTop(c,G,T){const B=G.B,p=G.p;if(!B||G.sc||B.st!=='fight'||!(B.dn||B.bm||B.sm||B.hu||B.dh||B.av))return;const im=smI('sm_fx_boss2.webp');
+function smDragTop(c,G,T){const B=G.B,p=G.p;if(!B||G.sc||B.st!=='fight'||!(B.dn||B.bm||B.sm||B.hu||B.dh||B.av||B.bg||p.stn>0||p.cnf>0))return;const im=smI('sm_fx_boss2.webp');
  if(B.dn){const Q=B.dn,w=((smBK(G).donut||{}).w||2.6)*SM_TS;for(const q of Q.S){if(q.bt==null)continue;const k=(Q.t-q.bt)/.5;if(k>=1)continue;const r=(q.k+.5)*w,n=Math.max(4,Math.round(6.283*r/62));for(let i=0;i<n;i++){const a=i*6.283/n+q.k,x=Q.x+Math.cos(a)*r,y=Q.y+Math.sin(a)*r;if(Math.abs(x-p.x)>520||Math.abs(y-p.y)>380)continue;if(!smSheetFx(c,'sm_fx_boss2.webp',1,Math.min(.99,k+.2),x,y-34,84,110)){c.fillStyle='rgba(255,255,255,'+(1-k)+')';c.beginPath();c.arc(x,y,12,0,6.283);c.fill();}}}}
+ if(B.bg){const Q=B.bg;for(const l of Q.L){if(l.bt==null)continue;const k=(Q.t-l.bt)/.6;if(k>=1||Math.abs(l.x-p.x)>760||Math.abs(l.y-p.y)>700)continue;c.globalAlpha=Math.min(1,(1-k)*1.8);const P8=[[0,-.62],[-.6,-.22],[.6,-.22],[0,.05],[-.42,.5],[.42,.5]];P8.forEach(([a,b],i)=>smBeamDraw(c,l.x+a*l.r,l.y+b*l.r,T,i,i===3?330:200));c.globalAlpha=1;}}
+ if(p.cnf>0){const x=p.x,y=p.y-34;c.strokeStyle='rgba(10,60,40,.9)';for(const [lw,cl] of [[6,'rgba(10,60,40,.85)'],[3,'#8effc4']]){c.lineWidth=lw;c.strokeStyle=cl;c.beginPath();for(let j=0;j<=26;j++){const q=j/26,a=T*7+q*11,r=2+q*11;j?c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r*.6):c.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r*.6);}c.stroke();}if(!(p.stn>0)){const w=46,k=Math.max(0,p.cnf/(p.cnfT||5));c.fillStyle='rgba(0,0,0,.65)';c.fillRect(p.x-w/2-1,p.y+18,w+2,7);c.fillStyle='#5ef0a4';c.fillRect(p.x-w/2,p.y+19,w*k,5);}}
+ if(p.stn>0){for(let i=0;i<4;i++){const a=T*4+i*1.571,x=p.x+Math.cos(a)*17,y=p.y-32+Math.sin(a)*6;c.fillStyle='#ffe24a';c.strokeStyle='rgba(60,30,0,.8)';c.lineWidth=2.5;c.font='bold 14px sans-serif';c.textAlign='center';c.strokeText('★',x,y);c.fillText('★',x,y);}const w=46,k=Math.max(0,p.stn/(p.stnT||5));c.fillStyle='rgba(0,0,0,.65)';c.fillRect(p.x-w/2-1,p.y+18,w+2,7);c.fillStyle='#ffe24a';c.fillRect(p.x-w/2,p.y+19,w*k,5);}
  if(B.dh){const t=smI('sm_mob_sangun_b.webp')||smI('sm_mob_sangun_a.webp'),t0=smI('sm_mob_sangun_a.webp')||t;for(const l of B.dh.L){if(l.st===3)continue;const fx=l.st?l.ux:p.x-l.x,bob=l.st===2?Math.abs(Math.sin(T*18))*5:0;c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.ellipse(l.x,l.y+20,28,9,0,0,6.283);c.fill();c.globalAlpha=l.st===0?.55:.85;const m=l.st===2?t:t0;if(m)smCell(c,m,1,1,0,0,l.x,l.y+24-bob,104,104,fx<0);else{c.fillStyle='#e8e0d0';c.fillRect(l.x-24,l.y-24,48,48);}c.globalAlpha=1;}}
  if(B.av){const A=B.av,[ax,ay,R]=smBossCenter();if(A.t>=A.w){const q=(A.t-A.w)/A.run,y=ay-R-60+(2*R+120)*Math.min(1.05,q),f=q>1?Math.max(0,1-(q-1)/.35):1,sb=smI('sm_avalbig.webp'),sm=sb||smI('sm_aval.webp'),x0=ax-R-60,W2=2*R+120;c.save();c.globalAlpha=f;c.beginPath();c.rect(x0,ay-R-140,W2,2*R+300);if(A.sf&&y>A.sf.y-A.sf.r)c.arc(A.sf.x,A.sf.y,A.sf.r,0,6.2832,true);c.clip();const g=c.createLinearGradient(0,y-420,0,y);g.addColorStop(0,'rgba(240,247,255,0)');g.addColorStop(1,'rgba(240,247,255,.96)');c.fillStyle=g;c.fillRect(x0,y-420,W2,420);if(sb){const h=360,w=h*sb.width/sb.height;for(let j=1;j>=0;j--){const o=(T*(60+j*40)+j*170)%w;c.globalAlpha=f*(j?.8:1);for(let x=x0-o;x<x0+W2;x+=w)c.drawImage(sb,x,y+26-h-j*150,w,h);}}else if(sm){const h=130,w=h*sm.width/sm.height,o=(T*120)%w;for(let x=x0-o;x<x0+W2;x+=w)c.drawImage(sm,x,y-h*.6,w,h);}c.restore();}
   else{c.font='bold 18px sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='rgba(60,0,0,.75)';const tx=(A.sf?'빛나는 자리로! ':'거대 눈사태 · 버텨요! ')+Math.ceil((A.w-A.t)/smRgM(G))+'초';c.strokeText(tx,p.x,p.y-88);c.fillStyle='#ffd9a0';c.fillText(tx,p.x,p.y-88);}}
