@@ -597,12 +597,15 @@ krOld('kr_tok','예전 근두운 엽전');
 const KRN_BX=['동 보물함','은 보물함','금 보물함','무지개 보물함'];
 const KRN_A='/hwansu-cards/run/';
 ITEMS.krn_ht={n:'근두운 하트',p:0,img:KRN_A+'n_heart.webp',cat:'근두운',d:'근두운 질주에 들어가면 하트가 늘어요 (10개를 넘겨서 가질 수 있어요)',admin:1};
-ITEMS.krn_tok={n:'근두운 엽전',p:0,img:KRN_A+'i_coin.webp',cat:'근두운',d:'근두운 질주에서 뽑기와 강화에 쓰는 엽전 (들어가면 바로 더해져요)',admin:1};
+ITEMS.krn_tok={n:'근두운 엽전',p:0,img:KRN_A+'ic_coin.webp',cat:'근두운',d:'근두운 질주에서 뽑기와 강화에 쓰는 엽전 (들어가면 바로 더해져요)',admin:1};
 /* 선물용 카드팩 (우편·이벤트 보상으로 보내고, 받은 사람은 가방이나 상점 카드팩 탭에서 열어요) · 새 팩을 만들면 여기에도 한 줄 */
 [['p1','우주로 간 사성수','pack','box'],['p2','운명을 읽는 사흉','pack2','box2']].forEach(([p,n,a,b])=>{
  ITEMS['cdpk_'+p]={n:'카드팩 「'+n+'」',p:0,img:'/hwansu-cards/ui/'+a+'.webp',cat:'카드팩',d:'열면 카드 5장',admin:1};
  ITEMS['cdbx_'+p]={n:'카드 박스 「'+n+'」',p:0,img:'/hwansu-cards/ui/'+b+'.webp',cat:'카드팩',d:'열면 카드 50장',admin:1};});
 KRN_BX.forEach((n,i)=>{ITEMS['kr_bx'+i]={n:'근두운 '+n,p:0,img:KRN_A+'bx'+i+'.webp',cat:'근두운',d:'근두운 질주에 들어가면 보물함에 들어가요',admin:1};});
+/* 근두운 뽑기권: c 엽전 · h 환수코인 + 캐릭터·짝꿍·보물 */
+const KRN_TK={cch:'엽전 캐릭터 뽑기권',cpt:'엽전 짝꿍 뽑기권',ctr:'엽전 보물 뽑기권',hch:'환수코인 캐릭터 뽑기권',hpt:'환수코인 짝꿍 뽑기권',htr:'환수코인 보물 뽑기권'};
+for(const k in KRN_TK)ITEMS['krn_tk_'+k]={n:'근두운 '+KRN_TK[k],p:0,img:KRN_A+'tk_'+k+'.webp',cat:'근두운',d:'근두운 질주에 들어가면 뽑기에서 한 장에 한 번 뽑을 수 있어요',admin:1};
 for(const k in KR_CHN)for(let L=0;L<=5;L++)krOld('kr_c_'+k+'_'+L,'예전 부적 '+KR_CHN[k]+' '+L+'강');
 /* ===== 장비 ===== */
 const GN=['일반','고급','희귀','영웅','전설','신화','신물·신기'], TN={w:'무기',a:'방어구',s:'보조무기',n:'노리개',b:'방울'}, GT=['w','a','s','n','b'];
@@ -3895,6 +3898,12 @@ const CTL_ITEMS=[
  ['yg','원정대','요계원정대','',()=>{const c=(cfg&&cfg.yg)||{};return !c.shut&&!!(c.open||now()>=YG_OPEN_AT);},v=>{cfg.yg=Object.assign({},cfg.yg||{},{open:v?1:0,shut:v?0:1});}],
  ['dg','미니게임','도깨비 야행','',...ctlOpen('dg',()=>dgCfg().open)],
  ['kr','미니게임','근두운 질주','',...ctlOpen('kr',()=>krCfg().open)],
+ ['kr_dr','미니게임','근두운 「오늘의 달리기」','30만 점을 3판 넘기면 무작위 뽑기권 1장 (매일). 켜기 전에 달린 판은 세지 않아요',()=>!!(cfg&&cfg.kr_dr),v=>{cfg.kr_dr=v?1:0;}],
+ ['kr_cm','미니게임','근두운 「캐릭터 미션」','캐릭터마다 미션 5개, 곡옥 20개와 엽전 20만. 켠 뒤에 달린 기록부터 세요',()=>!!(cfg&&cfg.kr_cm),v=>{cfg.kr_cm=v?1:0;}],
+ ['kr_cos','미니게임','근두운 「치장」','치장 가게와 승천 구름 · 캐릭터 스킨 칸. 오색실은 이벤트에서 얻어요',()=>!!(cfg&&cfg.kr_cos),v=>{cfg.kr_cos=v?1:0;}],
+ ['krob','미니게임','근두운 「구름보옥」','5성 캐릭터의 구름보옥 만들기와 강화. 꺼도 이미 만든 보옥의 효과는 그대로 남아요',()=>!!(cfg&&cfg.krob),v=>{cfg.krob=v?1:0;}],
+ ['krat','미니게임','근두운 이벤트 「연속 출석 도전」','켠 순간부터 28일 동안 열리고 저절로 끝나요. 하루 5판에 도장 1개, 28칸',()=>{const e=(cfg&&cfg.krat)||{};return !!(e.open&&e.s&&now()<e.s+28*864e5);},v=>{cfg.krat=v?{open:1,s:now()}:Object.assign({},cfg.krat||{},{open:0});}],
+ ['krev','미니게임','근두운 이벤트 「떡시루 한 바퀴」','켠 순간부터 28일 동안 열리고 저절로 끝나요. 껐다 켜면 28일을 새로 세요 (유저 기록은 그대로)',()=>{const e=(cfg&&cfg.krev)||{};return !!(e.open&&e.s&&now()<e.s+28*864e5);},v=>{cfg.krev=v?{open:1,s:now()}:Object.assign({},cfg.krev||{},{open:0});}],
  ['sj','미니게임','삼재여의주','',...ctlOpen('sj',()=>sjCfg().open)],
  ['rj','미니게임','환수장단','',...ctlOpen('rj',()=>rjCfg().open)],
  ['bogo','미니게임','선계 보물고','게임 보물상자 코드로 여는 보물고 (보상표는 [인게임 코드] 탭)',...ctlOpen('bogo',()=>bqCfg().open)],
@@ -5435,7 +5444,7 @@ if(/[?&](test|mock)/.test(location.search))window.__DK={petStats,hitCalc,seeded,
    - 저장: acc.krn (JSON 글자 하나). 예전 근두운 기록(acc.kr · 부적)은 이어받지 않아요
    - 열기: 운영자 > 콘텐츠 관리 > '근두운 질주' (cfg.kr.open)
    - 주간 기록: krweek/{주}_s · {주}_r / s / {uid}   · 들어온 유저 목록: krrun/{uid}   · 하트: krheart/{날짜_보낸이_받는이} */
-const KRN_V='1.3.040';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
+const KRN_V='1.3.053';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
 const KRN={w:null,t:0,c:{},wait:null,res:[]};
 /* 순위별 보상 [환수코인, 무작위 기운, 음양알, 엽전, 보물함 종류(0~3 · 없으면 -1), 보물함 수] */
 const KRN_TN=[['1등',1,1],['2등',2,2],['3등',3,3],['참가',4,99999]];
@@ -5443,7 +5452,7 @@ const KRN_RW=[[150,50,0,0,-1,0],[100,30,0,0,-1,0],[75,20,0,0,-1,0],[50,10,0,0,-1
 function krnRw(m){const c=((cfg&&cfg.krn)||{})[m];return KRN_DEF[m].map((d,i)=>d.map((v,j)=>{const x=c&&c[i]?+c[i]['v'+j]:NaN;return Number.isFinite(x)?x:v;}));}
 function krnGet(){try{return JSON.parse(acc.krn||'null');}catch(e){return null;}}
 /* 우편으로 받은 하트 · 엽전 · 보물함은 가방(안 보임)에 있다가, 근두운 질주에 들어갈 때 넘어가요. 예전 근두운 엽전(kr_tok)은 넘어가지 않아요 */
-function krnTake(){const v=acc.inv||(acc.inv={}),n=k=>{const x=Math.max(0,Math.floor(+v[k]||0));delete v[k];return x;};return{ht:n('krn_ht'),coin:n('krn_tok'),box:[0,1,2,3].flatMap(i=>Array(n('kr_bx'+i)).fill(i))};}
+function krnTake(){const v=acc.inv||(acc.inv={}),n=k=>{const x=Math.max(0,Math.floor(+v[k]||0));delete v[k];return x;};return{ht:n('krn_ht'),coin:n('krn_tok'),box:[0,1,2,3].flatMap(i=>Array(n('kr_bx'+i)).fill(i)),tk:Object.fromEntries(Object.keys(KRN_TK).map(k=>[k,n('krn_tk_'+k)]))};}
 function krnPush(){clearTimeout(KRN.wait);KRN.wait=null;return save().then(ok=>{if(ok===false&&KRN.w){try{KRN.w.contentWindow.LOB_reload&&KRN.w.contentWindow.LOB_reload();}catch(e){}}return ok;});}
 function krnC(k,ms,f,force){const o=KRN.c[k];if(!force&&o&&Date.now()-o.t<ms)return o.p;const p=f();KRN.c[k]={t:Date.now(),p};p.catch(()=>{delete KRN.c[k];});return p;}
 const krnDay=()=>Math.floor((now()+108e5)/864e5);   // 오전 6시(한국)에 바뀌는 날짜 번호 · firestore.rules 의 krheart 와 같은 계산
@@ -5451,6 +5460,14 @@ window.KRH={
  get uid(){return acc.uid;},nick:()=>acc.nick||acc.id,now:()=>now(),wk:()=>weekKey(now()),
  get:()=>acc.krn||'',take:()=>krnTake(),put(j){acc.krn=j;if(!KRN.wait)KRN.wait=setTimeout(krnPush,350);},
  hc:()=>acc.coins||0,setHc(v){acc.coins=Math.max(0,Math.round(v));},
+ /* 떡시루 한 바퀴: 운영자가 연 시각부터 28일 · 무작위 기운은 본 게임 가방으로 */
+ ev:()=>{const e=(cfg&&cfg.krev)||{},s=+e.s||0;return (e.open&&s)?{s,e:s+28*864e5}:null;},
+ /* 구름보옥: 콘텐츠 관리에서 열고 닫아요 (닫아도 이미 만든 보옥 효과는 남아요) */
+ ob:()=>!!(cfg&&cfg.krob),
+ /* 오늘의 달리기 dr · 캐릭터 미션 cm · 치장 cos */
+ opn:k=>!!(cfg&&cfg['kr_'+k]),
+ /* 연속 출석 도전: 연 시각부터 28일 */
+ at:()=>{const e=(cfg&&cfg.krat)||{},s=+e.s||0;return (e.open&&s)?{s,e:s+28*864e5}:null;},ki(n){gmGive({kr:Math.max(0,Math.min(200,Math.floor(n)))});if(!KRN.wait)KRN.wait=setTimeout(krnPush,350);},
  bonus:()=>({hp:relicV('krhp')*5,pe:relicV('krpeach'),coin:relicV('krcoin'),tok:mgM('krTok')*ttlM('kr')}),
  rewards(){const f=m=>krnRw(m).map((r,i)=>[KRN_TN[i][0],r[0],r[1],r[2],r[3],r[4]>=0&&r[5]?KRN_BX[r[4]].replace(' 보물함','')+' '+r[5]+'개':'']);return{s:f('s'),r:f('r')};},
  users:force=>krnC('u',60000,async()=>(await db.collection('krrun').limit(500).get()).docs.map(d=>d.data()),0),
