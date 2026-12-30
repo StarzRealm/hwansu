@@ -449,3 +449,6 @@
 .mnb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}#lmn .b{min-height:52px;margin:0;font-size:17px;padding:0 2px}.mnq{margin:8px 0 4px;text-align:center}.mns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mns button{border:2px solid #d9a85e;border-radius:12px;background:#fff;color:inherit;font:inherit;padding:6px 2px;cursor:pointer;display:grid;justify-items:center;line-height:1.15;word-break:keep-all}.mns .pic.tf{width:56px;height:56px;margin:0}
 .ti.rpl{box-shadow:0 0 0 3px #ffd23c}.rtr button{cursor:pointer}@media(hover:hover){.rtr button:hover,.hbt button:hover .pic,.ti:hover{filter:brightness(1.06)}}
 @media(max-width:760px){.lpx{width:42px;height:42px;right:-3px;top:-4px}.lpw+*,.dth,.cvh{padding-right:42px!important}}
+
+/* 뽑기권: 뽑기 화면 맨 위 */
+.gtab button{position:relative}.tkb{position:absolute;right:-4px;top:-9px;background:#d9402b;color:#fff;font-style:normal;font-size:14px;line-height:22px;padding:0 8px;border-radius:12px}#lbody>.tkr{margin:10px 0}
