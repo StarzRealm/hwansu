@@ -5444,7 +5444,7 @@ if(/[?&](test|mock)/.test(location.search))window.__DK={petStats,hitCalc,seeded,
    - 저장: acc.krn (JSON 글자 하나). 예전 근두운 기록(acc.kr · 부적)은 이어받지 않아요
    - 열기: 운영자 > 콘텐츠 관리 > '근두운 질주' (cfg.kr.open)
    - 주간 기록: krweek/{주}_s · {주}_r / s / {uid}   · 들어온 유저 목록: krrun/{uid}   · 하트: krheart/{날짜_보낸이_받는이} */
-const KRN_V='1.3.056';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
+const KRN_V='1.3.057';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
 const KRN={w:null,t:0,c:{},wait:null,res:[]};
 /* 순위별 보상 [환수코인, 무작위 기운, 음양알, 엽전, 보물함 종류(0~3 · 없으면 -1), 보물함 수] */
 const KRN_TN=[['1등',1,1],['2등',2,2],['3등',3,3],['참가',4,99999]];
@@ -14264,7 +14264,9 @@ function smMarkUse(G,i){const B=G.B3,P=SM_PEAK[i];if(!B.pkDead[i]){smSay(G,P.n+'
  smSay(G,P.n+'의 경치… 기운이 가득 찬다! ('+Object.keys(E).filter(q=>tx[q]).map(q=>tx[q]).join(' · ')+')',3.5);smEv(G,'view',{k:P.k});const ad=Math.max(0,smB3(G,'view').add|0);if(ad){G.addT=(G.addT|0)+ad;smNote(G,P.n+' 정복! 남은 시간 +'+(ad%60?ad+'초':ad/60+'분'),4);}return 1;}
 // 봉우리 호랑이를 잡으면: 표석이 빛나고 표석 옆에 보상 (엽전 상자 · 설삼)
 function smPeakDown(G,pk){const B=G.B3;if(!B||B.pkDead[pk]||!G.M.t3)return;B.pkDead[pk]=1;const P=SM_PEAK[pk],E=smB3(G,'view')[P.k]||{},M=G.M,Q=M.PK[pk];
- const spot=()=>{for(const [dx,dy] of [[1,0],[-1,0],[1,1],[-1,1],[2,0],[-2,0],[0,1],[2,1],[-2,1]]){const x=Q.x+dx,y=Q.y-2+dy;if(!smSolid(G,M,x,y)&&!G.N.some(n=>n.alive&&!n.sc&&n.x===x&&n.y===y)&&!B.chest.some(c=>c.x===x&&c.y===y))return [x,y];}return [Q.x,Q.y-1];};
+ /* 비석과 이용 범위가 겹치지 않게 3칸 넘게 떨어진 곳(봉우리 터에서 걸어서 닿는 같은 바닥) · 둘째 보상은 첫째와도 2칸 넘게 */
+ const W=M.W,st=Q.y*W+Q.x,seen=new Set([st]),L=[st],used=[];for(let h=0;h<L.length&&L.length<260;h++){const a=L[h],x=a%W,y=(a-x)/W;for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){const b=a+dx+dy*W;if(seen.has(b)||Math.abs(x+dx-Q.x)>7||Math.abs(y+dy-Q.y)>7||smSolid(G,M,x+dx,y+dy)||M.L&&!smLvMeet(M,a,b))continue;seen.add(b);L.push(b);}}
+ const spot=()=>{for(const far of [3.2,2.2,1]){for(const a of L){const x=a%W,y=(a-x)/W;if(M.T[a]!==M.T[st]||Math.hypot(x-Q.x,y-Q.y+2)<far||used.some(u=>Math.hypot(u[0]-x,u[1]-y)<Math.min(2.2,far))||(G.AL||[]).some(q=>q.x===x&&q.y===y)||G.N.some(n=>(n.alive||n.rt>0)&&!n.sc&&Math.abs(n.x-x)<=1&&Math.abs(n.y-y)<=1)||B.chest.some(c=>c.x===x&&c.y===y))continue;used.push([x,y]);return [x,y];}}return [Q.x,Q.y-1];};
  if(E.coin){const [x,y]=spot();B.chest.push({x,y,c:smRI(G.rnd,E.coin),open:0,pk});}
  if(E.herb&&G.C.herb[E.herb]){const [x,y]=spot(),n=smNode(G,E.herb,x,y,4,0,pk);n.once=1;n.pkR=1;G.N.push(n);}
  smSay(G,P.n+' 호랑이를 쓰러뜨렸다! 표석이 빛난다 (E)',3);}
@@ -14371,7 +14373,7 @@ function smKill3(G,e){const C=G.C;if(e.k==='tiger'&&e.pk>=0)smPeakDown(G,e.pk);
 function smScared(G,e,T,dt,dx,dy,d){if(!(e.scare>G.t))return false;const s=T.spd*dt;if(!smMv(G,e,T,-dx/d*s,-dy/d*s))smMv(G,e,T,dy/d*s,-dx/d*s);e.fx=-dx;e.wu=0;return true;}
 
 /* ===== 시설 (E) ===== */
-function smUse3(G){if(!G.B3||G.B3.vf)return null;const mk=smMarkNear(G);if(mk>=0){return smMarkUse(G,mk)?'view':'mark';}const ch=smChestNear(G);if(ch){smChestOpen(G,ch);return 'chest';}const j=smJarNear(G);if(j){smJarOpen(G,j);return 'jar';}return null;}
+function smUse3(G){if(!G.B3||G.B3.vf)return null;/* 안내 글과 같은 순서: 항아리·상자 먼저, 비석은 그다음 */const j=smJarNear(G);if(j){smJarOpen(G,j);return 'jar';}const ch=smChestNear(G);if(ch){smChestOpen(G,ch);return 'chest';}const mk=smMarkNear(G);if(mk>=0){return smMarkUse(G,mk)?'view':'mark';}return null;}
 // 탈 자리 보이나 (숨김 방식 2·3은 가까이 가야)
 function smAltarVis(G,a){if(a.got)return false;if(a.fog&&!smFog(G))return false;if((a.sc||0)!==(G.sc||0))return false;if(a.vr){const p=G.p;return Math.hypot((a.x+.5)*SM_TS-p.x,(a.y+.5)*SM_TS-p.y)<(a.vr+.6)*SM_TS;}return true;}
 /* ===== 백두산 심마니 3차 4단계: 시스템 — 계산부 (DOM 안 써요 · 시뮬레이터도 써요) =====
