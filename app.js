@@ -5444,7 +5444,7 @@ if(/[?&](test|mock)/.test(location.search))window.__DK={petStats,hitCalc,seeded,
    - 저장: acc.krn (JSON 글자 하나). 예전 근두운 기록(acc.kr · 부적)은 이어받지 않아요
    - 열기: 운영자 > 콘텐츠 관리 > '근두운 질주' (cfg.kr.open)
    - 주간 기록: krweek/{주}_s · {주}_r / s / {uid}   · 들어온 유저 목록: krrun/{uid}   · 하트: krheart/{날짜_보낸이_받는이} */
-const KRN_V='1.3.055';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
+const KRN_V='1.3.056';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
 const KRN={w:null,t:0,c:{},wait:null,res:[]};
 /* 순위별 보상 [환수코인, 무작위 기운, 음양알, 엽전, 보물함 종류(0~3 · 없으면 -1), 보물함 수] */
 const KRN_TN=[['1등',1,1],['2등',2,2],['3등',3,3],['참가',4,99999]];
@@ -12746,6 +12746,7 @@ function smMobs(G,dt){const p=G.p,C=G.C,safeP=smSafe(G,p.x,p.y);
   /* 3차: 얼음 동굴(sc 'ice') 몬스터는 그 안에서만 · 다른 화면 몬스터는 잠시 꺼 둬요 */
   if((e.sc||0)!==(G.sc||0)&&(e.sc||G.sc==='ice')){if(!e.off){e.off=1;e.offS=1;}continue;}else if(e.offS){e.off=0;e.offS=0;}
   if(G.sc&&G.sc!=='ice')continue;
+  /* 위치가 깨진 채 저장된 산행: 집으로 되돌려요 */if(!Number.isFinite(e.x)||!Number.isFinite(e.y)){e.x=e.hx;e.y=e.hy;e.wx=null;e.wy=null;}
   const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1,hd=Math.hypot(e.x-e.hx,e.y-e.hy);
   if(e.cd>0)e.cd-=dt;
   if(e.nto){if(!smNightOn(G)){if(!e.off){e.off=1;e.st='idle';e.x=e.hx;e.y=e.hy;e.gr=null;e.att=0;}continue;}e.off=0;}
@@ -12814,7 +12815,7 @@ function smMobPath(G,e,wx,wy,r){const M=smCurM(G),W=M.W,TS=SM_TS,sx=Math.floor(e
  for(let h=0;h<q.length&&q.length<1500;h++){const i=q[h],x=i%W,y=(i-x)/W,dd=Math.abs(x-tx)+Math.abs(y-ty);if(dd<bd){bd=dd;best=i;}if(dd===0)break;
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(Math.abs(X-sx)>lim||Math.abs(Y-sy)>lim)continue;const j=Y*W+X;if(prev.has(j)||!ok(X,Y,i))continue;prev.set(j,i);q.push(j);}}
  const L=[];for(let i=best;i!==k0&&i>=0;i=prev.get(i)){const x=i%W;L.push({x:(x+.5)*TS,y:((i-x)/W+.5)*TS});}L.reverse();return L.length?L:null;}
-function smMobRs(e){e.wp=null;e.stk=0;e.hstk=0;e.en=0;e.ac=0;e.pj=null;e.sl=0;e.c2=0;e.pt=0;}
+function smMobRs(e){e.tg=0;e.wp=null;e.stk=0;e.hstk=0;e.en=0;e.ac=0;e.pj=null;e.sl=0;e.c2=0;e.pt=0;}
 function smSteal(G,only){const L=G.bag.map((s,i)=>i).filter(i=>!only||only.includes(G.bag[i].k));if(!L.length)return 0;const i=L[Math.floor(G.rnd()*L.length)],s=G.bag[i],nm=(smHerb(G.C,s.k)||G.C.item[s.k]||{}).n||'물건';
  if(s.n>1)s.n--;else G.bag.splice(i,1);smSay(G,'아이고 내 '+nm+'!');smEv(G,'steal');return 1;}
 
@@ -13390,8 +13391,8 @@ function smMobAI2(G,e,T,dt,dx,dy,d){const p=G.p,C=G.C,TS=SM_TS,a=T.ai;
   if(d<T.r+14&&smTile(G,p.x,p.y)>=SM_T.MUD&&smTile(G,p.x,p.y)<=SM_T.SWAMP){e.att=1;smSay(G,'거머리가 달라붙었다! 진흙 밖으로 나가!',2.2);smEv(G,'leech');return true;}
   if(d<T.ag*TS&&smTile(G,p.x,p.y)>=SM_T.MUD&&smTile(G,p.x,p.y)<=SM_T.SWAMP){smMobGo(G,e,T,p.x,p.y,T.spd*dt,dt);e.fx=dx;}return true;}
  if(a==='sq'){if(e.st==='flee')return false;const mn=p.mine&&p.mine.n!=null?G.N.find(n=>n.id===p.mine.n&&n.alive&&!n.psn):null;
-  if(mn&&e.cd<=0&&!e.tg&&!smThiefCd(G)&&Math.hypot((mn.x+.5)*TS-e.x,(mn.y+.5)*TS-e.y)<(T.see||10)*TS&&Math.hypot(e.x-e.hx,e.y-e.hy)<16*TS){e.tg=mn.id;smSay(G,'다람쥐가 '+(smHerb(C,mn.look)||{n:''}).n+' 쪽으로 쪼르르 달려온다!',2);}
-  if(e.tg){const n=G.N.find(q=>q.id===e.tg&&q.alive);if(!n){e.tg=0;e.st='home';return true;}const nx=(n.x+.5)*TS,ny=(n.y+.5)*TS,nd=Math.hypot(nx-e.x,ny-e.y);if(nd<18&&!smThief(G,e)){if(smThiefCd(G)){e.tg=0;e.st='home';}return true;}if(nd<18){smThiefSet(G,e);n.alive=0;n.hp=n.mhp;n.rt=n.once?0:(smHerb(C,n.look).rg||60);if(n.once)n.gone=1;if(p.mine&&p.mine.n===n.id)p.mine=null;e.loot={k:n.k,n:1};e.tg=0;e.st='flee';e.ft=0;smSay(G,'다람쥐가 '+(smHerb(C,n.look)||{n:''}).n+'을(를) 물고 달아난다! 잡아!',2.4);smEv(G,'steal');smFx(G,'pop',nx,ny);return true;}
+  if(mn&&e.cd<=0&&!e.tg&&!smThiefCd(G)&&Math.hypot((mn.x+.5)*TS-e.x,(mn.y+.5)*TS-e.y)<(T.see||10)*TS&&Math.hypot(e.x-e.hx,e.y-e.hy)<16*TS){e.tg=mn.id;e.tgE=G.t+10;smSay(G,'다람쥐가 '+(smHerb(C,mn.look)||{n:''}).n+' 쪽으로 쪼르르 달려온다!',2);}
+  if(e.tg){const n=G.N.find(q=>q.id===e.tg&&q.alive);if(!n){e.tg=0;e.st='home';return true;}const nx=(n.x+.5)*TS,ny=(n.y+.5)*TS,nd=Math.hypot(nx-e.x,ny-e.y),rc=smSolid(G,G.M,n.x,n.y)?52:18;/* 나무 채집물은 칸이 막혀 있어 옆 칸에서 따요 · 10초 안에 못 닿으면 포기 */if(nd>=rc&&G.t>(e.tgE||0)){e.tg=0;e.cd=15;e.wp=null;return true;}if(nd<rc&&!smThief(G,e)){if(smThiefCd(G)){e.tg=0;e.st='home';}return true;}if(nd<rc){smThiefSet(G,e);n.alive=0;n.hp=n.mhp;n.rt=n.once?0:(smHerb(C,n.look).rg||60);if(n.once)n.gone=1;if(p.mine&&p.mine.n===n.id)p.mine=null;e.loot={k:n.k,n:1};e.tg=0;e.st='flee';e.ft=0;smSay(G,'다람쥐가 '+(smHerb(C,n.look)||{n:''}).n+'을(를) 물고 달아난다! 잡아!',2.4);smEv(G,'steal');smFx(G,'pop',nx,ny);return true;}
    smMobGo(G,e,T,nx,ny,T.spd*dt,dt);e.fx=nx-e.x;return true;}
   smWander(G,e,T,dt);return true;}
  if(a==='gr'){if(e.fl2>0){e.fl2-=dt;const s=T.spd*dt;if(!smMv(G,e,T,-dx/d*s,-dy/d*s))smMv(G,e,T,dy/d*s,-dx/d*s);e.fx=-dx;return true;}
@@ -13410,7 +13411,7 @@ function smMobAI2(G,e,T,dt,dx,dy,d){const p=G.p,C=G.C,TS=SM_TS,a=T.ai;
  // 송골매: 절벽 위에 있을 때만 덤벼요 (아니면 둥지 둘레를 맴돌아요)
  if(a==='fc'){const t=smTile(G,p.x,p.y);if(t===SM_T.CLIFF||t===SM_T.CRUMB)return false;e.dv=null;e.low=0;if(e.st==='chase'){e.st='idle';}const ang=G.t*.6+e.id,tx=e.hx+Math.cos(ang)*2.5*TS,ty=e.hy+Math.sin(ang)*1.8*TS,qx=tx-e.x,qy=ty-e.y,qd=Math.hypot(qx,qy)||1,s=Math.min(qd,T.spd*.5*dt);smMv(G,e,T,qx/qd*s,qy/qd*s);e.fx=qx;return true;}
  return false;}
-function smWander(G,e,T,dt){e.wt-=dt;if(e.wt<=0){e.wt=2+G.rnd()*3;const a=G.rnd()*6.28,hd=Math.hypot(e.hx-e.x,e.hy-e.y);e.wx=Math.cos(a);e.wy=Math.sin(a);if(hd>2*SM_TS){e.wx=(e.hx-e.x)/hd;e.wy=(e.hy-e.y)/hd;}}if(e.wt>1.2){const s=T.spd*.25*dt;smMv(G,e,T,e.wx*s,e.wy*s);e.fx=e.wx;}}
+function smWander(G,e,T,dt){e.wt-=dt;if(e.wt<=0||e.wx==null){/* 처음엔 방향이 없으니 바로 정해요 (없으면 위치가 깨져 투명해짐) */e.wt=2+G.rnd()*3;const a=G.rnd()*6.28,hd=Math.hypot(e.hx-e.x,e.hy-e.y);e.wx=Math.cos(a);e.wy=Math.sin(a);if(hd>2*SM_TS){e.wx=(e.hx-e.x)/hd;e.wy=(e.hy-e.y)/hd;}}if(e.wt>1.2){const s=T.spd*.25*dt;smMv(G,e,T,e.wx*s,e.wy*s);e.fx=e.wx;}}
 // 두더지: 나올 때 근처 채집물 하나를 8칸 안 다른 자리로
 function smMoleMove(G,e){const M=G.M,W=M.W,TS=SM_TS,T=G.C.mob[e.k],ex=e.x/TS,ey=e.y/TS;const n=G.N.find(q=>q.alive&&!q.sc&&!q.bolt&&!q.hive&&!q.bush&&!q.rb&&q.z<4&&Math.hypot(q.x+.5-ex,q.y+.5-ey)<4&&!(G.p.mine&&G.p.mine.n===q.id));if(!n)return;
  const L=(M.cand[Math.min(3,n.z)]||[]).filter(i=>{const x=i%W,y=(i-x)/W;return Math.hypot(x-n.x,y-n.y)<=(T.mv||8)&&Math.hypot(x-n.x,y-n.y)>=3;});if(!L.length)return;
