@@ -2800,19 +2800,30 @@ async function bossCalcRun(){const g=id=>+document.getElementById(id).value,atk=
   const cps=rows.map(r=>r.cp);AS.bcalc={atk,def,days,per,act,res:{n:rows.length,cpMin:cps.length?Math.min(...cps):0,cpMax:cps.length?Math.max(...cps):0,avg:rows.length?Math.round(sum/rows.length):0,daily,rec,recCur,left,days,bands}};
  }catch(e){AS.bcalc.busy=false;toast('계산 실패: '+(e&&e.message||e));}
  AS.bcalc.busy=false;render();}
-async function loadBoss(){if(!acc)return;BV.loaded=true;try{const s=await db.doc('boss/current').get();BV.cur=s.exists?s.data():null;if(MODE!=='player'){try{const l=await db.doc('boss/last').get();BV.last=l.exists?l.data():null;}catch(e){}}
+async function loadBoss(){if(!acc)return;BV.loaded=true;try{const s=await db.doc('boss/current').get();BV.cur=s.exists?s.data():null;if(BV.cur&&!BV.cur.killed&&!(BV.cur.hp>0)&&await bossFix(BV.cur)){const s2=await db.doc('boss/current').get();if(s2.exists)BV.cur=s2.data();}if(MODE!=='player'){try{const l=await db.doc('boss/last').get();BV.last=l.exists?l.data():null;}catch(e){}}
   if(BV.cur){const q=await db.collection('bosshits').where('iid','==',BV.cur.iid).get();BV.hits=q.docs.map(d=>gFixDoc(d.data())).sort((a,b)=>b.dmg-a.dmg);}else BV.hits=[];}
  catch(e){BV.cur=BV.cur||null;BV.hits=BV.hits||[];if(MODE==='player')toast('월드보스 정보를 불러오지 못했어요.');}
  if(MODE==='admin'||(view==='boss'&&!document.getElementById('layer').innerHTML))render();}
+/* 한 번의 공격: 보스 체력 · 토벌 완료 · 내 기록을 한 묶음(transaction)으로 저장. 여럿이 동시에 때려도 체력이 0 아래로 내려가지 않아요 */
+function bossHit(iid,A,seed,dm){return db.tx(async T=>{const hp='bosshits/'+iid+'_'+acc.uid,bs=await T.get('boss/current'),hs=await T.get(hp);if(!bs.exists)return{dead:1};const c=bs.data();if(c.iid!==iid||c.killed)return{dead:1};
+  const dead={killed:true,killedAt:Date.now(),killer:acc.nick||acc.id};if(!(c.hp>0)){T.update('boss/current',Object.assign({},dead,{killer:'모두의 힘'}));return{dead:1};}
+  const res=simBoss(A,c,seed,dm);if(!Number.isFinite(res.dealt))throw new Error('피해 계산 오류');const left=Math.max(0,c.hp-res.dealt),killed=left<=0,old=hs.exists?hs.data():null,myTotal=(old?old.dmg:0)+res.dealt;
+  T.update('boss/current',Object.assign({hp:left},killed?dead:{}));
+  T.set(hp,{iid,uid:acc.uid,nick:acc.nick||acc.id,title:acc.title||null,dmg:myTotal,n:(old?old.n:0)+1,last:Date.now(),best:Math.max(old?old.best||0:0,res.dealt),pet:{no:A.no,st:A.st},gm:1,claimed:old?!!old.claimed:false});
+  return{res,killed,myTotal,hp0:c.hp};});}
+/* 예전 버그로 체력이 0 이하인데 토벌 완료가 안 된 보스를 마무리해요 (체력 칸은 건드리지 않아요: 서버 규칙) */
+async function bossFix(c){if(!c||c.killed||c.hp>0)return false;try{return await db.tx(async T=>{const s=await T.get('boss/current');if(!s.exists)return false;const d=s.data();if(d.iid!==c.iid||d.killed||d.hp>0)return false;T.update('boss/current',{killed:true,killedAt:Date.now(),killer:'모두의 힘'});return true;});}catch(e){return false;}}
 async function bossAttack(){if(BV.busy)return;const c=BV.cur;if(!c||c.killed)return toast('지금은 공격할 수 있는 보스가 없어요.');const ad=accDaily();if((ad.boss||0)>=BOSS_DAILY+(ad.bossBonus||0))return toast('오늘 공격 횟수를 다 썼어요. 토벌재도전비서로 한 번 더 도전할 수 있어요.');
  const ai=BV.atk!=null&&fpArr()[BV.atk]&&!noArena(fpArr()[BV.atk].no)?BV.atk:fpArr().findIndex(q=>q&&!noArena(q.no)),ap=fpArr()[ai];if(!ap)return toast(fpArr().some(q=>q)?'스타즈렐름·게스트 등급은 토벌에 나갈 수 없어요. 다른 환수를 키워 주세요.':'공격할 환수가 없어요.');if(noArena(ap.no))return toast('스타즈렐름·게스트 등급은 토벌에 나갈 수 없어요.');if(ap.sick!=null)return toast('아픈 환수는 토벌에 나갈 수 없어요.');if(ap.train)return toast('수련 중인 환수는 토벌에 나갈 수 없어요.');if(ap.errand)return toast('심부름 중인 환수는 토벌에 나갈 수 없어요.');
  BV.busy=true;try{const ref=db.doc('boss/current'),s=await ref.get();if(!s.exists){toast('보스가 사라졌어요.');return;}const cur=s.data();if(cur.iid!==c.iid||cur.killed){BV.cur=cur;render();toast('이미 토벌된 보스예요.');return;}
-  const A=rlSnap(ap,'boss'),res=simBoss(A,cur,Math.floor(rnd()*4294967296),ttlM('boss'));
-  ad.boss=(ad.boss||0)+1;ttlAdd('boss');titleCheck();await save();
-  await ref.incr('hp',-res.dealt);const after=(await ref.get()).data();let killed=false;
-  if(after.hp<=0&&!after.killed){await ref.update({hp:0,killed:true,killedAt:Date.now(),killer:acc.nick||acc.id});killed=true;}
-  const hRef=db.doc('bosshits/'+cur.iid+'_'+acc.uid),hs=await hRef.get(),old=hs.exists?hs.data():null;const myTotal=(old?old.dmg:0)+res.dealt;
-  await hRef.set({iid:cur.iid,uid:acc.uid,nick:acc.nick||acc.id,title:acc.title||null,dmg:myTotal,n:(old?old.n:0)+1,last:Date.now(),best:Math.max(old?old.best||0:0,res.dealt),pet:{no:A.no,st:A.st},gm:1,claimed:old?!!old.claimed:false});
+  if(!(cur.hp>0)){await bossFix(cur);await loadBoss();toast('이미 쓰러진 보스예요. 공격 횟수는 그대로예요.');return;}
+  const A=rlSnap(ap,'boss'),seed=Math.floor(rnd()*4294967296),dm=ttlM('boss'),day=ad.d;
+  /* 횟수를 먼저 저장하고 때려요 · 저장이 안 됐거나 공격이 실패하면 횟수를 돌려줘요 */
+  ad.boss=(ad.boss||0)+1;const back=async sv=>{const t=accDaily();if(t.d===day&&t.boss>0)t.boss--;if(sv)await save();render();};
+  if(await save()===false){if(acc.daily===ad)await back(0);toast('저장이 안 돼서 공격하지 않았어요. 잠시 뒤에 다시 눌러 주세요.');return;}
+  let R;try{R=await bossHit(cur.iid,A,seed,dm);}catch(e){await back(1);throw new Error('공격 횟수는 돌려드렸어요. 잠시 뒤에 다시 해 주세요. ('+(e&&(e.code||e.message)||e)+')');}
+  if(R.dead){await back(1);await loadBoss();toast('방금 다른 사람이 보스를 쓰러뜨렸어요. 공격 횟수는 돌려드렸어요.');return;}
+  const res=R.res,killed=R.killed,myTotal=R.myTotal;cur.hp=R.hp0;ttlAdd('boss');titleCheck();save();
   const D=bossPet(cur);render();
   battleAnim({kind:'boss',t:Date.now(),a:{nick:acc.nick||acc.id,pet:A},d:{nick:D.name,pet:D},hpA:res.hpA,hpD:cur.maxHp,hpD0:cur.hp,logS:JSON.stringify(res.log),dealt:res.dealt,myTotal,killed},'atk');
  }catch(e){toast('공격에 실패했어요: '+(e&&e.message||e));}finally{BV.busy=false;}}
@@ -2829,7 +2840,7 @@ async function bossClaim(){const c=BV.cur;if(!c||!c.killed)return;const ref=db.d
 function bossCard(c,hits,admin){if(!c)return '<div class="card" style="text-align:center;padding:36px 16px"><img class="px" src="i/q.png" alt="" style="width:56px;opacity:.5"><p class="muted">지금은 출현한 월드보스가 없어요.'+(admin?'':' 운영자가 보스를 소환하면 알려드릴게요.')+'</p></div>';
  const D=bossPet(c),pct=Math.max(0,c.hp/c.maxHp*100),tot=(hits||[]).reduce((s,h)=>s+h.dmg,0);
  return '<div class="card bossc'+(c.killed?' dead':'')+'"><div class="bossimg"><img class="px" src="'+D.img+'" alt="">'+(c.killed?'<span class="bossdead">討伐</span>':'')+'</div><div class="bossinfo"><small class="muted">12지신 · '+BOSSES[c.no-1].a+'</small><b class="serif" style="font-size:26px">'+esc(D.name)+'</b><div>'+elTag(D.el)+' <span class="muted">고유기: '+esc(D.skill.n)+' · 공격력 '+fmt(c.atk)+' · 방어력 '+fmt(bossStats(c).def)+'</span></div>'+
-  '<div class="bosshp"><i style="width:'+pct+'%"></i><span>'+fmt(c.hp)+' / '+fmt(c.maxHp)+' ('+pct.toFixed(1)+'%)</span></div><small class="muted">'+(c.killed?'토벌 완료 · 마지막 일격 '+esc(c.killer||'')+' · '+new Date(c.killedAt).toLocaleString('ko-KR'):'출현 '+new Date(c.start).toLocaleString('ko-KR')+' · 참여 '+(hits||[]).length+'명 · 누적 데미지 '+fmt(tot))+'</small>'+
+  '<div class="bosshp"><i style="width:'+pct+'%"></i><span>'+fmt(Math.max(0,c.hp))+' / '+fmt(c.maxHp)+' ('+pct.toFixed(1)+'%)</span></div><small class="muted">'+(c.killed?'토벌 완료 · 마지막 일격 '+esc(c.killer||'')+' · '+new Date(c.killedAt).toLocaleString('ko-KR'):'출현 '+new Date(c.start).toLocaleString('ko-KR')+' · 참여 '+(hits||[]).length+'명 · 누적 데미지 '+fmt(tot))+'</small>'+
   '<div class="mchips" style="margin-top:6px"><span class="muted" style="font-size:12px;align-self:center">참여 보상</span>'+(mailParts(c.reward||{}).length?mailIcons(c.reward):'<span class="muted" style="font-size:12px">없음</span>')+'</div>'+
   (mailParts(c.mvpReward||{}).length?'<div class="mchips" style="margin-top:4px"><span class="muted" style="font-size:12px;align-self:center">MVP(누적 1위)</span>'+mailIcons(c.mvpReward)+'</div>':'')+'</div></div>';}
 function bossRank(c,hits){hits=hits||[];const tot=hits.reduce((s,h)=>s+h.dmg,0)||1,mi=acc?hits.findIndex(h=>h.uid===acc.uid):-1,me=mi>=0?hits[mi]:null;
@@ -5444,7 +5455,7 @@ if(/[?&](test|mock)/.test(location.search))window.__DK={petStats,hitCalc,seeded,
    - 저장: acc.krn (JSON 글자 하나). 예전 근두운 기록(acc.kr · 부적)은 이어받지 않아요
    - 열기: 운영자 > 콘텐츠 관리 > '근두운 질주' (cfg.kr.open)
    - 주간 기록: krweek/{주}_s · {주}_r / s / {uid}   · 들어온 유저 목록: krrun/{uid}   · 하트: krheart/{날짜_보낸이_받는이} */
-const KRN_V='1.3.059';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
+const KRN_V='1.3.060';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
 const KRN={w:null,t:0,c:{},wait:null,res:[]};
 /* 순위별 보상 [환수코인, 무작위 기운, 음양알, 엽전, 보물함 종류(0~3 · 없으면 -1), 보물함 수] */
 const KRN_TN=[['1등',1,1],['2등',2,2],['3등',3,3],['참가',4,99999]];
