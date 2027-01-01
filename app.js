@@ -1898,6 +1898,8 @@ function harvestAll(){vilTick();let n=0;const col={};acc.vil.b.forEach(b=>{n+=bH
 function harvSum(col){const ks=Object.keys(col).sort((a,b)=>a==='coins'?-1:b==='coins'?1:0),tot=ks.reduce((a,k)=>a+col[k],0);
  const chip=k=>{const I=k==='coins'?{n:'환수코인',img:'i/ui/icon_coin.png'}:outInfo(k);return '<span class="bsi"><img class="px" src="'+I.img+'" alt=""><span>'+esc(I.n)+'</span><b>×'+fmt(col[k])+'</b></span>';};
  const L=document.getElementById('layer');L.innerHTML='<div class="overlay" data-close="1"><div class="modal harvsum" role="dialog" aria-label="수확 결과"><img class="px" src="i/ui/ui_collect.png" alt="" style="width:56px;height:56px"><b class="serif" style="font-size:22px">마을 전체 수확!</b><small style="color:#c9d8d5">'+ks.length+'종 · 모두 '+fmt(tot)+'개를 받았어요</small><div class="bagsum" style="margin:12px 0;max-height:46vh;overflow:auto">'+ks.map(chip).join('')+'</div><button class="btn teal" data-close="1">확인</button></div></div>';}
+/* 건설 시간 단축: 남은 시간 한 줄 + 시간단축비서 5칸 (없는 것은 흐리게) — 모든 건물 창이 같이 써요 */
+function bCutHtml(b,t){return '<div class="bcuth"><img src="i/ui/ui_build.png" alt=""><b>'+t+'</b><span>남은 '+fmtDur(b.bt.e-now())+'</span></div><div class="bcuts">'+Object.keys(TCUT).map(k=>{const n=acc.inv[k]||0;return '<button class="bcut" data-bcut="'+b.u+':'+k+'" title="'+esc(ITEMS[k].n)+'" aria-label="'+esc(ITEMS[k].n)+' '+n+'개"'+(n>0?'':' disabled')+'><img class="px" src="'+ITEMS[k].img+'" alt=""><b>'+durTxt(TCUT[k])+'</b><small>'+fmt(n)+'개</small></button>';}).join('')+'</div>';}
 function bShortcut(b,k){const c=TCUT[k];if(!b.bt)return toast('진행 중인 건설이 없어요.');if(!take(k))return;const left=b.bt.e-now();if(left<=c*MIN){b.bt.e=now();vilTick();}else b.bt.e-=c*MIN;SFX.play('magic');toast('건설 시간이 '+durTxt(c)+' 줄었어요.');commit();bModal(b.u);}
 function bUpgrade(u){const b=bOf(u);if(!b||b.bt)return;if(building())return toast('지금 다른 건물을 짓고 있어요. 건설은 한 번에 하나씩이에요.');if(b.lv>=bMax(b))return toast('최고 단계예요.');
  if(b.k==='center'&&b.lv+1===6&&mainStage()<C6_ISL)return toast('중심부 6단계는 마을 확장(섬) '+C6_ISL+'단계 이상에서 올릴 수 있어요.');
@@ -1983,7 +1985,7 @@ function vFit(){const el=document.getElementById('vview');if(!el)return;wxStart(
 /* ----- 건물 창 ----- */
 function bModal(u){const b=bOf(u);if(!b)return;if(BLD[b.k].fix)return b6Modal(u);const D=BLD[b.k],L=document.getElementById('layer'),R=bProd(b),B=bBonus(b),slots=bSlots(b),ps=bPetsOf(b);vilTick();
  let h='<div class="overlay" data-close="1"><div class="modal bmod vbm" role="dialog" aria-label="'+esc(D.n)+'"><div class="bmh"><img class="px" src="'+bSrc(b)+'" alt=""><div><b class="serif" style="font-size:22px;color:#ffd36e">'+esc(D.n)+'</b> <span class="chip">'+(b.lv>0?b.lv+'단계':'건설 중')+'</span><div class="muted" style="color:#c9d8d5">배치 특성: <b>'+TRAITN[D.tr]+'</b>'+(D.d?' · '+esc(D.d):'')+'</div></div></div>';
- if(b.bt)h+='<div class="bmrow"><img src="i/ui/ui_build.png" alt="" width="28"> <b>'+(b.bt.to===1?'건설':b.bt.to+'단계로 올리는')+' 중 · 남은 '+fmtDur(b.bt.e-now())+'</b></div><div class="bmrow">'+Object.keys(TCUT).filter(k=>acc.inv[k]>0).map(k=>'<button class="btn sm" data-bcut="'+b.u+':'+k+'"><img class="px" src="'+ITEMS[k].img+'" alt="" style="width:22px;height:22px;vertical-align:-6px"> '+durTxt(TCUT[k])+' 단축 ('+acc.inv[k]+')</button>').join('')+'</div>';
+ if(b.bt)h+=bCutHtml(b,(b.bt.to===1?'건설':b.bt.to+'단계로 올리는')+' 중');
  if(R&&!b.bt){const per=R.ms/MIN;h+=(b.pt&&stCount(b)<R.cap?'<div class="bmpg"><small>다음 생산까지</small>'+pgBar(b.pt,b.pt+R.ms,'big')+'</div>':'<div class="bmpg"><small class="warn">보관함이 가득 찼어요 · 수확하면 다시 생산해요</small></div>');h+='<div class="bmrow"><span>생산 <b>'+(D.make==='coins'?'환수코인':D.make==='food'?'먹이 (1~'+b.lv+'단계 음식)':D.make==='sus'?'수상한 기운':ITEMS[D.make].n)+'</b> · '+(per>=60?(per/60).toFixed(1)+'시간':per.toFixed(1)+'분')+'마다 1개 · 보관 '+stCount(b)+'/'+R.cap+'</span>'+(stCount(b)?'<button class="btn sm" data-vharv="'+b.u+'">수확</button>':'')+'</div>'+(R.mk?'<div class="muted" style="color:#c9d8d5">장터 코인은 하루 '+R.cap+'개로 정해져 있어 배치 환수·장비로 빨라지지 않아요</div>':(R.sus!=null?'<div class="muted" style="color:#c9d8d5">습 특성 배치 환수 단계만큼 생산 시간 -'+R.sus+'% (12단계면 최대 -33%)</div>':(B.sp||B.bell||R.cc||R.kd?'<div class="muted" style="color:#c9d8d5">보너스: 배치 환수 생산 속도 +'+B.sp+'%'+(R.kd?' · 기운 장식 +'+R.kd+'%':'')+(B.bell?' · 방울 -'+B.bell+'%':'')+(B.ex&&D.make!=='coins'?' · 추가 생산 '+B.ex+'%':'')+(R.cc?' · 대표 환수 -'+R.cc+'%':'')+(R.gc?' · 기린 조각상 -5%':'')+'</div>':'')))+(D.make==='coins'?'<div class="muted" style="color:#c9d8d5">환수코인 장터는 보너스를 모두 합쳐도 기본 생산의 최대 '+MARKET_MAXK+'배까지 올라가요 · 추가 생산 없음'+(R.capped?' · <b style="color:#ffd36e">지금 최대치예요</b>':'')+'</div>':'');}
  if(b.k==='wish'&&b.lv>0&&!b.bt)h+='<div class="bmsec"><b>소원 빌기</b><span class="muted" style="color:#c9d8d5">하루 한 번 · 환수코인·기운·알·금패 중 무작위</span><button class="btn teal" data-wishgo="1" '+(wishReady()?'':'disabled')+'>'+(wishReady()?'소원 빌기':'오늘은 이미 빌었어요')+'</button></div>';
  if(b.k==='conv'&&b.lv>0&&!b.bt){h+='<div class="bmsec cvsec"><b>변환</b>';
@@ -2207,7 +2209,7 @@ const IG_N=k=>({ig_dpp:'동패조각',ig_dp:'동패',ig_ep:'은패',ig_gp:'금�
 /* ----- 6단계 건물 창 (제단·조각상) ----- */
 function b6Modal(u){const b=bOf(u);if(!b)return;if(b.k==='tour'&&b.lv>=1&&!b.bt)return tourModal();if(BLD[b.k].modal&&b.lv>=1&&!b.bt)return BLD[b.k].modal(u);const D=BLD[b.k],L=document.getElementById('layer'),ps=bPetsOf(b);vilTick();
  let h='<div class="overlay" data-close="1"><div class="modal bmod vbm" role="dialog" aria-label="'+esc(D.n)+'"><div class="bmh"><img class="px" src="'+bSrc(b)+'" alt=""><div><b class="serif" style="font-size:22px;color:#ffd36e">'+esc(D.n)+'</b> <span class="chip">'+(b.lv>0?'완성':'건설 중')+'</span><div class="muted" style="color:#c9d8d5">'+(D.st?'배치 조건: <b>12단계 · '+TRAITN[D.tr]+'</b> 환수 1마리 · 효과: <b>'+esc(D.eff)+'</b>':esc(D.d||''))+'</div></div></div>';
- if(b.bt)h+='<div class="bmrow"><img src="i/ui/ui_build.png" alt="" width="28"> <b>건설 중 · 남은 '+fmtDur(b.bt.e-now())+'</b></div><div class="bmrow">'+Object.keys(TCUT).filter(k=>acc.inv[k]>0).map(k=>'<button class="btn sm" data-bcut="'+b.u+':'+k+'"><img class="px" src="'+ITEMS[k].img+'" alt="" style="width:22px;height:22px;vertical-align:-6px"> '+durTxt(TCUT[k])+' 단축 ('+acc.inv[k]+')</button>').join('')+'</div>';
+ if(b.bt)h+=bCutHtml(b,'건설 중');
  if(b.k==='altar'&&b.lv>0&&!b.bt){const I=outInfo(ALTAR.out);h+='<div class="bmsec"><b>제작</b> <small class="muted" style="color:#c9d8d5">한 번에 1개씩 · 12시간</small>';
   if(b.job)h+='<div class="bmrow"><img class="px" src="'+I.img+'" width="40" alt=""> <b>'+esc(I.n)+' ×1</b> '+(b.job.done?'<button class="btn sm" data-vharv="'+b.u+'">받기</button>':'· 남은 '+fmtDur(b.job.e-now()))+'</div>'+(b.job.done?'':pgBar(b.job.s,b.job.e,'big'));
   else{const l=costLack(ALTAR.cost);h+='<div class="rcp"><img class="px" src="'+I.img+'" alt=""><div><b>'+esc(I.n)+'</b><small>'+costTxt(ALTAR.cost)+' · 12시간 · 가진 개수 '+fmt(acc.inv[ALTAR.out]||0)+'</small></div><button class="btn sm teal" data-altgo="'+b.u+'" '+(l.length?'disabled':'')+'>만들기</button></div>';}
@@ -3900,6 +3902,7 @@ const CTL_ITEMS=[
  ['rel_kk','신규 공개','선계꼬물이알','도감 · 진 초월 (알 지급·부화는 꺼져 있어도 돼요)',...ctlRel('kk')],
  ['rf_ms','선계 마을','차원의 틈 숙련도','끄면 탭이 사라지고 효과도 멈춰요 (점수는 계속 쌓여요)',()=>rfMsOn(),v=>{cfg.rf=Object.assign({},cfg.rf||{},{msOff:v?0:1});}],
  ['isle_on','선계 마을','아랫마을 섬살이','끄면 운영자 계정만 들어가요',()=>!!(cfg.isle&&cfg.isle.on),v=>{cfg.isle=Object.assign({},cfg.isle||{},{on:!!v});}],
+ ['og2','선계 마을','선계화원 새 꽃','꽃씨 꽃(5%)과 시간단축비서 꽃이 화분에서 나와요. 끄면 새로 심을 때만 안 나오고, 이미 가진 꽃은 그대로 쓸 수 있어요',()=>!!(cfg&&cfg.og2),v=>{cfg.og2=v?1:0;}],
  ['swd','미니게임','도깨비 대장간','검을 강화해 장비로 바꾸는 일일 게임 (하루 3자루)',...ctlOpen('swd',()=>swdCfg().open)],
  ['yk','선계 마을','환수 약방','마을 건물(중심부 3단계) · 하루 3마리 미니게임 5개로 경험치와 진화 · 켜면 환수 탐험은 자동으로 닫혀요',...ctlOpen('yk',()=>ykCfg().open)],
  ['ex','성장','환수 탐험','환수 1마리로 끝없이 나아가는 자동 전투 (하루 3번) · 환수 약방이 켜져 있으면 열리지 않아요',...ctlOpen('ex',exOpen)],
@@ -5455,7 +5458,7 @@ if(/[?&](test|mock)/.test(location.search))window.__DK={petStats,hitCalc,seeded,
    - 저장: acc.krn (JSON 글자 하나). 예전 근두운 기록(acc.kr · 부적)은 이어받지 않아요
    - 열기: 운영자 > 콘텐츠 관리 > '근두운 질주' (cfg.kr.open)
    - 주간 기록: krweek/{주}_s · {주}_r / s / {uid}   · 들어온 유저 목록: krrun/{uid}   · 하트: krheart/{날짜_보낸이_받는이} */
-const KRN_V='1.3.062';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
+const KRN_V='1.3.063';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
 const KRN={w:null,t:0,c:{},wait:null,res:[]};
 /* 순위별 보상 [환수코인, 무작위 기운, 음양알, 엽전, 보물함 종류(0~3 · 없으면 -1), 보물함 수] */
 const KRN_TN=[['1등',1,1],['2등',2,2],['3등',3,3],['참가',4,99999]];
@@ -9523,9 +9526,10 @@ document.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-tkb]
 /* ================= 선계온천 · 선계화원 (v296) =================
    - 중심부 4단계: 선계온천(노천 바위탕) · 선계화원 / 중심부 6단계: 선계 정자온천 (따로 한 채 더)
    - 온천: 마을 환수 1마리를 담가 두면 활동력 회복 2배(정자 2.5배) · 꺼낼 때까지 시간 제한 없음 · 담근 동안 청결이 천천히 차요
-   - 화원: 화분 5개(1~3 기본, 4번 500코인 · 5번 1,500코인) · 꽃씨 하루 3개 무료(오전 6시, 최대 9개 보관)
-           심는 순간 등급이 정해지고, 8시간마다 물 · 물이 떨어지고 30분 뒤: 성장 멈춤 + 등급 1단계 하락(물 줄 때까지 1번)
-   - 꽃 30종(6갈래 × 5등급) · 환수 1마리당 하루 1번 선물 · 선물하면 호감도 +1
+   - 화원: 화분 5개(1~3 기본, 4번 500코인 · 5번 1,500코인) · 꽃씨 하루 3개 무료(오전 6시, 최대 36개 보관)
+           심는 순간 등급이 정해지고, 12시간마다 물 · 물이 떨어지고 30분 뒤: 성장 멈춤 + 등급 1단계 하락(물 줄 때까지 1번)
+   - 1.3.063: 꽃씨 꽃(낮은 확률 · 바로 까기) · 시간단축 꽃 2갈래 추가 → 콘텐츠 관리 [선계화원 새 꽃]을 켜야 나와요
+   - 꽃 40종(8갈래 × 5등급) · 환수 1마리당 하루 1번 선물 · 선물하면 호감도 +1
    - 그림: jm/ 폴더 (없으면 색 상자·이모지로 대신 보여요 → 파일을 올리면 코드 수정 없이 바로 바뀌어요) */
 const OGI=n=>WP('jm/'+n+'.png?'+IMG_V);
 /* ----- 그림 대신 보이는 임시 모양 (jm/ · pr/ 공통) ----- */
@@ -9573,28 +9577,35 @@ function ogOut(u){const b=bOf(u),p=b&&ogOnPet(b);if(!p)return;ogCk(p);b.pets=[];
 /* 갈래: xp 경험치 · ki 기운 · coin 코인 (바로) / en 행동력 · tr 수련 경험치 · lf 생활 수치 감소 (지속) — 배열은 5등급→1등급 */
 const OG_CAT=[
  {k:'xp',n:'경험치',v:[150,300,500,1000,3000],f:[['dandelion','민들레'],['azalea','진달래'],['camellia','동백'],['cloudplum','구름매화'],['bandoflower','천년 반도화']]},
- {k:'ki',n:'기운',v:[3,5,7,10,15],f:[['violet','제비꽃'],['hydrangea','수국'],['lotus','연꽃'],['bellcloud','은방울 운화'],['fivelotus','오색 선련']]},
- {k:'coin',n:'환수코인',v:[5,10,15,30,50],f:[['forsythia','개나리'],['sunflower','해바라기'],['bleedingheart','금낭화'],['goldosmanthus','황금 목서'],['fortuneflower','복록 금화초']]},
+ {k:'ki',n:'기운',v:[10,15,25,40,80],f:[['violet','제비꽃'],['hydrangea','수국'],['lotus','연꽃'],['bellcloud','은방울 운화'],['fivelotus','오색 선련']]},
+ {k:'coin',n:'환수코인',v:[10,20,30,60,150],f:[['forsythia','개나리'],['sunflower','해바라기'],['bleedingheart','금낭화'],['goldosmanthus','황금 목서'],['fortuneflower','복록 금화초']]},
  {k:'en',n:'행동력 회복',v:[10,30,50,75,100],f:[['wildchrysanthemum','들국화'],['royalazalea','철쭉'],['peony','모란'],['nightqueen','월하미인'],['goldlotus','선계 금련']]},
  {k:'tr',n:'수련 경험치',v:[10,30,50,75,100],f:[['morningglory','나팔꽃'],['bellflowerbloom','도라지꽃'],['herbpeony','작약'],['blueorchid','청학란'],['dragonlily','용린 백합']]},
- {k:'lf',n:'생활 수치 감소',v:[30,45,60,80,100],f:[['mossrose','채송화'],['balsam','봉선화'],['daffodil','수선화'],['mistherb','안개 운초'],['moonosmanthus','월궁 계화']]}];
+ {k:'lf',n:'생활 수치 감소',v:[30,45,60,80,100],f:[['mossrose','채송화'],['balsam','봉선화'],['daffodil','수선화'],['mistherb','안개 운초'],['moonosmanthus','월궁 계화']]},
+ /* 새 갈래는 꼭 맨 뒤에 (심어 둔 화분이 갈래 번호를 기억해요) · nw 콘텐츠 관리에서 켜야 나옴 · w 나올 확률 % (없으면 나머지를 똑같이 나눔) */
+ {k:'sd',n:'꽃씨',nw:1,w:5,v:[2,3,4,6,10],f:[['shepherdspurse','냉이꽃'],['rapeflower','유채꽃'],['hollyhock','접시꽃'],['starmarigold','별씨 금잔화'],['luckygourd','풍년 박꽃']]},
+ {k:'tm',n:'시간단축비서',nw:1,v:['tal_time','sec_t60','sec_t180','sec_t300','sec_t480'],f:[['fouroclock','분꽃'],['eveningprimrose','달맞이꽃'],['clockflower','시계꽃'],['meteorgrass','유성초'],['udumbara','찰나의 우담화']]}];
+const ogNewOn=()=>!!(cfg&&cfg.og2)||(typeof TEST!=='undefined'&&!!TEST);
+/* 갈래 확률(%): 꽃씨 꽃은 5% 고정 — 꽃씨가 꽃씨를 부르는 양이 1에 가까워지면 끝없이 늘어나니 크게 올리지 마세요 (지금 0.14) */
+function ogCatW(){const on=ogNewOn(),L=OG_CAT.map(C=>C.nw&&!on?0:C.w||-1),fx=L.reduce((a,x)=>a+(x>0?x:0),0),n=L.filter(x=>x<0).length;return L.map(x=>x<0?(100-fx)/n:x);}
+function ogRollC(){const W=ogCatW();let r=rnd()*100;for(let i=0;i<W.length;i++){r-=W[i];if(W[i]>0&&r<0)return i;}return 0;}
 const OG_DUR=[3,5,7,9,12]; /* 지속 꽃 시간(5등급→1등급) */
 const OG_GP=[50,30,14,5,1],OG_GT=[6,12,18,24,36]; /* 등급 확률 · 자라는 시간(시간) 5등급→1등급 */
-const OG_EMO={xp:'🌼',ki:'🪷',coin:'🌻',en:'🌺',tr:'🌸',lf:'💮'};
+const OG_EMO={xp:'🌼',ki:'🪷',coin:'🌻',en:'🌺',tr:'🌸',lf:'💮',sd:'🌱',tm:'⏳'};
 const OG_FL={}; /* key → {c,g(1~5),n,k,v,dur} */
 OG_CAT.forEach((C,c)=>C.f.forEach(([k,n],i)=>{const g=5-i;OG_FL[k]={c,g,n,k:C.k,v:C.v[i],dur:['en','tr','lf'].includes(C.k)?OG_DUR[i]:0};}));
 const ogFlKey=(c,g)=>OG_CAT[c].f[5-g][0];
-function ogFlDesc(k){const F=OG_FL[k];if(!F)return '';const s=F.k==='xp'?'경험치 +'+fmt(F.v):F.k==='ki'?'그 환수 속성 기운 +'+F.v:F.k==='coin'?'환수코인 +'+F.v:F.k==='lf'?'생활 수치 감소 −'+F.v+'% · '+F.dur+'시간':(F.k==='en'?'행동력 회복':'수련 경험치')+' +'+F.v+'% · '+F.dur+'시간';return F.g+'등급 · '+s+' · 호감도 +1';}
-Object.keys(OG_FL).forEach(k=>{ITEMS['fl_'+k]={n:OG_FL[k].n,img:'jm/jm_fl_'+k+'.png',d:'선계화원 꽃 · '+ogFlDesc(k)+' (화원에서 환수에게 선물)',cat:'꽃'};});
+function ogFlDesc(k){const F=OG_FL[k];if(!F)return '';const s=F.k==='xp'?'경험치 +'+fmt(F.v):F.k==='ki'?'그 환수 속성 기운 +'+F.v:F.k==='coin'?'환수코인 +'+F.v:F.k==='sd'?'꽃씨 '+F.v+'개':F.k==='tm'?ITEMS[F.v].n+' 1개':F.k==='lf'?'생활 수치 감소 −'+F.v+'% · '+F.dur+'시간':(F.k==='en'?'행동력 회복':'수련 경험치')+' +'+F.v+'% · '+F.dur+'시간';return F.g+'등급 · '+s+(F.k==='sd'?'':' · 호감도 +1');}
+Object.keys(OG_FL).forEach(k=>{ITEMS['fl_'+k]={n:OG_FL[k].n,img:'jm/jm_fl_'+k+'.png',d:'선계화원 꽃 · '+ogFlDesc(k)+(OG_FL[k].k==='sd'?' (화원에서 바로 까요)':' (화원에서 환수에게 선물)'),cat:'꽃'};});
 if(!BAG_CATS.includes('꽃'))BAG_CATS.splice(BAG_CATS.indexOf('기타'),0,'꽃');
 /* 꽃 효과 배지 (환수 카드) */
 const OG_BADGE={en:'jm_flower_badge_en',tr:'jm_flower_badge_tr',lf:'jm_flower_badge_lf'};
 function ogFlTag(p){const f=p&&p.fl;if(!f||now()>=f.e)return '';return '<i class="ogfl" title="'+esc((OG_FL[f.f]||{}).n||'꽃')+' · '+esc(OG_CAT.find(c=>c.k===f.k).n)+' '+(f.k==='lf'?'−':'+')+f.v+'%">'+ogImg(OG_BADGE[f.k],OG_EMO[f.k],'ogflic')+'<span>'+durK(f.e-now())+'</span></i>';}
 
 /* ----- 화원 상태 ----- */
-const OG_POT_P={4:500,5:1500},OG_SEED_DAY=3,OG_SEED_MAX=9,OG_WATER=8*H,OG_GRACE=30*MIN;
+const OG_POT_P={4:500,5:1500},OG_SEED_DAY=3,OG_SEED_MAX=36,OG_WATER=12*H,OG_GRACE=30*MIN;
 function ogSt(){if(!acc.og||typeof acc.og!=='object')acc.og={pots:[null,null,null,null,null],open:3,seeds:0,sd:'',gift:{}};const o=acc.og;o.pots=o.pots||[null,null,null,null,null];while(o.pots.length<5)o.pots.push(null);o.open=Math.max(3,Math.min(5,o.open||3));o.gift=o.gift||{};o.seeds=Math.max(0,Math.min(OG_SEED_MAX,o.seeds||0));return o;}
-/* 꽃씨: 화원이 있으면 매일 오전 6시에 3개 (최대 9개까지 모아 둘 수 있어요) */
+/* 꽃씨: 화원이 있으면 매일 오전 6시에 3개 (최대 36개까지 모아 둘 수 있어요) */
 function ogDaily(){if(!acc||!ogBld('garden'))return false;const o=ogSt(),dk=dayKey(now());if(o.sd===dk)return false;o.sd=dk;o.seeds=Math.min(OG_SEED_MAX,o.seeds+OG_SEED_DAY);const g={};Object.keys(o.gift).forEach(k=>{if(o.gift[k]===dk)g[k]=dk;});o.gift=g;return true;}
 const ogNeed=pt=>OG_GT[5-pt.g]*H;
 function ogPotTick(pt,t){if(!pt||pt.done)return;const a=pt.lt||t,ge=pt.wu+OG_GRACE,end=Math.min(t,ge);
@@ -9606,12 +9617,17 @@ function ogTick(){if(!acc||!acc.og)return false;const t=now();let ch=ogDaily();a
 function ogPotState(pt){if(!pt)return 'empty';if(pt.done)return 'done';if(now()>pt.wu)return 'dry';const f=(pt.gr||0)/ogNeed(pt);return f<1/3?'seed':f<2/3?'sprout':'bud';}
 function ogRollG(){let r=rnd()*100;for(let i=0;i<5;i++){r-=OG_GP[i];if(r<0)return 5-i;}return 5;} /* OG_GP는 5등급부터 */
 function ogPlant(i){ogTick();const o=ogSt();if(i>=o.open)return;if(o.pots[i])return;if(o.seeds<1)return toast('꽃씨가 없어요. 매일 오전 6시에 3개씩 받아요.');
- const t=now();o.seeds--;o.pots[i]={c:Math.floor(rnd()*6),g:ogRollG(),pl:t,lt:t,gr:0,wu:t+OG_WATER,pen:0};SFX.play('equip');toast((i+1)+'번 화분에 꽃씨를 심고 물을 줬어요! 다음 물은 8시간 뒤예요.');commit();ogGdModal();}
+ const t=now();o.seeds--;o.pots[i]={c:ogRollC(),g:ogRollG(),pl:t,lt:t,gr:0,wu:t+OG_WATER,pen:0};SFX.play('equip');toast((i+1)+'번 화분에 꽃씨를 심고 물을 줬어요! 다음 물은 12시간 뒤예요.');commit();ogGdModal();}
 function ogWater(i){ogTick();const o=ogSt(),pt=o.pots[i];if(!pt||pt.done)return;const t=now();ogPotTick(pt,t);pt.wu=t+OG_WATER;pt.pen=0;pt.lt=t;SFX.play('tap');}
-function ogWaterAll(){const o=ogSt();let n=0;o.pots.forEach((pt,i)=>{if(pt&&!pt.done&&i<o.open){ogWater(i);n++;}});if(!n)return toast('물을 줄 화분이 없어요.');toast('화분 '+n+'개에 물을 줬어요. 💧 다음 물은 8시간 뒤예요.');commit();ogGdModal();}
+function ogWaterAll(){const o=ogSt();let n=0;o.pots.forEach((pt,i)=>{if(pt&&!pt.done&&i<o.open){ogWater(i);n++;}});if(!n)return toast('물을 줄 화분이 없어요.');toast('화분 '+n+'개에 물을 줬어요. 💧 다음 물은 12시간 뒤예요.');commit();ogGdModal();}
 function ogHarvest(i){ogTick();const o=ogSt(),pt=o.pots[i];if(!pt||!pt.done)return;const k=ogFlKey(pt.c,pt.g);acc.inv['fl_'+k]=(acc.inv['fl_'+k]||0)+1;o.pots[i]=null;SFX.play('fanfare');commit();ogGdModal();ogHarvPop(k);}
 function ogHarvPop(k){const L=document.getElementById('layer'),F=OG_FL[k];const d=document.createElement('div');d.className='overlay ogpop';/* 꽃 확인 창만 닫고 화원 창은 그대로 둬요 */d.onclick=e=>{if(e.target===d||e.target.closest('button')){e.stopPropagation();SFX.play('tap');d.remove();}};
  d.innerHTML='<div class="oghp" role="dialog" aria-label="꽃 수확">'+ogImg('jm_harvest_panel','','ogpanel')+'<b class="serif oghpt">꽃 수확</b><div class="oghpin">'+ogImg('jm_bloom_fx','✨','ogbloom')+ogImg('jm_fl_'+k,OG_EMO[F.k],'oghfl')+'<b class="serif">'+esc(F.n)+'</b><small>'+esc(ogFlDesc(k))+'</small><button class="btn teal sm">좋아요</button></div></div>';L.appendChild(d);}
+/* 꽃씨 꽃 까기: 환수 선물 횟수와 상관없이 바로 꽃씨로 · 36개를 넘기게 되는 꽃은 남겨 둬요 */
+const ogSdKeys=()=>Object.keys(OG_FL).filter(k=>OG_FL[k].k==='sd'&&(acc.inv['fl_'+k]||0)>0);
+function ogOpenSd(){ogTick();const o=ogSt(),L=ogSdKeys().sort((a,b)=>OG_FL[b].v-OG_FL[a].v);if(!L.length)return toast('꽃씨 꽃이 없어요.');let n=0,g=0;
+ L.forEach(k=>{while(acc.inv['fl_'+k]>0&&o.seeds+OG_FL[k].v<=OG_SEED_MAX){acc.inv['fl_'+k]--;o.seeds+=OG_FL[k].v;g+=OG_FL[k].v;n++;}});
+ if(!n)return toast('꽃씨는 '+OG_SEED_MAX+'개까지만 모을 수 있어요. 먼저 심어 주세요.');SFX.play('fanfare');toast('꽃씨 꽃 '+n+'송이에서 꽃씨 '+g+'개가 나왔어요!'+(ogSdKeys().length?' (남은 꽃은 꽃씨를 심고 까 주세요)':''));commit();ogGdModal();}
 function ogUnlock(n){const o=ogSt(),pr=OG_POT_P[n];if(n!==o.open+1||!pr)return;if(acc.coins<pr)return toast('환수코인이 부족해요 ('+fmt(pr)+'환수코인).');
  confirmBox('화분 늘리기',fmt(pr)+'환수코인으로 '+n+'번 화분을 열까요?',()=>{const o2=ogSt();if(o2.open!==n-1||acc.coins<pr)return;acc.coins-=pr;o2.open=n;SFX.play('fanfare');toast(n+'번 화분이 열렸어요!');commit();ogGdModal();});}
 function ogBubGd(o){if(o.bt||o.lv<1||VS.visiting||!acc.og)return '';ogTick();const P=acc.og.pots.slice(0,acc.og.open),dn=P.filter(pt=>pt&&pt.done).length,dry=P.filter(pt=>pt&&!pt.done&&now()>pt.wu).length;
@@ -9627,31 +9643,32 @@ function ogGdModal(){if(!ogBld('garden'))return;ogTick();const o=ogSt(),L=docume
    else if(s==='done'){lab='<b>수확!</b>';act='data-ogharv="'+i+'"';}
    else{const left=Math.max(0,ogNeed(pt)-(pt.gr||0)),wl=pt.wu-t;lab='<b>'+durK(left)+'</b><span class="ogwb"><i style="width:'+Math.max(0,Math.min(100,wl/OG_WATER*100))+'%"></i></span>'+(s==='dry'?'<em>물이 말랐어요!</em>':'');act='data-ogwater="'+i+'"';}}
   return '<button class="ogpot ogp'+i+'" style="left:'+x+'%;top:'+y+'%" '+act+' aria-label="'+(i+1)+'번 화분">'+inner+'<span class="ogpl">'+lab+'</span></button>';}).join('');
- const fl=Object.keys(OG_FL).filter(k=>(acc.inv['fl_'+k]||0)>0);
+ const fl=Object.keys(OG_FL).filter(k=>(acc.inv['fl_'+k]||0)>0),CW=ogCatW(),CT=OG_CAT.filter((C,i)=>CW[i]>0);
  L.innerHTML='<div class="overlay"><div class="modal ogmod" role="dialog" aria-label="선계화원">'+
   '<div class="ogtitle">'+ogImg('jm_garden_title','🌸','ogtitimg')+'<b class="serif">선계화원</b></div>'+
   '<div class="ogstage gd">'+ogImg('jm_garden_bg','🌸','ogbg')+pots+'</div>'+
-  '<div class="ogbar"><span class="ogseed">'+ogImg('jm_seed_32','🌱','ogic')+' 꽃씨 <b>'+o.seeds+'</b>/'+OG_SEED_MAX+'</span><button class="btn soft" data-ogwall="1">'+ogImg('jm_water_can','🪣','ogic')+' 모두 물 주기</button><button class="btn teal" data-oggift="1" '+(fl.length?'':'disabled')+'>'+ogImg('jm_gift','💐','ogic')+' 꽃 선물</button></div>'+
-  '<p class="muted ogtip">꽃씨는 매일 오전 6시에 3개씩 받아요(최대 9개). 심는 순간 등급이 정해지고, 등급이 높을수록 오래 자라요(5등급 6시간 ~ 1등급 36시간). 8시간마다 물을 주세요 — 물이 떨어지고 30분이 지나면 자라지 않고 <b>등급이 1단계 내려가요</b>.</p>'+
+  '<div class="ogbar"><span class="ogseed">'+ogImg('jm_seed_32','🌱','ogic')+' 꽃씨 <b>'+o.seeds+'</b>/'+OG_SEED_MAX+'</span><button class="btn soft" data-ogwall="1">'+ogImg('jm_water_can','🪣','ogic')+' 모두 물 주기</button>'+(ogSdKeys().length?'<button class="btn soft" data-ogsd="1">'+ogImg('jm_seed_32','🌱','ogic')+' 꽃씨 꽃 까기</button>':'')+'<button class="btn teal" data-oggift="1" '+(fl.some(k=>OG_FL[k].k!=='sd')?'':'disabled')+'>'+ogImg('jm_gift','💐','ogic')+' 꽃 선물</button></div>'+
+  '<p class="muted ogtip">꽃씨는 매일 오전 6시에 3개씩 받아요(최대 36개). 심는 순간 등급이 정해지고, 등급이 높을수록 오래 자라요(5등급 6시간 ~ 1등급 36시간). 12시간마다 물을 주세요 — 물이 떨어지고 30분이 지나면 자라지 않고 <b>등급이 1단계 내려가요</b>.</p>'+
   (fl.length?'<div class="ogbag">'+fl.map(k=>'<span class="ogchip" title="'+esc(ogFlDesc(k))+'">'+ogImg('jm_fl_'+k,OG_EMO[OG_FL[k].k])+'<b>'+esc(OG_FL[k].n)+'</b>×'+acc.inv['fl_'+k]+'</span>').join('')+'</div>':'')+
-  '<details class="ogtbl"><summary>꽃 30종 보기</summary><table><tr><th>등급</th>'+OG_CAT.map(C=>'<th>'+C.n+'</th>').join('')+'</tr>'+[0,1,2,3,4].map(i=>'<tr><td>'+(5-i)+'등급<br><small>'+OG_GP[i]+'% · '+OG_GT[i]+'시간</small></td>'+OG_CAT.map(C=>'<td>'+esc(C.f[i][1])+'<br><small>'+(C.k==='xp'?'+'+fmt(C.v[i]):C.k==='ki'||C.k==='coin'?'+'+C.v[i]:(C.k==='lf'?'−':'+')+C.v[i]+'% '+OG_DUR[i]+'h')+'</small></td>').join('')+'</tr>').join('')+'</table></details>'+
+  '<details class="ogtbl"><summary>꽃 '+CT.length*5+'종 보기</summary><div class="ogtw"><table><tr><th>등급</th>'+CT.map(C=>'<th>'+C.n+'<br><small>'+(Math.round(CW[OG_CAT.indexOf(C)]*10)/10)+'%</small></th>').join('')+'</tr>'+[0,1,2,3,4].map(i=>'<tr><td>'+(5-i)+'등급<br><small>'+OG_GP[i]+'% · '+OG_GT[i]+'시간</small></td>'+CT.map(C=>'<td>'+esc(C.f[i][1])+'<br><small>'+(C.k==='xp'?'+'+fmt(C.v[i]):C.k==='ki'||C.k==='coin'?'+'+C.v[i]:C.k==='sd'?C.v[i]+'개':C.k==='tm'?durTxt(TCUT[C.v[i]]):(C.k==='lf'?'−':'+')+C.v[i]+'% '+OG_DUR[i]+'h')+'</small></td>').join('')+'</tr>').join('')+'</table></div></details>'+
   '<button class="btn ghost" data-close="1" style="width:100%">닫기</button></div></div>';}
 /* ----- 선물 ----- */
 function ogPets(){return acc.slots.filter(Boolean).concat(vilPets());}
-function ogGiftModal(){const o=ogSt(),L=document.getElementById('layer'),dk=dayKey(now()),fl=Object.keys(OG_FL).filter(k=>(acc.inv['fl_'+k]||0)>0).sort((a,b)=>OG_FL[a].g-OG_FL[b].g);
+function ogGiftModal(){const o=ogSt(),L=document.getElementById('layer'),dk=dayKey(now()),fl=Object.keys(OG_FL).filter(k=>OG_FL[k].k!=='sd'&&(acc.inv['fl_'+k]||0)>0).sort((a,b)=>OG_FL[a].g-OG_FL[b].g);
  if(!fl.length)return toast('선물할 꽃이 없어요.');if(!S.ogF||!fl.includes(S.ogF))S.ogF=fl[0];const F=OG_FL[S.ogF];
  L.innerHTML='<div class="overlay"><div class="modal ogmod oggift" role="dialog" aria-label="꽃 선물">'+
   '<div class="ogtitle">'+ogImg('jm_garden_title','💐','ogtitimg')+'<b class="serif">꽃 선물</b></div>'+
   '<div class="oggrid"><div class="ogsel">'+ogImg('jm_fl_'+S.ogF,OG_EMO[F.k],'ogbig')+'<b class="serif">'+esc(F.n)+'</b><small>'+esc(ogFlDesc(S.ogF))+'</small><div class="ogfls">'+fl.map(k=>'<button class="ogfb'+(k===S.ogF?' on':'')+'" data-ogf="'+k+'" title="'+esc(OG_FL[k].n)+'">'+ogImg('jm_fl_'+k,OG_EMO[OG_FL[k].k])+'<i>'+acc.inv['fl_'+k]+'</i></button>').join('')+'</div></div>'+
   '<div class="ogplist">'+ogPets().map(p=>{const done=o.gift[p.born]===dk;return '<button class="bmp'+(done?' off':'')+'" data-oggive="'+p.born+'" '+(done?'disabled':'')+'><img class="px" src="'+img(p)+'" alt=""><small>'+esc(NAMES[p.no])+'<br>'+(done?'오늘 받았어요':stN(p))+'</small>'+ogFlTag(p)+'</button>';}).join('')+'</div></div>'+
   '<p class="muted ogtip">환수 1마리당 하루 1번(오전 6시 초기화) · 어떤 꽃이든 호감도 +1 · 효과가 이어지는 꽃은 1개만 걸려요(새로 주면 덮어써요).</p><button class="btn ghost" data-oggd="1" style="width:100%">화원으로</button></div></div>';}
-function ogGive(born,k0){const o=ogSt(),dk=dayKey(now()),k=k0||S.ogF,F=OG_FL[k],p=ogPets().find(q=>q.born===born);if(!p||!F||!(acc.inv['fl_'+k]>0))return;if(o.gift[born]===dk)return toast('오늘은 이미 꽃을 받았어요.');
+function ogGive(born,k0){const o=ogSt(),dk=dayKey(now()),k=k0||S.ogF,F=OG_FL[k],p=ogPets().find(q=>q.born===born);if(!p||!F||F.k==='sd'||!(acc.inv['fl_'+k]>0))return;if(o.gift[born]===dk)return toast('오늘은 이미 꽃을 받았어요.');
  const go=()=>{tickAll();if(p.restAt)ogCk(p);acc.inv['fl_'+k]--;o.gift[born]=dk;addAff(p,1);let msg='';
   if(F.k==='xp'){const mx=p.lv>=maxLvP(p);addExp(p,F.v);msg=mx?'최대 레벨이라 경험치는 사라졌어요':'경험치 +'+fmt(F.v);}
   else if(F.k==='ki'){const e=String(ELOF[p.no]||'').split('|')[0],g=EL.includes(e)?e:(e==='yin'||e==='yang')?'yy':EL[Math.floor(rnd()*5)];acc.inv[KI[g]]=(acc.inv[KI[g]]||0)+F.v;msg=ITEMS[KI[g]].n+' +'+F.v;}
   else if(F.k==='coin'){acc.coins+=F.v;msg='환수코인 +'+F.v;}
+  else if(F.k==='tm'){acc.inv[F.v]=(acc.inv[F.v]||0)+1;msg=ITEMS[F.v].n+' 1개';}
   else{const t=now();p.fl={k:F.k,v:F.v,s:t,e:t+F.dur*H,f:k};msg=OG_CAT[F.c].n+' '+(F.k==='lf'?'−':'+')+F.v+'% · '+F.dur+'시간';}
-  SFX.play('fanfare');toast(NAMES[p.no]+'에게 '+F.n+'을(를) 선물했어요! 호감도 +1 · '+msg);commit();if((acc.inv['fl_'+k]||0)<1)S.ogF=null;if(Object.keys(OG_FL).some(x=>acc.inv['fl_'+x]>0))ogGiftModal();else ogGdModal();};
+  SFX.play('fanfare');toast(NAMES[p.no]+'에게 '+F.n+'을(를) 선물했어요! 호감도 +1 · '+msg);commit();if((acc.inv['fl_'+k]||0)<1)S.ogF=null;if(Object.keys(OG_FL).some(x=>OG_FL[x].k!=='sd'&&acc.inv['fl_'+x]>0))ogGiftModal();else ogGdModal();};
  const cur=p.fl&&now()<p.fl.e&&['en','tr','lf'].includes(F.k);if(cur)return confirmBox('꽃 효과 덮어쓰기',NAMES[p.no]+'에게 이미 '+((OG_FL[p.fl.f]||{}).n||'꽃')+' 효과가 '+durK(p.fl.e-now())+' 남아 있어요. 새 꽃으로 덮어쓸까요?',go);go();}
 function ogClick(ds){
  if(ds.ogon){bModal(ds.ogon);return true;}
@@ -9660,6 +9677,7 @@ function ogClick(ds){
  if(ds.oggd){ogGdModal();return true;}
  if(ds.ogplant!=null){ogPlant(+ds.ogplant);return true;}
  if(ds.ogwater!=null){ogWater(+ds.ogwater);toast((+ds.ogwater+1)+'번 화분에 물을 줬어요. 💧');commit();ogGdModal();return true;}
+ if(ds.ogsd){ogOpenSd();return true;}
  if(ds.ogwall){ogWaterAll();return true;}
  if(ds.ogharv!=null){ogHarvest(+ds.ogharv);return true;}
  if(ds.ogunlock){ogUnlock(+ds.ogunlock);return true;}
@@ -9668,7 +9686,7 @@ function ogClick(ds){
  if(ds.oggive){ogGive(+ds.oggive);return true;}
  return false;}
 setInterval(()=>{if(!acc||MODE!=='player')return;if(ogTick()){save();if(view==='village')render();}},60000);
-if(/[?&](test|mock)/.test(location.search))window.__OG={OG_FL,OG_CAT,ogSt,ogTick,ogPotTick,ogPotState,ogNeed,ogPlant,ogWater,ogHarvest,ogGive,ogIn,ogOut,ogCk,ogOnMul,restEn,enGain,flFrac,flOn,ogGdModal,ogOnModal,ogGiftModal,ogDaily,phSrc};
+if(/[?&](test|mock)/.test(location.search))window.__OG={OG_FL,OG_CAT,ogSt,ogTick,ogPotTick,ogPotState,ogNeed,ogPlant,ogWater,ogHarvest,ogGive,ogIn,ogOut,ogCk,ogOnMul,restEn,enGain,flFrac,flOn,ogGdModal,ogOnModal,ogGiftModal,ogDaily,phSrc,ogCatW,ogRollC,ogOpenSd,ogNewOn};
 /* ================= 선계주막 · 데이터 (v296) =================
    등급: 요리·음료·술·가공품·간식은 5등급(기본) → 1등급(최상) · 재료·물고기는 하급(0) → 진귀(4) (하급=5등급 요리용 … 진귀=1등급 요리용)
    그림: jm/jm_i_*(재료) · jm_f_*(물고기) · jm_p_*(가공품) · jm_d_*(음료) · jm_s_*(술) · jm_n_*(간식) · jm_m_*(요리) */

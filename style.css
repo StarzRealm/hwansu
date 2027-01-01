@@ -5148,6 +5148,13 @@ main.v-mail .card.mail>div:last-child .btn{white-space:nowrap}
 /* 폰: 우편 [받기] 버튼이 카드 너비에 따라 너무 작아지지 않게 */
 @media (max-width:640px){main.v-mail .card.mail>div:last-child{width:88px!important;height:36px!important;right:12px!important;bottom:9px!important}}
 .smx2c.ok{color:#dfffe0;padding:2px 8px}
+/* 1.3.063 건설 시간 단축: 비서 5칸을 같은 크기로 */
+.bcuth{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bcuth img{width:32px;height:32px;object-fit:contain}.bcuth span{margin-left:auto;color:#ffd36e;font-weight:700;font-variant-numeric:tabular-nums}
+.bcuts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.bcut{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;min-height:76px;padding:7px 2px 6px;border:1px solid #d8b46a;border-radius:10px;background:#fff3d6;color:#4a2e12;cursor:pointer;line-height:1.2}
+.bcut img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}.bcut b{font-size:14px;white-space:nowrap}.bcut small{font-size:12px;color:#6b4a26}
+.bcut:not(:disabled):hover{background:#ffe6a8}.bcut:disabled{opacity:.4;cursor:default}
+.ogtw{overflow-x:auto}.ogtw table{min-width:560px}.ogtw th:first-child,.ogtw td:first-child{position:sticky;left:0;background:#1f3a40;white-space:nowrap}
 /* ===== 차원의 틈 (v1.2) ===== */
 .rflob{display:flex;flex-direction:column;gap:12px}
 .rfhero{position:relative;aspect-ratio:3.3/1;border-radius:14px;border:2px solid var(--gold);background:center/cover no-repeat;overflow:hidden}
