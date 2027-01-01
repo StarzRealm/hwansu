@@ -5458,7 +5458,7 @@ if(/[?&](test|mock)/.test(location.search))window.__DK={petStats,hitCalc,seeded,
    - 저장: acc.krn (JSON 글자 하나). 예전 근두운 기록(acc.kr · 부적)은 이어받지 않아요
    - 열기: 운영자 > 콘텐츠 관리 > '근두운 질주' (cfg.kr.open)
    - 주간 기록: krweek/{주}_s · {주}_r / s / {uid}   · 들어온 유저 목록: krrun/{uid}   · 하트: krheart/{날짜_보낸이_받는이} */
-const KRN_V='1.3.063';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
+const KRN_V='1.3.064';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
 const KRN={w:null,t:0,c:{},wait:null,res:[]};
 /* 순위별 보상 [환수코인, 무작위 기운, 음양알, 엽전, 보물함 종류(0~3 · 없으면 -1), 보물함 수] */
 const KRN_TN=[['1등',1,1],['2등',2,2],['3등',3,3],['참가',4,99999]];
@@ -10065,7 +10065,7 @@ const JM_STF=[1,.66,.66,.66,.66,.66,.66,.72,.78,.85,.9,.95,1];
 if(/[?&](test|mock)/.test(location.search))window.__JMSTF=JM_STF;
 function jmgNew(o){const G={t:0,dur:o.practice?90:JM_GAME.dur,seed:o.seed>>>0||1,practice:!!o.practice,score:0,served:0,left:0,fails:0,miss:0,perfectOk:1,rank:o.rank||0,taste:o.taste,menu:o.menu.slice(),dex:Object.assign({},o.dex),newDex:[],
   shelf:Object.keys(o.shelf).slice(0,JM_GAME.shelf).map(k=>({k,n:o.shelf[k]})),used:{},drinks:o.drinks.map(d=>Object.assign({},d)),cupUsed:{},snack:o.snack.slice(),snackUsed:0,
-  tables:JMG_TB.map((_,i)=>({i,c:null,dirty:0})),cust:[],queue:[],pass:[],tasks:[],thieves:[],fx:[],workers:[],pots:[],ev:[],nCust:o.nCust||(o.practice?3:JM_GAME.cust),regular:o.regular||[],regNext:!!o.regNext,lastLocal:[],done:0,uid:1};
+  tables:JMG_TB.map((_,i)=>({i,c:null,dirty:0})),cust:[],queue:[],pass:[],tasks:[],mq:[],msg:null,thieves:[],fx:[],workers:[],pots:[],ev:[],nCust:o.nCust||(o.practice?3:JM_GAME.cust),regular:o.regular||[],regNext:!!o.regNext,lastLocal:[],done:0,uid:1};
  /* 직원 → 역할별 일꾼 */
  const ROLE={fire:'cook',water:'bar',wood:'serve',metal:'clean',earth:'pay'};
  o.staff.forEach((s,i)=>{const sp=Math.min(2,1+.5*Math.sqrt(Math.max(0,s.cp)/3000))*(JM_STF[Math.max(1,Math.min(12,s.st||1))]||1),W={i,n:s.n||'',no:s.no,el:s.el,sp,roles:{},busy:null,st:s.st};
@@ -10109,10 +10109,10 @@ function jmgStep(G,dt){if(G.done)return;G.t+=dt;const t=G.t;
  G.pots.forEach(p=>{if(p.st==='cook'&&t>=p.e){p.st='done';}});
  /* 일 진행 */
  G.tasks=G.tasks.filter(k=>{if(t<k.e)return true;jmgFinish(G,k);if(k.w!=null){const W=G.workers[k.w];if(W)W.busy=null;}return false;});
- G.workers.forEach(W=>{if(!W.busy)jmgAuto(G,W);});
+ jmgNextMan(G);G.workers.forEach(W=>{if(!W.busy)jmgAuto(G,W);});
  /* 도둑 */
  G.thieves.forEach(T=>{const D=JM_THIEF[T.k];if(T.st==='wait'&&t>=T.at){if(G.gate&&jmgR(G)<.5){T.st='block';T.e=t+1.2;G.ev.push(['block',T.id]);}else{T.st='on';T.e=t+D.stay;T.x=200+jmgR(G)*880;T.y=470+jmgR(G)*40;}}
-  else if(T.st==='on'&&t>=T.e){T.st='gone';G.miss++;G.perfectOk=0;jmgSteal(G,T);}else if(T.st==='block'&&t>=T.e)T.st='gone2';});
+  else if(T.st==='on'&&t>=T.e){T.st='gone';G.miss++;G.perfectOk=0;jmgSteal(G,T);}else if((T.st==='block'||T.st==='chased')&&t>=T.e)T.st='gone2';});
  G.fx=G.fx.filter(f=>t<f.e);
  if(t>=G.dur)jmgEnd(G);}
 const jmgC=(G,id)=>G.cust.find(c=>c.id===id);
@@ -10134,15 +10134,16 @@ function jmgFind(G,r){
  if(r==='serve'){for(const x of G.pass){if(x.t==='fail'||jmgTaken(G,k=>k.r==='serve'&&k.x===x.id))continue;const to=jmgTarget(G,x);if(to)return{r,x:x.id,c:to.c.id,j:to.j};}return null;}
  return null;}
 /* 요리·잔이 갈 손님 (인내심이 가장 적은 손님부터) */
-function jmgTarget(G,x){const W=G.cust.filter(c=>c.st==='wait').sort((a,b)=>a.pat-b.pat);for(const c of W){if(x.t==='cup'){if(x.c===c.id)return{c,j:x.j};continue;}for(let j=0;j<c.orders.length;j++){const o=c.orders[j];if(!o.dd&&o.d===x.k&&!G.tasks.some(k=>k.r==='serve'&&k.c===c.id&&k.j===j)&&!G.pass.some(y=>y!==x&&y.for===c.id+':'+j))return{c,j};}}return null;}
+function jmgTarget(G,x){const W=G.cust.filter(c=>c.st==='wait').sort((a,b)=>a.pat-b.pat);for(const c of W){if(x.t==='cup'){if(x.c===c.id)return{c,j:x.j};continue;}for(let j=0;j<c.orders.length;j++){const o=c.orders[j];if(!o.dd&&o.d===x.k&&!jmgDoing(G,k=>k.x!==x.id&&jmgSrvF(G,c.id,j,false)(k))&&!G.pass.some(y=>y!==x&&y.for===c.id+':'+j))return{c,j};}}return null;}
 function jmgCupHave(G,dk){const [k,a]=dk.split(':'),d=G.drinks.find(d=>d.k===k&&d.a===+a);return d&&(d.cups>0||d.bottles>0);}
 function jmgCupTake(G,dk){const [k,a]=dk.split(':'),d=G.drinks.find(d=>d.k===k&&d.a===+a);if(!d)return false;if(d.cups<=0){if(d.bottles<=0)return false;d.bottles--;d.cups+=4;d.opened=(d.opened||0)+1;}d.cups--;return true;}
 function jmgFinish(G,k){const t=G.t;
- if(k.r==='pay'){const c=jmgC(G,k.c);if(c&&c.st==='pay'){G.score+=c.score;G.served+=JM_CUST[c.type].two?2:1;c.paid=1;jmgLeave(G,c,'paid');G.fx.push({t:'pts',x:JMG_TB[c.tb!=null?c.tb:0][0],y:250,v:c.score,e:t+1.4});}}
+ if(k.r==='pay'){const c=jmgC(G,k.c);if(c&&c.st==='pay'){G.score+=c.score;G.served+=JM_CUST[c.type].two?2:1;c.paid=1;jmgLeave(G,c,'paid');{const q=JMG_TB[c.tb!=null?c.tb:0];G.fx.push({t:'ok',x:q[0],y:q[1]-70,s:'💰 계산 완료 '+(c.score>=0?'+':'')+c.score+'점',e:t+1.8,c:'pay'});}}}
  else if(k.r==='clean'){const tb=G.tables[k.tb];if(tb)tb.dirty=0;}
  else if(k.r==='bar'){const c=jmgC(G,k.c);if(c&&c.st==='wait'){const o=c.orders[k.j];if(o&&!o.kd&&jmgCupTake(G,o.dk)){o.cupQ=1;G.pass.push({id:G.uid++,t:'cup',k:o.dk,c:c.id,j:k.j});}}}
  else if(k.r==='serve'){const x=G.pass.find(y=>y.id===k.x),c=jmgC(G,k.c);if(!x){return;}if(!c||c.st!=='wait'){return;}jmgDeliver(G,x,c,k.j);}}
 function jmgDeliver(G,x,c,j){const o=c.orders[j];G.pass=G.pass.filter(y=>y!==x);if(!o)return;
+ if(c.tb!=null)G.fx.push({t:'ok',x:JMG_TB[c.tb][0],y:JMG_TB[c.tb][1]-36,s:x.t==='fail'?'실패한 요리…':(x.t==='cup'?jmgDkN(x.k):'요리')+' 드렸어요!',e:G.t+1.6,c:x.t==='cup'?'dk':''});
  if(x.t==='cup'){o.kd=1;}else if(x.t==='fail'){o.dd=1;o.fail=1;G.fails++;G.perfectOk=0;}else o.dd=1;
  if(c.orders.every(o=>o.dd&&o.kd)){/* 다 받았으면 먹기 */
   let s=0,fail=c.orders.some(o=>o.fail);c.orders.forEach(o=>{if(o.fail)s-=JM_GAME.failPen;else s+=JM_DPT[JM_DISH[o.d][1]];if(o.dk){const [dk,a]=o.dk.split(':');s+=JM_CUP[JM_BRW[dk][1]][+a-1];}});
@@ -10160,8 +10161,19 @@ function jmgCook(G,pi){const p=G.pots[pi];if(!p||p.st!=='idle'||!p.items.length)
 function jmgSelDish(G){const [cid,j]=String(G.sel||'').split(':').map(Number),c=jmgC(G,cid);return c&&c.orders[j]?c.orders[j].d:null;}
 function jmgPotTake(G,pi){const p=G.pots[pi];if(!p||p.st!=='done')return;G.pass.push({id:G.uid++,t:p.dish==='fail'?'fail':'dish',k:p.dish});p.st='idle';p.dish=null;}
 function jmgTrash(G,xid){G.pass=G.pass.filter(x=>x.id!==xid);}
-/* 직접 거들기 (직원 50% 속도) */
-function jmgManual(G,r,o){const base={pay:JM_GAME.pay,serve:JM_GAME.serve,clean:JM_GAME.clean,bar:JM_GAME.pour}[r];if(G.tasks.some(k=>k.man)){G.ev.push(['busy']);return false;}if(jmgTaken(G,k=>k.r===r&&(r==='clean'?k.tb===o.tb:r==='serve'?k.x===o.x:k.c===o.c&&k.j===o.j)))return false;G.tasks.push(Object.assign({r,w:null,s:G.t,e:G.t+base/.5,man:1},o));return true;}
+/* 직접 거들기 (직원 50% 속도) · 이미 일하는 중이면 4개까지 차례로 이어서 해요 */
+const jmgTell=(G,s)=>{G.msg={s,e:G.t+2.2};return false;};
+const jmgDkN=k=>JM_BRW[String(k).split(':')[0]][3]==='s'?'술':'차';
+const jmgDoing=(G,f)=>G.tasks.some(f)||G.mq.some(f);
+/* 이 손님의 요리(cup=false)·잔(cup=true)을 나르는 일 (잔과 요리는 번호 j가 같아서 나르는 물건으로 갈라요) */
+const jmgSrvF=(G,c,j,cup)=>k=>{if(k.r!=='serve'||k.c!==c||k.j!==j)return false;const x=G.pass.find(y=>y.id===k.x);return !!x&&(x.t==='cup')===cup;};
+const jmgSame=(r,o)=>k=>k.r===r&&(r==='clean'?k.tb===o.tb:r==='serve'?k.x===o.x:r==='pay'?k.c===o.c:k.c===o.c&&k.j===o.j);
+function jmgManOk(G,k){if(jmgTaken(G,jmgSame(k.r,k)))return false;if(k.r==='clean'){const tb=G.tables[k.tb];return !!(tb&&tb.dirty);}
+ const c=jmgC(G,k.c);if(!c)return false;if(k.r==='pay')return c.st==='pay';if(c.st!=='wait')return false;const o=c.orders[k.j];if(!o)return false;if(k.r==='bar')return !o.kd&&!o.cupQ&&jmgCupHave(G,o.dk);
+ const x=G.pass.find(y=>y.id===k.x);return !!x&&!(x.t==='cup'?o.kd:o.dd)&&!jmgTaken(G,jmgSrvF(G,k.c,k.j,x.t==='cup'));}
+function jmgNextMan(G){while(G.mq.length&&!G.tasks.some(k=>k.man)){const q=G.mq.shift();if(jmgManOk(G,q))jmgManual(G,q.r,q);}}
+function jmgManual(G,r,o){const base={pay:JM_GAME.pay,serve:JM_GAME.serve,clean:JM_GAME.clean,bar:JM_GAME.pour}[r];if(jmgTaken(G,jmgSame(r,o)))return jmgTell(G,'이미 하고 있는 일이에요. 조금만 기다려 주세요.');if(G.mq.some(jmgSame(r,o)))return jmgTell(G,'이미 다음 차례로 맡아 뒀어요.');
+ if(G.tasks.some(k=>k.man)){if(G.mq.length>=4)return jmgTell(G,'한 번에 너무 많이 맡았어요. 조금만 기다려 주세요.');G.mq.push(Object.assign({r},o));return true;}G.tasks.push(Object.assign({r,w:null,s:G.t,e:G.t+base/(JM_GAME.man||.5),man:1},o));return true;}
 function jmgSnack(G,si,cid){const c=jmgC(G,cid),k=G.snack[si];if(!c||!k||(c.st!=='wait'&&c.st!=='queue')||G.snackUsed>=JM_GAME.snk)return false;G.snack[si]=null;G.snackUsed++;G.used[k]=(G.used[k]||0)+1;c.pat=Math.min(100,c.pat+JM_SNK_PAT[JM_SNK[k][1]]);return true;}
 function jmgHit(G,id){const T=G.thieves.find(x=>x.id===id);if(!T||T.st!=='on')return;T.hp--;if(T.hp<=0){T.st='chased';T.e=G.t+.8;G.ev.push(['chase',T.id]);}}
 /* ----- 끝 ----- */
@@ -10196,10 +10208,11 @@ const jmgHintOn=G=>G.practice||(acc.jm&&(acc.jm.hint!=null?acc.jm.hint:(acc.jm.r
 const jmgHas=(G,r)=>G.workers.some(W=>W.roles[r]||(W.yy&&jmgFree(G,r)));
 function jmgHint(G){const T=G.thieves.find(x=>x.st==='on');if(T)return['도깨비 도둑이에요! 눌러서 쫓아내세요.','[data-g="hit"][data-k="'+T.id+'"]'];
  const pd=G.pots.findIndex(p=>p.st==='done');if(pd>=0)return['요리가 다 됐어요! 「꺼내기」를 누르세요.','[data-g="take"][data-k="'+pd+'"]'];
+ if(G.mq.length>=4)return['맡은 일이 가득 찼어요. 차례대로 하고 있으니 조금만 기다려 주세요.',''];
  if(JMG.pick!=null){const x=G.pass.find(y=>y.id===JMG.pick),to=x&&x.t!=='fail'&&jmgTarget(G,x);if(to)return['이제 이 음식을 기다리는 손님을 누르세요.','.jmgc[data-k="'+to.c.id+'"]'];}
- if(!jmgHas(G,'serve')){const x=G.pass.find(y=>y.t!=='fail'&&jmgTarget(G,y)&&!G.tasks.some(k=>k.r==='serve'&&k.x===y.id));if(x)return['서빙 직원(목·음양)이 없어요. 음식을 누른 다음 손님을 눌러 직접 가져다주세요.','[data-g="pass"][data-k="'+x.id+'"]'];}
- if(!jmgHas(G,'pay')){const c=G.cust.find(c=>c.st==='pay'&&!G.tasks.some(k=>k.r==='pay'&&k.c===c.id));if(c)return['손님이 다 먹었어요. 💰를 눌러 계산하세요.','[data-g="pay"][data-k="'+c.id+'"]'];}
- if(!jmgHas(G,'clean')){const tb=G.tables.find(x=>x.dirty&&!G.tasks.some(k=>k.r==='clean'&&k.tb===x.i));if(tb)return['「치우기」를 눌러 자리를 비워 주세요. 치워야 다음 손님이 앉아요.','[data-g="clean"][data-k="'+tb.i+'"]'];}
+ if(!jmgHas(G,'serve')){const x=G.pass.find(y=>y.t!=='fail'&&jmgTarget(G,y)&&!jmgDoing(G,k=>k.r==='serve'&&k.x===y.id));if(x)return['서빙 직원(목·음양)이 없어요. 음식을 누른 다음 손님을 눌러 직접 가져다주세요.','[data-g="pass"][data-k="'+x.id+'"]'];}
+ if(!jmgHas(G,'pay')){const c=G.cust.find(c=>c.st==='pay'&&!jmgDoing(G,k=>k.r==='pay'&&k.c===c.id));if(c)return['손님이 다 먹었어요. 💰를 눌러 계산하세요.','[data-g="pay"][data-k="'+c.id+'"]'];}
+ if(!jmgHas(G,'clean')){const tb=G.tables.find(x=>x.dirty&&!jmgDoing(G,k=>k.r==='clean'&&k.tb===x.i));if(tb)return['「치우기」를 눌러 자리를 비워 주세요. 치워야 다음 손님이 앉아요.','[data-g="clean"][data-k="'+tb.i+'"]'];}
  const pi=G.pots.findIndex(p=>p.st==='idle'),W=G.cust.filter(c=>c.st==='wait').sort((a,b)=>a.pat-b.pat),busy=G.pots.filter(p=>p.st==='cook').map(p=>p.dish).concat(G.pass.filter(x=>x.t==='dish').map(x=>x.k));
  const need=[];W.forEach(c=>c.orders.forEach((o,j)=>{if(!o.dd){const i=busy.indexOf(o.d);if(i>=0)busy.splice(i,1);else need.push([c,o,j]);}}));
  if(need.length&&pi>=0){const p=G.pots[pi],kn=need.find(([c,o])=>G.dex[o.d]&&JM_DISH[o.d][1]>=p.cap),[c,o,j]=kn||need[0],D=JM_DISH[o.d];
@@ -10208,9 +10221,9 @@ function jmgHint(G){const T=G.thieves.find(x=>x.st==='on');if(T)return['도깨�
    if(!left.length)return['재료를 다 넣었어요. 「조리」를 누르세요.','[data-g="cook"][data-k="'+pi+'"]'];
    const si=G.shelf.findIndex(s=>s.k===left[0]&&s.n>0);if(si>=0)return['손님이 '+D[0]+'을(를) 주문했어요. 아래 선반에서 「'+jmInfo(left[0]).n+'」을(를) 누르세요.','[data-g="sh"][data-k="'+si+'"]'];}
   else return[D[0]+'은(는) 아직 모르는 요리예요. '+JM_TIERN[5-D[1]]+' 재료 '+D[2].length+'개를 짐작해서 솥에 넣고 「조리」해 보세요.','[data-g="sel"][data-k="'+c.id+':'+j+'"]'];}
- if(!jmgHas(G,'bar')){for(const c of W)for(let j=0;j<c.orders.length;j++){const o=c.orders[j];if(o.dk&&!o.kd&&!o.cupQ&&jmgCupHave(G,o.dk)&&!G.tasks.some(k=>k.r==='bar'&&k.c===c.id&&k.j===j))return['음료 직원(수·음양)이 없어요. 손님 머리 위의 잔 그림을 눌러 따라 주세요.','[data-g="pour"][data-k="'+c.id+':'+j+'"]'];}}
+ if(!jmgHas(G,'bar')){for(const c of W)for(let j=0;j<c.orders.length;j++){const o=c.orders[j];if(o.dk&&!o.kd&&!o.cupQ&&jmgCupHave(G,o.dk)&&!jmgDoing(G,k=>k.r==='bar'&&k.c===c.id&&k.j===j))return['음료 직원(수·음양)이 없어요. 손님 머리 위의 잔 그림을 눌러 따라 주세요.','[data-g="pour"][data-k="'+c.id+':'+j+'"]'];}}
  if(G.pots.some(p=>p.st==='cook'))return['요리하는 중이에요. 잠깐 기다리면 「꺼내기」가 나와요.',''];
- if(G.tasks.length)return['직원이 일하고 있어요. 다음 주문을 준비하세요.',''];
+ if(G.tasks.some(k=>k.man))return[{serve:'손님에게 가져다주고 있어요.',bar:'잔을 따르고 있어요.',clean:'자리를 치우고 있어요.',pay:'계산하고 있어요.'}[G.tasks.find(k=>k.man).r]+' 막대가 다 차면 끝나요.',''];if(G.tasks.length)return['직원이 일하고 있어요. 다음 주문을 준비하세요.',''];
  if(G.cust.some(c=>c.st==='eat'))return['손님이 맛있게 먹고 있어요.',''];return['손님을 기다리고 있어요.',''];}
 const jx=(x,y,w,h)=>'left:'+x+'px;top:'+y+'px'+(w?';width:'+w+'px':'')+(h?';height:'+h+'px':'');
 function jmgDraw(){const G=JMG.G,el=document.getElementById('jmgIn');if(!G||!el)return;const J=acc.jm||{},t=G.t,left=Math.max(0,G.dur-t);
@@ -10222,19 +10235,22 @@ function jmgDraw(){const G=JMG.G,el=document.getElementById('jmgIn');if(!G||!el)
  /* 주문표 */
  const tk=[];G.cust.filter(c=>c.st==='wait').forEach(c=>c.orders.forEach((o,j)=>{if(!o.dd)tk.push([c,o,j]);}));
  if(G.tkOrder)tk.sort((a,b)=>(G.tkOrder.indexOf(a[0].id+':'+a[2])+1||999)-(G.tkOrder.indexOf(b[0].id+':'+b[2])+1||999));
- h+='<div class="jmgtk">'+tk.slice(0,8).map(([c,o,j])=>{const D=JM_DISH[o.d],kn=G.dex[o.d],key=c.id+':'+j;return '<div class="jmgord'+(G.sel===key?' on':'')+'" data-g="sel" data-k="'+key+'">'+ogImg('jm_order','📜','jmgordbg')+'<b>'+esc(D[0])+'</b><i>'+D[1]+'등급 · '+(c.tb+1)+'번</i><span class="jmging">'+D[2].map(x=>kn?jmIco(x,'jmgic'):ogImg('q_32','❔','jmgic')).join('')+'</span><em class="jmgpat" style="width:'+c.pat+'%"></em></div>';}).join('')+'</div>';
+ const SP=jmgSupply(G);
+ h+='<div class="jmgtk">'+tk.slice(0,8).map(([c,o,j])=>{const D=JM_DISH[o.d],kn=G.dex[o.d],key=c.id+':'+j,sd=SP[key]||'';return '<div class="jmgord'+(G.sel===key?' on':'')+(sd?' '+sd:'')+'" data-g="sel" data-k="'+key+'">'+ogImg('jm_order','📜','jmgordbg')+'<b>'+esc(D[0])+'</b><i>'+(sd==='rd'?'나왔어요':sd==='ck'?'조리 중':D[1]+'등급')+' · '+(c.tb+1)+'번</i><span class="jmging">'+D[2].map(x=>kn?jmIco(x,'jmgic'):ogImg('q_32','❔','jmgic')).join('')+'</span>'+(G.practice?'':'<em class="jmgpat" style="width:'+c.pat+'%"></em>')+'</div>';}).join('')+'</div>';
  /* 손님 · 테이블 */
- G.tables.forEach(tb=>{const [x,y]=JMG_TB[tb.i];if(tb.dirty)h+='<button class="jmgdirty" style="'+jx(x-40,y-30,80,30)+'" data-g="clean" data-k="'+tb.i+'">🍂 치우기'+(G.tasks.some(k=>k.r==='clean'&&k.tb===tb.i)?'…':'')+'</button>';
+ if(JMG.pick!=null&&!G.pass.some(x=>x.id===JMG.pick&&!jmgDoing(G,k=>k.r==='serve'&&k.x===x.id)))JMG.pick=null;const PK=JMG.pick!=null?G.pass.find(x=>x.id===JMG.pick):null;
+ G.tables.forEach(tb=>{const [x,y]=JMG_TB[tb.i];if(tb.dirty)h+='<button class="jmgdirty" style="'+jx(x-40,y-30,80,30)+'" data-g="clean" data-k="'+tb.i+'">'+jmgBar(G,k=>k.r==='clean'&&k.tb===tb.i)+'<span>🍂 '+(G.tasks.some(k=>k.r==='clean'&&k.tb===tb.i)?'치우는 중':G.mq.some(k=>k.r==='clean'&&k.tb===tb.i)?'다음 차례':'치우기')+'</span></button>';
   const c=tb.c!=null?jmgC(G,tb.c):null;if(!c)return;
-  h+='<div class="jmgc" style="'+jx(x-40,y-104,80,104)+'" data-g="cust" data-k="'+c.id+'">'+ogImg('jm_c_'+c.type+'_'+c.look,'🧑','jmgcimg')+(c.st==='wait'||c.st==='queue'?'<span class="jmgcp"><i style="width:'+c.pat+'%;background:'+(c.pat>50?'#5fd08a':c.pat>25?'#f0c75e':'#e5484d')+'"></i></span>':'')+
-   '<span class="jmgreq">'+c.orders.map((o,j)=>(o.dd?'':'<i>'+jmIco(o.d,'jmgic')+'</i>')+(o.dk&&!o.kd?'<i class="cup'+(o.cupQ?' q':'')+'" data-g="pour" data-k="'+c.id+':'+j+'">'+jmIco(o.dk.split(':')[0],'jmgic')+'</i>':'')).join('')+(c.st==='eat'?'<i>😋</i>':c.st==='pay'?'<i class="pay" data-g="pay" data-k="'+c.id+'">💰</i>':'')+'</span>'+
-   (c.line?'<span class="jmgline">'+ogImg('jm_bubble','','jmgbub')+'<b>'+esc(c.line)+'</b></span>':'')+'</div>';});
+  h+='<div class="jmgc'+(tb.i>3?' r2':'')+(PK&&jmgFit2(G,PK,c)>=0?' tgt':'')+'" style="'+jx(x-40,y-104,80,104)+'" data-g="cust" data-k="'+c.id+'">'+ogImg('jm_c_'+c.type+'_'+c.look,'🧑','jmgcimg')+((c.st==='wait'||c.st==='queue')&&!G.practice?'<span class="jmgcp"><i style="width:'+c.pat+'%;background:'+(c.pat>50?'#5fd08a':c.pat>25?'#f0c75e':'#e5484d')+'"></i></span>':'')+
+   (c.st==='wait'?'<span class="jmgreq">'+c.orders.map((o,j)=>'<span class="jmgone">'+jmgSlot(G,c,o,j,0,SP)+(o.dk?jmgSlot(G,c,o,j,1,SP):'')+'</span>').join('')+'</span>':c.st==='eat'?'<span class="jmgall">✓ 다 받았어요</span>':c.st==='pay'?'<span class="jmgall pay" data-g="pay" data-k="'+c.id+'">'+jmgBar(G,k=>k.r==='pay'&&k.c===c.id)+'<span>💰 '+(G.tasks.some(k=>k.r==='pay'&&k.c===c.id)?'계산 중':G.mq.some(k=>k.r==='pay'&&k.c===c.id)?'다음 차례':'계산')+'</span></span>':'')+
+   (c.line?'<span class="jmgline">'+ogImg('jm_bubble','','jmgbub')+'<b>'+esc(c.line)+'</b></span>':'')+'</div>';
+  /* 받은 음식은 상 위에 */const pl=c.orders.map(o=>(o.dd?jmIco(o.fail?'fail':o.d,'jmgpl'):'')+(o.dk&&o.kd?jmIco(o.dk.split(':')[0],'jmgpl dk'):'')).join('');if(pl)h+='<div class="jmgplate" style="'+jx(x-90,y-20,180,40)+'">'+pl+'</div>';});
  const q=G.queue.length;if(q)h+='<div class="jmgq">대기 '+q+'명</div>';
  /* 솥 */
  h+='<div class="jmgpots">'+G.pots.map((p,i)=>{const W=G.workers[p.w];return '<div class="jmgpot" data-g="pot" data-k="'+i+'">'+ogImg(p.st==='cook'?'jm_pot_1':p.st==='done'?(p.dish==='fail'?'jm_pot_fail':'jm_pot_2'):'jm_pot_0','🍲','jmgpotimg')+'<small>'+(W?esc(JM_ROLE[W.el]||'')+' '+(p.f<1?Math.round(p.f*100)+'%':''):'직접 50%')+' · '+p.cap+'등급까지</small>'+
   (p.st==='idle'?'<span class="jmgip">'+[0,1,2,3].map(j=>p.items[j]?jmIco(p.items[j],'jmgic'):'<i></i>').join('')+'</span><span class="jmgpb"><button data-g="cook" data-k="'+i+'" '+(p.items.length?'':'disabled')+'>조리</button><button data-g="back" data-k="'+i+'" '+(p.items.length?'':'disabled')+'>빼기</button></span>':p.st==='cook'?'<span class="jmgprog"><i style="width:'+Math.min(100,(t-p.s)/(p.e-p.s)*100)+'%"></i></span>':'<button class="jmgdone" data-g="take" data-k="'+i+'">'+jmIco(p.dish,'jmgic')+(p.dish==='fail'?' 실패…':' 꺼내기')+'</button>')+'</div>';}).join('')+'</div>';
  /* 나갈 상 */
- h+='<div class="jmgpass">'+G.pass.map(x=>'<span class="jmgx2'+(x.t==='fail'?' fail':'')+(JMG.pick===x.id?' on':'')+(G.tasks.some(k=>k.r==='serve'&&k.x===x.id)?' go':'')+'" data-g="pass" data-k="'+x.id+'">'+jmIco(x.t==='cup'?x.k.split(':')[0]:x.k,'jmgic')+'</span>').join('')+'<span class="jmgtrash" data-g="trash">'+ogImg('jm_trash','🗑️','jmgic')+'</span></div>';
+ h+='<div class="jmgpass">'+(G.pass.length?'':'<small class="jmgpe">완성된 요리와 따른 잔이 여기에 놓여요</small>')+G.pass.map(x=>'<span class="jmgx2'+(x.t==='cup'?' dk':'')+(x.t==='fail'?' fail':'')+(JMG.pick===x.id?' on':'')+(jmgDoing(G,k=>k.r==='serve'&&k.x===x.id)?' go':'')+'" data-g="pass" data-k="'+x.id+'">'+jmIco(x.t==='cup'?x.k.split(':')[0]:x.k,'jmgic')+jmgToTb(G,x)+'</span>').join('')+'<span class="jmgtrash" data-g="trash">'+ogImg('jm_trash','🗑️','jmgic')+'</span></div>';
  /* 음료 */
  h+='<div class="jmgdr">'+G.drinks.map(d=>'<span>'+jmIco(d.k,'jmgic')+ogImg('jm_age_'+d.a,'🏺','jmgage')+'<b>'+(d.cups+d.bottles*4)+'잔</b></span>').join('')+'</div>';
  /* 간식 */
@@ -10243,10 +10259,29 @@ function jmgDraw(){const G=JMG.G,el=document.getElementById('jmgIn');if(!G||!el)
  h+='<div class="jmgshelf">'+ogImg('jm_shelf','','jmgshimg')+G.shelf.map((s,i)=>{const [x,y]=JMG_SH(i);return '<span class="jmgsl'+(s.n<=0?' empty':'')+'" style="'+jx(x-28,y-570-28,56,56)+'" data-g="sh" data-k="'+i+'" title="'+esc(jmInfo(s.k).n)+'">'+jmIco(s.k,'jmgsic')+'<b>'+s.n+'</b></span>';}).join('')+'</div>';
  /* 도둑 */
  G.thieves.forEach(T=>{if(T.st==='on'||T.st==='chased'||T.st==='block'){const D=JM_THIEF[T.k],x=T.x||600,y=T.y||480;h+='<button class="jmgth '+T.st+'" style="'+jx(x-36,y-72,72,72)+'" data-g="hit" data-k="'+T.id+'"><img class="px" src="i/dg/'+(T.k==='broom'?'dg_k5o_broom':T.k==='fat'?'dg_m9':T.k==='fast'?'dg_m4':'dg_m1')+'.png?'+IMG_V+'" alt="" onerror="this.outerHTML=\'👹\'"><b>'+(T.st==='block'?'문지기가 막았다!':T.st==='chased'?'쫓아냈다!':esc(D.n)+(T.hp>1?' ×'+T.hp:''))+'</b></button>';}});
- G.fx.forEach(f=>{if(f.t==='pts')h+='<span class="jmgpts" style="'+jx(f.x-30,f.y)+'">+'+f.v+'</span>';});
+ G.fx.forEach(f=>{if(f.t==='ok')h+='<span class="jmgok '+f.c+'" style="'+jx(f.x-80,f.y-(1.8-(f.e-t))*22,160)+';opacity:'+Math.min(1,(f.e-t)*2.5).toFixed(2)+'">'+f.s+'</span>';if(f.t==='pts')h+='<span class="jmgpts" style="'+jx(f.x-30,f.y)+'">+'+f.v+'</span>';});
+ if(G.msg&&t<G.msg.e)h+='<div class="jmgmsg">'+esc(G.msg.s)+'</div>';
  const HN=!G.done&&jmgHintOn(G)?jmgHint(G):null;if(HN)h+='<div class="jmghint"><b>지금 할 일</b>'+esc(HN[0])+'</div>';
  if(G.done)h+=jmgResultH(G);
  el.innerHTML=h;if(HN&&HN[1]){const q=el.querySelector(HN[1]);if(q){q.classList.add('jmghl');q.style.setProperty('--a',(.55+.45*Math.sin(performance.now()/170)).toFixed(2));}}}
+/* 손님 머리 위 칸: 요리와 술·차를 따로, 지금 어디까지 됐는지 글로 · 준 것은 ✓로 남아요 */
+const jmgBar=(G,f)=>{const k=G.tasks.find(f);return k?'<u style="width:'+Math.max(0,Math.min(100,(G.t-k.s)/(k.e-k.s)*100)).toFixed(0)+'%"></u>':'';};
+/* 아직 못 받은 요리마다: rd 나왔어요 · ck 조리 중 (인내심이 적은 손님부터) */
+function jmgSupply(G){const R={},rd=G.pass.filter(x=>x.t==='dish'&&!jmgDoing(G,k=>k.r==='serve'&&k.x===x.id)).map(x=>x.k),ck=G.pots.filter(p=>p.st!=='idle').map(p=>p.dish);
+ G.cust.filter(c=>c.st==='wait').sort((a,b)=>a.pat-b.pat).forEach(c=>c.orders.forEach((o,j)=>{if(o.dd||jmgDoing(G,jmgSrvF(G,c.id,j,false)))return;let i=rd.indexOf(o.d);if(i>=0){rd.splice(i,1);R[c.id+':'+j]='rd';return;}i=ck.indexOf(o.d);if(i>=0){ck.splice(i,1);R[c.id+':'+j]='ck';}}));return R;}
+function jmgSlot(G,c,o,j,cup,SP){const f=jmgSrvF(G,c.id,j,!!cup),b=k=>k.r==='bar'&&k.c===c.id&&k.j===j,nm=cup?jmgDkN(o.dk):'요리';let s='',w='',bar='';
+ if(cup?o.kd:o.dd){s='ok';w=!cup&&o.fail?'실패':'✓ 받음';if(!cup&&o.fail)s='bad';}
+ else if(G.tasks.some(f)){s='go';w='가는 중';bar=jmgBar(G,f);}else if(G.mq.some(f)){s='go';w='다음 차례';}
+ else if(cup){if(o.cupQ){s='rd';w='따랐어요';}else if(G.tasks.some(b)){s='go';w='따르는 중';bar=jmgBar(G,b);}else if(G.mq.some(b)){s='go';w='다음 차례';}else w='따르기';}
+ else{const q=SP[c.id+':'+j];if(q==='rd'){s='rd';w='나왔어요';}else if(q==='ck'){s='ck';w='조리 중';}else w='주문';}
+ return '<span class="jmgs'+(s?' s-'+s:'')+(cup?' dk':'')+'"'+(cup&&!s?' data-g="pour" data-k="'+c.id+':'+j+'"':'')+'><em>'+nm+'</em>'+jmIco(cup?o.dk.split(':')[0]:o.d,'jmgic')+'<small>'+w+'</small>'+bar+'</span>';}
+function jmgToTb(G,x){if(x.t==='fail')return '';const k=G.tasks.concat(G.mq).find(k=>k.r==='serve'&&k.x===x.id),c=k?jmgC(G,k.c):(jmgTarget(G,x)||{}).c;return c&&c.tb!=null?'<b>'+(c.tb+1)+'번</b>':'';}
+/* 고른 음식(x)을 이 손님에게 줄 수 있는 주문 번호 (-1 = 못 줘요) */
+function jmgFit2(G,x,c){if(!x||!c||c.st!=='wait')return -1;if(x.t==='cup')return x.c===c.id&&!c.orders[x.j].kd?x.j:-1;return c.orders.findIndex((o,j)=>!o.dd&&(x.t==='fail'||o.d===x.k)&&!jmgDoing(G,jmgSrvF(G,c.id,j,false)));}
+function jmgGive(G,c){let x=JMG.pick!=null?G.pass.find(y=>y.id===JMG.pick):null;const free=y=>!jmgDoing(G,k=>k.r==='serve'&&k.x===y.id);
+ if(!x){x=G.pass.find(y=>y.t!=='fail'&&free(y)&&jmgFit2(G,y,c)>=0);if(!x)return c.st==='wait'&&!jmgDoing(G,k=>k.r==='serve'&&k.c===c.id)?jmgTell(G,'이 손님에게 줄 음식이 아직 없어요. 요리를 꺼내거나 잔을 눌러 따라 주세요.'):false;}
+ const j=jmgFit2(G,x,c);if(j<0)return jmgTell(G,c.st!=='wait'?'이 손님은 이미 다 받았어요.':x.t==='cup'?'이 잔은 '+((jmgC(G,x.c)||{}).tb+1)+'번 자리 손님 거예요.':'이 손님은 「'+jmInfo(x.k).n+'」을(를) 기다리지 않아요.');
+ if(jmgManual(G,'serve',{x:x.id,c:c.id,j})){JMG.pick=null;SFX.play('tap');return true;}return false;}
 /* ----- 입력 ----- */
 function jmgXY(e){const r=document.getElementById('jmgIn').getBoundingClientRect(),s=r.width/1280;return[(e.clientX-r.left)/s,(e.clientY-r.top)/s];}
 function jmgDown(e){const G=JMG.G;if(!G)return;const t=e.target.closest('[data-g]');if(!t)return;const g=t.dataset.g,k=t.dataset.k;
@@ -10258,16 +10293,15 @@ function jmgDown(e){const G=JMG.G;if(!G)return;const t=e.target.closest('[data-g
  if(g==='cook'){jmgCook(G,+k)&&SFX.play('build');return;}
  if(g==='back'){jmgPotBack(G,+k);return;}
  if(g==='take'){jmgPotTake(G,+k);SFX.play('tap');return;}
- if(g==='pass'){JMG.pick=JMG.pick===+k?null:+k;return;}
+ if(g==='pass'){if(jmgDoing(G,y=>y.r==='serve'&&y.x===+k))return jmgTell(G,'이미 손님에게 가져가고 있어요.');JMG.pick=JMG.pick===+k?null:+k;return;}
  if(g==='trash'){if(JMG.pick!=null){jmgTrash(G,JMG.pick);JMG.pick=null;SFX.play('clank');}return;}
  if(g==='snk'){JMG.snk=JMG.snk===+k?null:+k;return;}
- if(g==='clean'){jmgManual(G,'clean',{tb:+k});return;}
- if(g==='pour'){const [c,j]=k.split(':').map(Number),C=jmgC(G,c),o=C&&C.orders[j];if(o&&!o.cupQ&&jmgCupHave(G,o.dk))jmgManual(G,'bar',{c,j});return;}
- if(g==='pay'){jmgManual(G,'pay',{c:+k});return;}
+ if(g==='clean'){if(jmgManual(G,'clean',{tb:+k}))SFX.play('tap');return;}
+ if(g==='pour'){const [c,j]=k.split(':').map(Number),C=jmgC(G,c);if(JMG.pick!=null&&C)return jmgGive(G,C);const o=C&&C.orders[j];if(o&&!o.cupQ&&jmgCupHave(G,o.dk))jmgManual(G,'bar',{c,j})&&SFX.play('tap');return;}
+ if(g==='pay'){if(jmgManual(G,'pay',{c:+k}))SFX.play('tap');return;}
  if(g==='hit'){jmgHit(G,+k);SFX.play('tap');return;}
  if(g==='cust'){const c=jmgC(G,+k);if(JMG.snk!=null){if(jmgSnack(G,JMG.snk,+k))SFX.play('equip');JMG.snk=null;return;}
-  if(JMG.pick!=null&&c){const x=G.pass.find(y=>y.id===JMG.pick);if(x){let j=c.orders.findIndex(o=>x.t==='cup'?false:!o.dd&&(x.t==='fail'||o.d===x.k));if(x.t==='cup'&&x.c===c.id)j=x.j;if(j>=0&&jmgManual(G,'serve',{x:x.id,c:c.id,j}))JMG.pick=null;}}
-  if(c&&c.st==='pay')jmgManual(G,'pay',{c:c.id});return;}
+  if(c&&c.st==='pay'&&JMG.pick==null){if(jmgManual(G,'pay',{c:c.id}))SFX.play('tap');return;}if(c)jmgGive(G,c);return;}
  if(g==='pot'){if(JMG.add!=null){jmgPotAdd(G,+k,JMG.add);JMG.add=null;}}}
 function jmgMove(e){const D=JMG.drag;if(!D)return;if(Math.abs(e.clientX-D.x0)+Math.abs(e.clientY-D.y0)>6)D.moved=1;if(!D.moved)return;let gh=document.getElementById('jmgGhost');if(!gh){gh=document.createElement('div');gh.id='jmgGhost';gh.className='jmgghost';document.body.appendChild(gh);const G=JMG.G;gh.innerHTML=D.si!=null?jmIco(G.shelf[D.si].k,'jmgic'):'📜';}gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';}
 function jmgUp(e){const D=JMG.drag;JMG.drag=null;const gh=document.getElementById('jmgGhost');if(gh)gh.remove();const G=JMG.G;if(!D||!G||G.done)return;
