@@ -3926,6 +3926,7 @@ const CTL_ITEMS=[
  ['oc','미니게임','원카드','',...ctlOpen('oc',()=>ocCfg().open)],
  ['jp','미니게임','별구름 너머','',...ctlOpen('jp',()=>jpCfg().open)],
  ['sm','미니게임','백두산 심마니','PC 전용 · 월·수·금 입장권',...ctlOpen('sm',()=>smCfg().open)],
+ ['sm60','미니게임','심마니 30분 산행','켜면 한 판 30분(봉우리마다 +1분), 끄면 예전 60분이에요. 이미 시작한 판은 시작할 때 규칙으로 끝나요',()=>!(cfg&&cfg.sm60),v=>{cfg.sm60=v?0:1;}],
  ['xd','이벤트','성탄 선물','산타 양말 출석 + 루돌프 선물 배달 (기간·보상은 [성탄 선물] 설정)',...ctlOpen('xd',()=>xdCfg().open)],
  ['pr','선계 풍류각','선계 풍류각','',...ctlOpen('pr',()=>prCfg().open)],
  ['rf','선계 마을','차원의 틈','마을 건물(중심부 2단계) · 일반 하루 1번 · 환몽경계 하루 5번 · 열면 차원의 알 도감도 함께 열려요 (난이도·횟수·입장권·랭킹은 [선계 마을] › [차원의 틈] 탭)',...ctlOpen('rf',()=>rfCfg().open)],
@@ -5458,7 +5459,7 @@ if(/[?&](test|mock)/.test(location.search))window.__DK={petStats,hitCalc,seeded,
    - 저장: acc.krn (JSON 글자 하나). 예전 근두운 기록(acc.kr · 부적)은 이어받지 않아요
    - 열기: 운영자 > 콘텐츠 관리 > '근두운 질주' (cfg.kr.open)
    - 주간 기록: krweek/{주}_s · {주}_r / s / {uid}   · 들어온 유저 목록: krrun/{uid}   · 하트: krheart/{날짜_보낸이_받는이} */
-const KRN_V='1.3.064';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
+const KRN_V='1.3.065';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
 const KRN={w:null,t:0,c:{},wait:null,res:[]};
 /* 순위별 보상 [환수코인, 무작위 기운, 음양알, 엽전, 보물함 종류(0~3 · 없으면 -1), 보물함 수] */
 const KRN_TN=[['1등',1,1],['2등',2,2],['3등',3,3],['참가',4,99999]];
@@ -12429,12 +12430,27 @@ const IS_SGLINE=['이 구름배는 하늘 나루를 지나 선계로 가는 배�
 function isSagongNear(){const W=IS3.W,K=W&&W.out&&W.out.sky&&W.out.sky.sagong;if(!K||W.S!==W.out||ISLE.panel||ISP.talk)return false;return Math.hypot(W.PL.x-K.x,W.PL.z-K.z)<1.4;}
 function isSagongKey(k){if(k!==' '||!isSagongNear())return false;ISP.sgTalk=1;const h=isHour(),line=(h>=19||h<4)&&typeof isStarNight==='function'&&isStarNight()?'오늘 밤은 별이 참 곱구려. 북쪽 언덕에 가 보시게, 별똥별이 떨어진다오.':IS_SGLINE[Math.floor(Math.random()*IS_SGLINE.length)];
  isPanel('구름 사공',isNpcLine('is_npc_sagong_face','구름 사공',line)+'<p class="muted">선계로 가는 길은 운영자가 여는 행사 때 열려요.</p>');setTimeout(()=>{ISP.sgTalk=0;},3000);isSfx('sfx_emote');return true;}
-/* ===== 백두산 심마니 (탑뷰 채집 · 1시간) · 게임 계산부 — 화면과 분리 (시뮬레이터에서도 그대로 씀) =====
+/* ===== 백두산 심마니 (탑뷰 채집 · 30분 산행) · 게임 계산부 — 화면과 분리 (시뮬레이터에서도 그대로 씀) =====
    - 맵 지형은 코드로 한 번만 만들어요 (고정 seed). 판마다 바뀌는 것: 탈 자리 · 숨은 약수터 · 채집물 · 독초 · 덫 · 몬스터 배치
    - 좌표: px (타일 32px) · 높이(m) = 플레이어 y 로 계산 */
 const SM_DUR=3600,/* 기본 60분 · 봉우리 경치를 볼 때마다 s3.view.add초씩 늘어요 */SM_TS=32,SM_TOP=2744,SM_W=120,SM_H=700,SM_R0=686;
 const SM_ZN=['초입','하단','중턱','상단','능선','장군봉'];
-const smDur=G=>SM_DUR+((G&&G.addT)|0);
+const smDur=G=>((G&&G.C&&G.C.dur)||SM_DUR)+((G&&G.addT)|0);
+/* ===== 30분 산행 (1.3.065) =====
+   smDef·운영자 저장값은 60분 기준 그대로 두고, 판을 만들 때 아래 배율만 얹어요 (콘텐츠 관리에서 끄면 60분으로 돌아가요)
+   - 저장해 둔 60분 판은 C.tp가 없어서 예전 수치로 끝까지 가요 (smSnap의 tp)
+   - spd 이동: 산군과 싸우는 동안에는 빼요 (회피 난이도 유지) · mob 몬스터 속도 · hp 채집물 체력 · p 판매가와 줍는 엽전 · rw 보상 기준 엽전 · boss 산군 체력 */
+const SM_TEMPO={dur:1800,view:60,spd:1.3,mob:1.15,hp:.6,p:1.5,rw:1.3,boss:.6,night:{cyc:1800,st:720,len:180,fade:40},wxIv:360,rbT:600};
+function smTempo(C0){const C=JSON.parse(JSON.stringify(C0)),T=SM_TEMPO,S=C.s3||{},r=Math.round,ar=(v,k)=>Array.isArray(v)?v.map(x=>r(x*k)):r(v*k);if(C.tp)return C;C.tp=1;C.dur=T.dur;
+ const H=L=>{for(const k in L||{}){const h=L[k];if(!h||typeof h!=='object'||h.hp==null||!h.n)continue;h.hp=h.hp>0?Math.max(1,r(h.hp*T.hp)):h.hp;if(h.p)h.p=r(h.p*T.p);}},
+  M=L=>{for(const k in L||{}){const m=L[k];if(!m||typeof m!=='object')continue;if(m.spd)m.spd=r(m.spd*T.mob);if(Array.isArray(m.fl)){m.fl[0]=r(m.fl[0]*T.mob);m.fl[2]=r(m.fl[2]*T.mob);}if(m.cn)m.cn=r(m.cn*T.p);}},
+  I=L=>{for(const k in L||{})if(L[k]&&L[k].v)L[k].v=r(L[k].v*T.p);};
+ H(C.herb);M(C.mob);I(C.item);for(const b in S){const B=S[b];if(!B||typeof B!=='object')continue;if(b==='mob4'){M(B);continue;}if(B.herb&&typeof B.herb==='object'&&b!=='enc')H(B.herb);if(B.mob&&typeof B.mob==='object')M(B.mob);if(B.item&&typeof B.item==='object')I(B.item);}
+ C.spd=r(C.spd*T.spd);C.spdF=1/T.spd;C.boss.hp=r(C.boss.hp*T.boss);C.boss.cn=r(C.boss.cn*T.p);for(const k in S.boss||{}){const b=S.boss[k];if(b.hp)b.hp=r(b.hp*T.boss);if(b.cn)b.cn=r(b.cn*T.p);}
+ if(C.sin)C.sin.c=r(C.sin.c*T.p);C.vilC=r(C.vilC*T.p);C.mnB=r(C.mnB*T.p);C.mnAll=r(C.mnAll*T.p);if(C.quest)C.quest.vilV=r(C.quest.vilV*T.p);
+ if(S.view){S.view.add=T.view;for(const k in S.view){const v=S.view[k];if(v&&v.coin)v.coin=ar(v.coin,T.p);}}if(S.enc&&S.enc.herb&&S.enc.herb.coin)S.enc.herb.coin=ar(S.enc.herb.coin,T.p);if(S.swamp3&&S.swamp3.wisp)S.swamp3.wisp.coin=ar(S.swamp3.wisp.coin,T.p);
+ C.cDiv=r(C.cDiv*T.rw);C.kDiv=r(C.kDiv*T.rw);C.baseMin=r(C.baseMin*T.rw);(C.egg||[]).forEach(q=>{q.s=r(q.s*T.rw);});
+ if(C.night)Object.assign(C.night,T.night);C.wxIv=T.wxIv;if(C.rainbow)C.rainbow.minT=T.rbT;return C;}
 const smRowM=r=>Math.max(0,Math.min(SM_TOP,Math.round((SM_R0-r)*4)));
 const smMRow=m=>SM_R0-m/4;
 const smZoneM=m=>m<500?0:m<1100?1:m<1500?2:m<2200?3:4;
@@ -12666,7 +12682,7 @@ function smMhp(G){const C=G.C;return Math.round((C.hp0+C.upHp.v*G.up.hp+(G.talEv
 function smMhpSet(G){const m=smMhp(G),d=m-G.p.mhp;G.p.mhp=m;if(d>0)G.p.hp+=d;G.p.hp=Math.min(G.p.hp,m);}
 function smBagCap(G){return G.C.upBag.base+G.C.upBag.add*G.up.bag+smBagX(G)+(smFameOf(G).bag|0);}
 function smBf(G,k){const b=G.bf&&G.bf[k];return b&&b.e>G.t?b.v:0;}
-function smSpd(G){const C=G.C,T=G.tal&&C.tal[G.tal];return C.spd*(1+C.upMove.v*G.up.mv)*(1+smBf(G,'mv'))*(T&&T.mv?1+T.mv:1)*(G.p.slow>0?.5:1)*(G.p.thorn>0?.6:1)*(smBz(G)?1-G.C.haz.bz.mv:1)*(G.pas&&G.pas.mv?1+(C.pasMv||0):1)*(!G.sc&&smZone(G)>=4&&!(G.pas&&G.pas.snow)?1-(C.snowMv||0):1)*(G.p.tmp!=null&&G.p.tmp<=0&&C.cold&&!G.B3?1-C.cold.slow:1)*(smTrail(G)?1+(C.trailMv||0):1)*smSpd2(G)*(G.B3?smSpd3(G):1)*(1+(smFameOf(G).spd||0));}
+function smSpd(G){const C=G.C,T=G.tal&&C.tal[G.tal];return C.spd*(C.spdF&&G.B&&G.B.st==='fight'&&!G.sc?C.spdF:1)*(1+C.upMove.v*G.up.mv)*(1+smBf(G,'mv'))*(T&&T.mv?1+T.mv:1)*(G.p.slow>0?.5:1)*(G.p.thorn>0?.6:1)*(smBz(G)?1-G.C.haz.bz.mv:1)*(G.pas&&G.pas.mv?1+(C.pasMv||0):1)*(!G.sc&&smZone(G)>=4&&!(G.pas&&G.pas.snow)?1-(C.snowMv||0):1)*(G.p.tmp!=null&&G.p.tmp<=0&&C.cold&&!G.B3?1-C.cold.slow:1)*(smTrail(G)?1+(C.trailMv||0):1)*smSpd2(G)*(G.B3?smSpd3(G):1)*(1+(smFameOf(G).spd||0));}
 function smMineIv(G){return smMineIv0(G)/(1+(G.ttlDig||0)/100);}
 function smMineIv0(G){return G.C.mineIv/(1+G.C.upMine.v*G.up.mine)/(1+smBf(G,'mine'));}
 /* 캐는 힘: 탈을 끼면 도구 칸에 탈이 들어가므로 탈 데미지(슬롯 강화 포함)와 도구 중 큰 값 · 탈을 끼면 필요 도구 제한도 통과 (기획: 도구 → 탈) */
@@ -12949,7 +12965,7 @@ function smUseFac(G){if(smIceOutNear(G)){smIceOut(G);return 'iceout';}if(smIceNe
 
 /* ===== 끝 · 정산 ===== */
 function smEnd(G){if(G.end)return;G.end=1;G.p.mine=null;G.p.atk=0;smEv(G,'end');}
-function smSnap(G){return{gr:(G.gr||[]).slice(),t:Math.floor(G.t),earn:Math.floor(G.earn),spent:Math.floor(G.spent),tool:G.tool,slot:G.slot,clear:G.clear?1:0,m:Math.floor(G.maxM),boss:G.bossDead?1:0,dead:G.dead?1:0,dex:Object.assign({},G.dex||{}),bk:(G.boss&&G.boss.k)||'',qn:G.qN|0,vw:G.B3&&G.B3.vw?Object.keys(G.B3.vw).length:0,bt:G.boltN|0,fl:G.fameLv|0,pals:SM_PALS.filter(k=>smPalOn(G,k)).join(',')};}
+function smSnap(G){return{tp:G.C.tp|0,gr:(G.gr||[]).slice(),t:Math.floor(G.t),earn:Math.floor(G.earn),spent:Math.floor(G.spent),tool:G.tool,slot:G.slot,clear:G.clear?1:0,m:Math.floor(G.maxM),boss:G.bossDead?1:0,dead:G.dead?1:0,dex:Object.assign({},G.dex||{}),bk:(G.boss&&G.boss.k)||'',qn:G.qN|0,vw:G.B3&&G.B3.vw?Object.keys(G.B3.vw).length:0,bt:G.boltN|0,fl:G.fameLv|0,pals:SM_PALS.filter(k=>smPalOn(G,k)).join(',')};}
 // s: smSnap 값 (끊긴 판도 같은 식) · C: 설정(evRew 포함) · rnd
 function smReward(s,C,rnd){C=C||smDef();rnd=rnd||Math.random;const er=C.evRew||1,e=Math.max(0,s.earn|0),clr=s.clear?1:0;
  /* 기본 보상: 엽전을 baseMin 이상 벌면 누구나 · 기본+번 만큼을 합쳐 최대치까지 · 완주 보너스는 따로 */
@@ -12983,7 +12999,7 @@ function smBot(G){const C=G.C,p=G.p,b=G.bot=G.bot||{g:null,F:null,fk:''},I={mx:0
  const tier=G.tool,open=i=>G.GT[i].open,zMax=Math.min(b.noSnow?3:9,!open(0)?0:!open(1)?1:2+(open(2)?2:1)),left=smDur(G)-G.t;
  const bagFull=smBagN(G)>=smBagCap(G)-(G.bag.filter(q=>C.item[q.k]).length?0:0);
  const goShop=(i)=>{const s=i?F.shop1:F.shop0;return{k:'shop',i,x:s.bx+1,y:s.by+s.bh};};
- const bossReady=!b.noSnow&&G.tal&&(G.slot>=(b.bossSlot||10)||left<(b.bossLeft||900));
+ const bossReady=!b.noSnow&&G.tal&&(G.slot>=(b.bossSlot||10)||left<(b.bossLeft||(C.dur?C.dur/4:900)));
  let g=b.g;
  if(g&&g.k==='mine'){const n=G.N.find(q=>q.id===g.id);if(!n||!n.alive)g=null;}
  if(g&&g.k==='tal'&&g.a.got)g=null;
@@ -13044,7 +13060,7 @@ function smBotShop(G,i,prep){const C=G.C;smSellAll(G,i);let guard=0;
  const have=k=>(G.bag.find(q=>q.k===k)||{n:0}).n,potN=prep?Math.min(20,smBagCap(G)-2):G.tals.length?6:G.tool>=3?3:0,pk=G.tool>=3?'gyeong':'ssang';
  for(let n=have(pk);n<potN;n++){if(smBuyItem(G,pk,i)!=='ok')break;}}
 // 한 판 끝까지 (opt.bossSlot: 몇 강이면 보스에 가나 · bossLeft: 남은 시간이 이것보다 적으면 보스)
-function smSim(cfg,opt){opt=opt||{};const G=smNew({cfg,seed:opt.seed,dex:opt.dex,fameLv:opt.fameLv,boss:opt.boss,enc:opt.enc});G.bot={g:null,F:null,fk:'',bossSlot:opt.bossSlot||10,bossLeft:opt.bossLeft||900,sajaSlot:opt.sajaSlot||4,iceSlot:opt.iceSlot||1,noSnow:!!opt.noSnow};const dt=1/10;let slotAt={};
+function smSim(cfg,opt){opt=opt||{};const G=smNew({cfg,seed:opt.seed,dex:opt.dex,fameLv:opt.fameLv,boss:opt.boss,enc:opt.enc});G.bot={g:null,F:null,fk:'',bossSlot:opt.bossSlot||10,bossLeft:opt.bossLeft||0,sajaSlot:opt.sajaSlot||4,iceSlot:opt.iceSlot||1,noSnow:!!opt.noSnow};const dt=1/10;let slotAt={};
  while(!G.end&&G.t<smDur(G)){if(G.dig){smDigDone(G,2+Math.floor(G.rnd()*3));continue;}const I=smBot(G);if(I.act&&G.B3&&!G.p.mine){const n=smNodeAt(G);if(n&&(smHerb(G.C,n.look)||{}).sw){I.act=0;smSpace2(G);}}smStep(G,dt,I);G.ev.length=0;if(!slotAt[G.slot])slotAt[G.slot]=Math.round(G.t);}
  return{t:Math.round(G.t),earn:Math.round(G.earn),spent:Math.round(G.spent),slot:G.slot,tool:G.tool,tals:G.tals.slice(),boss:G.bossDead,clear:G.clear,dead:G.dead,m:G.maxM,slotAt,up:Object.assign({},G.up),pot:G.stat.pot,hurt:Math.round(G.stat.hurt),fall:G.stat.fall|0,q:G.Q&&G.Q.done?1:0,qn:G.qN|0,bk:G.boss&&G.boss.k,bossT:G.B&&G.B.ft|0,cj:G.stat.cj|0,cjT:G.stat.cjT|0,bio:Object.assign({},G.stat.bio||{}),pals:SM_PALS.filter(k=>smPalOn(G,k)).length,ck:G.bag.filter(q=>q.k==='chukji').length,dex:Object.assign({},G.dex||{}),vw:G.B3&&G.B3.vw?Object.keys(G.B3.vw).length:0,bt:G.boltN|0};}
 
@@ -15006,7 +15022,10 @@ function smHerbIc(k){const C=smCfgRun(),i=SM_HORD.indexOf(k),j=SM_HORD3.indexOf(
 function smCfgRun(){return SMV.G?SMV.G.C:smCfg();}
 
 /* ===== 설정 · 입장권 ===== */
-function smCfg(){return smBioApply(smMerge(smDef(),(typeof cfg!=='undefined'&&cfg&&cfg.sm)||{}));}
+/* tp: 1 30분 산행 · 0 60분 기준 원래 값(운영자 설정 화면 · 예전에 저장한 판) · 안 쓰면 콘텐츠 관리 설정대로 */
+const sm30On=()=>!(typeof cfg!=='undefined'&&cfg&&cfg.sm60);
+function smCfg(tp){const C=smMerge(smDef(),(typeof cfg!=='undefined'&&cfg&&cfg.sm)||{});return smBioApply((tp==null?sm30On():tp)?smTempo(C):C);}
+const smMin=C=>Math.round(((C||smCfg()).dur||SM_DUR)/60);
 function smOpen(){return !!(smCfg().open||(typeof TEST!=='undefined'&&TEST));}
 const SM_TK_WD=[1,3,5]; // 월·수·금 오전 6시
 function smTk(){const g=acc.sm=acc.sm||{},dk=dayKey(now()),mx=Math.max(1,smCfg().tkMax|0||3);if(g.tkDay==null){g.tk=1;g.tkDay=dk;return g.tk;}
@@ -15025,7 +15044,7 @@ function vSm(){if(!smOpen())return krClosed('백두산 심마니');smSettle();co
  const row=(ic,t,d)=>'<li><span class="smri">'+ic+'</span><span><b>'+t+'</b>'+d+'</span></li>';
  const dexB='<button class="btn soft smgo smdxb" data-sm="dex">📖 심마니 도감'+(SMV.dexOn?' 닫기':'')+'</button>'+(SMV.dexOn?'<div class="smdexp">'+smDexHtml(R.dex||{},SMV.dexTab,C,'data-sm')+'</div>':'');
  const btn=SMV.G&&!SMV.done?'<button class="btn teal smgo" data-sm="start">이어하기</button>':SV?'<div class="smsvb"><b>저장한 산행이 있어요</b><span>'+smClock(SV.t)+' 진행 · 높이 '+fmt(SR.m||0)+'m · 번 엽전 '+fmt(SR.earn||0)+'</span><small>오전 6시에 사라져요 (남은 시간 '+smSvLeft()+')</small><button class="btn teal smgo" data-sm="resume"'+(SMSV.ld?' disabled':'')+'>'+(SMSV.ld?'불러오는 중…':'이어하기')+'</button><button class="btn soft smgo" data-sm="drop">그만하고 정산</button></div>':!left?'<button class="btn smgo" disabled>입장권이 없어요</button>':'<button class="btn teal smgo" data-sm="start">입산하기</button>';
- return '<section class="card smcard"><div class="smhero"><div class="smttl"><img class="px" src="sm/sm_title.webp?'+IMG_V+'" alt="" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"><h2 class="serif">백두산 심마니</h2></div><p>약초를 캐서 엽전을 벌고, 더 좋은 도구로 더 높이. 1시간 안에 장군봉의 산군을 넘어 천지의 만년산삼을 캐 보세요.</p></div>'+
+ return '<section class="card smcard"><div class="smhero"><div class="smttl"><img class="px" src="sm/sm_title.webp?'+IMG_V+'" alt="" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"><h2 class="serif">백두산 심마니</h2></div><p>약초를 캐서 엽전을 벌고, 더 좋은 도구로 더 높이. '+smMin()+'분 안에 장군봉의 산군을 넘어 천지의 만년산삼을 캐 보세요.</p></div>'+
  '<div class="smbody">'+
  '<div class="smmeta"><div><small>입장권</small><b>'+tk+' <i>/ '+mx+'</i>'+(ex+smItk()?' <i>+'+(ex+smItk())+'</i>':'')+'</b></div><div><small>최고 높이</small><b>'+fmt(R.bestM||0)+'m</b></div><div><small>최고 탈 강화</small><b>+'+(R.bestSlot||0)+'</b></div><div><small>완주</small><b>'+(R.clears||0)+'번'+(R.bestClr?' <i>· 최단 '+smClock(R.bestClr)+'</i>':'')+'</b></div></div>'+smFameHtml(C)+btn+smTbHtml(C)+dexB+
  '<h3 class="smh3 serif">보상</h3><ul class="smlist">'+
@@ -15036,7 +15055,7 @@ function vSm(){if(!smOpen())return krClosed('백두산 심마니');smSettle();co
  row('⌨️','조작','방향키·WASD 이동 · 땅을 누르면 그쪽으로 걸어가기 · 스페이스 캐기(탈을 끼면 공격) · 1~4 회복 물품 · I/Tab 행낭 · T 탈 보따리 · E 시설 · M 지도 · K 도감 · Ctrl 축지부적(마우스 방향 순간이동) · 늪에 빠지면 스페이스 연타 · Esc 잠깐 멈춤')+
  row('📱','휴대폰','화면을 끌면 이동 · 땅을 누르면 그쪽으로 걸어가기 · 오른쪽 아래 [캐기]는 꾹 누르기 · [이용]은 상점·약수터 · 왼쪽 버튼은 행낭·탈·지도·도감 · 회복 물품은 그림을 누르기 · 가로로 돌리면 편해요')+
  row('🎟️','입장','입장권 1장으로 1번 · 최대 '+mx+'장 보관 · 월·수·금 오전 6시에 1장씩 충전'+(tk<mx?' (다음 충전: '+smNextTk()+'요일)':''))+
- row('⏳','한 판','게임 안 시간 60분 · 봉우리 경치를 볼 때마다 '+Math.round((((smCfg().s3||{}).view||{}).add||0)/60)+'분씩 늘어요 · 다른 탭으로 가면 멈춰요 · 쓰러지거나 시간이 다 되면 하산해요 · 행낭에 남은 것은 정산하지 않아요')+
+ row('⏳','한 판','게임 안 시간 '+smMin()+'분 · 봉우리 경치를 볼 때마다 '+Math.round((((smCfg().s3||{}).view||{}).add||0)/60)+'분씩 늘어요 · 다른 탭으로 가면 멈춰요 · 쓰러지거나 시간이 다 되면 하산해요 · 행낭에 남은 것은 정산하지 않아요')+
  row('💾','중간 저장','멈춤 → [저장하고 나가기]로 쉬었다가 이어서 할 수 있어요. 창이 꺼져도 자동으로 저장돼요 · PC와 휴대폰을 오가며 이어하기도 돼요 · <b>매일 오전 6시에 저장이 사라지고</b> 그때까지 번 엽전으로 정산해요')+'</ul></div></section>';}
 
 /* ===== 시작 ===== */
@@ -15067,7 +15086,7 @@ function smMount(){const G=SMV.G;if(!G)return;let L=document.getElementById('smr
  SMV.cv=document.getElementById('smc');SMV.ctx=SMV.cv.getContext('2d');smResize();
  const w=document.getElementById('smw');w.addEventListener('click',smClick);smTouchBind(w);SMT.id=null;SMT.on=0;SMT.dx=SMT.dy=0;SMV.cv.addEventListener('pointerup',smTU);SMV.cv.addEventListener('pointercancel',smTU);SMV.cv.addEventListener('pointerdown',smPD);SMV.cv.addEventListener('pointermove',smPM);
  addEventListener('keydown',smKD);addEventListener('keyup',smKU);addEventListener('resize',smResize);document.addEventListener('visibilitychange',smVis);addEventListener('blur',smBlur);addEventListener('pagehide',smHide);
- document.documentElement.classList.add('smon');try{SFX.bgmHold(1);}catch(e){}smBgm();smBanner('백두산 입산! 1시간 안에 천지까지 올라 보세요 · 봉우리 경치를 보면 시간이 늘어요 · 늪에선 스페이스 연타',3);
+ document.documentElement.classList.add('smon');try{SFX.bgmHold(1);}catch(e){}smBgm();smBanner('백두산 입산! '+smMin(SMV.G&&SMV.G.C)+'분 안에 천지까지 올라 보세요 · 봉우리 경치를 보면 시간이 늘어요 · 늪에선 스페이스 연타',3);
  cancelAnimationFrame(SMV.raf);SMV.last=performance.now();SMV.raf=requestAnimationFrame(smLoop);}
 function smUnbind(){document.documentElement.classList.remove('smon');removeEventListener('keydown',smKD);removeEventListener('keyup',smKU);removeEventListener('resize',smResize);document.removeEventListener('visibilitychange',smVis);removeEventListener('blur',smBlur);removeEventListener('pagehide',smHide);cancelAnimationFrame(SMV.raf);smBgmStop();try{SFX.bgmHold(0);}catch(e){}}
 // 시야 확대: 세상을 SM_ZOOM배로 크게 그려요 (보이는 범위 960/1.25 × 600/1.25 — 기존보다 25% 가까이)
@@ -15141,7 +15160,7 @@ function smEvents(){const G=SMV.G;for(const e of G.ev.splice(0)){
  smBgm();}
 function smBanner(t,d){if(!t||!d)return;const b=document.getElementById('smBan');if(!b)return;b.hidden=false;b.textContent=smJo(smKeyTx(t));SMV.banT=d;}
 // 배경음: 초입~상단 낮 · 남은 15분 노을 · 능선~천지 눈 (사이트 배경음 끄기를 따라요)
-function smBgm(){const G=SMV.G;if(!G)return;const on=typeof SFX==='undefined'||SFX.st.bgm;const k=!on?'':G.sc||smZone(G)>=4?'snow':smDur(G)-G.t<=900?'evening':'day';if(SMV.bgmK===k)return;SMV.bgmK=k;
+function smBgm(){const G=SMV.G;if(!G)return;const on=typeof SFX==='undefined'||SFX.st.bgm;const k=!on?'':G.sc||smZone(G)>=4?'snow':smDur(G)-G.t<=(G.C.dur||SM_DUR)/4?'evening':'day';if(SMV.bgmK===k)return;SMV.bgmK=k;
  if(SMV.bgm){SMV.bgm.pause();SMV.bgm=null;}if(!k)return;try{const a=new Audio(AI+'is/bgm/bgm_'+k+'.mp3');a.loop=true;a.volume=.35;a.play().catch(()=>{});SMV.bgm=a;}catch(e){}}
 function smBgmStop(){if(SMV.bgm){SMV.bgm.pause();SMV.bgm=null;}SMV.bgmK='';}
 
@@ -15410,21 +15429,21 @@ function smFinish(){const G=SMV.G;if(!G||SMV.done)return;SMV.done=1;SMV.pause=1;
  smOv((bg?'<img class="smrbg" src="sm/sm_result_bg.webp?'+IMG_V+'" alt="">':'')+'<h3 class="serif">'+ttl+'</h3><div class="smpst"><span>버틴 시간<b>'+smClock(G.t)+'</b></span><span>최고 높이<b>'+fmt(G.maxM)+'m</b></span><span>번 엽전<b>'+fmt(G.earn)+'</b></span><span>탈 슬롯<b>+'+G.slot+'</b></span></div><ul class="smrw">'+L.join('')+'</ul>'+(r.ki||r.coins?'':'<p class="smmuted">엽전을 더 벌면 보상이 생겨요.</p>')+'<button class="btn teal" data-smg="close">확인</button>','smend');}
 function smClose(){smUnbind();SMV.G=null;SMV.done=0;SMV.win='';const R=document.getElementById('smroot');if(R)R.innerHTML='';render();}
 // 창을 닫거나 새로고침해서 끊긴 판: 저장된 값으로 정산 (dgSettle 방식)
-function smSettle(force){const s=acc&&acc.sm&&acc.sm.run;if(!s||SMV.G)return;if(!force&&(SMSV.ld||smSvHave()))return;const old=s.day&&s.day!==dayKey(now());acc.sm.run=null;const C=Object.assign({},smCfg(),{evRew:s.evRew||1}),r=smReward(s,C),fr=smFameApply(s,C);const dr=smDexCommit(s.dex);smGrant(r,s.gr);
+function smSettle(force){const s=acc&&acc.sm&&acc.sm.run;if(!s||SMV.G)return;if(!force&&(SMSV.ld||smSvHave()))return;const old=s.day&&s.day!==dayKey(now());acc.sm.run=null;const C=Object.assign({},smCfg(s.tp|0),{evRew:s.evRew||1}),r=smReward(s,C),fr=smFameApply(s,C);const dr=smDexCommit(s.dex);smGrant(r,s.gr);
  setTimeout(()=>toast((force?'산행을 마치고 지금까지':'지난 백두산 심마니('+smClock(s.t||0)+')가 '+(old?'하루가 지나':'중간에 끊겨서')+' 그때까지')+' 번 엽전으로 정산했어요. 코인 +'+r.coins+(r.ki?' · 기운세트 +'+r.ki:'')+(r.eggs.length?' · 탈알 '+r.eggs.length:'')+(r.gear.length?' · 장비 '+r.gear.length:'')+(dr.L.length?' · 도감 달성 '+dr.L.length+'개(코인 +'+fmt(dr.c)+' · 기운 +'+fmt(dr.k)+')':'')+(fr&&fr.g.sum?' · 명성 +'+fr.g.sum:'')+(fr&&fr.lv1>fr.lv0?' · 명성 Lv '+fr.lv1+'!':'')),300);}
 function smBtn(a){if(a==='resume')return smSvResume();if(a==='drop')return confirmBox('산행 마치기','저장한 산행을 이어서 하지 않고, 지금까지 번 엽전으로 정산할까요?\n입장권은 돌려주지 않아요.',()=>{closeLayer();smSettle(1);render();});if(a==='start')return smStart();if(smTbOn()&&/^tb/.test(String(a))){const v=String(a).split(':');if(v[0]==='tb')return smTbGo(v[1]);if(v[0]==='tbt')SMTB.tal=v[1];else if(v[0]==='tbs')SMTB.slot=+v[1];else if(v[0]==='tbf')SMTB.fame=+v[1];else if(v[0]==='tbg')SMTB.god=SMTB.god?0:1;return render();}if(a==='dex'){SMV.dexOn=SMV.dexOn?0:1;return render();}if(String(a).startsWith('dxt:')){SMV.dexTab=+a.slice(4)||0;SMV.dexSel='';return render();}if(String(a).startsWith('dxs:')){const k=a.slice(4);SMV.dexSel=SMV.dexSel===k?'':k;return render();}}
 
 /* ===== 운영자 설정 + 시뮬레이터 ===== */
-function aSmCfg(){const C=smCfg(),main=isMain(),o=(cfg&&cfg.sm)||{},ex=Object.assign({},o);['open','cDiv','cMax','kDiv','kMax','cClr','kClr','cBase','kBase','baseMin','eggClr','egg','tkMax','boss'].forEach(k=>delete ex[k]);smAdm2Strip(ex);smAdm3Strip(ex);if(o.boss){const b=Object.assign({},o.boss);delete b.hp;if(Object.keys(b).length)ex.boss=b;}
+function aSmCfg(){const C=smCfg(0),main=isMain(),o=(cfg&&cfg.sm)||{},ex=Object.assign({},o);['open','cDiv','cMax','kDiv','kMax','cClr','kClr','cBase','kBase','baseMin','eggClr','egg','tkMax','boss'].forEach(k=>delete ex[k]);smAdm2Strip(ex);smAdm3Strip(ex);if(o.boss){const b=Object.assign({},o.boss);delete b.hp;if(Object.keys(b).length)ex.boss=b;}
  const inp=(id,n,v,w)=>'<label class="f">'+n+'<input type="number" id="'+id+'" value="'+v+'" min="0" style="width:'+(w||80)+'px"></label>';
  return '<div class="card adm"><h2>백두산 심마니</h2><div class="admopen '+(C.open?'on':'')+'"><div><b>'+(C.open?'열려 있어요':'닫혀 있어요')+'</b><small>'+(C.open?'유저 미니게임 메뉴에 백두산 심마니가 보여요.':'유저 메뉴에서 숨겨져 있어요. (테스트 모드에서는 항상 보여요)')+'</small></div><button class="btn soft sm" data-xtab="ctl">콘텐츠 관리에서 열기·닫기</button></div>'+
- '<p class="muted">설정은 유저가 다음에 입장할 때부터 적용돼요. 이벤트 배율(보상 smRew · 입장 추가 smEnt)은 이벤트 화면에서 켜요.</p>'+
+ '<p class="muted">설정은 유저가 다음에 입장할 때부터 적용돼요. 이벤트 배율(보상 smRew · 입장 추가 smEnt)은 이벤트 화면에서 켜요.</p>'+(sm30On()?'<p class="muted"><b>30분 산행이 켜져 있어요.</b> 아래 값은 60분 기준이고, 실제 판에는 판매가 '+SM_TEMPO.p+'배, 보상 기준 엽전 '+SM_TEMPO.rw+'배, 채집물 체력 '+SM_TEMPO.hp+'배, 산군 체력 '+SM_TEMPO.boss+'배, 이동 '+SM_TEMPO.spd+'배가 자동으로 곱해져요. (끄기: 콘텐츠 관리)</p>':'')+
  '<h3 class="serif adh3">보상</h3><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">'+inp('smCd','코인 1개당 엽전',C.cDiv)+inp('smCm','최대 코인',C.cMax)+inp('smKd','기운세트 1개당 엽전',C.kDiv)+inp('smKm','최대 기운세트',C.kMax)+inp('smCb','기본 코인',C.cBase)+inp('smKb','기본 기운세트',C.kBase)+inp('smBm','기본 보상 최소 엽전',C.baseMin)+inp('smCc','완주 코인',C.cClr)+inp('smKc','완주 기운세트',C.kClr)+'</div>'+
  '<h3 class="serif adh3">탈알 · 보스 · 입장권</h3><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="f">쓴 엽전별 탈알 % (엽전:확률, …)<input id="smEg" value="'+esc((C.egg||[]).map(q=>q.s+':'+q.p).join(', '))+'" style="width:300px"></label>'+inp('smEc','완주 탈알 %',C.eggClr)+inp('smBh','산군호랑이 체력',C.boss.hp,100)+inp('smTk','입장권 최대',C.tkMax)+'</div>'+
  smAdm2Html(C)+smAdm3Html(C)+'<h3 class="serif adh3">나머지 수치 (JSON 덮어쓰기)</h3><p class="muted">채집물(herb) · 독초(poison) · 도구(tool) · 업그레이드(upHp·upMine·upBag·upMove) · 회복 물품(item) · 약수터(spring) · 탈(tal) · 슬롯(slot) · 몬스터(mob) · 보스(boss) · 배치 수(nodes·mobN·trapN) 등. 바꿀 것만 적어요. 예: {"herb":{"sansam":{"p":2500}},"mob":{"bear":{"atk":25}}}</p>'+
  '<textarea id="smJson" rows="5" style="width:100%;font-family:monospace">'+esc(Object.keys(ex).length?JSON.stringify(ex):'')+'</textarea>'+
  (main?'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn soft sm" data-x="smDef">기본값</button><button class="btn teal sm" data-x="smSave">저장</button></div>':'<p class="muted">보조 운영자는 볼 수만 있어요.</p>')+
- '<h3 class="serif" style="margin:14px 0 6px">실수 없는 플레이 시뮬레이터</h3><p class="muted">자동 조종 심마니가 위 수치로 1시간을 직접 플레이해 본 결과예요 (탈 자리를 다 안다고 가정). 이길 수 없는 몬스터 무리는 돌아가지만, 싸움·피하기가 서툴러서 실제 잘하는 유저보다 보수적이에요.</p>'+
+ '<h3 class="serif" style="margin:14px 0 6px">실수 없는 플레이 시뮬레이터</h3><p class="muted">자동 조종 심마니가 위 수치로 '+smMin()+'분을 직접 플레이해 본 결과예요 (탈 자리를 다 안다고 가정). 이길 수 없는 몬스터 무리는 돌아가지만, 싸움·피하기가 서툴러서 실제 잘하는 유저보다 보수적이에요.</p>'+
  '<label class="f">판 수<input type="number" id="smSimN" value="'+(SMV.simN||5)+'" min="1" max="20" style="width:70px"></label> <button class="btn teal sm" data-x="smSim">계산하기</button><div id="smSimOut" style="margin-top:8px">'+(SMV.simOut||'')+'</div></div>';}
 function smAdmRead(){const g=id=>Math.max(0,+document.getElementById(id).value||0),eg=String(document.getElementById('smEg').value||'').split(',').map(x=>x.split(':').map(Number)).filter(a=>a.length===2&&a[0]>=0&&a[1]>=0).map(a=>({s:a[0],p:a[1]}));
  let j={};const t=String(document.getElementById('smJson').value||'').trim();if(t){j=JSON.parse(t);if(!j||typeof j!=='object'||Array.isArray(j))throw new Error('JSON은 { } 객체여야 해요');const nest=(v,inA)=>Array.isArray(v)?(inA||v.some(x=>nest(x,true))):v&&typeof v==='object'?Object.values(v).some(x=>nest(x,false)):false;if(nest(j,false))throw new Error('배열 안에 배열은 저장할 수 없어요 (Firestore)');}
@@ -15433,12 +15452,12 @@ MAIN_ONLY.add('smSave');
 Object.assign(AD,{
  smDef(){cfg.sm={open:(cfg.sm&&cfg.sm.open)||0};render();toast('기본값을 불러왔어요. [저장]을 눌러야 적용돼요.');},
  async smSave(){let o;try{o=smAdmRead();}catch(e){return toast('JSON을 읽지 못했어요: '+(e&&e.message||e));}cfg.sm=Object.assign({open:(cfg.sm&&cfg.sm.open)||0},o);await saveGlobal('백두산 심마니 설정 변경');},
- smSim(){let o;try{o=smAdmRead();}catch(e){return toast('JSON을 읽지 못했어요: '+(e&&e.message||e));}const n=Math.max(1,Math.min(20,+document.getElementById('smSimN').value||5));SMV.simN=n;const C=smMerge(smDef(),o),res=[];let G=null,j=0;
+ smSim(){let o;try{o=smAdmRead();}catch(e){return toast('JSON을 읽지 못했어요: '+(e&&e.message||e));}const n=Math.max(1,Math.min(20,+document.getElementById('smSimN').value||5));SMV.simN=n;const C0=smMerge(smDef(),o),C=sm30On()?smTempo(C0):C0,res=[];let G=null,j=0;
   const show=()=>{const L=res.slice().sort((a,b)=>a.earn-b.earn),md=L[L.length>>1],avg=k=>L.length?Math.round(L.reduce((a,x)=>a+x[k],0)/L.length):0,R=md?smReward(md,C,()=>1):null;
    const h='<table class="t"><tr><th>판</th><th>끝</th><th>번 엽전</th><th>쓴 엽전</th><th>도구</th><th>탈 슬롯</th><th>탈</th><th>보스</th></tr>'+res.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+(r.clear?'<b>완주</b> '+smClock(r.t):r.dead?'쓰러짐 '+smClock(r.t):'시간 끝')+'</td><td>'+fmt(r.earn)+'</td><td>'+fmt(r.spent)+'</td><td>'+esc(C.tool[r.tool].n)+'</td><td>+'+r.slot+'</td><td>'+r.tals.map(k=>esc(C.tal[k].n)).join(' ')+'</td><td>'+(r.boss?'처치':'-')+'</td></tr>').join('')+'</table>'+
     (L.length?'<p>평균 번 엽전 <b>'+fmt(avg('earn'))+'</b> · 평균 탈 슬롯 <b>+'+(Math.round(L.reduce((a,x)=>a+x.slot,0)/L.length*10)/10)+'</b> · 보스 처치 '+L.filter(x=>x.boss).length+'/'+L.length+' · 가운데 판 보상: 코인 '+R.coins+' · 기운세트 '+R.ki+(j<n?' <small>(계산 중 '+j+'/'+n+')</small>':'')+'</p>':'<p>계산 중…</p>');
    SMV.simOut=h;const e=document.getElementById('smSimOut');if(e)e.innerHTML=h;};
-  show();const run=()=>{if(!document.getElementById('smSimOut'))return;const t0=performance.now();while(performance.now()-t0<30){if(!G){if(j>=n)return show();G=smNew({cfg:C,seed:1000+j});G.bot={g:null,F:null,fk:'',bossSlot:10,bossLeft:900,sajaSlot:4};}
+  show();const run=()=>{if(!document.getElementById('smSimOut'))return;const t0=performance.now();while(performance.now()-t0<30){if(!G){if(j>=n)return show();G=smNew({cfg:C,seed:1000+j});G.bot={g:null,F:null,fk:'',bossSlot:10,bossLeft:0,sajaSlot:4};}
     for(let k=0;k<300&&!G.end;k++){smStep(G,.1,smBot(G));G.ev.length=0;}
     if(G.end){res.push({t:Math.round(G.t),earn:Math.round(G.earn),spent:Math.round(G.spent),tool:G.tool,slot:G.slot,tals:G.tals.slice(),boss:G.bossDead,clear:G.clear,dead:G.dead});G=null;j++;show();}}
    setTimeout(run,0);};run();}});
@@ -16443,7 +16462,7 @@ function smSvTick(dt){if((SMV.svL=(SMV.svL==null?5:SMV.svL)-dt)<=0){SMV.svL=5;sm
 /* 이어할 수 있는 저장이 있는지: 같은 날이고, 이 기기나 계정에 상태가 있어요 */
 function smSvHave(){const R=smSvRun();if(!R||R.day!==dayKey(now()))return null;let L=null;try{L=JSON.parse(localStorage.getItem(smSvKey()+'_h')||'null');}catch(e){}if(L&&L.st===R.st&&L.t>=(R.svt||0))return{l:1,t:L.t};return R.sv?{l:0,t:R.svt||0}:null;}
 async function smSvResume(){if(SMV.G||SMSV.ld)return;const H=smSvHave(),R=smSvRun();if(!H)return render();SMSV.ld=1;render();let G=null;try{const s=H.l?localStorage.getItem(smSvKey()):await smSvUnzip(R.sv);await new Promise(r=>setTimeout(r,30));
-   const C=Object.assign({},smCfg(),{evRew:R.evRew||1});G=smSvLoad(s,C,smFameLv(smCfg(),smFameAcc(smCfg()).p));}catch(e){console.error(e);}SMSV.ld=0;
+   const C=Object.assign({},smCfg(R.tp|0),{evRew:R.evRew||1});G=smSvLoad(s,C,smFameLv(smCfg(),smFameAcc(smCfg()).p));}catch(e){console.error(e);}SMSV.ld=0;
  if(smSvRun()!==R)return render();if(!G){R.sv='';R.svt=0;R.day='';smSvDrop();toast('저장한 산행을 불러오지 못해서 그때까지 번 엽전으로 정산했어요.');return render();}
  smBegin(G);smBanner('저장한 곳에서 이어서 시작해요',2.5);SMV.pause=0;}
 async function smSvExit(){const G=SMV.G;if(!G||SMV.done)return;const B=document.querySelector('[data-smg="svquit"]');if(B){B.disabled=true;B.textContent='저장하는 중…';}for(let i=0;i<20&&SMSV.busy;i++)await new Promise(r=>setTimeout(r,100));
