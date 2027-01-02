@@ -3007,7 +3007,7 @@ const wbWk=t=>sunKey(t||now());
 const wbNo=wk=>{const C=wbCfg();if(C.fix&&wk===wbWk())return Math.max(1,Math.min(12,C.fix));const n=Math.round((Date.parse(wk+'T00:00:00Z')-Date.parse(WB_START+'T00:00:00Z'))/(7*864e5));return((n%12)+12)%12+1;};
 const WBV={cur:null,hits:null,last:null,lhits:null,loaded:'',busy:0,pick:null,F:null};
 const wbPad=n=>String(n).padStart(2,'0');
-const WB_FX=[1,2,3,4,5,6,7,8,9];/* 공격 이펙트 그림이 있는 보스 (b/wf_NN 기본 · b/wg_NN 큰 기술) */
+const WB_FX=[1,2,3,4,5,6,7,8,9,10,11,12];/* 공격 이펙트 그림이 있는 보스 (b/wf_NN 기본 · b/wg_NN 큰 기술) */
 const wbBg=no=>'b/wbg_'+(['water','wood','fire','metal','earth'].includes(BOSSES[no-1].el)?BOSSES[no-1].el:'earth')+'.jpg?'+IMG_V;/* 보스 속성별 전장 */
 /* 나갈 수 있는 환수: 성장 슬롯 (유체·아픈 환수 빼고) */
 const wbWhy=p=>!p?'비어 있음':p.st<3?'3단계부터':p.sick!=null?'아픔':'';
@@ -5732,7 +5732,7 @@ if(/[?&](test|mock)/.test(location.search))window.__DK={petStats,hitCalc,seeded,
    - 저장: acc.krn (JSON 글자 하나). 예전 근두운 기록(acc.kr · 부적)은 이어받지 않아요
    - 열기: 운영자 > 콘텐츠 관리 > '근두운 질주' (cfg.kr.open)
    - 주간 기록: krweek/{주}_s · {주}_r / s / {uid}   · 들어온 유저 목록: krrun/{uid}   · 하트: krheart/{날짜_보낸이_받는이} */
-const KRN_V='1.3.070';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
+const KRN_V='1.3.071';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
 const KRN={w:null,t:0,c:{},wait:null,res:[]};
 /* 순위별 보상 [환수코인, 무작위 기운, 음양알, 엽전, 보물함 종류(0~3 · 없으면 -1), 보물함 수] */
 const KRN_TN=[['1등',1,1],['2등',2,2],['3등',3,3],['참가',4,99999]];
