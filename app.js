@@ -3902,6 +3902,7 @@ const CTL_ITEMS=[
  ['rel_kk','신규 공개','선계꼬물이알','도감 · 진 초월 (알 지급·부화는 꺼져 있어도 돼요)',...ctlRel('kk')],
  ['rf_ms','선계 마을','차원의 틈 숙련도','끄면 탭이 사라지고 효과도 멈춰요 (점수는 계속 쌓여요)',()=>rfMsOn(),v=>{cfg.rf=Object.assign({},cfg.rf||{},{msOff:v?0:1});}],
  ['isle_on','선계 마을','아랫마을 섬살이','끄면 운영자 계정만 들어가요',()=>!!(cfg.isle&&cfg.isle.on),v=>{cfg.isle=Object.assign({},cfg.isle||{},{on:!!v});}],
+ ['isdl','선계 마을','섬살이 새 캐릭터','몸·옷·머리·모자를 따로 겹쳐 입는 새 그림으로 한 번에 바꿔요 (앉기·인사·들어 보이기 포함). 끄면 예전 그림으로 돌아가고, 산 옷·염색·치장은 그대로예요',()=>!!(cfg&&cfg.isdl),v=>{cfg.isdl=v?1:0;}],
  ['og2','선계 마을','선계화원 새 꽃','꽃씨 꽃(5%)과 시간단축비서 꽃이 화분에서 나와요. 끄면 새로 심을 때만 안 나오고, 이미 가진 꽃은 그대로 쓸 수 있어요',()=>!!(cfg&&cfg.og2),v=>{cfg.og2=v?1:0;}],
  ['swd','미니게임','도깨비 대장간','검을 강화해 장비로 바꾸는 일일 게임 (하루 3자루)',...ctlOpen('swd',()=>swdCfg().open)],
  ['yk','선계 마을','환수 약방','마을 건물(중심부 3단계) · 하루 3마리 미니게임 5개로 경험치와 진화 · 켜면 환수 탐험은 자동으로 닫혀요',...ctlOpen('yk',()=>ykCfg().open)],
@@ -5459,7 +5460,7 @@ if(/[?&](test|mock)/.test(location.search))window.__DK={petStats,hitCalc,seeded,
    - 저장: acc.krn (JSON 글자 하나). 예전 근두운 기록(acc.kr · 부적)은 이어받지 않아요
    - 열기: 운영자 > 콘텐츠 관리 > '근두운 질주' (cfg.kr.open)
    - 주간 기록: krweek/{주}_s · {주}_r / s / {uid}   · 들어온 유저 목록: krrun/{uid}   · 하트: krheart/{날짜_보낸이_받는이} */
-const KRN_V='1.3.065';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
+const KRN_V='1.3.066';   // run/ 폴더를 고치면 같이 올려요 (예전 화면이 남지 않게)
 const KRN={w:null,t:0,c:{},wait:null,res:[]};
 /* 순위별 보상 [환수코인, 무작위 기운, 음양알, 엽전, 보물함 종류(0~3 · 없으면 -1), 보물함 수] */
 const KRN_TN=[['1등',1,1],['2등',2,2],['3등',3,3],['참가',4,99999]];
@@ -10920,7 +10921,7 @@ function isleClock(){const e=document.querySelector('#isleOv .clk');if(!e)return
  e.innerHTML=(t.getUTCMonth()+1)+'월 '+t.getUTCDate()+'일 ('+W+') · '+esc(isleName())+'<br><b>'+(h<12?'오전 ':'오후 ')+((h+11)%12+1)+':'+String(mi).padStart(2,'0')+'</b><small>'+['봄','여름','가을','겨울'][typeof isSeason==='function'?isSeason():0]+(typeof isWxTxt==='function'?' · '+isWxTxt():'')+'</small>';}
 let IS_TT=0;function isleToast(m){const e=document.querySelector('#isleOv .toast');if(!e)return;e.textContent=m;e.style.opacity=1;clearTimeout(IS_TT);IS_TT=setTimeout(()=>{e.style.opacity=0;},1800);}
 async function isleEnter(){if(ISLE.open||view!=='isle')return;ISLE.open=1;ISLE.err=null;ISLE.panel=0;ISLE.ward=0;isleCss();
- const ov=document.createElement('div');ov.id='isleOv';ov.innerHTML='<canvas class="cv" tabindex="0"></canvas><div class="ui clk"></div><div class="ui mon"><span class="coin"></span><span class="monv">0푼</span><br><small class="merv"></small><div class="btns"><button class="ib" data-is="photo">사진</button><button class="ib" data-is="bag">가방</button><button class="ib" data-is="ward">옷장</button><button class="ib" data-is="lamp" hidden>불 끄기</button><button class="ib" data-is="bgm">♪ 소리</button><button class="ib" data-is="exit">나가기</button></div></div><div class="ui tb"></div><div class="ui mm"><canvas width="80" height="64"></canvas></div><div class="ui hint"></div><div class="ui talk" hidden></div><div class="ui toast" style="opacity:0"></div><div class="phb"><button class="ib" data-is="snap">사진 저장</button><button class="ib" data-is="photox">닫기</button></div><div class="ui load">섬으로 건너가는 중…<small>처음엔 그림을 불러오느라 조금 걸려요</small></div>';
+ const ov=document.createElement('div');ov.id='isleOv';ov.innerHTML='<canvas class="cv" tabindex="0"></canvas><div class="ui clk"></div><div class="ui mon"><span class="coin"></span><span class="monv">0푼</span><br><small class="merv"></small><div class="btns"><button class="ib" data-is="photo">사진</button><button class="ib" data-is="bag">가방</button><button class="ib" data-is="ward">옷장</button><button class="ib" data-is="sit" title="앉기 (C)"'+(isDollOn()?'':' hidden')+'>앉기</button><button class="ib" data-is="wave" title="손 흔들기 (V)"'+(isDollOn()?'':' hidden')+'>인사</button><button class="ib" data-is="lamp" hidden>불 끄기</button><button class="ib" data-is="bgm">♪ 소리</button><button class="ib" data-is="exit">나가기</button></div></div><div class="ui tb"></div><div class="ui mm"><canvas width="80" height="64"></canvas></div><div class="ui hint"></div><div class="ui talk" hidden></div><div class="ui toast" style="opacity:0"></div><div class="phb"><button class="ib" data-is="snap">사진 저장</button><button class="ib" data-is="photox">닫기</button></div><div class="ui load">섬으로 건너가는 중…<small>처음엔 그림을 불러오느라 조금 걸려요</small></div>';
  document.body.appendChild(ov);ov.addEventListener('click',isleClick);ISLE.bgmOver='title';isleBgm();
  try{await isleLoad();isleClock();isleHud();if(!ISLE.doc.name||!ISLE.doc.pl){ov.querySelector('.load').hidden=true;await isleSetup();}
   isleGuard();isleBackup();
@@ -10948,6 +10949,7 @@ function isleClick(e){const mo=e.target.closest('[data-mo]'),cv=e.target.closest
  const b=e.target.closest('[data-is]');if(!b)return;const k=b.dataset.is;
  if(k==='exit'){view='village';isleExit();render();}
  if(k==='ward'){isleWardrobe();return;}
+ if(k==='sit'||k==='wave'){if(!ISLE.panel&&!ISLE.ward)isDollEmoKey(k);b.blur();return;}
  if(k==='lamp'){const dd=ISLE.doc;dd.dark=!dd.dark;ISLE.dirty=1;isRoomLight();return;}
  if(k==='photo'){document.getElementById('isleOv').classList.add('photo');return;}
  if(k==='photox'){document.getElementById('isleOv').classList.remove('photo');return;}
@@ -10997,20 +10999,23 @@ function isRecolor(img,hc,cc,sx,sy,sw,sh,mo){sx=sx||0;sy=sy||0;sw=sw||img.width;
 const IS_IMGC={};
 function isImgEl(f){return IS_IMGC[f]||(IS_IMGC[f]=new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>{delete IS_IMGC[f];rej(new Error('그림 없음 '+f));};im.src=isImg(f);}));}
 /* 옷장 창 */
-async function isleWardrobe(){const ov=document.getElementById('isleOv'),d=ISLE.doc;if(!ov||!d||ov.querySelector('.ward'))return;const L=isLook(d),cur=Object.assign({},L,{ceq:Object.assign({},d.ceq||{})});
- const m=document.createElement('div');m.className='ui modal ward';ov.appendChild(m);ISLE.ward=1;
+async function isleWardrobe(){const ov=document.getElementById('isleOv'),d=ISLE.doc;if(!ov||!d||ov.querySelector('.ward'))return;const L=isLook(d),DL=isDollOn(),cur=Object.assign({},L,{ceq:Object.assign({},d.ceq||{})});if(DL){cur.hr=d.hr;cur.ht=d.ht;}
+ const cdoc=()=>({pl:cur.g+'_'+cur.o,hc:cur.hc,cc:cur.cc,hr:cur.hr,ht:cur.ht,ceq:cur.ceq}),opt=(k,i,n,on,lock,t)=>'<button class="ib'+(on?' on':'')+'" data-w="'+k+'" data-i="'+i+'"'+(lock?' style="opacity:.45"':'')+(t?' title="'+t+'"':'')+'>'+n+'</button>',
+  hairH=()=>{if(!DL)return '';const N=isDollLook(cdoc());return '<small>머리 모양 · '+IS_HRN[N.hr]+(IS_HRN[cur.hr]?'':' (옷에 맞춰 자동)')+'</small><div class="row" style="flex-wrap:wrap;gap:4px">'+opt('hr','','자동',!IS_HRN[cur.hr])+Object.entries(IS_HRN).map(([k,n])=>opt('hr',k,n,cur.hr===k)).join('')+'</div><small>모자 · '+(N.ht?IS_HTN[N.ht][0]:'없음')+(cur.ceq.hd?' (머리 치장을 달면 모자는 벗어요)':cur.ht==null?' (옷에 맞춰 자동)':'')+'</small><div class="row" style="flex-wrap:wrap;gap:4px">'+opt('ht','auto','자동',cur.ht==null)+opt('ht','','벗기',cur.ht==='')+Object.entries(IS_HTN).map(([k,v])=>opt('ht',k,v[0],cur.ht===k,!isOwnHat(k),isOwnHat(k)?'':v.slice(1).map(o=>(IS_OUTFIT.find(x=>x[0]===o)||['',''])[1]).join('·')+'을 사면 쓸 수 있어요')).join('')+'</div>';};
+ const m=document.createElement('div');m.className='ui modal ward';if(isDollOn()){m.style.width=m.style.maxWidth='min(760px,94vw)';}ov.appendChild(m);ISLE.ward=1;
  const sw=(arr,k)=>arr.map(([n,c],i)=>'<button class="sw'+(cur[k]===i?' on':'')+'" data-w="'+k+'" data-i="'+i+'" title="'+n+'" style="background:'+c+'"></button>').join('');
  const draw=async()=>{m.innerHTML='<b style="font-size:20px">옷장</b><div class="wb"><div class="wl"><canvas class="pv" width="96" height="128"></canvas><div class="row"><button class="ib'+(cur.g==='f'?' on':'')+'" data-w="g" data-i="f">여자</button><button class="ib'+(cur.g==='m'?' on':'')+'" data-w="g" data-i="m">남자</button></div></div>'+
-  '<div class="wr"><small>머리색 · '+IS_HAIR[cur.hc][0]+'</small><div class="sws">'+sw(IS_HAIR,'hc')+'</div><small>옷 색 · '+(IS_CLOTH[cur.cc]||[isDye(cur.cc).n])[0]+'</small><div class="sws">'+sw(IS_CLOTH,'cc')+'</div>'+isDyeWardH(cur)+'<small>의상 · '+IS_OUTFIT.find(x=>x[0]===cur.o)[1]+'</small><div class="ows">'+
+  '<div class="wr">'+hairH()+'<small>머리색 · '+IS_HAIR[cur.hc][0]+'</small><div class="sws">'+sw(IS_HAIR,'hc')+'</div><small>옷 색 · '+(IS_CLOTH[cur.cc]||[isDye(cur.cc).n])[0]+'</small><div class="sws">'+sw(IS_CLOTH,'cc')+'</div>'+isDyeWardH(cur)+'<small>의상 · '+IS_OUTFIT.find(x=>x[0]===cur.o)[1]+'</small><div class="ows">'+
   IS_OUTFIT.map(([k,n])=>'<button class="ow'+(cur.o===k?' on':'')+(isOwnOutfit(k)?'':' lock')+'" data-w="o" data-i="'+k+'" title="'+n+'"><canvas width="48" height="64" data-ot="'+k+'"></canvas><span>'+n+'</span></button>').join('')+'</div>'+isCosWardH(cur.ceq)+'</div></div>'+
   '<div class="row" style="justify-content:flex-end"><button class="ib" data-w="cancel">취소</button><button class="ib" data-w="ok" style="background:#a3432b">이대로 입기</button></div>';
-  const pv=m.querySelector('canvas.pv');try{const im=await isImgEl('is_pl_'+cur.g+'_'+cur.o+'_walk'),g=pv.getContext('2d');g.clearRect(0,0,96,128);await isCosDraw2D(g,isRecolor(im,cur.hc,cur.cc),im,0,cur.ceq,cur.g+'_'+cur.o,0,0,1);}catch(e){console.warn(e);}m.querySelectorAll('canvas[data-ck]').forEach(isCosIcon);
+  const pv=m.querySelector('canvas.pv'),tk=m._tk=(m._tk||0)+1;if(DL){pv.width=160;pv.height=200;pv.style.width='160px';pv.style.height='200px';const wr=m.querySelector('.wr');if(wr&&m._sc)wr.scrollTop=m._sc;try{const c=await isDollWalk(cdoc());if(m._tk===tk)await isCosDraw2D(pv.getContext('2d'),c,c,0,cur.ceq,cur.g+'_'+cur.o,-24,0,1);}catch(e){console.warn(e);}m.querySelectorAll('canvas[data-ck]').forEach(isCosIcon);if(m._tk===tk)for(const cv of m.querySelectorAll('canvas[data-ot]')){try{await isDollMini(cv,Object.assign(cdoc(),{g:cur.g}),cv.dataset.ot);}catch(e){console.warn(e);break;}if(m._tk!==tk)return;}return;}try{const im=await isImgEl('is_pl_'+cur.g+'_'+cur.o+'_walk'),g=pv.getContext('2d');g.clearRect(0,0,96,128);await isCosDraw2D(g,isRecolor(im,cur.hc,cur.cc),im,0,cur.ceq,cur.g+'_'+cur.o,0,0,1);}catch(e){console.warn(e);}m.querySelectorAll('canvas[data-ck]').forEach(isCosIcon);
   m.querySelectorAll('canvas[data-ot]').forEach(async cv=>{try{const im=await isImgEl('is_pl_'+cur.g+'_'+cv.dataset.ot+'_walk');const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(isRecolor(im,cur.hc,cur.cc,0,0,96,128),0,0,48,64);}catch(e){}});};
- m.onclick=async e=>{const b=e.target.closest('[data-w]');if(!b)return;const k=b.dataset.w,i=b.dataset.i;
+ m.onclick=async e=>{const b=e.target.closest('[data-w]');if(!b)return;const k=b.dataset.w,i=b.dataset.i;{const wr=m.querySelector('.wr');m._sc=wr?wr.scrollTop:0;}
   if(k==='cancel'){m.remove();ISLE.ward=0;return;}
-  if(k==='ok'){if(!isDyeUse(d,cur)){isleToast('염색약이 없어요.');return;}d.pl=cur.g+'_'+cur.o;d.hc=cur.hc;d.cc=cur.cc;d.ceq=cur.ceq;ISLE.dirty=1;m.remove();ISLE.ward=0;try{await IS3.setLook(d);}catch(err){console.warn(err);}isleToast('옷을 갈아입었어요.');return;}
+  if(k==='ok'){if(!isDyeUse(d,cur)){isleToast('염색약이 없어요.');return;}d.pl=cur.g+'_'+cur.o;d.hc=cur.hc;d.cc=cur.cc;d.ceq=cur.ceq;if(DL){if(IS_HRN[cur.hr])d.hr=cur.hr;else delete d.hr;if(cur.ht==null)delete d.ht;else d.ht=cur.ht;}ISLE.dirty=1;m.remove();ISLE.ward=0;try{await IS3.setLook(d);}catch(err){console.warn(err);}isleToast('옷을 갈아입었어요.');return;}
   if(k==='o'&&!isOwnOutfit(i)){isleToast('선녀 옷가게에서 살 수 있는 옷이에요.');return;}
   if(k==='cos'){if(i)cur.ceq[b.dataset.s]=i;else delete cur.ceq[b.dataset.s];draw();return;}
+  if(k==='hr'){cur.hr=i||undefined;draw();return;}if(k==='ht'){if(i&&i!=='auto'&&!isOwnHat(i)){isleToast(b.title+'.');return;}cur.ht=i==='auto'?undefined:i;draw();return;}
   if(k==='g')cur.g=i==='m'?'m':'f';else if(k==='o')cur.o=i;else cur[k]=+i;draw();};
  await draw();}
 /* ----- 섬살이 3D (Three.js · 섬에 들어갈 때만 불러와요) -----
@@ -11116,7 +11121,7 @@ function isSpr(S,tex,x,z,o){o=o||{};if(!tex||!tex.image)return null;const X=IS3.
  const map=n>1?isFrame(tex,n,o.f||0):tex,geo=new X.PlaneGeometry(w*s,h*s);geo.translate(0,h*s/2,0);
  const mat=new X.MeshBasicMaterial({map,alphaTest:.5,side:X.DoubleSide,color:S.tint?S.tint.clone():0xffffff,transparent:!!o.ghost,opacity:o.ghost?.55:1});const m=new X.Mesh(geo,mat);m.renderOrder=o.ro!=null?o.ro:2;m.position.set(x,y+(o.dy||0),z);m.quaternion.copy(IS3.W.tilt);
  if(o.flip)m.scale.x=-1;if(o.shadow!==false&&!o.ghost){m.castShadow=true;m.customDepthMaterial=new X.MeshDepthMaterial({map,alphaTest:.5,depthPacking:X.RGBADepthPacking});}
- S.scene.add(m);S.bills.push(m);if(o.blob){const b=new X.Mesh(new X.CircleGeometry(w*s*.26,16),new X.MeshBasicMaterial({color:0,transparent:true,opacity:.28,depthWrite:false}));b.rotation.x=-Math.PI/2;b.scale.y=.55;b.position.set(x,y+.02,z);S.scene.add(b);m.userData.blob=b;}return m;}
+ S.scene.add(m);S.bills.push(m);if(o.blob){const b=new X.Mesh(new X.CircleGeometry((o.bw||w*s)*.26,16),new X.MeshBasicMaterial({color:0,transparent:true,opacity:.28,depthWrite:false}));b.rotation.x=-Math.PI/2;b.scale.y=.55;b.position.set(x,y+.02,z);S.scene.add(b);m.userData.blob=b;}return m;}
 function isUnspr(S,m){if(!m)return;S.scene.remove(m);if(m.userData.blob)S.scene.remove(m.userData.blob);const i=S.bills.indexOf(m);if(i>=0)S.bills.splice(i,1);try{m.geometry.dispose();m.material.dispose();}catch(e){}}
 /* ----- 섬(밖) 만들기 ----- */
 async function isBuildOut(doc){const X=IS3.T,W=IS3.W,day=isleDay(),G=isleGen(doc.seed,day,doc.ex|0),sea=isSeason(),winter=sea===3;IS3.G=G;
@@ -11213,7 +11218,7 @@ IS3.start=async function(canvas,doc){const X=await isLoadThree();IS3.TX=IS3.TX||
  await IS3.setLook(doc);
  /* 공간 바꾸기 */
  W.go=async(where,x,z)=>{const S=where==='in'?(W.in||await isBuildIn(doc)):W.out;if(W.cur&&W.cur!==S&&typeof isSfx==='function')isSfx('sfx_door');if(W.cur&&PL.m){if(typeof isCosDetach==='function')isCosDetach();isUnspr(W.cur,PL.m);PL.m=null;}W.cur=S;W.S=S;
-  PL.m=isSpr(S,PL.frames[0],x,z,{n:12,blob:true});PL.x=x;PL.z=z;PL.y=isGroundY(S.G,x,z);if(PL.m)PL.m.material.map=PL.frames[0];if(typeof isCosAttach==='function')await isCosAttach(S);
+  if(typeof isDollEnd==='function')isDollEnd();PL.m=isSpr(S,PL.frames[0],x,z,{n:12,blob:true,bw:1.5});PL.x=x;PL.z=z;PL.y=isGroundY(S.G,x,z);if(PL.m)PL.m.material.map=PL.frames[0];if(typeof isCosAttach==='function')await isCosAttach(S);
   W.zoom=1;W.tgt=new X.Vector3(x,PL.y+1,z);mH.uniforms.band.value=mV.uniforms.band.value=where==='in'?.32:.2;if(typeof ISP!=='undefined')await ISP.onSpace(S);size();if(typeof isleBgm==='function')isleBgm();};
  W.rebuildIn=async()=>{if(W.in){W.in.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();});W.in=null;}};
  /* 입력 */
@@ -11240,9 +11245,10 @@ IS3.start=async function(canvas,doc){const X=await isLoadThree();IS3.TX=IS3.TX||
  const clock=new X.Clock();let lightT=0;W.setLight();mV.uniforms.night.value=W.night?1:0;
  const loop=()=>{if(!IS3.on)return;IS3.raf=requestAnimationFrame(loop);const dt=Math.min(.1,clock.getDelta()),S=W.S;if(!S)return;
   let dx=(K.ArrowRight||K.d?1:0)-(K.ArrowLeft||K.a?1:0),dz=(K.ArrowDown||K.s?1:0)-(K.ArrowUp||K.w?1:0);const run=!!K.Shift;if(ISLE.ward||ISLE.panel||PL.anim||(typeof ISP!=='undefined'&&ISP.lock()))dx=dz=0;
-  let walking=false;if(dx||dz){const l=Math.hypot(dx,dz);dx/=l;dz/=l;face(PL,dx,dz);walking=step(PL,dx,dz,dt,run?5.6:3.2);}
+  let walking=false;if((dx||dz)&&PL.emo)isDollEnd();if(dx||dz){const l=Math.hypot(dx,dz);dx/=l;dz/=l;face(PL,dx,dz);walking=step(PL,dx,dz,dt,run?5.6:3.2);}
+  if(PL.emo&&PL.anim)isDollEnd();
   if(PL.anim){const A=PL.anim;A.t+=dt;const i=Math.min(3,Math.floor(A.t/A.dur*4));setMap(PL,A.fr[A.row*4+(A.hold&&A.t>=A.dur?A.hold:i)]);if(PL.m){const k=A.fr.k||[1,1];PL.m.scale.set((PL.fl?-1:1)*k[0],k[1],1);}if(A.t>=A.dur&&!A.hold){PL.anim=null;A.cb&&A.cb();}}
-  else pose(PL,walking,dt,run?12:8);
+  else if(!(PL.emo&&isDollTick(dt,walking)))pose(PL,walking,dt,run?12:8);
   if(typeof isCosTick==='function')isCosTick(dt,walking);
   if(typeof isStarTick==='function')isStarTick(dt);
   if(typeof isSndTick==='function')isSndTick(dt);
@@ -11264,7 +11270,9 @@ IS3.start=async function(canvas,doc){const X=await isLoadThree();IS3.TX=IS3.TX||
  setTimeout(()=>{try{isTutStart();isTutBar();isNewsShow();}catch(e){console.warn(e);}},600);
  if(TEST)window.__ISLE=W;};
 /* 옷 갈아입기: 걷기·도구·농사 시트를 다시 칠해요 */
-IS3.setLook=async d=>{const W=IS3.W,PL=W&&W.PL;if(!PL)return;const L=isLook(d),pre='is_pl_'+L.g+'_'+L.o+'_';
+IS3.setLook=async d=>{const W=IS3.W,PL=W&&W.PL;if(!PL)return;
+ if(typeof isDollOn==='function'&&isDollOn()){try{isDollEnd();await isDollSet(PL,d);if(PL.m){W.setMap(PL,PL.frames[0]);await isCosAttach(W.S);}return;}catch(e){console.warn('새 캐릭터 그림을 못 불러와서 예전 그림으로 보여요',e);}}
+ PL.doll=0;PL.ex=null;PL.ancM=null;const L=isLook(d),pre='is_pl_'+L.g+'_'+L.o+'_';
  const [a,b,c]=await Promise.all(['walk','tool','farm'].map(k=>isImgEl(pre+k).catch(()=>null)));
  const neon=typeof isDye==='function'&&isDye(L.cc)&&isDye(L.cc).t==='neon',gm=new Map();
  const cut=(im,n)=>{if(!im)return[];const mo={},t=isCanTex(isRecolor(im,L.hc,L.cc,0,0,0,0,neon?mo:null)),F=[...Array(n)].map((_,i)=>isFrame(t,n,i));if(neon&&mo.c){const mt=isCanTex(mo.c);F.forEach((f,i)=>gm.set(f,isFrame(mt,n,i)));}return F;};
@@ -11427,6 +11435,7 @@ ISP.key=function(k,e){const W=IS3.W;if(!W||!W.S)return;const low=k.length===1?k.
  if(ISLE.panel||ISLE.ward)return;
  if(k==='8'&&!isPathOk())return isleToast('「섬 다듬기」는 섬 평가 ★3이 되면 산신령이 줘요.');if(/^[1-8]$/.test(k)){ISP.tool=+k-1;if(ISP.tool===7&&ISP.path==null)ISP.path=0;if(ISP.tool===6&&!ISP.seed)isSeedNext();isleHud();return;}
  if(low==='q'){if(ISP.tool===7){ISP.path=((ISP.path|0)+1)%IS_PATHS.length;isleToast('섬 다듬기: '+IS_PATHS[ISP.path][1]);isleHud();return;}isSeedNext();ISP.tool=6;isleHud();return;}
+ if((low==='c'||low==='v')&&isDollOn()&&!e.repeat){isDollEmoKey(low==='c'?'sit':'wave');return;}
  if(low==='i'){isBagPanel();return;}
  if(low==='k'){isSkPanel();return;}
  if(low==='f'){isDecorPanel();return;}
@@ -11506,7 +11515,7 @@ function isPlant(fe){isSfx('sfx_plant',.5);const d=ISLE.doc,c=IS_CROP.find(q=>q.
  isBag('s_'+c.k,-1);isFarmSet(fe.x,fe.z,fe.x+','+fe.z+','+c.k+',0,');isleToast(c.n+' 씨앗을 심었어요. 하루 한 번 물을 주세요.');if(!(d.pk['s_'+c.k]>0))isSeedNext();}
 function isWater(fe,sub){const dd=isDD();if(!sub&&ISLE.doc.gold)ISP.ents.filter(e=>e.t==='field'&&e!==fe&&Math.abs(e.x-fe.x)<=1&&Math.abs(e.z-fe.z)<=1&&e.wd!==dd.day).forEach(e=>isWater(e,1));isFx('is_fx_water',fe.x,fe.z);if(fe.wd===dd.day){if(!sub)isleToast('오늘은 이미 물을 줬어요.');return;}const c=fe.c;if(!sub&&c){isTask('water');isSkAdd('farm',1);}
  isFarmSet(fe.x,fe.z,fe.x+','+fe.z+','+(c?c.k:'')+','+(c?Math.min(fe.st+1,c.days):0)+','+dd.day);if(c&&!sub)isleToast(fe.st+1>=c.days?c.n+'이(가) 다 자랐어요! 손(1번)으로 거둬요.':c.n+' '+(fe.st+1)+'/'+c.days+'일째');}
-function isHarvest(fe){const c=fe.c,y=c.y+isCrHarvBonus(fe);isBag('c_'+c.k,y);isSkAdd('farm',2*y);isFx('is_fx_sparkle',fe.x,fe.z);isleToast(c.n+' '+y+'개를 거뒀어요.'+(y>c.y?' (덤 +'+(y-c.y)+')':''));
+function isHarvest(fe){const c=fe.c,y=c.y+isCrHarvBonus(fe);isBag('c_'+c.k,y);isSkAdd('farm',2*y);isFx('is_fx_sparkle',fe.x,fe.z);isleToast(c.n+' '+y+'개를 거뒀어요.'+(y>c.y?' (덤 +'+(y-c.y)+')':''));isDollHold('c_'+c.k);
  isFarmSet(fe.x,fe.z,fe.x+','+fe.z+','+(c.re?c.k+','+(c.days-c.re):',0')+','+fe.wd);}
 /* ----- 낚시 ----- */
 const isSlot=h=>h>=4&&h<9?'d':h>=9&&h<16?'D':h>=16&&h<21?'e':'n';
@@ -11539,7 +11548,7 @@ function isFishHook(){const F=ISP.F,W=IS3.W;if(!F||F.ph==='fight')return;
  if(F.ph!=='bite'){if(F.s&&F.ph==='nib'){const s=F.s;W.out.scene.remove(s.m);ISP.sh.splice(ISP.sh.indexOf(s),1);return isFishEnd('너무 빨리 당겼어요. 물고기가 도망갔어요.');}return isFishEnd('');}
  isFightStart();}
 /* 힘겨루기에 이기면 */
-function isFishCatch(s){const W=IS3.W,f=s.f;W.out.scene.remove(s.m);ISP.sh.splice(ISP.sh.indexOf(s),1);isFishEnd('');W.PL.anim={fr:W.PL.tool,row:0,t:.375,dur:.5,cb:null};
+function isFishCatch(s){const W=IS3.W,f=s.f;W.out.scene.remove(s.m);ISP.sh.splice(ISP.sh.indexOf(s),1);isFishEnd('');W.PL.anim={fr:W.PL.tool,row:0,t:.375,dur:.5,cb:()=>isDollHold('f_'+f.k)};
  const d=ISLE.doc,first=!String(d.cdex||'').split(',').includes(f.k);if(first){d.cdex=(d.cdex?d.cdex+',':'')+f.k;d.merit=(d.merit||0)+50;}isBag('f_'+f.k,1);isTask('fish');isTut('fish');
  isFishShow(f,first);isCrCatch(f,first);}
 function isFishShow(f,first){const ov=document.getElementById('isleOv');if(!ov)return;const e=document.createElement('div');e.className='ui catch';e.innerHTML='<img src="'+isImg('is_fish_'+f.k)+'"><b>'+esc(f.n)+'을(를) 낚았다!</b><small>'+['','아주 작음','작음','중간','큼','아주 큼','지느러미','가늘고 긴','전설'][f.sz]+' · '+isPun(f.pr)+(first?' · 처음 낚았어요! 공덕 +50':'')+'</small>';ov.appendChild(e);setTimeout(()=>e.remove(),2600);}
@@ -11624,7 +11633,7 @@ function isHintText(){const W=IS3.W,PL=W.PL;if(ISLE.panel||ISLE.ward)return '';{
   const b=isNear(ISP.ents.filter(e=>e.t==='bld'),1.4);if(b)return({jumak:'나루 주막',office:'관청',shop:ISLE.doc.shopSt>=2?'오누이 상점':'오누이 상점 자리',museum:'거북 박물관',tailor:'선녀 옷가게',house:'집 안으로',pier:'하늘 길'})[b.k]+' [Space]';const t=isNear(ISP.ents.filter(e=>e.t==='tree'),1.5,true);if(t)return (t.fruit===2?'천도복숭아나무 흔들기':t.fruit===1&&t.has()?'과일 따기':'나무 흔들기')+' [Space]';}
  if(T===3){const g=ISP.ents.find(e=>e.t==='glow'&&!e.dug&&Math.hypot(e.x-PL.x,e.z-PL.z)<1.3);if(g)return '빛나는 땅 파기 [Space]';}
  if(T===7)return '섬 다듬기: '+IS_PATHS[ISP.path|0][1]+' · Space 깔기(같은 길이면 지우기) · Q 종류 바꾸기';
- return '1~7 도구 · Space 쓰기 · I 가방 · F 꾸미기 · K 숙련도 · Shift 달리기 · Esc 나가기';}
+ return '1~7 도구 · Space 쓰기 · I 가방 · F 꾸미기 · K 숙련도 · '+(isDollOn()?'C 앉기 · V 인사 · ':'')+'Shift 달리기 · Esc 나가기';}
 ISP.leave=function(){const W=IS3.W,d=ISLE.doc;try{isVbubClear();isSndStop();isSsObjClear();SSO.init=0;}catch(e){}if(!W||!d)return;/* 땅에 남은 건 가방으로 */ISP.drops.forEach(o=>{if(o.k==='pun')d.pun=(d.pun||0)+o.pun;else if(o.k==='peach'){const c=isCfg();acc.coins=(acc.coins||0)+c.pk[0];try{save();}catch(e){}}else d.pk[o.k]=(d.pk[o.k]||0)+1;});ISP.drops=[];d.stD=[];
  const PL=W.PL,S=W.S;if(S===W.out&&(d.px==null||Math.hypot(d.px-PL.x,d.pz-PL.z)>3)){d.px=Math.round(PL.x*10)/10;d.pz=Math.round(PL.z*10)/10;}ISLE.dirty=1;ISP.F=null;ISP.ghost=null;ISP.talk=null;};
 /* ----- 꾸미기: F로 가구 고르기 → 앞 칸에 미리보기 → Space 놓기 ----- */
@@ -11740,7 +11749,7 @@ function isTailor(){const d=ISLE.doc,stall=d.tl<2;let h=isNpcLine('is_npc_seonny
  h+='<div class="rows">'+isTailorStock().map(([k,n])=>'<div class="rw"><canvas width="48" height="64" data-ot="'+k+'" style="width:36px;height:48px;image-rendering:pixelated"></canvas><span class="nm2">'+n+'</span><span>'+isPun(IS_OUTPR[k])+'</span>'+(isOwnOutfit(k)?'<span class="muted">가지고 있어요</span>':'<button class="ib" data-p="buy" data-k="'+k+'">사기</button>')+'</div>').join('')+'</div><p class="muted">옷은 날마다 3벌씩 바뀌어요. 산 옷은 옷장에서 머리색·옷 색을 골라 입어요.</p>';
  const m=isPanel(stall?'선녀 노점':'선녀 옷가게',h,(p,ds)=>{if(p!=='buy')return;const pr=IS_OUTPR[ds.k];if(isOwnOutfit(ds.k))return;if((d.pun||0)<pr)return isleToast('엽전이 모자라요.');d.pun-=pr;d.own=(d.own||['base']).concat([ds.k]);
   const day=isDay();d.tlBuy=d.tlBuy||[];if(!d.tlBuy.includes(day))d.tlBuy.push(day);if(d.tl===1&&d.tlBuy.length>=2&&!d.build){d.build={k:'tailor',day};isleToast('선녀가 섬에 가게를 내기로 했어요! 내일 문을 열어요.');}else isleToast('옷을 샀어요. 옷장에서 갈아입을 수 있어요.');ISLE.dirty=1;isleSave(true);isleHud();isTailor();});
- const L=isLook(d);if(m)m.querySelectorAll('canvas[data-ot]').forEach(async cv=>{try{const im=await isImgEl('is_pl_'+L.g+'_'+cv.dataset.ot+'_walk');const g=cv.getContext('2d');g.drawImage(isRecolor(im,L.hc,L.cc,0,0,96,128),0,0,48,64);}catch(e){}});}
+ const L=isLook(d);if(m)m.querySelectorAll('canvas[data-ot]').forEach(async cv=>{try{if(isDollOn())return await isDollMini(cv,d,cv.dataset.ot);const im=await isImgEl('is_pl_'+L.g+'_'+cv.dataset.ot+'_walk');const g=cv.getContext('2d');g.drawImage(isRecolor(im,L.hc,L.cc,0,0,96,128),0,0,48,64);}catch(e){}});}
 /* ----- 하늘 길 (선계로 가는 구름 부두) ----- */
 function isPier(){isPanel('하늘 길',isNpcLine('is_npc_sansin_face','산신령','이 부두 끝에서 구름 길이 선계로 이어진다네. 운영자가 길을 열어 주는 날에는 여기서 다른 이웃의 섬에 놀러 갈 수 있게 될 걸세. 그날을 기다리게나.')+'<p class="muted">부두 둘레 바다에서는 부두에만 사는 물고기(우럭·문어·볼락·쥐치·오징어·붕장어)도 낚여요.</p>');}
 /* ----- 거북 박물관 ----- */
@@ -11827,7 +11836,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 /* 치장 위치 맞추기 */
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-isa]');if(!b||MODE!=='admin')return;const k=b.dataset.isa,v=id=>(document.getElementById('isca_'+id)||{}).value;
  if(k==='cash'){ISCA.g=v('g')||'f';ISCA.o=v('o')||'base';ISCA.k=v('k')||'';ISCA.s=(isCos(ISCA.k)||{}).s||'h';ISCA.dir=+v('dir')||0;render();}
- if(k==='canc'){const c=cfg.isle=cfg.isle||{},A=c.anc=c.anc||{},ok=b.dataset.w==='*'?'*':ISCA.g+'_'+ISCA.o,o=A[ok]=A[ok]||{},key=ISCA.s+ISCA.dir,p=o[key]||[0,0];o[key]=b.dataset.r?[0,0]:[p[0]+(+b.dataset.dx),p[1]+(+b.dataset.dy)];if(!o[key][0]&&!o[key][1])delete o[key];render();}
+ if(k==='canc'){const c=cfg.isle=cfg.isle||{},A=c[isCosAncK()]=c[isCosAncK()]||{},ok=b.dataset.w==='*'?'*':ISCA.g+'_'+ISCA.o,o=A[ok]=A[ok]||{},key=ISCA.s+ISCA.dir,p=o[key]||[0,0];o[key]=b.dataset.r?[0,0]:[p[0]+(+b.dataset.dx),p[1]+(+b.dataset.dy)];if(!o[key][0]&&!o[key][1])delete o[key];render();}
  if(k==='casave'&&isMain()){await saveGlobal('섬살이 치장 위치 저장');toast('치장 위치를 저장했어요.');render();}});
 /* ----- 치장 표 (tools/gen_cos.py가 만들어요. 직접 고치지 말고 gen_cos.py를 고쳐요) ----- */
 const IS_COS=[{"k":"kite_bang","n":"방패연","s":"h","fx":"kite","img":"kite_bang","pv":[0.5,0.5],"col":"#e9e2cf","src":"설날","grp":"kite"},{"k":"kite_gaori","n":"가오리연","s":"h","fx":"kite","img":"kite_gaori","pv":[0.5,0.45],"col":"#f1c27a","src":"설날","grp":"kite"},{"k":"kite_kkori","n":"꼬리연","s":"h","fx":"kite","img":"kite_kkori","pv":[0.5,0.35],"col":"#9fd0e8","src":"설날","grp":"kite"},{"k":"kite_banda","n":"반달연","s":"h","fx":"kite","img":"kite_banda","pv":[0.5,0.5],"col":"#f4d35e","src":"설날","grp":"kite"},{"k":"kite_chima","n":"치마연","s":"h","fx":"kite","img":"kite_chima","pv":[0.5,0.5],"col":"#d96c8a","src":"설날","grp":"kite"},{"k":"pw_sky","n":"하늘개비","s":"h","fx":"spin","img":"pw","pv":[0.5,0.5],"col":"#f6b8cf","src":"정월대보름","grp":"pw","hue":180},{"k":"pw_lime","n":"연두개비","s":"h","fx":"spin","img":"pw","pv":[0.5,0.5],"col":"#f6b8cf","src":"정월대보름","grp":"pw","hue":95},{"k":"pw_pink","n":"분홍개비","s":"h","fx":"spin","img":"pw","pv":[0.5,0.5],"col":"#f6b8cf","src":"정월대보름","grp":"pw"},{"k":"pw_yel","n":"노랑개비","s":"h","fx":"spin","img":"pw","pv":[0.5,0.5],"col":"#f6b8cf","src":"정월대보름","grp":"pw","hue":55},{"k":"pw_grn","n":"초록개비","s":"h","fx":"spin","img":"pw","pv":[0.5,0.5],"col":"#f6b8cf","src":"정월대보름","grp":"pw","hue":130},{"k":"pw_blue","n":"파랑개비","s":"h","fx":"spin","img":"pw","pv":[0.5,0.5],"col":"#f6b8cf","src":"정월대보름","grp":"pw","hue":210},{"k":"pw_vio","n":"보라개비","s":"h","fx":"spin","img":"pw","pv":[0.5,0.5],"col":"#f6b8cf","src":"정월대보름","grp":"pw","hue":265},{"k":"pw_four","n":"바람개비","s":"h","fx":"spin","img":"pw_four","pv":[0.5,0.5],"col":"#e55","src":"정월대보름","grp":"pw"},{"k":"ssaribi","n":"싸리비","s":"b","fx":"none","img":"ssaribi","pv":[0.5,0.45],"col":"#a57a45","src":"중화절"},{"k":"pipe_willow","n":"버들피리","s":"h","fx":"sway","img":"pipe_willow","pv":[0.5,0.5],"col":"#8fbf5a","src":"삼짇날"},{"k":"lt_lotus_pk","n":"분홍 연꽃등","s":"h","fx":"sway","img":"lt_lotus","pv":[0.5,0.0],"lt":"#ff9ec7","col":"#f49ac1","src":"초파일","grp":"lt"},{"k":"lt_lotus_yl","n":"노랑 연꽃등","s":"h","fx":"sway","img":"lt_lotus","pv":[0.5,0.0],"lt":"#ff9ec7","col":"#f49ac1","src":"초파일","grp":"lt","hue":50},{"k":"lt_lotus_sk","n":"하늘 연꽃등","s":"h","fx":"sway","img":"lt_lotus","pv":[0.5,0.0],"lt":"#ff9ec7","col":"#f49ac1","src":"초파일","grp":"lt","hue":200},{"k":"lt_lotus_lm","n":"연두 연꽃등","s":"h","fx":"sway","img":"lt_lotus","pv":[0.5,0.0],"lt":"#ff9ec7","col":"#f49ac1","src":"초파일","grp":"lt","hue":100},{"k":"lt_wmel_pk","n":"분홍 수박등","s":"h","fx":"sway","img":"lt_wmel","pv":[0.5,0.0],"lt":"#ff9ec7","col":"#f49ac1","src":"초파일","grp":"lt"},{"k":"lt_wmel_yl","n":"노랑 수박등","s":"h","fx":"sway","img":"lt_wmel","pv":[0.5,0.0],"lt":"#ff9ec7","col":"#f49ac1","src":"초파일","grp":"lt","hue":50},{"k":"lt_wmel_sk","n":"하늘 수박등","s":"h","fx":"sway","img":"lt_wmel","pv":[0.5,0.0],"lt":"#ff9ec7","col":"#f49ac1","src":"초파일","grp":"lt","hue":200},{"k":"lt_wmel_lm","n":"연두 수박등","s":"h","fx":"sway","img":"lt_wmel","pv":[0.5,0.0],"lt":"#ff9ec7","col":"#f49ac1","src":"초파일","grp":"lt","hue":100},{"k":"lt_carp_pk","n":"분홍 잉어등","s":"h","fx":"sway","img":"lt_carp","pv":[0.5,0.0],"lt":"#ff9ec7","col":"#f49ac1","src":"초파일","grp":"lt"},{"k":"lt_carp_yl","n":"노랑 잉어등","s":"h","fx":"sway","img":"lt_carp","pv":[0.5,0.0],"lt":"#ff9ec7","col":"#f49ac1","src":"초파일","grp":"lt","hue":50},{"k":"lt_carp_sk","n":"하늘 잉어등","s":"h","fx":"sway","img":"lt_carp","pv":[0.5,0.0],"lt":"#ff9ec7","col":"#f49ac1","src":"초파일","grp":"lt","hue":200},{"k":"lt_carp_lm","n":"연두 잉어등","s":"h","fx":"sway","img":"lt_carp","pv":[0.5,0.0],"lt":"#ff9ec7","col":"#f49ac1","src":"초파일","grp":"lt","hue":100},{"k":"lt_drum_pk","n":"분홍 북등","s":"h","fx":"sway","img":"lt_drum","pv":[0.5,0.0],"lt":"#ff9ec7","col":"#f49ac1","src":"초파일","grp":"lt"},{"k":"lt_drum_yl","n":"노랑 북등","s":"h","fx":"sway","img":"lt_drum","pv":[0.5,0.0],"lt":"#ff9ec7","col":"#f49ac1","src":"초파일","grp":"lt","hue":50},{"k":"lt_drum_sk","n":"하늘 북등","s":"h","fx":"sway","img":"lt_drum","pv":[0.5,0.0],"lt":"#ff9ec7","col":"#f49ac1","src":"초파일","grp":"lt","hue":200},{"k":"lt_drum_lm","n":"연두 북등","s":"h","fx":"sway","img":"lt_drum","pv":[0.5,0.0],"lt":"#ff9ec7","col":"#f49ac1","src":"초파일","grp":"lt","hue":100},{"k":"lt_garlic_pk","n":"분홍 마늘등","s":"h","fx":"sway","img":"lt_garlic","pv":[0.5,0.0],"lt":"#ff9ec7","col":"#f49ac1","src":"초파일","grp":"lt"},{"k":"lt_garlic_yl","n":"노랑 마늘등","s":"h","fx":"sway","img":"lt_garlic","pv":[0.5,0.0],"lt":"#ff9ec7","col":"#f49ac1","src":"초파일","grp":"lt","hue":50},{"k":"lt_garlic_sk","n":"하늘 마늘등","s":"h","fx":"sway","img":"lt_garlic","pv":[0.5,0.0],"lt":"#ff9ec7","col":"#f49ac1","src":"초파일","grp":"lt","hue":200},{"k":"lt_garlic_lm","n":"연두 마늘등","s":"h","fx":"sway","img":"lt_garlic","pv":[0.5,0.0],"lt":"#ff9ec7","col":"#f49ac1","src":"초파일","grp":"lt","hue":100},{"k":"binyeo","n":"비녀","s":"hd","fx":"none","img":"binyeo","pv":[0.5,1],"col":"#c9a24a","src":"단오"},{"k":"wing","n":"선녀 날개옷","s":"b","fx":"wing","img":"wing","pv":[0.5,0.45],"col":"#dfefff","src":"칠석"},{"k":"gourd","n":"약수 표주박","s":"h","fx":"sway","img":"gourd","pv":[0.5,0.15],"col":"#d8b46a","src":"중양절"},{"k":"cheongsa","n":"청사초롱","s":"h","fx":"sway","img":"cheongsa","pv":[0.5,0.0],"lt":"#9fc4ff","col":"#3f6fc0","src":"동지"},{"k":"horong","n":"호롱불","s":"h","fx":"sway","img":"horong","pv":[0.5,0.0],"lt":"#ffae5a","col":"#f0a040","src":"옷가게","grp":"shop","pr":1000},{"k":"fan_tg","n":"태극선","s":"h","fx":"sway","img":"fan_tg","pv":[0.5,1],"col":"#d23c3c","src":"옷가게","grp":"shop","pr":1500},{"k":"fan_hj","n":"합죽선","s":"h","fx":"sway","img":"fan_hj","pv":[0.5,1],"col":"#efe6d0","src":"옷가게","grp":"shop","pr":1500},{"k":"fan_ink","n":"수묵 합죽선","s":"h","fx":"sway","img":"fan_ink","pv":[0.5,1],"col":"#f4f1e8","src":"옷가게","grp":"shop","pr":2500},{"k":"fan_red","n":"홍선","s":"h","fx":"sway","img":"fan_red","pv":[0.5,1],"col":"#c0392b","src":"옷가게","grp":"shop","pr":2500},{"k":"fan_bl","n":"청선","s":"h","fx":"sway","img":"fan_bl","pv":[0.5,1],"col":"#3d6fb5","src":"옷가게","grp":"shop","pr":2500},{"k":"fan_kkachi","n":"까치선","s":"h","fx":"sway","img":"fan_kkachi","pv":[0.5,1],"col":"#e8b830","src":"옷가게","grp":"shop","pr":2000},{"k":"fan_oyeop","n":"오엽선","s":"h","fx":"sway","img":"fan_oyeop","pv":[0.5,1],"col":"#6f9a4c","src":"옷가게","grp":"shop","pr":2000},{"k":"fan_pacho","n":"파초선","s":"h","fx":"sway","img":"fan_pacho","pv":[0.5,1],"col":"#4f8f3a","src":"옷가게","grp":"shop","pr":2000},{"k":"fan_yeonyeop","n":"연엽선","s":"h","fx":"sway","img":"fan_yeonyeop","pv":[0.5,1],"col":"#7fb07a","src":"옷가게","grp":"shop","pr":2000},{"k":"fan_mi","n":"미선","s":"h","fx":"sway","img":"fan_mi","pv":[0.5,1],"col":"#f2e6c8","src":"옷가게","grp":"shop","pr":2500},{"k":"fan_hak","n":"학우선","s":"h","fx":"sway","img":"fan_hak","pv":[0.5,1],"col":"#f7f7f2","src":"옷가게","grp":"shop","pr":4000},{"k":"fan_gong","n":"공작선","s":"h","fx":"sway","img":"fan_gong","pv":[0.5,1],"col":"#2f8f8a","src":"옷가게","grp":"shop","pr":5000},{"k":"fan_hwa","n":"화접선","s":"h","fx":"sway","img":"fan_hwa","pv":[0.5,1],"col":"#f2a6b8","src":"옷가게","grp":"shop","pr":3000},{"k":"umb","n":"지우산","s":"h","fx":"sway","img":"umb","pv":[0.5,1],"col":"#c8553d","src":"옷가게","grp":"shop","pr":3000},{"k":"plum","n":"매화 가지","s":"h","fx":"sway","img":"plum","pv":[0.5,1],"col":"#f3c1d0","src":"옷가게","grp":"shop","pr":1500},{"k":"yeot","n":"엿가위","s":"h","fx":"sway","img":"yeot","pv":[0.5,1],"col":"#8a8a8a","src":"옷가게","grp":"shop","pr":1500},{"k":"sogo","n":"소고","s":"h","fx":"sway","img":"sogo","pv":[0.5,1],"col":"#c0392b","src":"옷가게","grp":"shop","pr":2000},{"k":"hwagwan","n":"화관","s":"hd","fx":"none","img":"hwagwan","pv":[0.5,1],"col":"#f2a9c0","src":"옷가게","grp":"shop","pr":2000},{"k":"nabi","n":"나비 뒤꽂이","s":"hd","fx":"bob","img":"nabi","pv":[0.5,1],"col":"#f5d06b","src":"옷가게","grp":"shop","pr":1500},{"k":"jokduri","n":"족두리","s":"hd","fx":"none","img":"jokduri","pv":[0.5,1],"col":"#2b2b55","src":"옷가게","grp":"shop","pr":2500},{"k":"horn","n":"도깨비 뿔","s":"hd","fx":"none","img":"horn","pv":[0.5,1],"col":"#e9e2cf","src":"옷가게","grp":"shop","pr":2000},{"k":"sparrow","n":"머리 위 참새","s":"hd","fx":"bob","img":"sparrow","pv":[0.5,1],"col":"#9b6b43","src":"옷가게","grp":"shop","pr":2000},{"k":"mask_yb","n":"양반탈","s":"fc","fx":"none","img":"mask_yb","pv":[0.5,0.5],"col":"#e7c89c","src":"옷가게","grp":"shop","pr":3000},{"k":"mask_gs","n":"각시탈","s":"fc","fx":"none","img":"mask_gs","pv":[0.5,0.5],"col":"#f3e0d2","src":"옷가게","grp":"shop","pr":3000},{"k":"mask_md","n":"말뚝이탈","s":"fc","fx":"none","img":"mask_md","pv":[0.5,0.5],"col":"#8b2e22","src":"옷가게","grp":"shop","pr":3000},{"k":"mask_dk","n":"도깨비탈","s":"fc","fx":"none","img":"mask_dk","pv":[0.5,0.5],"col":"#c0392b","src":"옷가게","grp":"shop","pr":3000},{"k":"bundle","n":"봇짐","s":"b","fx":"none","img":"bundle","pv":[0.5,0.45],"col":"#7d8fb3","src":"옷가게","grp":"shop","pr":2000},{"k":"jige","n":"지게","s":"b","fx":"none","img":"jige","pv":[0.5,0.4],"col":"#8a5a2b","src":"옷가게","grp":"shop","pr":4000},{"k":"mangtae","n":"망태기","s":"b","fx":"none","img":"mangtae","pv":[0.5,0.4],"col":"#b08a4a","src":"옷가게","grp":"shop","pr":2000},{"k":"gayageum","n":"가야금","s":"b","fx":"none","img":"gayageum","pv":[0.5,0.45],"col":"#a0703c","src":"옷가게","grp":"shop","pr":6000}];
@@ -11848,7 +11857,7 @@ function isCosGive(k){const d=ISLE.doc,c=isCos(k);if(!d||!c)return null;d.cos=d.
 const IS_COSZ={h:[.04,-.04,.04],hd:[.05,.05,.05],b:[-.05,.05,-.05],fc:[.05,0,.05]};
 /* ---- 위치 찾기 ---- */
 const IS_ANCC=new Map();
-function isAnchors(im){if(IS_ANCC.has(im))return IS_ANCC.get(im);const W=im.width,fw=W/12,fh=im.height,cv=document.createElement('canvas');cv.width=W;cv.height=fh;const g=cv.getContext('2d');g.drawImage(im,0,0);const D=g.getImageData(0,0,W,fh).data,out=[];
+function isAnchors(im){if(im._anc)return im._anc;if(IS_ANCC.has(im))return IS_ANCC.get(im);const W=im.width,fw=W/12,fh=im.height,cv=document.createElement('canvas');cv.width=W;cv.height=fh;const g=cv.getContext('2d');g.drawImage(im,0,0);const D=g.getImageData(0,0,W,fh).data,out=[];
  for(let i=0;i<12;i++){const P=(x,y)=>(y*W+i*fw+x)*4,al=(x,y)=>D[P(x,y)+3]>128,sk=(x,y)=>{const p=P(x,y),r=D[p],G=D[p+1],b=D[p+2];return D[p+3]>128&&r>190&&G>140&&G<215&&b>110&&b<190&&r-b>45&&r-G>15;};
   let y0=fh,y1=-1;for(let y=0;y<fh;y++)for(let x=0;x<fw;x++)if(al(x,y)){if(y<y0)y0=y;y1=y;}
   if(y1<0){out.push(null);continue;}const h=y1-y0,d=i>>2;
@@ -11863,7 +11872,9 @@ function isAnchors(im){if(IS_ANCC.has(im))return IS_ANCC.get(im);const W=im.widt
  for(let i=4;i<8;i++){const f=out[i],a=out[i-4];if(f&&a)f.h=[f.b[0]-(a.h[0]-a.b[0]),a.h[1]];}
  IS_ANCC.set(im,out);return out;}
 /* 운영자가 맞춘 만큼 옮기기: 모든 옷 공통(*) + 그 옷(f_base 등) */
-function isCosPt(f,s,dir,ok){const p=f&&f[s];if(!p)return null;const A=isCfg().anc||{},a=(A['*']||{})[s+dir]||[0,0],b=(A[ok]||{})[s+dir]||[0,0];return[p[0]+a[0]+b[0],p[1]+a[1]+b[1]];}
+/* 새 캐릭터는 자리가 달라서 맞춘 값도 따로 저장해요 */
+const isCosAncK=()=>typeof isDollOn==='function'&&isDollOn()?'anc2':'anc';
+function isCosPt(f,s,dir,ok){const p=f&&f[s];if(!p)return null;const A=isCfg()[isCosAncK()]||{},a=(A['*']||{})[s+dir]||[0,0],b=(A[ok]||{})[s+dir]||[0,0];return[p[0]+a[0]+b[0],p[1]+a[1]+b[1]];}
 /* ---- 그림 (없으면 임시 그림) ---- */
 const IS_COSCV={};
 function isHue(cv,deg){if(!deg)return;const g=cv.getContext('2d'),D=g.getImageData(0,0,cv.width,cv.height),a=D.data;
@@ -11900,21 +11911,21 @@ async function isCosAttach(S){const W=IS3.W;if(!W)return;S=S||W.S;if(!S)return;i
   COS3.m[s]=o;}}
 function isCosNight(S){const t=S&&S.tint;if(!t)return 0;return Math.max(0,Math.min(1,(.82-(t.r+t.g+t.b)/3)/.5));}
 function isCosTick(dt,walking){if(typeof isDyeTick==='function')isDyeTick(dt);const W=IS3.W,PL=W&&W.PL,S=COS3.S;if(!PL||!PL.m||!S||S!==W.S)return;const X=IS3.T;COS3.t+=dt;const t=COS3.t,A=PL.anc,L=isLook(ISLE.doc),ok=L.g+'_'+L.o;
- const idx=PL.anim?8:PL.dir*4+(PL.fi|0),dir=PL.anim?2:PL.dir,f=A&&A[idx],sx=Math.sign(PL.m.scale.x)||1,q=PL.m.quaternion,base=PL.m.position,face=sx;let lightAt=null,lightC=null;
+ const fm=PL.ancM&&PL.ancM.get(PL.m.material.map),idx=PL.anim?8:PL.dir*4+(PL.fi|0),f=fm||A&&A[idx],dir=fm?fm.dir:PL.anim?2:PL.dir,sx=Math.sign(PL.m.scale.x)||1,q=PL.m.quaternion,base=PL.m.position,face=sx;let lightAt=null,lightC=null;
  const W3=(lx,ly,lz)=>new X.Vector3(lx,ly,lz).applyQuaternion(q).add(base),rz=a=>q.clone().multiply(new X.Quaternion().setFromAxisAngle(new X.Vector3(0,0,1),a));
  for(const s in COS3.m){const o=COS3.m[s],c=o.c,p=isCosPt(f,s,dir,ok),hide=!p||(s==='h'&&PL.anim&&!c.lt)||(s==='fc'&&dir===1);
   o.mesh.visible=!hide;if(o.stick)o.stick.visible=!hide;if(o.line)o.line.visible=!hide;if(hide)continue;
   let lx=(p[0]-f.fw/2)/64*sx,ly=(f.fh-p[1])/64;const lz=IS_COSZ[s][dir];if(s==='b'&&dir===2)lx-=.1*face;
-  /* 도구질 중 등불은 허리춤에 찬 듯이 */if(s==='h'&&PL.anim){lx=f?(f.b[0]-f.fw/2)/64*sx-.12*face:0;ly=f?(f.fh-f.b[1])/64-.15:.6;}
+  /* 도구질 중 등불은 허리춤에 찬 듯이 */if(s==='h'&&PL.anim&&!(fm&&f.h&&PL.anim.fr===PL.farm&&PL.anim.row)){lx=f?(f.b[0]-f.fw/2)/64*sx-.12*face:0;ly=f?(f.fh-f.b[1])/64-.15:.6;}
   const v=W3(lx,ly,lz),wk=walking?1:0;let sc=1;o.mesh.quaternion.copy(q);
   if(c.fx==='bob')v.y+=Math.abs(Math.sin(t*(walking?10:2)))*.03;
   if(c.fx==='sway')o.mesh.quaternion.copy(rz(Math.sin(t*(walking?7:2.4))*(walking?.2:.07)));
   if(c.fx==='wing'){sc=(dir===2?.45:1)*(1+(walking?.12:.05)*Math.sin(t*(walking?9:3)));}
-  if(s==='fc'&&dir===2)sc=.6;
+  if(s==='fc'){sc=dir===2?.6:1;if(PL.doll)sc*=1.25;}
   if(c.fx==='spin'){o.stick.position.copy(v);o.stick.quaternion.copy(q);o.stick.scale.x=sx;o.a+=dt*(walking?12:1.2);const top=W3(lx,ly+26/64,lz+.01);o.mesh.position.copy(top);o.mesh.quaternion.copy(rz(o.a));o.mesh.scale.set(1,1,1);continue;}
   if(c.fx==='kite'){const tgt=W3(lx-(.7+.25*Math.sin(t*.6))*face*(dir===2?1:.4),ly+1.6+.15*Math.sin(t*1.3)+(walking?-.2:0),-.3);COS3.kp=COS3.kp?COS3.kp.lerp(tgt,Math.min(1,dt*2.5)):tgt.clone();
    o.mesh.position.copy(COS3.kp);o.mesh.quaternion.copy(rz(Math.sin(t*2.1)*.18));const P=o.line.geometry.attributes.position;P.setXYZ(0,v.x,v.y,v.z);P.setXYZ(1,COS3.kp.x,COS3.kp.y-.25,COS3.kp.z);P.needsUpdate=true;continue;}
-  o.mesh.position.copy(v);o.mesh.scale.set(sx*sc,1,1);
+  o.mesh.position.copy(v);o.mesh.scale.set(sx*sc,s==='fc'&&PL.doll?1.25:1,1);
   if(c.lt){lightAt=v.clone().add(new X.Vector3(0,-.15,.2));lightC=c.lt;}}
  /* 등불 빛 */
  const Lg=S.cosLight,nk=isCosNight(S);
@@ -11928,7 +11939,7 @@ function isCosTick(dt,walking){if(typeof isDyeTick==='function')isDyeTick(dt);co
 async function isCosDraw2D(g,sheet,raw,idx,eq,ok,ox,oy,z){z=z||1;const A=isAnchors(raw),f=A[idx],dir=idx>>2,fw=raw.width/12,fh=raw.height;
  const L=[];for(const [s] of IS_COSSLOT){const c=isCos(eq[s]);if(!c||c.s!==s||(s==='fc'&&dir===1))continue;const p=isCosPt(f,s,dir,ok);if(p)L.push([s,c,p,await isCosCv(c)]);}
  g.imageSmoothingEnabled=false;
- const put=([s,c,p,cv])=>{let x=p[0],y=p[1],w=cv.width,h=cv.height;if(s==='b'&&dir===2)x-=6;if(c.fx==='wing'&&dir===2)w*=.45;if(s==='fc'&&dir===2)w*=.6;
+ const put=([s,c,p,cv])=>{let x=p[0],y=p[1],w=cv.width,h=cv.height;if(s==='b'&&dir===2)x-=6;if(c.fx==='wing'&&dir===2)w*=.45;if(s==='fc'&&dir===2)w*=.6;if(s==='fc'&&raw._anc){w*=1.25;h*=1.25;}
   if(c.fx==='spin'){g.fillStyle='#6b4a2b';g.fillRect(ox+(x-1)*z,oy+(y-26)*z,3*z,26*z);y-=26;}
   if(c.fx==='kite'){const kx=x-30,ky=y-90;g.strokeStyle='#3b2614';g.lineWidth=Math.max(1,z*.6);g.beginPath();g.moveTo(ox+x*z,oy+y*z);g.lineTo(ox+kx*z,oy+(ky+16)*z);g.stroke();x=kx;y=ky;}
   g.drawImage(cv,ox+(x-w*c.pv[0])*z,oy+(y-h*c.pv[1])*z,w*z,h*z);};
@@ -11945,7 +11956,7 @@ function isVilGift(v,n){const d=ISLE.doc,day=isDay(),hz=Math.floor((n.f||0)/20),
  return (L[v.r.p]||L.다정)+(IS_CP[v.r.nm]?' '+IS_CP[v.r.nm]+'!':'');}
 /* ---- 운영자: 치장 위치 맞추기 ---- */
 const ISCA={g:'f',o:'base',s:'h',k:'',dir:0};
-function isCosAdmH(){const k=ISCA.k||(IS_COS.find(c=>c.s===ISCA.s)||{}).k,A=isCfg().anc||{},ok=ISCA.g+'_'+ISCA.o,cur=(A[ok]||{})[ISCA.s+ISCA.dir]||[0,0],all=(A['*']||{})[ISCA.s+ISCA.dir]||[0,0];
+function isCosAdmH(){const k=ISCA.k||(IS_COS.find(c=>c.s===ISCA.s)||{}).k,A=isCfg()[isCosAncK()]||{},ok=ISCA.g+'_'+ISCA.o,cur=(A[ok]||{})[ISCA.s+ISCA.dir]||[0,0],all=(A['*']||{})[ISCA.s+ISCA.dir]||[0,0];
  return '<h3>치장 위치 맞추기</h3><p class="muted">걷기 그림 12칸에 치장을 얹어 보여 줘요. 어긋난 방향만 골라 화살표로 옮기고 저장하세요. 「모든 옷」은 전체 공통, 「이 옷만」은 그 옷에만 더해져요.</p>'+
  '<div class="row" style="gap:8px;flex-wrap:wrap"><select id="isca_g"><option value="f"'+(ISCA.g==='f'?' selected':'')+'>여자</option><option value="m"'+(ISCA.g==='m'?' selected':'')+'>남자</option></select>'+
  '<select id="isca_o">'+IS_OUTFIT.map(([o,n])=>'<option value="'+o+'"'+(o===ISCA.o?' selected':'')+'>'+n+'</option>').join('')+'</select>'+
@@ -11955,8 +11966,110 @@ function isCosAdmH(){const k=ISCA.k||(IS_COS.find(c=>c.s===ISCA.s)||{}).k,A=isCf
  ['*','this'].map(w=>{const v=w==='*'?all:cur;return '<div class="row" style="gap:6px;align-items:center;margin-top:4px"><b style="min-width:80px">'+(w==='*'?'모든 옷':'이 옷만')+'</b><span style="min-width:70px">'+v[0]+', '+v[1]+'</span>'+[['←',-1,0],['→',1,0],['↑',0,-1],['↓',0,1]].map(([t,dx,dy])=>'<button class="btn sm ghost" data-isa="canc" data-w="'+w+'" data-dx="'+dx+'" data-dy="'+dy+'">'+t+'</button>').join('')+'<button class="btn sm ghost" data-isa="canc" data-w="'+w+'" data-dx="0" data-dy="0" data-r="1">0으로</button></div>';}).join('')+
  (isMain()?'<button class="btn sm" data-isa="casave">위치 저장</button>':'<p class="muted">저장은 메인 운영자만 할 수 있어요.</p>');}
 async function isCosAdmDraw(){const cv=document.getElementById('isca_cv');if(!cv)return;const g=cv.getContext('2d'),k=ISCA.k||(IS_COS.find(c=>c.s===ISCA.s)||{}).k,c=isCos(k);g.clearRect(0,0,cv.width,cv.height);
- try{const raw=await isImgEl('is_pl_'+ISCA.g+'_'+ISCA.o+'_walk'),sheet=isRecolor(raw,0,0);for(let i=0;i<12;i++)await isCosDraw2D(g,sheet,raw,i,c?{[c.s]:c.k}:{},ISCA.g+'_'+ISCA.o,i*96,68,1);
+ try{const dl=isCosAncK()==='anc2',raw=dl?await isDollWalk({pl:ISCA.g+'_'+ISCA.o}):await isImgEl('is_pl_'+ISCA.g+'_'+ISCA.o+'_walk'),sheet=dl?raw:isRecolor(raw,0,0);for(let i=0;i<12;i++)await isCosDraw2D(g,sheet,raw,i,c?{[c.s]:c.k}:{},ISCA.g+'_'+ISCA.o,i*96-(dl?56:0),dl?0:68,1);
   g.fillStyle='rgba(255,211,110,.35)';g.fillRect(ISCA.dir*384,0,384,4);}catch(e){g.fillStyle='#fff';g.fillText('그림을 불러오지 못했어요',10,20);}}
+/* ----- 새 캐릭터 그림: 몸+옷 · 머리 · 모자 · 도구를 칸마다 겹쳐 그려요 (2027-01 · 스타듀밸리 방식) -----
+   - 그림(hwansu-isle/is): is_pd_{옷}.webp 36칸(위 3줄 = 그림, 아래 3줄 = 옷 자리 표시 → 염색) · is_pd_hair / is_pd_hat (앞·뒤·옆) · is_pd_tool · is_pd_mini(고르기용 작은 그림)
+   - 섬 기록 칸: hr 머리 모양(없으면 옷에 맞춰 자동) · ht 모자('' 벗음, 없으면 옷에 맞춰 자동)
+   - 콘텐츠 관리 '섬살이 새 캐릭터'(cfg.isdl)를 켜면 바뀌고, 끄면 예전 그림 그대로예요. 새 그림을 못 불러와도 예전 그림으로 돌아가요 */
+const IS_PD={"fr":["F0","F1","F2","B0","B1","B2","S0","S1","S2","hold","wave0","wave1","sitF","sitB","sitS","fish0","fish1","fish2","dig0","dig1","dig2","chop0","chop1","chop2","chop3","water0","water1","water2","water3","hand0","hand1","hand2","pull0","pull1","pull2","pull3"],"hd":[[58,39,102,85],[58,39,102,86],[57,39,103,85],[55,38,106,84],[54,39,106,84],[54,38,105,84],[57,36,103,84],[57,36,104,84],[56,36,104,84],[59,38,103,84],[58,38,102,84],[58,38,102,84],[58,50,102,96],[54,50,105,96],[58,50,102,96],[54,38,101,87],[55,39,102,87],[53,39,100,88],[54,37,101,86],[36,51,84,99],[28,64,76,112],[54,39,100,88],[43,47,90,95],[29,55,77,103],[50,39,98,89],[53,38,100,86],[46,37,95,86],[38,39,87,89],[33,42,82,92],[54,36,101,84],[36,65,83,113],[23,78,71,125],[41,37,89,86],[47,37,95,86],[49,37,97,86],[55,37,103,86]],"sh":{"base_f":{"3":-2,"4":-2,"5":-2,"6":-2,"12":-3,"13":-2,"14":-2,"19":-2},"base_m":{"0":-2,"1":-2,"2":-2,"3":-2,"5":-2,"7":-2,"12":-4,"13":-5,"14":-4,"18":-2,"23":-2,"29":-2},"doryeong":{"4":-2,"5":-2,"9":-2,"12":-2,"13":-4,"14":-2,"20":-2,"23":-2,"33":-2,"34":-2},"seonbi_f":{"3":-2,"6":-2,"8":-2,"9":-2,"10":-2,"11":-2,"12":-17,"13":-17,"14":-17,"25":-2,"32":-2},"seonbi_m":{"3":-2,"4":-2,"5":-2,"6":-2,"12":-4,"13":-4,"14":-4,"22":-2,"30":-2,"31":-2},"nobi_f":{"12":-3,"13":-4,"14":-5,"18":-2,"20":-2,"21":-2,"23":-2,"24":-2,"25":-2,"26":-2,"27":-2},"nobi_m":{"12":-3,"13":-2,"16":-2,"21":-2,"29":-2},"assi_f":{"0":-2,"1":-2,"2":-2,"3":-2,"6":-2,"7":-2,"12":-8,"13":-6,"14":-8,"31":-2,"32":-2,"33":-2,"34":-2,"35":-2},"assi_m":{"5":-2,"7":-2,"12":-2,"13":-2,"14":-2,"24":-2,"25":-2,"26":-2,"33":-2,"34":-2,"35":-2},"pojol":{"1":-2,"12":-3,"13":-5,"14":-3,"17":-2,"20":-2,"25":-2,"27":-2,"28":-2,"29":-2,"30":-2},"jumo":{"1":-2,"2":-2,"6":-2,"7":-2,"12":-4,"13":-3,"14":-4,"20":-2,"21":-2,"25":-2,"29":-2,"33":-2,"34":-2},"hunter":{"0":-2,"1":-2,"2":-2,"3":-2,"4":-2,"5":-2,"7":-2,"12":-5,"13":-5,"14":-5,"22":-2,"30":-2},"fisher_f":{"5":-2,"12":-12,"13":-11,"14":-12,"24":-2,"27":-2},"fisher_m":{"3":-2,"8":-2,"9":-2,"10":-2,"11":-2,"12":-3,"13":-3,"14":-3,"16":-2},"farmer":{"8":-2,"10":-2,"11":-2,"12":-15,"13":-14,"14":-15,"23":-2,"27":-2,"30":-2,"31":-2,"32":-2,"33":-2,"34":-2,"35":-2},"musa":{"0":-2,"2":-2,"3":-2,"12":-16,"13":-16,"14":-16},"gungnyeo":{"1":-2,"2":-2,"6":-2,"7":-2,"8":-2,"11":-2,"12":-3,"13":-3,"14":-2,"20":-2},"uiwon":{"4":-2,"5":-2,"6":-2,"7":-2,"8":-2,"11":-2,"12":-6,"13":-6,"14":-5,"20":-2,"22":-2,"23":-2,"28":-2,"31":-2,"32":-2},"bobusang_f":{"12":-11,"13":-11,"14":-10,"20":-2},"bobusang_m":{"7":-2,"8":-2,"12":-2,"13":-2,"14":-4,"20":-2,"22":-2,"24":-2,"25":-2,"26":-2,"27":-2,"32":-2,"33":-2,"35":-2},"hwawon":{"7":-2,"31":-2,"32":-2,"35":-2},"namsadang":{"2":-2,"5":-2,"16":-2,"19":-2,"27":-2,"31":-2},"mudang":{"0":-2,"1":-2,"2":-2,"4":-2,"6":-2,"7":-2,"12":-3,"15":-2,"16":-2,"18":-2,"23":-2,"26":-2,"27":-2},"eosa":{"1":-2,"4":-2,"5":-2,"6":-2,"21":-2,"25":-2,"26":-2,"28":-2,"29":-2,"30":-2},"seolbim_f":{"1":-2,"4":-2,"5":-2,"6":-2,"7":-2,"8":-2,"10":-2,"11":-2,"12":-2,"13":-2,"14":-2,"15":-2,"20":-2,"25":-2,"27":-2},"seolbim_m":{"0":-2,"2":-2,"4":-2,"6":-2,"7":-2,"9":-2,"10":-2,"11":-2,"16":-2,"17":-2,"18":-2,"19":-2,"22":-2,"23":-2,"28":-2,"29":-2,"30":-2,"34":-2},"winter_f":{"1":-2,"3":-2,"4":-2,"5":-2,"7":-2,"8":-2,"9":-2,"10":-2,"11":-2,"12":-3,"13":-3,"14":-2,"22":-2},"winter_m":{"3":-2,"4":-2,"5":-2,"12":-2,"13":-3,"14":-2,"18":-2,"29":-2,"33":-2}},"k":["base_f","base_m","doryeong","seonbi_f","seonbi_m","nobi_f","nobi_m","assi_f","assi_m","pojol","jumo","hunter","fisher_f","fisher_m","farmer","musa","gungnyeo","uiwon","bobusang_f","bobusang_m","hwawon","namsadang","mudang","eosa","seolbim_f","seolbim_m","winter_f","winter_m"],"hr":["braid","twin","long","low","bun","sangtu","short","shaggy"],"ht":["gat","bokgeon","pojol","musa","dugeon","satgat","straw","paeraengi","eosa","sangmo","gulle","bokdu","nambawi","band","wband","crown","flower","brush"],"tl":{"shovel0":[19,52],"pick0":[42,50],"bell0":[28,37],"rod0":[21,51],"axe0":[25,49],"can0":[40,34],"fan0":[37,27],"shovel1":[39,46],"axe1":[44,42],"bell1":[30,32],"pick1":[42,41],"rod1":[46,40],"fan1":[31,26],"can1":[39,32],"pick2":[43,36],"can2":[37,24],"fan2":[31,21],"bell2":[36,22],"shovel2":[48,18],"axe2":[42,22],"rod2":[48,12]}};
+const isDollOn=()=>!!(typeof cfg!=='undefined'&&cfg&&cfg.isdl)||(typeof TEST!=='undefined'&&!!TEST&&!/[?&]olddoll/.test(location.search));
+const IS_HRN={braid:'땋은머리',twin:'양갈래',long:'긴머리',low:'묶은머리',bun:'쪽머리',sangtu:'상투',short:'짧은머리',shaggy:'더벅머리'};
+/* 모자: 이름, 함께 받는 옷 (그 옷을 가지면 다른 옷에도 쓸 수 있어요) */
+const IS_HTN={gat:['갓','seonbi'],bokgeon:['복건','doryeong'],flower:['꽃 머리장식','doryeong','assi'],crown:['상투관','assi'],pojol:['포졸 벙거지','pojol'],musa:['무사 벙거지','musa'],dugeon:['두건','jumo'],satgat:['삿갓','fisher'],straw:['밀짚모자','farmer'],paeraengi:['패랭이','bobusang'],eosa:['어사 꽃갓','eosa'],sangmo:['상모','namsadang'],gulle:['굴레','seolbim'],bokdu:['복 두건','seolbim'],nambawi:['남바위','winter'],band:['머리띠','nobi'],wband:['넓은 머리띠','gungnyeo'],brush:['귀에 꽂은 붓','hwawon']};
+const IS_HTD={doryeong:['flower','bokgeon'],seonbi:['gat','gat'],nobi:['band','band'],assi:['flower','crown'],pojol:['pojol','pojol'],jumo:['dugeon','dugeon'],fisher:['satgat','satgat'],farmer:['straw','straw'],musa:['musa','musa'],gungnyeo:['flower','wband'],bobusang:['paeraengi','paeraengi'],hwawon:['brush','brush'],namsadang:['sangmo','sangmo'],eosa:['eosa','eosa'],seolbim:['gulle','bokdu'],winter:['nambawi','nambawi']};
+const IS_HRD={f:{assi:'bun',jumo:'bun',gungnyeo:'bun',mudang:'low',hunter:'low',namsadang:'low'},m:{doryeong:'low',base:'short',farmer:'short',winter:'short',hunter:'shaggy',namsadang:'low'}};
+const isOwnHat=k=>!!IS_HTN[k]&&IS_HTN[k].slice(1).some(isOwnOutfit);
+/* 지금 모습에 머리·모자를 채워요 (고른 적이 없으면 옷에 맞춰 자동 · 화관 같은 머리 치장을 달면 모자는 벗어요) */
+function isDollLook(d,L){L=L||isLook(d);const hr=IS_HRN[d.hr]?d.hr:IS_HRD[L.g][L.o]||(L.g==='m'?'sangtu':'braid'),df=(IS_HTD[L.o]||[])[L.g==='m'?1:0]||'';
+ const hx=d.ceq&&isCos(d.ceq.hd),ho=hx&&isOwnCos(hx.k);
+ return Object.assign({},L,{hr,ht:ho?'':d.ht===undefined||d.ht===null?df:IS_HTN[d.ht]?d.ht:''});}
+const isDollKey=L=>IS_PD.k.includes(L.o)?L.o:L.o+'_'+L.g;
+const IS_PDIMG={};
+function isPdImg(f){return IS_PDIMG[f]||(IS_PDIMG[f]=new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);res({w:im.width,h:im.height,d:g.getImageData(0,0,im.width,im.height).data});};im.onerror=()=>{delete IS_PDIMG[f];rej(new Error('그림 없음 '+f));};im.src=IS_DIR+'is_pd_'+f+'.webp?v='+IS_V;}));}
+/* 칸 크기: 208×200 · 몸 그림(160×168)은 (24,40)에, 머리·모자(160×176)는 (24,24)에 놓여요 · 발끝 = 아래에서 4칸 위 */
+const PDW=208,PDH=200,PDX=24,PDY=40,PD_OPEN={band:1,wband:1,crown:1,flower:1,brush:1},PD_LONG={braid:1,long:1,bun:1,low:1},PD_KNOB={pojol:1,musa:1,paeraengi:1,eosa:1,sangmo:1,bokdu:1};
+const pdView=n=>n[0]==='F'||n==='sitF'||n==='hold'||n.startsWith('wave')?0:n[0]==='B'||n==='sitB'?1:2;
+const pdHue=(r,g,b)=>{const mx=Math.max(r,g,b),d=mx-Math.min(r,g,b);if(!d)return 0;const h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return(h<0?h+6:h)/6;};
+const pdHex=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
+/* 옷 색: 자홍 옷감만 골라 명암은 살리고 색만 바꿔요 (kind 1 진한 옷감 · 2 연한 꽃무늬) */
+const pdCloth=(r,g,b)=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b);return r===mx&&b>=g-2&&mx-mn>.4*mx&&mx>60?1:r>195&&b>g+10&&r>g+22?2:0;};
+const pdLum=(r,g,b)=>.3*r+.59*g+.11*b;
+function pdRef(A,w,x0,y0,cw,ch,cols,n,mo){const H=new Uint32Array(256);let t=0;for(let i=0;i<n;i++){const ox=x0+(i%cols)*cw,oy=y0+Math.floor(i/cols)*ch;for(let y=0;y<ch;y+=2)for(let x=0;x<cw;x+=2){const j=((oy+y)*w+ox+x)*4;if(A[j+3]<128||mo&&A[((oy+y+mo)*w+ox+x)*4+3]<128)continue;const r=A[j],g=A[j+1],b=A[j+2];if(Math.max(r,g,b)>110&&pdCloth(r,g,b)===1){H[Math.round(pdLum(r,g,b))]++;t++;}}}
+ let a=0;for(let v=0;v<256;v++){a+=H[v];if(a>=t/2&&t)return Math.max(40,v);}return 80;}
+function pdDye(cc,y){const c=cc>=12&&typeof isDyeColor==='function'?isDyeColor(cc,Math.max(0,Math.min(1,y))):null;return c?c.map(v=>v*255):pdHex((IS_CLOTH[cc]||IS_CLOTH[0])[1]);}
+/* 도구를 쥐는 자리: 칸 → [도구, 방향 그림(0 세움·1 기울임·2 눕힘), 좌우 뒤집기, 위아래 뒤집기, 손 x, 손 y, 쥐는 곳 x비율, y비율] */
+const PD_ROW={tool:[['rod','fish0','fish1','fish2','fish0'],['shovel','dig0','dig1','dig2','fish0'],['axe','chop0','chop1','chop2','chop3'],['pick','chop0','chop1','chop2','chop3']],farm:[['can','water0','water1','water2','water3'],['','hand0','hand1','hand2','hand1'],['','hand0','hand1','hand2','hand1'],['','pull0','pull1','pull2','pull3']]};
+const PD_HAND={fish0:[59,102],fish1:[41,89],fish2:[39,107],dig0:[47,77],dig1:[46,125],dig2:[50,144],chop0:[105,67],chop1:[42,107],chop2:[38,132],chop3:[40,101],water0:[51,109],water1:[46,110],water2:[36,115],water3:[36,126]};
+const PD_GRIP={rod:[[1,0,0,.9,.88],[1,0,0,.9,.88],[2,0,0,.88,.5],[1,0,0,.9,.88]],shovel:[[0,0,1,.5,.55],[1,1,0,.62,.3],[2,0,0,.62,.5],[0,0,0,.5,.14]],axe:[[1,1,0,.14,.84],[1,0,0,.86,.84],[2,0,0,.84,.27],[1,0,0,.86,.84]],pick:[[1,1,0,.14,.84],[1,0,0,.84,.84],[2,0,0,.84,.5],[1,0,0,.84,.84]],can:[[0,0,0,.62,.06],[0,0,0,.62,.06],[1,0,0,.52,.05],[1,0,0,.52,.05]]};
+/* 손에 든 치장 자리 (앞·뒤·옆 걷기) */
+const PD_HOLD={F0:[103,113],F1:[103,112],F2:[103,113],B0:[59,113],B1:[57,109],B2:[57,109],S0:[85,115],S1:[101,113],S2:[60,107]};
+/* 한 칸 그리기: n 칸 이름, L 모습, R 불러온 그림, t {도구, 순서}, out ImageData, glow 야광 옷감 표시 */
+function pdFrame(n,L,R,t,o,glow){const D=o.data,i=IS_PD.fr.indexOf(n),v=pdView(n),hb=IS_PD.hd[i],zb=IS_PD.hd[v*3],sh=((IS_PD.sh[R.k]||{})[i])||0,B=R.body,cx=(i%12)*160,cy=Math.floor(i/12)*168;
+ const P=(x,y)=>(y*PDW+x)*4,dx=Math.round((hb[0]+hb[2]-zb[0]-zb[2])/2),dy=Math.round(hb[1]-zb[1])+sh,gl=glow&&new Uint8Array(PDW*PDH);
+ const body=(x,y)=>{const j=((cy+y)*B.w+cx+x)*4;if(B.d[j+3]<128)return 0;let r=B.d[j],g=B.d[j+1],b=B.d[j+2];const q=P(x+PDX,y+PDY);let gk=0;
+  if(B.d[((cy+y+504)*B.w+cx+x)*4+3]>128){const k=pdCloth(r,g,b);if(k){const c=pdDye(L.cc,(y-84)/70);if(k===1){const f=Math.max(.3,Math.min(1.35,pdLum(r,g,b)/R.ref));r=c[0]*f;g=c[1]*f;b=c[2]*f;}else{r=c[0]*.3+178;g=c[1]*.3+175;b=c[2]*.3+171;}gk=1;}}
+  D[q]=r;D[q+1]=g;D[q+2]=b;D[q+3]=255;if(gl)gl[q>>2]=gk;return 1;};
+ for(let y=0;y<160;y++)for(let x=0;x<160;x++)body(x,y);
+ /* 머리·모자 칸 읽기 (160×176) */
+ const cell=(A,cw,c,r)=>({a:A,x:c*160,y:r*176,at(x,y){return((this.y+y)*A.w+this.x+x)*4;}});
+ const H=L.hr?cell(R.hair,8,IS_PD.hr.indexOf(L.hr),v):null,hi=L.ht?IS_PD.ht.indexOf(L.ht):-1,T=hi>=0?cell(R.hat,9,hi%9,Math.floor(hi/9)*3+v):null,ho=(x,y)=>H&&H.a.d[H.at(x,y)+3]>128,to=(x,y)=>T&&T.a.d[T.at(x,y)+3]>128;
+ /* 머리·모자 밖으로 비어져 나온 맨머리 지우기 */
+ if(H||T){const y0=hb[1]+sh;for(let y=y0-4;y<Math.floor(y0+(hb[3]-hb[1])*(T&&!PD_OPEN[L.ht]?.5:.42));y++){const sy=y+16-dy;if(sy<0||sy>=176)continue;let l=999,r=-1,c=0;for(let x=0;x<160;x++)if(ho(x,sy)||to(x,sy)){if(x<l)l=x;r=x;c++;}if(c<30)continue;l+=dx;r+=dx;
+   let f=-1;for(let x=hb[0]-5;x<hb[2]+6;x++)if(D[P(x+PDX,y+PDY)+3]){f=x;break;}if(f<0)continue;const q0=l-f>=0&&l-f<=14&&l-hb[0]<=5?hb[0]-5:999,q1=hb[2]-r<=5?hb[2]+5:-999;for(let x=hb[0]-5;x<hb[2]+6;x++)if(x<l&&x>=q0||x>r&&x<=q1)D[P(x+PDX,y+PDY)+3]=0;}}
+ const put=(x,y,r,g,b,back)=>{if(x<0||y<0||x>=PDW||y>=PDH)return;const q=P(x,y);if(back&&D[q+3])return;D[q]=r;D[q+1]=g;D[q+2]=b;D[q+3]=255;if(gl)gl[q>>2]=0;};
+ const hc=pdHex(IS_HAIR[L.hc][1]),tint=(r,g,b)=>{if(Math.abs(r-g)<16&&Math.abs(g-b)<16&&r>48&&r<175){const k=(r+g+b)/354,e=Math.max(k-1,0)*40;return[Math.min(255,hc[0]*k+e),Math.min(255,hc[1]*k+e),Math.min(255,hc[2]*k+e)];}return[r,g,b];};
+ if(H){/* 모자 위쪽 머리카락은 가려요 */let top=null;if(T&&!PD_OPEN[L.ht]){top=new Int16Array(160).fill(-1);let lx=-1,rx=-1;for(let x=0;x<160;x++)for(let y=0;y<176;y++)if(to(x,y)){top[x]=y;if(lx<0)lx=x;rx=x;break;}const bot=x=>{for(let y=175;y>=0;y--)if(to(x,y))return y;return-1;};if(lx>=0){const a=bot(lx),b=bot(rx);for(let x=0;x<lx;x++)top[x]=a;for(let x=rx+1;x<160;x++)top[x]=b;}}
+  const gy=172-dy,cut=v===0&&PD_LONG[L.hr]?IS_PD.hd[0][3]+13:999;
+  for(let y=0;y<Math.min(176,gy);y++)for(let x=0;x<160;x++){const j=H.at(x,y);if(H.a.d[j+3]<128||top&&y<=top[x])continue;const c=tint(H.a.d[j],H.a.d[j+1],H.a.d[j+2]);put(x+PDX+dx,y+PDX+dy,c[0],c[1],c[2],y>=cut);}}
+ if(T)for(let y=0;y<176;y++)for(let x=0;x<160;x++){const j=T.at(x,y);if(T.a.d[j+3]<128)continue;let r=T.a.d[j],g=T.a.d[j+1],b=T.a.d[j+2];const u=pdHue(r,g,b),mx=Math.max(r,g,b),mn=Math.min(r,g,b);let gk=0;
+   if(u>.77&&u<.975&&b>=g+12&&mx-mn>.6*mx&&mx>50){const c=pdDye(L.cc,0),f=Math.max(.3,Math.min(1.35,pdLum(r,g,b)/60));r=c[0]*f;g=c[1]*f;b=c[2]*f;gk=1;}else if(PD_KNOB[L.ht])[r,g,b]=tint(r,g,b);
+   put(x+PDX+dx,y+PDX+dy,r,g,b);if(gk&&gl){const q=(y+PDX+dy)*PDW+x+PDX+dx;if(q>=0&&q<gl.length)gl[q]=1;}}
+ /* 흔드는 손·든 손은 모자 챙보다 앞 */
+ const again=(x0,x1,y0,y1)=>{for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)body(x,y);};
+ if(T&&!PD_OPEN[L.ht]){if(n==='hold'){again(36,57,54,80+1);again(104,126,54,81);}if(n==='wave0'||n==='wave1')again(104,126,66,94);}
+ if(t&&t.k){const G=PD_GRIP[t.k][t.q],hp=PD_HAND[n],S=IS_PD.tl[t.k+G[0]],c=['rod','shovel','axe','pick','can'].indexOf(t.k)*64,r=G[0]*64,A=R.tool,X0=Math.round(hp[0]+PDX-S[0]*G[3]),Y0=Math.round(hp[1]+PDY+sh-S[1]*G[4]);
+  for(let y=0;y<S[1];y++)for(let x=0;x<S[0];x++){const sx=G[1]?S[0]-1-x:x,sy=G[2]?S[1]-1-y:y,j=((r+sy)*A.w+c+sx)*4;if(A.d[j+3]>128)put(X0+x,Y0+y,A.d[j],A.d[j+1],A.d[j+2]);}
+  if(t.k==='can'&&t.q===3)[[3,17],[1,20],[5,21],[-1,24],[3,25],[-2,29],[2,30],[6,27]].forEach(([x,y])=>{for(let k=0;k<3;k++)put(X0+x,Y0+y+k,90,160,235);put(X0+x+1,Y0+y+1,190,225,255);});
+  /* 손은 자루 위로 */
+  for(let y=-7;y<=7;y++)for(let x=-7;x<=7;x++)if(x*x+y*y<=50){const a=hp[0]+x,b=hp[1]+sh+y;if(a<0||a>=160)continue;const j=((cy+b)*B.w+cx+a)*4,R0=B.d[j],G0=B.d[j+1],B0=B.d[j+2];if(B.d[j+3]>128&&B.d[((cy+b+504)*B.w+cx+a)*4+3]<128&&R0>190&&G0>140&&R0-B0>40&&R0-B0<140)body(a,b);}}
+ if(glow){const M=glow.data;for(let q=0;q<gl.length;q++)if(gl[q]){const j=q*4;M[j]=D[j];M[j+1]=D[j+1];M[j+2]=D[j+2];M[j+3]=255;}}
+ /* 치장 자리 */
+ const x0=Math.round((hb[0]+hb[2])/2)+PDX,wk=n.length===2;
+ const hp=PD_HOLD[n]||PD_HAND[n]||null,sit=n.startsWith('sit');return{hd:[x0+(v===2?4:0),hb[1]+1+PDY+sh],b:[x0+(v===2?(wk?22:30):0),hb[3]+(v===2&&!wk?20:14)+PDY+sh],h:n==='hold'||n.startsWith('wave')?null:hp?[hp[0]+PDX,hp[1]+PDY+sh]:sit?[x0+(v===1?-16:16),hb[3]+30+PDY+sh]:[x0+(v===2?4:22),hb[3]+30+PDY+sh],fc:[x0-(v===2?14:0),hb[1]+(v===2?30:28)+PDY+sh],fw:PDW,fh:PDH,dir:v};}
+const IS_PDC=new Map();
+/* 여러 칸을 한 줄 그림으로 (list: [칸 이름, {k 도구, q 순서}]) → {cv, glow, anc} */
+function pdStrip(list,L,R,neon){const c=document.createElement('canvas');c.width=PDW*list.length;c.height=PDH;const g=c.getContext('2d');let mc=null,mg=null;if(neon){mc=document.createElement('canvas');mc.width=c.width;mc.height=PDH;mg=mc.getContext('2d');}const anc=[],seen={};
+ list.forEach(([n,t],i)=>{const key=n+(t&&t.k?t.k+t.q:'');if(seen[key]!=null){g.drawImage(c,seen[key]*PDW,0,PDW,PDH,i*PDW,0,PDW,PDH);if(mg)mg.drawImage(mc,seen[key]*PDW,0,PDW,PDH,i*PDW,0,PDW,PDH);anc.push(anc[seen[key]]);return;}seen[key]=i;const o=g.createImageData(PDW,PDH),m=mg&&mg.createImageData(PDW,PDH);anc.push(pdFrame(n,L,R,t,o,m));g.putImageData(o,i*PDW,0);if(m)mg.putImageData(m,i*PDW,0);});
+ c._anc=anc;return{cv:c,glow:mc,anc};}
+const PD_WALK=['F0','F1','F0','F2','B0','B1','B0','B2','S0','S1','S0','S2'].map(n=>[n]),PD_EX=['sitF','sitB','sitS','hold','wave0','wave1'].map(n=>[n]);
+async function isDollRes(L){const k=isDollKey(L),[body,hair,hat,tool]=await Promise.all([k,'hair','hat','tool'].map(isPdImg));if(!body.ref)body.ref=pdRef(body.d,body.w,0,0,160,168,12,36,504);return{k,body,hair,hat,tool,ref:body.ref};}
+/* 섬 위의 내 캐릭터 */
+async function isDollSet(PL,d){const L=isDollLook(d),R=await isDollRes(L),neon=!!(isDye(L.cc)&&isDye(L.cc).t==='neon'),gm=new Map(),am=new Map();
+ const mk=l=>{const s=pdStrip(l,L,R,neon),t=isCanTex(s.cv),n=l.length,F=l.map((_,i)=>{const f=isFrame(t,n,i);PL.sht.push(f);am.set(f,s.anc[i]);return f;});if(neon){const mt=isCanTex(s.glow);F.forEach((f,i)=>gm.set(f,isFrame(mt,n,i)));}F.k=[1,1];F.anc=s.anc;return F;};
+ const row=w=>PD_ROW[w].flatMap(([k,...ns])=>ns.map((n,q)=>[n,{k,q}]));
+ const old=PL.sht;PL.sht=[];const fr=mk(PD_WALK),tool=mk(row('tool')),farm=mk(row('farm')),ex=mk(PD_EX);Object.assign(PL,{frames:fr,tool,farm,ex,anc:fr.anc,ancM:am,glowMap:neon?gm:null,doll:1});if(old)setTimeout(()=>old.forEach(t=>t.dispose()),1500);}
+/* 2D: 걷기 12칸 (옷장 미리보기 · 운영자 위치 맞추기) */
+async function isDollWalk(d){const L=isDollLook(d),R=await isDollRes(L);return pdStrip(PD_WALK,L,R,false).cv;}
+/* 의상 고르기 작은 그림 */
+async function isDollMini(cv,d,o){const L=isDollLook(Object.assign({},d,{pl:(d.g||isLook(d).g)+'_'+o,ht:undefined})),[mini,hair,hat]=await Promise.all([isPdImg('mini'),isPdImg('hair'),isPdImg('hat')]),k=isDollKey(L),i=IS_PD.k.indexOf(k);if(i<0)return;
+ const w=160,S={w,h:672,d:new Uint8ClampedArray(160*672*4)};for(let y=0;y<168;y++)for(let q=0;q<2;q++){const s=((Math.floor(i/14)*168+q*336+y)*mini.w+(i%14)*160)*4;S.d.set(mini.d.subarray(s,s+640),(y+q*504)*640);}
+ const R={k:'',body:S,hair,hat,tool:null,ref:pdRef(S.d,160,0,0,160,168,1,1,504)},g=cv.getContext('2d'),c=document.createElement('canvas');c.width=PDW;c.height=PDH;const cg=c.getContext('2d'),o2=cg.createImageData(PDW,PDH);pdFrame('F0',L,R,null,o2,null);cg.putImageData(o2,0,0);if(cv.width<120){if(!cv.style.width){cv.style.width=cv.width+'px';cv.style.height=cv.height+'px';}cv.style.imageRendering='auto';cv.width=120;cv.height=148;}g.clearRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=false;g.drawImage(c,44,52,120,148,0,0,cv.width,cv.height);}
+/* ---- 앉기 · 손 흔들기 · 들어 보이기 ---- */
+const IS_SEAT={bangseok:.04,pyeongsang:.3,bench:.28,doluija:.28,deungui:.26,geune:.3};
+function isDollEmo(k,o){const W=IS3.W,PL=W&&W.PL;if(!PL||!PL.ex||!PL.m||PL.anim||ISP.F||W.S&&ISLE.ward)return false;isDollEnd();PL.emo=Object.assign({k,t:0},o||{});
+ if(k==='sit'){const s=(W.S.furs||[]).filter(f=>f.m&&IS_SEAT[f.k]!=null).map(f=>[Math.hypot(f.m.position.x-PL.x,f.m.position.z-PL.z),f]).sort((a,b)=>a[0]-b[0])[0];if(s&&s[0]<1.7){const f=s[1];PL.emo.bk=[PL.x,PL.z];PL.x=f.m.position.x;PL.z=f.m.position.z+.06;PL.y=isGroundY(W.S.G,PL.x,PL.z);PL.emo.dy=IS_SEAT[f.k];PL.dir=0;PL.fl=0;}}
+ if(k==='wave'){PL.dir=0;PL.fl=0;if(W.S===W.out)(ISP.vil||[]).forEach(v=>{if(v.m&&v.m.visible&&v.emo&&v.emo.length&&Math.hypot(v.x-PL.x,v.z-PL.z)<4){v.emoN=9;v.emoT2=1.8;v.wait=Math.max(v.wait||0,2);}});}
+ return true;}
+function isDollEnd(){const W=IS3.W,PL=W&&W.PL,E=PL&&PL.emo;if(!E)return;PL.emo=null;if(E.it)isUnspr(E.S,E.it);if(E.bk){[PL.x,PL.z]=E.bk;PL.y=isGroundY(W.S.G,PL.x,PL.z);}}
+/* 매 화면: 동작 중이면 true (걸으면 저절로 풀려요) */
+function isDollTick(dt,walking){const W=IS3.W,PL=W.PL,E=PL.emo;if(!E)return false;if(walking||!PL.ex){isDollEnd();return false;}E.t+=dt;if(E.k==='wave'&&E.t>1.9||E.k==='hold'&&E.t>1.2){isDollEnd();return false;}
+ const f=E.k==='sit'?PL.ex[PL.dir]:E.k==='hold'?PL.ex[3]:PL.ex[4+Math.floor(E.t*5)%2];W.setMap(PL,f);PL.m.scale.set(E.k==='sit'&&PL.fl?-1:1,1,1);PL.m.position.set(PL.x,PL.y+(E.dy||0),PL.z);if(PL.m.userData.blob)PL.m.userData.blob.position.set(PL.x,PL.y+.02,PL.z);
+ if(E.it)E.it.position.set(PL.x,PL.y+(E.top||2)+.05*Math.sin(E.t*6),PL.z+.02);return true;}
+/* 얻은 물건을 머리 위로 들어 보여요 */
+async function isDollHold(k){const W=IS3.W,PL=W&&W.PL;if(!PL||!PL.ex||!isDollOn())return;const it=isItem(k),S=W.S;if(!it)return;const t=await isTex(it.ic[0]).catch(()=>null);if(IS3.W!==W||W.S!==S||PL.anim||PL.emo||ISP.F)return;PL.dir=0;PL.fl=0;const A=PL.ex.anc[3],top=(PDH-A.hd[1]+(isDollLook(ISLE.doc).ht?22:10))/64;if(!isDollEmo('hold',{top}))return;
+ if(t&&t.image){const n=it.ic[2],sq=t.image.width/n,m=isSpr(S,t,PL.x,PL.z,{n,f:it.ic[1],s:44/Math.max(sq,t.image.height),shadow:false});PL.emo.it=m;PL.emo.S=S;}}
+function isDollEmoKey(k){const PL=IS3.W&&IS3.W.PL;if(!PL)return;if(PL.emo&&PL.emo.k===k&&k==='sit'){isDollEnd();return;}if(!PL.ex)return isleToast('새 캐릭터 그림을 불러오지 못했어요. 새로고침해 주세요.');isDollEmo(k);}
 /* ----- 주민 대사 (성격 8가지) -----
    {나} 내 이름 · {섬} 섬 이름 · {이웃} 다른 주민 · {치장} 내가 단 치장 · {옷} 내 옷 · {선물} 마지막으로 준 선물
    t0 처음 사이(하트 0~2) · t1 친구(3~6) · t2 단짝(7~)
